@@ -60,8 +60,12 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={}}={}){
     const signature=screen.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
     const automatic=repeated.get(signature)||chooseStoryScene({screen,title,topic});
     repeated.set(signature,automatic);
-    return {key:chooseStoryScene({override:overrides[index]||automatic}),start:scene.start};
+    return {key:chooseStoryScene({override:overrides[index]&&overrides[index]!=="auto"?overrides[index]:automatic}),start:scene.start};
   });
+}
+export function storyAtmosphere(text=""){
+ const v=String(text).toLowerCase();
+ return {rain:/regen|regnet|mvua/u.test(v),night:/nachts|nacht|abends|jioni|usiku/u.test(v)};
 }
 export function drawStoryScene(ctx,key,time,genre="",options={}){
   const {width:w,height:h}=ctx.canvas;
@@ -95,7 +99,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     line(x-10,y+38,x-22+step,y+(action==="sit"?65:95),"#263044",13);
     line(x+10,y+38,x+22-step,y+(action==="sit"?65:95),"#263044",13);
   };
-  rect(0,0,1000,1000,dark);circle(800,175,95,mid);rect(0,700,1000,300,mid);
+  rect(0,0,1000,1000,options.night?"#18243e":dark);circle(800,175,95,options.night?"#c9d7e7":mid);rect(0,700,1000,300,mid);
   if(key==="transport"||key==="station"){
     for(let i=0;i<9;i++)rect(i*125,320+(i%3)*45,100,380-(i%3)*45,mid);
     rect(0,755,1000,18,light);rect(0,830,1000,18,light);
@@ -131,6 +135,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     for(let i=0;i<9;i++)circle(500+340*Math.sin(t*.23+i*2.4),500+330*Math.cos(t*.19+i*1.7),45+i*8,i%2?mid:light);
   }
   if(["home","transport","nature"].includes(key))person(830,670);
+  if(options.rain)for(let i=0;i<32;i++){const x=(i*83+t*60)%1000,y=(i*137+t*340)%1000;line(x,y,x-10,y+30,"rgba(185,220,240,.45)",3);}
   rect(0,0,1000,1000,"rgba(5,15,25,.67)");
   ctx.restore();
 }
