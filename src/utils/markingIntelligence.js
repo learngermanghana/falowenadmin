@@ -113,6 +113,35 @@ export function a2Day4WritingDeltaThreshold(primary = {}, secondary = {}, assign
   return scoreDelta <= 5 ? 14 : 10;
 }
 
+// Only release a confirmed omission when both independent assessments agree
+// on the canonical point labels, scores and passing outcome.
+export function agreedWritingOmission(primary = {}, secondary = {}, assignmentKey = "") {
+  if (String(assignmentKey).toUpperCase() !== "A2-10.26") return false;
+  const valid = (r) => {
+    const e = r.taskPointEvidence;
+    const g = r.ai?.questionAwareWritingGuard;
+    return Array.isArray(e) && e.length === 3
+      && e.filter(p => p.status === "missing").length === 1
+      && e.filter(p => p.status === "met").length === 2
+      && e.every(p => p.label && (p.status === "missing" || String(p.evidence || "").trim()))
+      && e.some(p => p.status === "missing" && /return the favour|give something back/i.test(p.label))
+      && g?.applied && !g.genreMismatch && !g.registerMismatch && !g.suspiciousWritingZero
+      && !r.ai?.writingScoreMissing && !r.ai?.unlabelledWritingDetected
+      && !r.ai?.recoveredMissingWritingScore && !r.ai?.markingContradictions?.length
+      && !r.consistencyWarnings?.length && !r.incompleteAssessment && !r.missingRequiredParts?.length
+      && Array.isArray(r.reviewReasons) && r.reviewReasons.length > 0
+      && r.reviewReasons.every(p => p?.code === "missing_task_points" && p.source === "question_aware_writing")
+      && r.passed === true && r.writingMinimumMet !== false
+      && Number(r.confidence) >= 0.85 && numericScore(r.finalScore ?? r.score) >= 60
+      && readWritingScore(r) > 0;
+  };
+  if (!valid(primary) || !valid(secondary)) return false;
+  const signature = r => JSON.stringify(r.taskPointEvidence.map(p => [p.label, p.status]));
+  return signature(primary) === signature(secondary)
+    && Math.abs(numericScore(primary.finalScore ?? primary.score) - numericScore(secondary.finalScore ?? secondary.score)) <= 8
+    && Math.abs(readWritingScore(primary) - readWritingScore(secondary)) <= 10;
+}
+
 export function compareExaminerResults(primary = {}, secondary = {}, options = {}) {
   const scoreThreshold = Number(options.scoreDeltaThreshold ?? DEFAULT_SCORE_DELTA_THRESHOLD);
   const writingThreshold = Number(options.writingDeltaThreshold ?? DEFAULT_WRITING_DELTA_THRESHOLD);
@@ -131,7 +160,8 @@ export function compareExaminerResults(primary = {}, secondary = {}, options = {
   const missingScore = primaryScore === null || secondaryScore === null;
   const secondaryConfidence = Number.isFinite(Number(secondary.confidence)) ? Number(secondary.confidence) : null;
   const secondaryRequestedReview = String(secondary.status || "").toLowerCase() === "needs_review";
-  const hardSecondaryReviewSignal = hasHardSecondaryReviewSignal(secondary);
+  const confirmedOmission = agreedWritingOmission(primary, secondary, options.assignmentKey);
+  const hardSecondaryReviewSignal = !confirmedOmission && hasHardSecondaryReviewSignal(secondary);
   const lowConfidenceSecondaryReview = secondaryRequestedReview
     && (secondaryConfidence === null || secondaryConfidence < SECOND_EXAMINER_REVIEW_CONFIDENCE);
   const requiresTutorReview = missingScore
@@ -157,6 +187,7 @@ export function compareExaminerResults(primary = {}, secondary = {}, options = {
     agreement,
     requiresTutorReview,
     hardSecondaryReviewSignal,
+    confirmedOmission,
     lowConfidenceSecondaryReview,
     secondaryConfidence,
     secondaryStatus: secondary.status || "unknown",
