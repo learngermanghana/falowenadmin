@@ -98,7 +98,7 @@ function GermanMusicStudio({ allowSwahili }) {
   const obsoleteA1Day21Draft = assignmentKey === 'A1-13' &&
     (savedLyrics[assignmentKey] || '').includes('Ich schaue aus dem Fenster.');
   const obsoleteA1Day22Draft = assignmentKey === 'A1-14.1' &&
-    (savedLyrics[assignmentKey] || '').includes('Am Morgen rufe ich Mia an.');
+    ((savedLyrics[assignmentKey] || '').includes('Am Morgen rufe ich Mia an.') || (savedLyrics[assignmentKey] || '').includes('Mein Kopf tut weh, mein Hals ist rot.'));
   const lyrics = courseMode === 'course'
     ? Object.prototype.hasOwnProperty.call(lyricsOverrides, assignmentKey)
       ? lyricsOverrides[assignmentKey]
