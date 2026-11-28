@@ -89,6 +89,8 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const [englishText,setEnglishText] = useState("");
   const [publishedMetadata,setPublishedMetadata] = useState(null);
   const [showEnglish,setShowEnglish] = useState(true);
+  const [motion,setMotion] = useState("cinematic");
+  const [visualizer,setVisualizer] = useState(true);
   const [duration,setDuration] = useState(0);
   const [starts,setStarts] = useState([]);
   const [cues,setCues] = useState([]);
@@ -410,9 +412,20 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const hasLyrics=videoLyricLines(lyricText).length>0;
   const drawAt=(seconds)=>{
     const canvas=canvasRef.current,ctx=canvas?.getContext("2d");
-    if(ctx) drawMusicVideoFrame(ctx,{title:videoTitle,level:videoLevel,day:videoDay,scenes,time:seconds,duration,artwork:coverImage,reviewNote});
+    if(ctx) drawMusicVideoFrame(ctx,{title:videoTitle,level:videoLevel,day:videoDay,scenes,time:seconds,duration,artwork:coverImage,reviewNote,motion,visualizer});
   };
-  useEffect(()=>{if(!exporting)drawAt(audioRef.current?.currentTime||0);},[scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote]);
+  useEffect(()=>{if(!exporting)drawAt(audioRef.current?.currentTime||0);},[scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer]);
+  useEffect(()=>{
+    if(exporting || !activeUrl || !active)return;
+    let frame=0;
+    const tick=()=>{const audio=audioRef.current;if(audio && !audio.paused)drawAt(audio.currentTime);frame=requestAnimationFrame(tick);};
+    const audio=audioRef.current;
+    const start=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(tick);};
+    const stop=()=>cancelAnimationFrame(frame);
+    audio?.addEventListener("play",start);audio?.addEventListener("pause",stop);audio?.addEventListener("ended",stop);
+    if(audio&&!audio.paused)start();
+    return()=>{stop();audio?.removeEventListener("play",start);audio?.removeEventListener("pause",stop);audio?.removeEventListener("ended",stop);};
+  },[active,activeUrl,scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer]);
   useEffect(()=>()=>{cancelRef.current?.();if(exportedUrlRef.current)URL.revokeObjectURL(exportedUrlRef.current);},[]);
   async function publishTimingDirectly(){
     if(savingTiming || exporting || timingReview)return;
@@ -503,10 +516,12 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       const exportScenes=lyricScenes(lyricText,buffer.duration,
         cues.filter((_,i)=>i%3===0).map(c=>c.start),
         cues, showEnglish ? englishLines : []);
-      drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:0,duration:buffer.duration,artwork:coverImage,reviewNote});
+      drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:0,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer});
       canvasStream=exportCanvas.captureStream(24);
       const destination=context.createMediaStreamDestination();
       source=context.createBufferSource();source.buffer=buffer;source.connect(destination);
+      const analyser=context.createAnalyser();analyser.fftSize=256;source.connect(analyser);
+      const samples=new Uint8Array(analyser.fftSize);
       const stream=new MediaStream([...canvasStream.getVideoTracks(),...destination.stream.getAudioTracks()]);
       recorder=new MediaRecorder(stream,{mimeType:format.mime,videoBitsPerSecond:1800000,audioBitsPerSecond:128000});
       const chunks=[];
@@ -531,7 +546,9 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       const startAt=context.currentTime+0.08;
       const draw=()=>{
         const t=Math.max(0,context.currentTime-startAt);
-        drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:t,duration:buffer.duration,artwork:coverImage,reviewNote});
+        analyser.getByteTimeDomainData(samples);
+        const energy=Math.min(1,Math.sqrt(samples.reduce((sum,v)=>sum+((v-128)/128)**2,0)/samples.length)*3);
+        drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:t,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,energy});
         canvas.getContext("2d").drawImage(exportCanvas,0,0);
         setProgress(previous=>Math.abs(previous-t)>0.5?Math.min(buffer.duration,t):previous);
 
@@ -649,6 +666,14 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       </select>
       <small>Choose YouTube for normal widescreen videos, or vertical for TikTok, YouTube Shorts and Reels. The downloaded video uses this exact ratio.</small>
     </label>
+    <section aria-label="Animation Studio" style={{display:"grid",gap:8,border:"1px solid #b5d7ba",borderRadius:12,padding:12}}>
+      <strong>Animation Studio</strong>
+      <label>Animation style <select style={fieldStyle} disabled={exporting} value={motion} onChange={event=>setMotion(event.target.value)}>
+        <option value="cinematic">Cinematic motion</option><option value="karaoke">Karaoke motion</option><option value="artwork">Animated artwork</option><option value="minimal">Minimal typography</option><option value="afrobeat">Afrobeat particles</option><option value="classic">Classic (original)</option>
+      </select></label>
+      <label><input type="checkbox" checked={visualizer} disabled={exporting} onChange={event=>setVisualizer(event.target.checked)}/> Audio-reactive visualizer in exported video</label>
+      <small>Play the song to preview lyric and artwork motion. The exported visualizer follows audio amplitude; preview shows its resting state. All rendering runs locally, with no new AI or cloud rendering service.</small>
+    </section>
     <label style={{display:'grid',gap:6}}>Video artwork (optional)
       <input type="file" accept="image/png,image/jpeg,image/webp" disabled={exporting} onChange={event=>{
         const file=event.target.files?.[0];
