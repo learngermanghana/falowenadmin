@@ -1,4 +1,4 @@
-import { musicClipRange, parseLearningWords, musicVideoChecks } from "../utils/musicVideoProduction.js";
+import { musicClipRange, parseLearningWords, musicVideoChecks, MUSIC_PRODUCTION_PRESETS, musicVideoQuality, subtitleSrt } from "../utils/musicVideoProduction.js";
 import { STORY_SCENES, STORY_CHARACTERS, buildStoryPlan } from "../utils/musicStoryAnimation.js";
 import { SWAHILI_MUSIC_TRACKS } from "../data/swahiliMusicTracks.js";
 import fixWebmDuration from "fix-webm-duration";
@@ -92,6 +92,9 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const [publishedMetadata,setPublishedMetadata] = useState(null);
   const [showEnglish,setShowEnglish] = useState(true);
   const [motion,setMotion] = useState("cinematic");
+  const [quality,setQuality]=useState("standard");
+  const [branding,setBranding]=useState(false);
+  const exportLock=useRef(false);
   const [clipStart,setClipStart]=useState(0);
   const [clipLength,setClipLength]=useState(0);
   const [learningMode,setLearningMode]=useState(false);
@@ -119,7 +122,9 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const [allowWebm,setAllowWebm] = useState(false);
   const [videoPresetId,setVideoPresetId] = useState("youtube");
   const [savingTiming,setSavingTiming] = useState(false);
-  const videoPreset=VIDEO_EXPORT_PRESETS[videoPresetId];
+  const videoPreset=musicVideoQuality(VIDEO_EXPORT_PRESETS[videoPresetId],quality);
+  function applyProductionPreset(key){const p=MUSIC_PRODUCTION_PRESETS[key];if(!p)return;setMotion(p.motion);setVideoPresetId(p.aspect);setShowEnglish(p.english);setLearningMode(p.learning);setClipLength(p.clip);setClipStart(0);setBranding(p.branding);setVisualiserSafe();}
+  function setVisualiserSafe(){setVisualizer(true);}
   const [exportedVideo,setExportedVideo] = useState(null);
   const exportedUrlRef=useRef(null);
   const [coverImage,setCoverImage]=useState(null);
@@ -267,7 +272,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     completeCues ? cues.filter((_,i)=>i%3===0).map(c=>c.start) : starts,
     completeCues ? cues : [], showEnglish ? englishLines : []),
     [lyricText,duration,starts,cues,completeCues,showEnglish,englishLines]);
-  const storyPlan=useMemo(()=>buildStoryPlan(scenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides}),[scenes,videoTitle,storyTopic,storyEdits,storyIdentity,learningWords,clipStart,clipLength]);
+  const storyPlan=useMemo(()=>buildStoryPlan(scenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides}),[scenes,videoTitle,storyTopic,storyEdits,storyIdentity,learningWords,clipStart,clipLength,quality,branding]);
   const timingKey="falowen-video-timing:"+(publishedTrack?.objectKey || assignmentKey || objectKey || "custom");
   useEffect(()=>{
     // The published recording's verified timings are hydrated separately below.
@@ -429,9 +434,9 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const hasLyrics=videoLyricLines(lyricText).length>0;
   const drawAt=(seconds)=>{
     const canvas=canvasRef.current,ctx=canvas?.getContext("2d");
-    if(ctx) drawMusicVideoFrame(ctx,{title:videoTitle,level:videoLevel,day:videoDay,scenes,time:seconds,duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan,learningWords,clipStart:clip.start,clipLength:clip.length});
+    if(ctx) drawMusicVideoFrame(ctx,{title:videoTitle,level:videoLevel,day:videoDay,scenes,time:seconds,duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan,learningWords,clipStart:clip.start,clipLength:clip.length,branding});
   };
-  useEffect(()=>{if(!exporting)drawAt(audioRef.current?.currentTime||0);},[scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer,storyTopic,selectedPostingGenre,storyEdits,storyIdentity,learningWords,clipStart,clipLength]);
+  useEffect(()=>{if(!exporting)drawAt(audioRef.current?.currentTime||0);},[scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer,storyTopic,selectedPostingGenre,storyEdits,storyIdentity,learningWords,clipStart,clipLength,quality,branding]);
   useEffect(()=>{
     if(exporting || !activeUrl || !active)return;
     let frame=0;
@@ -442,7 +447,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     audio?.addEventListener("play",start);audio?.addEventListener("pause",stop);audio?.addEventListener("ended",stop);
     if(audio&&!audio.paused)start();
     return()=>{stop();audio?.removeEventListener("play",start);audio?.removeEventListener("pause",stop);audio?.removeEventListener("ended",stop);};
-  },[active,activeUrl,scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer,storyTopic,selectedPostingGenre,storyEdits,storyIdentity,learningWords,clipStart,clipLength]);
+  },[active,activeUrl,scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer,storyTopic,selectedPostingGenre,storyEdits,storyIdentity,learningWords,clipStart,clipLength,quality,branding]);
   useEffect(()=>()=>{cancelRef.current?.();if(exportedUrlRef.current)URL.revokeObjectURL(exportedUrlRef.current);},[]);
   async function publishTimingDirectly(){
     if(savingTiming || exporting || timingReview)return;
@@ -486,7 +491,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     finally{setLoadingTracks(false);}
   }
   async function exportVideo(){
-    if(exporting||!activeUrl||!hasLyrics)return;
+    if(exportLock.current||exporting||!activeUrl||!hasLyrics)return;
     if(!completeCues){setError("This recording has no complete line-by-line lyric timing. Mark each sung line in the timing editor before exporting; screen timings alone cannot highlight the current lyric accurately.");return;}
     setError("");setMessage("");setProgress(0);
     const canvas=canvasRef.current;
@@ -508,12 +513,16 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       try{source?.disconnect();}catch{}
       if(context && context.state!=="closed")context.close().catch(()=>{});
       cancelRef.current=null;
+      exportLock.current=false;
       setExporting(false);
     };
+    exportLock.current=true;setExporting(true);
+    const abort=new AbortController();
+    cancelRef.current=()=>{cancelled=true;abort.abort();};
     try{
       let audioResponse;
       try {
-        audioResponse=await fetch(musicVideoAudioUrl(activeUrl,publishedTrack), {signal:AbortSignal.timeout(45000)});
+        audioResponse=await fetch(musicVideoAudioUrl(activeUrl,publishedTrack), {signal:AbortSignal.any([abort.signal,AbortSignal.timeout(45000)])});
       } catch {
         throw Error("Could not download the MP3 for video export. Retry while connected; if this continues, the published music download service needs deployment or is unavailable.");
       }
@@ -522,11 +531,13 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       if(bytes.byteLength>40_000_000)throw Error("The selected audio is too large for browser-only rendering (40 MB maximum).");
       context=new AudioContextClass();
       const buffer=await context.decodeAudioData(bytes);
+      if(cancelled)throw Error("Export cancelled.");
       if(!Number.isFinite(buffer.duration)||buffer.duration<1||buffer.duration>600)throw Error("Use an audio track between 1 second and 10 minutes.");
       if(completeCues && cues.at(-1).start>=buffer.duration)
         throw Error("The last lyric mark is outside this recording. Check the MP3 and timing marks.");
       const exportClip=musicClipRange(buffer.duration,clipStart,clipLength);
       await context.resume();
+      if(cancelled||document.hidden)throw Error("Export cancelled or tab hidden.");
       // Record a dedicated canvas: preview effects cannot overwrite export frames.
       const exportCanvas=document.createElement("canvas");
       exportCanvas.width=videoPreset.width;exportCanvas.height=videoPreset.height;
@@ -535,14 +546,14 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         cues.filter((_,i)=>i%3===0).map(c=>c.start),
         cues, showEnglish ? englishLines : []);
       const exportStoryPlan=buildStoryPlan(exportScenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides});
-      drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:exportClip.start,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,learningWords,clipStart:exportClip.start,clipLength:exportClip.length});
-      canvasStream=exportCanvas.captureStream(24);
+      drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:exportClip.start,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,learningWords,clipStart:exportClip.start,clipLength:exportClip.length,branding});
+      canvasStream=quality==="standard"?exportCanvas.captureStream(24):exportCanvas.captureStream(videoPreset.fps);
       const destination=context.createMediaStreamDestination();
       source=context.createBufferSource();source.buffer=buffer;source.connect(destination);
       const analyser=context.createAnalyser();analyser.fftSize=256;source.connect(analyser);
       const samples=new Uint8Array(analyser.fftSize);
       const stream=new MediaStream([...canvasStream.getVideoTracks(),...destination.stream.getAudioTracks()]);
-      recorder=new MediaRecorder(stream,{mimeType:format.mime,videoBitsPerSecond:1800000,audioBitsPerSecond:128000});
+      recorder=new MediaRecorder(stream,{mimeType:format.mime,videoBitsPerSecond:videoPreset.bitrate,audioBitsPerSecond:128000});
       const chunks=[];
       const complete=new Promise((resolve,reject)=>{
         recorder.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data);};
@@ -568,13 +579,13 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         const t=exportClip.start+elapsed;
         analyser.getByteTimeDomainData(samples);
         const energy=Math.min(1,Math.sqrt(samples.reduce((sum,v)=>sum+((v-128)/128)**2,0)/samples.length)*3);
-        drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:t,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,energy,learningWords,clipStart:exportClip.start,clipLength:exportClip.length});
-        canvas.getContext("2d").drawImage(exportCanvas,0,0);
+        drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:t,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,energy,learningWords,clipStart:exportClip.start,clipLength:exportClip.length,branding});
+        canvas.getContext("2d").drawImage(exportCanvas,0,0,canvas.width,canvas.height);
         setProgress(previous=>Math.abs(previous-elapsed)>0.5?elapsed:previous);
 
       };
       draw();
-      animation=window.setInterval(draw,1000/24);
+      animation=window.setInterval(draw,1000/videoPreset.fps);
       source.onended=()=>{
         if(recorder.state!=="inactive")window.setTimeout(()=>{
           if(recorder.state!=="inactive")recorder.stop();
@@ -689,6 +700,12 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     </label>
     <section aria-label="Animation Studio" style={{display:"grid",gap:8,border:"1px solid #b5d7ba",borderRadius:12,padding:12}}>
       <strong>Animation Studio</strong>
+      <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{Object.entries({cinematic:"Cinematic video",learning:"Learning video",social:"Social media video"}).map(([key,label])=><button key={key} type="button" disabled={exporting} onClick={()=>applyProductionPreset(key)}>{label}</button>)}</div>
+      <label>Export quality <select style={fieldStyle} value={quality} disabled={exporting} onChange={event=>setQuality(event.target.value)}>
+        <option value="low">480p · low performance</option><option value="standard">Standard</option><option value="high">1080p · high quality</option>
+      </select></label>
+      <small>{videoPreset.width} × {videoPreset.height} · {videoPreset.fps} fps · estimated {(clip.length*(videoPreset.bitrate+128000)/8000000).toFixed(1)} MB (actual size varies)</small>
+      <label><input type="checkbox" checked={branding} disabled={exporting} onChange={event=>setBranding(event.target.checked)}/> Branded intro and outro (covers first and last 1.5 seconds, audio unchanged)</label>
       <label><input type="checkbox" checked={learningMode} disabled={exporting} onChange={event=>setLearningMode(event.target.checked)}/> Learning vocabulary overlay</label>
       {learningMode&&<label style={{display:"grid",gap:4}}>Approved vocabulary (one word or phrase = English meaning per line)
         <textarea style={fieldStyle} rows={4} disabled={exporting} value={learningText} onChange={event=>setLearningText(event.target.value)} placeholder="zu spät = too late"/>
@@ -824,6 +841,12 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       <p>The {exportedVideo.preset} {exportedVideo.format.toUpperCase()} file was checked in this browser. Play it here before uploading. To make another copy, use the button below.</p>
       <button type="button" onClick={()=>saveBlob(exportedVideo.blob,exportedVideo.filename)}>Download video again</button>
     </section>}
+    <section aria-label="Publishing assets" style={{display:"grid",gap:6}}>
+      <strong>Publishing assets</strong>
+      <button type="button" disabled={exporting||!hasLyrics} onClick={()=>{const c=document.createElement("canvas");c.width=1280;c.height=720;const ctx=c.getContext("2d");drawMusicVideoFrame(ctx,{title:videoTitle,level:videoLevel,day:videoDay,scenes,time:clip.start,duration,artwork:coverImage,motion,storyTopic,storyGenre:selectedPostingGenre,storyCharacter,storyPlan,clipStart:clip.start,clipLength:clip.length,branding:true});c.toBlob(blob=>{if(blob)saveBlob(blob,"falowen-"+nameSlug(videoTitle)+"-thumbnail.png");else setError("Unable to create thumbnail.");},"image/png");}}>Download YouTube thumbnail</button>
+      <button type="button" disabled={exporting||!completeCues||!clip.length} onClick={()=>saveBlob(new Blob([subtitleSrt(cues,lines,showEnglish?englishLines:[],clip)],{type:"text/plain;charset=utf-8"}),"falowen-"+nameSlug(videoTitle)+".srt")}>Download SRT subtitles</button>
+      <button type="button" disabled={exporting} onClick={()=>saveBlob(new Blob([postingTitle+"\n\n"+postingDescription],{type:"text/plain;charset=utf-8"}),"falowen-"+nameSlug(videoTitle)+"-publishing.txt")}>Download publishing text</button>
+    </section>
     <section className="music-video-posting" aria-label="Video title and description for publishing">
       <h3>Video title & description · ready to copy</h3>
       <p>Prepared from the song's own genre and lesson (not a generic Afrobeat label). Edit the style, title or description before copying to YouTube, TikTok or Instagram.</p>
