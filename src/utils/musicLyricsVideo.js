@@ -267,7 +267,7 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
       const y=first+i*spacing;
       ctx.save();
       if(i===active && motion!=="classic" && motion!=="minimal"){
-        const start=scene.cues?.[i]?.start ?? scene.start;
+        const start=scene.lineCues?.[i]?.start ?? scene.start;
         const phase=Math.max(0,Math.min(1,(time-start)/.28));
         ctx.translate(0,unit*.018*(1-phase));
       }
