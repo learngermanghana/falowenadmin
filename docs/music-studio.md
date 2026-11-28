@@ -321,4 +321,9 @@ the lyrics readable. Seeking while paused redraws the selected frame.
 
 ## Teaching-slide animation
 
-The listening step of the published German and Kiswahili teaching-song players draws the existing adaptive story scenes against the same audio element. Teachers can turn on the lyric overlay when a complete matching cue pack is available; estimated cues are identified as such. Without complete matching timing the animation still plays and the lyric overlay is disabled. Scene selection is automatic; Music Studio browser-local edits and exported videos are not shared with slides. No new service, storage, or playback request is added.
+The listening step of the published German and Kiswahili teaching-song players draws the existing adaptive story scenes against the same audio element. Teachers can turn on the lyric overlay when a complete matching cue pack is available; estimated cues are identified as such. Without complete matching timing the animation still plays and the lyric overlay is disabled. Scene selection is automatic; Music Studio browser-local edits and exported videos are not shared with slides. No new service or storage is added. On first play the slide may download the existing public MP3 once for local mouth-movement analysis; class audio remains on the original player.
+
+
+### Mouth movement
+
+Characters use short audio-level windows from the exact recording at the player’s current position. Complete matching lyric cues gate mouth motion; estimated cues remain estimates. Without timing, accompaniment may also move the mouth. A failed or unsupported analysis leaves the mouth still and does not interrupt playback. This is volume-based movement, not phoneme-level lip synchronization.
