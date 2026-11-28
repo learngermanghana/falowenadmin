@@ -224,16 +224,34 @@ function captionLines(ctx, text, width, maxLines = 2) {
   if(row)rows.push(row);
   return rows.slice(0,maxLines).map((line,i)=>i===maxLines-1 && rows.length>maxLines ? line+'…' : line);
 }
-export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = ""} = {}) {
+export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false} = {}) {
   const {width:w,height:h}=ctx.canvas, landscape=w>h, unit=Math.min(w,h);
   ctx.clearRect(0,0,w,h);
   const shade=ctx.createLinearGradient(0,0,w,h);
   shade.addColorStop(0,'#102b33');shade.addColorStop(1,'#122139');ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
   if(artwork && (artwork.naturalWidth || artwork.width)) {
     const iw=artwork.naturalWidth||artwork.width,ih=artwork.naturalHeight||artwork.height;
-    const scale=Math.max(w/iw,h/ih);
+    const zoom=motion==="cinematic"||motion==="artwork"||motion==="afrobeat" ? 1.08+.035*Math.sin(time*.24) : 1;
+    const scale=Math.max(w/iw,h/ih)*zoom;
     ctx.drawImage(artwork,(w-iw*scale)/2,(h-ih*scale)/2,iw*scale,ih*scale);
     ctx.fillStyle='rgba(7,19,30,.78)';ctx.fillRect(0,0,w,h);
+  }
+  if(motion==="cinematic"||motion==="afrobeat"){
+    ctx.save();
+    for(let i=0;i<24;i++){
+      const x=w*(.5+.47*Math.sin(i*2.39+time*.11)),y=h*(.5+.47*Math.cos(i*1.79+time*.17));
+      ctx.fillStyle=motion==="afrobeat"?'rgba(244,181,87,.18)':'rgba(181,239,195,.13)';
+      ctx.beginPath();ctx.arc(x,y,unit*(.002+(i%4)*.0015),0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+  }
+  if(visualizer){
+    const strength=Math.max(0,Math.min(1,Number(energy)||0));
+    ctx.fillStyle='rgba(181,239,195,.55)';
+    for(let i=0;i<36;i++){
+      const bar=unit*(.002+strength*.035*(.3+.7*Math.abs(Math.sin(i*.7+time*8))));
+      ctx.fillRect(w*(.1+i*.8/36),h*.825-bar,w*.012,bar);
+    }
   }
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillStyle='#b5efc3';ctx.beginPath();ctx.arc(w*.10,h*.08,unit*.028,0,Math.PI*2);ctx.fill();
@@ -247,6 +265,12 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     const spacing=h*(landscape?.115:.105),first=h*.46-(scene.lines.length-1)*spacing/2;
     scene.lines.forEach((line,i)=>{
       const y=first+i*spacing;
+      ctx.save();
+      if(i===active && motion!=="classic" && motion!=="minimal"){
+        const start=scene.cues?.[i]?.start ?? scene.start;
+        const phase=Math.max(0,Math.min(1,(time-start)/.28));
+        ctx.translate(0,unit*.018*(1-phase));
+      }
       if(i===active){ctx.fillStyle='rgba(181,239,195,.14)';ctx.fillRect(w*.06,y-unit*.035,w*.88,unit*.095);}
       ctx.fillStyle=i===active?'#c7f6d2':'#dce5e8';
       const weight=i===active?'800 ':'600 ';
@@ -254,6 +278,7 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
       let rows=captionLines(ctx,line,w*.82);
       if(rows.length>1){ctx.font=weight+Math.round(unit*.05)+'px system-ui, sans-serif';rows=captionLines(ctx,line,w*.82);}
       rows.forEach((row,j)=>ctx.fillText(row,w/2,y+j*unit*.06,w*.82));
+      ctx.restore();
     });
     const english=active>=0?scene.englishLines?.[active]:'';
     if(english){
