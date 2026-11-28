@@ -348,6 +348,7 @@ function mergeSecondExaminer(primary = {}, secondary = null, error = null, assig
 
   const comparison = compareExaminerResults(primary, secondary, {
     writingDeltaThreshold: a2Day4WritingDeltaThreshold(primary, secondary, assignmentKey),
+    assignmentKey,
   });
   const agreementConfidence = comparison.scoreDelta === null
     ? 0.5
@@ -366,8 +367,11 @@ function mergeSecondExaminer(primary = {}, secondary = null, error = null, assig
     ...primary,
     verifiedAiScore: primaryScore,
     confidence: Number(confidence.toFixed(2)),
-    status: comparison.requiresTutorReview ? "needs_review" : primary.status,
-    shouldSendAutomatically: comparison.requiresTutorReview ? false : Boolean(primary.shouldSendAutomatically),
+    status: comparison.requiresTutorReview ? "needs_review" : comparison.confirmedOmission ? "marked" : primary.status,
+    shouldSendAutomatically: !comparison.requiresTutorReview && (comparison.confirmedOmission || Boolean(primary.shouldSendAutomatically)),
+    ...(comparison.confirmedOmission && !comparison.requiresTutorReview ? {
+      reviewReasons: primary.reviewReasons.filter(reason => reason.code !== "missing_task_points"),
+    } : {}),
     secondExaminer,
     ai: { ...(primary.ai || {}), secondExaminer },
   };
