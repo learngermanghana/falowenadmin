@@ -31,7 +31,39 @@ export function storyTempo(genre=""){
   const g=String(genre).toLowerCase();
   return /trap|hip.hop/.test(g)?1.35:/afrobeat|afropop|afro.pop|pop/.test(g)?1.2:/palm|acoustic|soul/.test(g)?.65:1;
 }
-export function drawStoryScene(ctx,key,time,genre=""){
+export const STORY_CHARACTERS={
+  amber:{skin:"#a66b48",shirt:"#e9af53",hair:"#29212c"},
+  teal:{skin:"#754b37",shirt:"#55b9b2",hair:"#252329"},
+  violet:{skin:"#bd8864",shirt:"#a595da",hair:"#382632"}
+};
+export function storyAction(text=""){
+  const v=String(text).toLowerCase();
+  const rules=[
+    ["sit",/\b(sitz\w*|setzen|kukaa|nimekaa|nakaa)\b/u],
+    ["walk",/\b(geh\w*|lauf\w*|spazier\w*|kwenda|naenda|kutembea|natemb[eé]a)\b/u],
+    ["dance",/\b(tanz\w*|tanzen|kucheza|nacheza)\b/u],
+    ["talk",/\b(sprich\w*|sprech\w*|rede\w*|zungumza\w*|kuongea|naongea)\b/u],
+    ["work",/\b(arbeit\w*|lern\w*|kusoma|nasoma|kufanya kazi)\b/u],
+    ["wait",/\b(wart\w*|kusubiri|ninasubiri)\b/u]
+  ];
+  return rules.find(([,rule])=>rule.test(v))?.[0]||"idle";
+}
+export function storyMood(text=""){
+  const v=String(text).toLowerCase();
+  return /traurig|huzuni|weinen|kulia/u.test(v)?"sad":/glücklich|fröhlich|furaha|tabasamu/u.test(v)?"happy":"neutral";
+}
+// One setting per screen keeps the scenery stable even when the active lyric changes.
+export function buildStoryPlan(scenes,{title="",topic="",overrides={}}={}){
+  const repeated=new Map();
+  return scenes.map((scene,index)=>{
+    const screen=scene.lines.join(" ");
+    const signature=screen.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+    const automatic=repeated.get(signature)||chooseStoryScene({screen,title,topic});
+    repeated.set(signature,automatic);
+    return {key:chooseStoryScene({override:overrides[index]||automatic}),start:scene.start};
+  });
+}
+export function drawStoryScene(ctx,key,time,genre="",options={}){
   const {width:w,height:h}=ctx.canvas;
   const t=Math.max(0,time)*storyTempo(genre);
   ctx.save();ctx.scale(w/1000,h/1000);
@@ -47,7 +79,22 @@ export function drawStoryScene(ctx,key,time,genre=""){
   const rect=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,a,b);};
   const circle=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
   const line=(x,y,a,b,c,width=8)=>{ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();};
-  const person=(x,y,phase=0)=>{circle(x,y-72,24,light);rect(x-22,y-43,44,82,mid);line(x-10,y+38,x-22+8*Math.sin(t*3+phase),y+95,light,13);line(x+10,y+38,x+22-8*Math.sin(t*3+phase),y+95,light,13);};
+  const character=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber;
+  const person=(x,y,phase=0)=>{
+    const action=options.action||"idle",mood=options.mood||"neutral";
+    const walk=action==="walk"||action==="dance",step=walk?24*Math.sin(t*4+phase):2*Math.sin(t*2+phase);
+    const bounce=action==="dance"?10*Math.abs(Math.sin(t*4)):0;
+    y-=bounce;
+    if(action==="sit")y+=20;
+    circle(x,y-72,27,character.hair);circle(x,y-65,23,character.skin);
+    rect(x-22,y-43,44,82,character.shirt);
+    circle(x-8,y-68,2.5,"#201c24");circle(x+8,y-68,2.5,"#201c24");
+    line(x-6,y-55,x+6,y-55+(mood==="sad"?-3:mood==="happy"?3:0),"#382632",3);
+    line(x-18,y-34,x-39+(action==="talk"?12*Math.sin(t*5):0),y+8,character.skin,10);
+    line(x+18,y-34,x+39,y+(action==="work"?-4:8),character.skin,10);
+    line(x-10,y+38,x-22+step,y+(action==="sit"?65:95),"#263044",13);
+    line(x+10,y+38,x+22-step,y+(action==="sit"?65:95),"#263044",13);
+  };
   rect(0,0,1000,1000,dark);circle(800,175,95,mid);rect(0,700,1000,300,mid);
   if(key==="transport"||key==="station"){
     for(let i=0;i<9;i++)rect(i*125,320+(i%3)*45,100,380-(i%3)*45,mid);
@@ -83,6 +130,7 @@ export function drawStoryScene(ctx,key,time,genre=""){
   }else{
     for(let i=0;i<9;i++)circle(500+340*Math.sin(t*.23+i*2.4),500+330*Math.cos(t*.19+i*1.7),45+i*8,i%2?mid:light);
   }
+  if(["home","transport","nature"].includes(key))person(830,670);
   rect(0,0,1000,1000,"rgba(5,15,25,.67)");
   ctx.restore();
 }
