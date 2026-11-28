@@ -312,3 +312,9 @@ Lyrics. Recording timing remains separate and requires audio review.
 ## A2 Day 15 · Fußball mit Freunden
 
 The A2 Day 15 songbook and listening questions use the supplied football story. The presenter selects the exact public recording `music/a2/day-15/Fußball mit Freunden.mp3`. Previously saved matching basketball or Kleine Momente lyrics are identified as superseded; an owner can overwrite the cloud copy from Music Studio. The learner catalog provides the shared untimed reference lyrics and English.
+
+### Moving artwork and preview seeking
+
+Animated Artwork, Cinematic, Karaoke and Afrobeat use a continuous pan and
+zoom in preview and export. A graduated shade keeps the photo visible and
+the lyrics readable. Seeking while paused redraws the selected frame.

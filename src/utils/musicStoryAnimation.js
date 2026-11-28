@@ -30,7 +30,7 @@ export function chooseStoryScene({line="",screen="",title="",topic="",override="
 }
 export function storyTempo(genre=""){
   const g=String(genre).toLowerCase();
-  return /trap|hip.hop/.test(g)?1.35:/afrobeat|afropop|afro.pop|pop/.test(g)?1.2:/palm|acoustic|soul/.test(g)?.65:1;
+  return /trap|hip.hop/.test(g)?1.35:/amapiano|afrobeat|afropop|afro.pop|pop/.test(g)?1.2:/palm|acoustic|soul/.test(g)?.65:1;
 }
 export const STORY_CHARACTERS={
   amber:{skin:"#a66b48",shirt:"#e9af53",hair:"#29212c"},
