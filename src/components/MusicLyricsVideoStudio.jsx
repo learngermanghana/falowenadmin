@@ -1,4 +1,4 @@
-import { STORY_SCENES, chooseStoryScene } from "../utils/musicStoryAnimation.js";
+import { STORY_SCENES, STORY_CHARACTERS, buildStoryPlan } from "../utils/musicStoryAnimation.js";
 import { SWAHILI_MUSIC_TRACKS } from "../data/swahiliMusicTracks.js";
 import fixWebmDuration from "fix-webm-duration";
 import SongTimingEditor from "./SongTimingEditor.jsx";
@@ -91,7 +91,9 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const [publishedMetadata,setPublishedMetadata] = useState(null);
   const [showEnglish,setShowEnglish] = useState(true);
   const [motion,setMotion] = useState("cinematic");
-  const [storyEdits,setStoryEdits]=useState({});
+  const [storyEdits,setStoryEdits]=useState(()=>{try{return JSON.parse(localStorage.getItem("falowen-story-projects-v1")||"{}")||{};}catch{return {};}});
+  const [storySaveError,setStorySaveError]=useState(false);
+  useEffect(()=>{try{localStorage.setItem("falowen-story-projects-v1",JSON.stringify(storyEdits));setStorySaveError(false);}catch{setStorySaveError(true);}},[storyEdits]);
   const [visualizer,setVisualizer] = useState(true);
   const [duration,setDuration] = useState(0);
   const [starts,setStarts] = useState([]);
@@ -122,7 +124,9 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const videoTitle=publishedTrack?.title || title;
   const storyTopic=publishedTrack?.topic || "";
   const storyIdentity=JSON.stringify([publishedTrack?.objectKey||assignmentKey,videoTitle,lyricText]);
-  const storyOverrides=storyEdits[storyIdentity] || {};
+  const storyProject=storyEdits[storyIdentity] || {};
+  const storyOverrides=storyProject.overrides || {};
+  const storyCharacter=storyProject.character || "amber";
   useEffect(()=>{
     let cancelled=false;
     setCoverImage(null);setCoverNotice('');
@@ -256,6 +260,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     completeCues ? cues.filter((_,i)=>i%3===0).map(c=>c.start) : starts,
     completeCues ? cues : [], showEnglish ? englishLines : []),
     [lyricText,duration,starts,cues,completeCues,showEnglish,englishLines]);
+  const storyPlan=useMemo(()=>buildStoryPlan(scenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides}),[scenes,videoTitle,storyTopic,storyEdits,storyIdentity]);
   const timingKey="falowen-video-timing:"+(publishedTrack?.objectKey || assignmentKey || objectKey || "custom");
   useEffect(()=>{
     // The published recording's verified timings are hydrated separately below.
@@ -417,7 +422,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const hasLyrics=videoLyricLines(lyricText).length>0;
   const drawAt=(seconds)=>{
     const canvas=canvasRef.current,ctx=canvas?.getContext("2d");
-    if(ctx) drawMusicVideoFrame(ctx,{title:videoTitle,level:videoLevel,day:videoDay,scenes,time:seconds,duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides});
+    if(ctx) drawMusicVideoFrame(ctx,{title:videoTitle,level:videoLevel,day:videoDay,scenes,time:seconds,duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan});
   };
   useEffect(()=>{if(!exporting)drawAt(audioRef.current?.currentTime||0);},[scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer,storyTopic,selectedPostingGenre,storyEdits,storyIdentity]);
   useEffect(()=>{
@@ -521,7 +526,8 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       const exportScenes=lyricScenes(lyricText,buffer.duration,
         cues.filter((_,i)=>i%3===0).map(c=>c.start),
         cues, showEnglish ? englishLines : []);
-      drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:0,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides});
+      const exportStoryPlan=buildStoryPlan(exportScenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides});
+      drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:0,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan});
       canvasStream=exportCanvas.captureStream(24);
       const destination=context.createMediaStreamDestination();
       source=context.createBufferSource();source.buffer=buffer;source.connect(destination);
@@ -553,7 +559,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         const t=Math.max(0,context.currentTime-startAt);
         analyser.getByteTimeDomainData(samples);
         const energy=Math.min(1,Math.sqrt(samples.reduce((sum,v)=>sum+((v-128)/128)**2,0)/samples.length)*3);
-        drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:t,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,energy});
+        drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:t,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,energy});
         canvas.getContext("2d").drawImage(exportCanvas,0,0);
         setProgress(previous=>Math.abs(previous-t)>0.5?Math.min(buffer.duration,t):previous);
 
@@ -677,20 +683,36 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         <option value="story">Adaptive Story Animation</option><option value="cinematic">Cinematic motion</option><option value="karaoke">Karaoke motion</option><option value="artwork">Animated artwork</option><option value="minimal">Minimal typography</option><option value="afrobeat">Afrobeat particles</option><option value="classic">Classic (original)</option>
       </select></label>
       {motion==="story" && <div style={{display:"grid",gap:8}}>
-        <small>Automatic scenes follow the active German or Swahili lyric, then screen, title and topic. Override any screen below. Unknown topics use abstract motion.</small>
-        <button type="button" disabled={exporting} onClick={()=>setStoryEdits(old=>({...old,[storyIdentity]:{}}))}>Reset to automatic scenes</button>
+        <small>Scenes stay stable for each lyric screen; the active German or Swahili line controls actions and expressions. Unknown topics use abstract motion.</small>
+        <label>Lead character <select style={fieldStyle} disabled={exporting} value={storyCharacter} onChange={event=>{const character=event.target.value;setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],character}}));}}>
+          {Object.keys(STORY_CHARACTERS).map(key=><option key={key} value={key}>{key}</option>)}
+        </select></label>
+        <button type="button" disabled={exporting} onClick={()=>setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],overrides:{}}}))}>Reset to automatic scenes</button>
         <div style={{maxHeight:280,overflowY:"auto",display:"grid",gap:6}}>
           {scenes.map((scene,i)=><label key={i} style={{display:"grid",gap:3}}>
             Screen {i+1}: {scene.lines.join(" / ")}
             <select style={fieldStyle} disabled={exporting} value={storyOverrides[i]||"auto"} onChange={event=>{
-              const value=event.target.value;setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],[i]:value}}));
+              const value=event.target.value;setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],overrides:{...old[storyIdentity]?.overrides,[i]:value}}}));
             }}>
-              <option value="auto">Automatic · {STORY_SCENES[chooseStoryScene({screen:scene.lines.join(" "),title:videoTitle,topic:storyTopic})]}</option>
+              <option value="auto">Automatic · {STORY_SCENES[buildStoryPlan([scene],{title:videoTitle,topic:storyTopic})[0].key]}</option>
               {Object.entries(STORY_SCENES).map(([key,label])=><option key={key} value={key}>{label}</option>)}
             </select>
           </label>)}
         </div>
-        <small>Scenes are drawn from reusable code, not uploaded artwork. Overrides stay in this editing session.</small>
+        <small>Scenes are drawn from reusable code, not uploaded artwork. Character and scene overrides are saved in this browser.</small>
+        {storySaveError && <small role="alert">Local project storage unavailable or full. Changes remain in this session only.</small>}
+        <button type="button" disabled={exporting} onClick={()=>saveBlob(new Blob([JSON.stringify({version:1,identity:storyIdentity,project:storyProject},null,2)],{type:"application/json"}),"falowen-story-"+nameSlug(videoTitle)+".json")}>Back up story project</button>
+        <label>Restore story project <input type="file" accept=".json,application/json" disabled={exporting} onChange={async event=>{
+          const file=event.target.files?.[0];event.target.value="";if(!file)return;
+          try{
+            if(file.size>1000000)throw Error("Project file is too large.");
+            const data=JSON.parse(await file.text());
+            if(data.version!==1||data.identity!==storyIdentity)throw Error("Select the matching song and lyrics before restoring.");
+            const character=Object.hasOwn(STORY_CHARACTERS,data.project?.character)?data.project.character:"amber";
+            const overrides=Object.fromEntries(Object.entries(data.project?.overrides||{}).filter(([k,v])=>/^\d+$/.test(k)&&Number(k)<scenes.length&&(v==="auto"||Object.hasOwn(STORY_SCENES,v))));
+            setStoryEdits(old=>({...old,[storyIdentity]:{character,overrides}}));setMessage("Story project restored.");
+          }catch(cause){setError(cause.message||"Invalid project backup.");}
+        }}/></label>
       </div>}
       <label><input type="checkbox" checked={visualizer} disabled={exporting} onChange={event=>setVisualizer(event.target.checked)}/> Audio-reactive visualizer in exported video</label>
       <small>Play the song to preview lyric and artwork motion. The exported visualizer follows audio amplitude; preview shows its resting state. All rendering runs locally, with no new AI or cloud rendering service.</small>
