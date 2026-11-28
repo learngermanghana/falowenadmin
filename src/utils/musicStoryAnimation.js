@@ -71,6 +71,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   const {width:w,height:h}=ctx.canvas;
   const t=Math.max(0,time)*storyTempo(genre);
   ctx.save();ctx.scale(w/1000,h/1000);
+  const zoom=1.035+.025*Math.sin(t*.18);ctx.translate(500+8*Math.sin(t*.2),500);ctx.scale(zoom,zoom);ctx.translate(-500,-500);
   const palette={
     transport:["#143b52","#5686a0","#eac16b"],station:["#233e52","#557d8b","#ffc56b"],
     home:["#563b54","#ad7f80","#eac7a0"],family:["#553b51","#aa7888","#efba9a"],
@@ -87,13 +88,15 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   const person=(x,y,phase=0)=>{
     const action=options.action||"idle",mood=options.mood||"neutral";
     const walk=action==="walk"||action==="dance",step=walk?24*Math.sin(t*4+phase):2*Math.sin(t*2+phase);
-    const bounce=action==="dance"?10*Math.abs(Math.sin(t*4)):0;
+    const energy=Math.max(0,Math.min(1,Number(options.energy)||0));
+    const bounce=(action==="dance"?10*Math.abs(Math.sin(t*4)):0)+energy*8;
     y-=bounce;
     if(action==="sit")y+=20;
     circle(x,y-72,27,character.hair);circle(x,y-65,23,character.skin);
     rect(x-22,y-43,44,82,character.shirt);
     circle(x-8,y-68,2.5,"#201c24");circle(x+8,y-68,2.5,"#201c24");
-    line(x-6,y-55,x+6,y-55+(mood==="sad"?-3:mood==="happy"?3:0),"#382632",3);
+    if(energy>.12){ctx.fillStyle="#382632";ctx.beginPath();ctx.ellipse(x,y-55,6,2+energy*5,0,0,Math.PI*2);ctx.fill();}
+    else line(x-6,y-55,x+6,y-55+(mood==="sad"?-3:mood==="happy"?3:0),"#382632",3);
     line(x-18,y-34,x-39+(action==="talk"?12*Math.sin(t*5):0),y+8,character.skin,10);
     line(x+18,y-34,x+39,y+(action==="work"?-4:8),character.skin,10);
     line(x-10,y+38,x-22+step,y+(action==="sit"?65:95),"#263044",13);
@@ -136,6 +139,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   }
   if(["home","transport","nature"].includes(key))person(830,670);
   if(options.rain)for(let i=0;i<32;i++){const x=(i*83+t*60)%1000,y=(i*137+t*340)%1000;line(x,y,x-10,y+30,"rgba(185,220,240,.45)",3);}
-  rect(0,0,1000,1000,"rgba(5,15,25,.67)");
+  for(let i=0;i<5;i++)circle(80+i*215+12*Math.sin(t*.35+i),950,48,mid);
+  rect(-60,-60,1120,1120,"rgba(5,15,25,.67)");
   ctx.restore();
 }
