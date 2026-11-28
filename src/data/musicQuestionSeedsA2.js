@@ -114,10 +114,10 @@ export const MUSIC_QUESTION_SEEDS_A2 = Object.freeze([
   ],
   [
     "A2-6.15",
-    "Welchen Sport spielen die Freunde im Park?",
-    "Basketball.",
-    "Wie fühlt sich die erzählende Person nach dem Spiel?",
-    "Richtig gut und fröhlich.",
+    "Welche Mannschaften spielen gegeneinander?",
+    "Chelsea und Manchester.",
+    "Wie endet das Spiel?",
+    "Chelsea gewinnt zwei zu eins.",
     "Welcher Sport macht dir Spaß und warum?"
   ],
   [
