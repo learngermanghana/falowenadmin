@@ -395,9 +395,9 @@ function ruleForPoint(label = "", assignmentKey = "") {
   if (/why you need a new phone/.test(value)) return /\b(?:handy|telefon|smartphone)\b[\s\S]{0,140}\b(?:verloren|weg|brauche|ben[oö]tige|neu)\b/i;
   if (/ordering/.test(value)) return /\b(?:bestellen|bestellung|online\s+bestellen|kaufen)\b/i;
   if (/delivery/.test(value)) return /\b(?:lieferung|liefern|versand|wie\s+lange)\b/i;
-  if (/future career, study or training/.test(value)) return /\b(?:werde|m[oö]chte|will|habe\s+vor)\b[\s\S]{0,120}\b(?:arbeit|job|beruf|studium|studieren|ausbildung|weiterbildung|kurs)\b/i;
-  if (/another important future goal/.test(value)) return /\b(?:familie|reisen|reise|gesundheit|deutsch|sprache|wohnen|umziehen|sport|sparen|ausland)\b/i;
-  if (/friend about their future plans/.test(value)) return /(?:was\s+wirst\s+du|was\s+m[oö]chtest\s+du|welche\s+pl[aä]ne\s+hast\s+du|deine\s+pl[aä]ne)/i;
+  if (/future career, study or training/.test(value)) return /(?:\b(?:werde|m[oö]chte|will|habe\s+vor|plane)\b[^.!?]{0,120}\b(?:arbeit(?:en|e)?|job|beruf|studium|studieren|(?:krankenpflege|berufs|weiter)?ausbildung|weiterbildung|(?:deutsch|sprach|b1|b2|c1)?kurs)\b|\b(?:n[aä]chstes\s+jahr|sp[aä]ter|in\s+zukunft)\b[^.!?]{0,100}\b(?:arbeite|studiere|beginne)\b)/i;
+  if (/another important future goal/.test(value)) return /\b(?:familie|reisen|reise|gesundheit|deutsch|sprache|wohnen|umziehen|sport|sparen|ausland|gutes\s+leben|gl[uü]cklich\s+(?:sein|werden)|gutes\s+erlebnis)\b/i;
+  if (/friend about their future plans/.test(value)) return /(?:was\s+wirst\s+du|was\s+m[oö]chtest\s+du|welche\s+(?:zukunfts)?pl[aä]ne\s+hast\s+du|\b(?:kannst|k[oö]nntest|willst|m[oö]chtest)\s+du\b[^.!?]{0,100}\bdeine\s+(?:zukunfts)?pl[aä]ne\b[^.!?]{0,60}\b(?:schreiben|erz[aä]hlen|berichten|mitteilen)|\b(?:erz[aä]hl(?:e)?|schreib(?:e)?)\s+mir\b[^.!?]{0,100}\bdeine\s+(?:zukunfts)?pl[aä]ne\b|\bdeine\s+(?:zukunfts)?pl[aä]ne\b[^.!?]{0,60}\?)/i;
 
   return null;
 }
