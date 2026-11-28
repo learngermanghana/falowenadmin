@@ -246,10 +246,20 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     }else drawStoryScene(ctx,key,time,storyGenre,options);
   } else if(artwork && (artwork.naturalWidth || artwork.width)) {
     const iw=artwork.naturalWidth||artwork.width,ih=artwork.naturalHeight||artwork.height;
-    const zoom=motion==="cinematic"||motion==="artwork"||motion==="afrobeat" ? 1.08+.035*Math.sin(time*.24) : 1;
-    const scale=Math.max(w/iw,h/ih)*zoom;
-    ctx.drawImage(artwork,(w-iw*scale)/2,(h-ih*scale)/2,iw*scale,ih*scale);
-    ctx.fillStyle='rgba(7,19,30,.78)';ctx.fillRect(0,0,w,h);
+    const moving = motion !== "classic" && motion !== "minimal";
+    const phase = Math.max(0, time) * (motion === "artwork" ? .24 : .18);
+    const zoom = moving ? 1.13 + .04 * Math.sin(phase) : 1;
+    const scale = Math.max(w / iw, h / ih) * zoom;
+    const cropX = moving ? .5 + .3 * Math.sin(phase * .7) : .5;
+    const cropY = moving ? .5 + .22 * Math.cos(phase * .83) : .5;
+    ctx.drawImage(artwork, (w - iw * scale) * cropX, (h - ih * scale) * cropY, iw * scale, ih * scale);
+    const contrast = ctx.createLinearGradient(0, 0, 0, h);
+    contrast.addColorStop(0, 'rgba(7,19,30,.58)');
+    contrast.addColorStop(.27, 'rgba(7,19,30,.22)');
+    contrast.addColorStop(.68, 'rgba(7,19,30,.56)');
+    contrast.addColorStop(1, 'rgba(7,19,30,.85)');
+    ctx.fillStyle = contrast;
+    ctx.fillRect(0, 0, w, h);
   }
   if(motion==="cinematic"||motion==="afrobeat"){
     ctx.save();

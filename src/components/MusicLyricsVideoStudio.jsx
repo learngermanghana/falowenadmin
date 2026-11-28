@@ -444,9 +444,11 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     const audio=audioRef.current;
     const start=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(tick);};
     const stop=()=>cancelAnimationFrame(frame);
+    const seek = () => drawAt(audio.currentTime);
     audio?.addEventListener("play",start);audio?.addEventListener("pause",stop);audio?.addEventListener("ended",stop);
+    audio?.addEventListener("seeked",seek);
     if(audio&&!audio.paused)start();
-    return()=>{stop();audio?.removeEventListener("play",start);audio?.removeEventListener("pause",stop);audio?.removeEventListener("ended",stop);};
+    return()=>{stop();audio?.removeEventListener("play",start);audio?.removeEventListener("pause",stop);audio?.removeEventListener("ended",stop);audio?.removeEventListener("seeked",seek);};
   },[active,activeUrl,scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer,storyTopic,selectedPostingGenre,storyEdits,storyIdentity,learningWords,clipStart,clipLength,quality,branding]);
   useEffect(()=>()=>{cancelRef.current?.();if(exportedUrlRef.current)URL.revokeObjectURL(exportedUrlRef.current);},[]);
   async function publishTimingDirectly(){
