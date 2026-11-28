@@ -1,4 +1,4 @@
-import { buildStoryPlan, drawStoryScene, storyAction, storyMood } from "./musicStoryAnimation.js";
+import { buildStoryPlan, drawStoryScene, storyAction, storyMood, storyAtmosphere } from "./musicStoryAnimation.js";
 import { validateLyricCues } from "./songLyrics.js";
 export const VIDEO_EXPORT_PRESETS = Object.freeze({
   youtube: Object.freeze({label:"YouTube landscape · 16:9",width:1280,height:720,ratio:"16/9",suffix:"youtube"}),
@@ -236,7 +236,7 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     const plan=storyPlan||buildStoryPlan(scenes,{title,topic:storyTopic,overrides:storyOverrides});
     const key=plan[index]?.key||"abstract", previous=plan[index-1]?.key;
     const text=current?.lines?.[active]||"";
-    const options={character:storyCharacter,action:storyAction(text),mood:storyMood(text)};
+    const options={character:storyCharacter,action:storyAction(text),mood:storyMood(text),...storyAtmosphere(current?.lines?.join(" "))};
     const fade=Math.max(0,Math.min(1,(time-(current?.start||0))/.45));
     if(previous && previous!==key && fade<1){
       drawStoryScene(ctx,previous,time,storyGenre,options);
