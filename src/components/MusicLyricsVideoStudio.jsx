@@ -1,3 +1,4 @@
+import { STORY_SCENES, chooseStoryScene } from "../utils/musicStoryAnimation.js";
 import { SWAHILI_MUSIC_TRACKS } from "../data/swahiliMusicTracks.js";
 import fixWebmDuration from "fix-webm-duration";
 import SongTimingEditor from "./SongTimingEditor.jsx";
@@ -90,6 +91,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const [publishedMetadata,setPublishedMetadata] = useState(null);
   const [showEnglish,setShowEnglish] = useState(true);
   const [motion,setMotion] = useState("cinematic");
+  const [storyEdits,setStoryEdits]=useState({});
   const [visualizer,setVisualizer] = useState(true);
   const [duration,setDuration] = useState(0);
   const [starts,setStarts] = useState([]);
@@ -118,6 +120,9 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const previousEditorLyrics=useRef(lyrics), currentLyricText=useRef(lyrics || "");
   const activeUrl=fileUrl || publishedTrack?.audioUrl || generated?.url || "";
   const videoTitle=publishedTrack?.title || title;
+  const storyTopic=publishedTrack?.topic || "";
+  const storyIdentity=JSON.stringify([publishedTrack?.objectKey||assignmentKey,videoTitle,lyricText]);
+  const storyOverrides=storyEdits[storyIdentity] || {};
   useEffect(()=>{
     let cancelled=false;
     setCoverImage(null);setCoverNotice('');
@@ -412,9 +417,9 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const hasLyrics=videoLyricLines(lyricText).length>0;
   const drawAt=(seconds)=>{
     const canvas=canvasRef.current,ctx=canvas?.getContext("2d");
-    if(ctx) drawMusicVideoFrame(ctx,{title:videoTitle,level:videoLevel,day:videoDay,scenes,time:seconds,duration,artwork:coverImage,reviewNote,motion,visualizer});
+    if(ctx) drawMusicVideoFrame(ctx,{title:videoTitle,level:videoLevel,day:videoDay,scenes,time:seconds,duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides});
   };
-  useEffect(()=>{if(!exporting)drawAt(audioRef.current?.currentTime||0);},[scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer]);
+  useEffect(()=>{if(!exporting)drawAt(audioRef.current?.currentTime||0);},[scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer,storyTopic,selectedPostingGenre,storyEdits,storyIdentity]);
   useEffect(()=>{
     if(exporting || !activeUrl || !active)return;
     let frame=0;
@@ -425,7 +430,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     audio?.addEventListener("play",start);audio?.addEventListener("pause",stop);audio?.addEventListener("ended",stop);
     if(audio&&!audio.paused)start();
     return()=>{stop();audio?.removeEventListener("play",start);audio?.removeEventListener("pause",stop);audio?.removeEventListener("ended",stop);};
-  },[active,activeUrl,scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer]);
+  },[active,activeUrl,scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer,storyTopic,selectedPostingGenre,storyEdits,storyIdentity]);
   useEffect(()=>()=>{cancelRef.current?.();if(exportedUrlRef.current)URL.revokeObjectURL(exportedUrlRef.current);},[]);
   async function publishTimingDirectly(){
     if(savingTiming || exporting || timingReview)return;
@@ -516,7 +521,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       const exportScenes=lyricScenes(lyricText,buffer.duration,
         cues.filter((_,i)=>i%3===0).map(c=>c.start),
         cues, showEnglish ? englishLines : []);
-      drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:0,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer});
+      drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:0,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides});
       canvasStream=exportCanvas.captureStream(24);
       const destination=context.createMediaStreamDestination();
       source=context.createBufferSource();source.buffer=buffer;source.connect(destination);
@@ -548,7 +553,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         const t=Math.max(0,context.currentTime-startAt);
         analyser.getByteTimeDomainData(samples);
         const energy=Math.min(1,Math.sqrt(samples.reduce((sum,v)=>sum+((v-128)/128)**2,0)/samples.length)*3);
-        drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:t,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,energy});
+        drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:t,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,energy});
         canvas.getContext("2d").drawImage(exportCanvas,0,0);
         setProgress(previous=>Math.abs(previous-t)>0.5?Math.min(buffer.duration,t):previous);
 
@@ -669,8 +674,24 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     <section aria-label="Animation Studio" style={{display:"grid",gap:8,border:"1px solid #b5d7ba",borderRadius:12,padding:12}}>
       <strong>Animation Studio</strong>
       <label>Animation style <select style={fieldStyle} disabled={exporting} value={motion} onChange={event=>setMotion(event.target.value)}>
-        <option value="cinematic">Cinematic motion</option><option value="karaoke">Karaoke motion</option><option value="artwork">Animated artwork</option><option value="minimal">Minimal typography</option><option value="afrobeat">Afrobeat particles</option><option value="classic">Classic (original)</option>
+        <option value="story">Adaptive Story Animation</option><option value="cinematic">Cinematic motion</option><option value="karaoke">Karaoke motion</option><option value="artwork">Animated artwork</option><option value="minimal">Minimal typography</option><option value="afrobeat">Afrobeat particles</option><option value="classic">Classic (original)</option>
       </select></label>
+      {motion==="story" && <div style={{display:"grid",gap:8}}>
+        <small>Automatic scenes follow the active German or Swahili lyric, then screen, title and topic. Override any screen below. Unknown topics use abstract motion.</small>
+        <button type="button" disabled={exporting} onClick={()=>setStoryEdits(old=>({...old,[storyIdentity]:{}}))}>Reset to automatic scenes</button>
+        <div style={{maxHeight:280,overflowY:"auto",display:"grid",gap:6}}>
+          {scenes.map((scene,i)=><label key={i} style={{display:"grid",gap:3}}>
+            Screen {i+1}: {scene.lines.join(" / ")}
+            <select style={fieldStyle} disabled={exporting} value={storyOverrides[i]||"auto"} onChange={event=>{
+              const value=event.target.value;setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],[i]:value}}));
+            }}>
+              <option value="auto">Automatic · {STORY_SCENES[chooseStoryScene({screen:scene.lines.join(" "),title:videoTitle,topic:storyTopic})]}</option>
+              {Object.entries(STORY_SCENES).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+            </select>
+          </label>)}
+        </div>
+        <small>Scenes are drawn from reusable code, not uploaded artwork. Overrides stay in this editing session.</small>
+      </div>}
       <label><input type="checkbox" checked={visualizer} disabled={exporting} onChange={event=>setVisualizer(event.target.checked)}/> Audio-reactive visualizer in exported video</label>
       <small>Play the song to preview lyric and artwork motion. The exported visualizer follows audio amplitude; preview shows its resting state. All rendering runs locally, with no new AI or cloud rendering service.</small>
     </section>
