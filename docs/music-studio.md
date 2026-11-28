@@ -318,3 +318,7 @@ The A2 Day 15 songbook and listening questions use the supplied football story. 
 Animated Artwork, Cinematic, Karaoke and Afrobeat use a continuous pan and
 zoom in preview and export. A graduated shade keeps the photo visible and
 the lyrics readable. Seeking while paused redraws the selected frame.
+
+## Teaching-slide animation
+
+The listening step of the published German and Kiswahili teaching-song players draws the existing adaptive story scenes against the same audio element. Teachers can turn on the lyric overlay when a complete matching cue pack is available; estimated cues are identified as such. Without complete matching timing the animation still plays and the lyric overlay is disabled. Scene selection is automatic; Music Studio browser-local edits and exported videos are not shared with slides. No new service, storage, or playback request is added.
