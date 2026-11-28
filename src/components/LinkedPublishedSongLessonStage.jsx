@@ -1,3 +1,4 @@
+import TeachingSongAnimation from './TeachingSongAnimation.jsx';
 import { useEffect, useRef, useState } from 'react';
 import LessonSongLyrics from './LessonSongLyrics.jsx';
 import PublishedSongLessonStage from './PublishedSongLessonStage.jsx';
@@ -202,6 +203,7 @@ function LinkedRecordedSongLessonStage({ music }) {
       </div>
 
       {view==='listen' && <div className="published-song-lesson__section">
+        {track && <TeachingSongAnimation audioRef={audio} title={track.title} lyrics={pack?.lyrics || ""} cues={pack?.cues || []} timingStatus={pack?.timingStatus} />}
         <h3>Höre zuerst zu.</h3><p>{music.introQuestion}</p>
         <p>Beim ersten Hören brauchst du den Text nicht. Beim zweiten Hören kannst du mitlesen.</p>
         <button type="button" onClick={()=>changeTab('lyrics')}>Weiter · Liedtext ansehen</button>
