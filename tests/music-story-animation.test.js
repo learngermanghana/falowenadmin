@@ -45,3 +45,10 @@ test('football story uses a park match scene consistently and respects overrides
   const ctx=new Proxy({canvas:{width:1000,height:1000}},{get(target,key){return key in target?target[key]:()=>{};},set(target,key,value){target[key]=value;return true;}});
   assert.doesNotThrow(()=>drawStoryScene(ctx,'football',2,'acoustic'));
 });
+
+test('doctor appointment song uses the health scene and allows a manual scene override',async()=>{
+ const {buildStoryPlan}=await import('../src/utils/musicStoryAnimation.js');
+ const scenes=[{lines:['Ich bin heute krank'],start:0},{lines:['Ich nehme den Bus'],start:10},{lines:['Ich bleibe im Bett'],start:20}];
+ assert.deepEqual(buildStoryPlan(scenes,{title:'Ich brauche einen Termin'}).map(x=>x.key),['health','health','health']);
+ assert.equal(buildStoryPlan(scenes,{title:'Ich brauche einen Termin',overrides:{1:'transport'}})[1].key,'transport');
+});
