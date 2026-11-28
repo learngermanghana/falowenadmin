@@ -116,7 +116,7 @@ export const MUSIC_QUESTION_SEEDS_A1 = Object.freeze([
   [
     "A1-8",
     "Um wie viel Uhr trifft sich die Person mit Anna?",
-    "Um zehn Uhr.",
+    "Um halb vier.",
     "Wann trinken sie Kaffee?",
     "Um halb elf.",
     "An welchem Datum und um wie viel Uhr möchtest du jemanden treffen?"
@@ -204,9 +204,9 @@ export const MUSIC_QUESTION_SEEDS_A1 = Object.freeze([
   [
     "A1-14.1",
     "Um wie viel Uhr hat die Person einen Arzttermin?",
-    "Um zehn Uhr.",
-    "Was empfiehlt der Arzt?",
-    "Viel Wasser trinken und heute zu Hause bleiben.",
+    "Um halb vier.",
+    "Was macht die Person zu Hause?",
+    "Sie trinkt viel Tee und bleibt im Bett.",
     "Wie beschreibst du deine Beschwerden bei einem Arzt?"
   ],
   [

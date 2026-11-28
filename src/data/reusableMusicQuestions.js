@@ -34,8 +34,8 @@ const REVIEWED_LISTENING_CHOICES = Object.freeze({
     { options: ['Die Person bezahlt nur noch bar.', 'Nach der Erklärung der Bank funktioniert die Zahlung wieder.', 'Die Bank schickt sofort eine neue Karte.'], correctIndex: 1 },
   ]),
   'A1-14.1': Object.freeze([
-    { options: ['Um neun Uhr.', 'Um zehn Uhr.', 'Um elf Uhr.'], correctIndex: 1 },
-    { options: ['Viel Wasser trinken und heute zu Hause bleiben.', 'Sport machen und zur Schule gehen.', 'Nur Tee trinken und sofort arbeiten.'], correctIndex: 0 },
+    { options: ['Um halb drei.', 'Um halb vier.', 'Um vier Uhr.'], correctIndex: 1 },
+    { options: ['Sie trinkt viel Tee und bleibt im Bett.', 'Sie spielt Fußball.', 'Sie geht zur Schule.'], correctIndex: 0 },
   ]),
 });
 function listeningChoice(questionKey, number) {
@@ -85,7 +85,7 @@ export function getReusableMusicQuestions(assignmentKey) {
     topic: song.assignmentKey,
     questions: [
       { id: key + '-listen-1', type: 'listening', prompt: row[1], answer: row[2], evidence: key === 'A1-2' ? song.lyrics.split('\n').find(line => line.includes('ich bin 21 Jahre alt')) : verseEvidence(song.lyrics, key === 'A1-14.1' ? 2 : 1), ...listeningChoice(key, 0) },
-      { id: key + '-listen-2', type: 'listening', prompt: row[3], answer: row[4], evidence: key === 'A1-2' ? song.lyrics.split('\n').find(line => line.includes('Mein Zuhause ist in Berlin')) : key === 'A2-4.10' ? chorusEvidence(song.lyrics) : verseEvidence(song.lyrics, key === 'A1-14.1' ? 3 : 2), ...listeningChoice(key, 1) },
+      { id: key + '-listen-2', type: 'listening', prompt: row[3], answer: row[4], evidence: key === 'A1-2' ? song.lyrics.split('\n').find(line => line.includes('Mein Zuhause ist in Berlin')) : key === 'A2-4.10' ? chorusEvidence(song.lyrics) : key === 'A1-14.1' ? 'Ich trinke viel Tee,\nich bleibe im Bett.' : verseEvidence(song.lyrics, 2), ...listeningChoice(key, 1) },
       { id: key + '-speak-1', type: 'speaking', prompt: row[5], answer: null, evidence: '', teacherNote: guidance, ...(SPEAKING_SUPPORT[key] || {}) },
     ],
   };
