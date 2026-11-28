@@ -14,7 +14,7 @@ function Practice({items,instruction}){
 export default function A1Day22ClassroomStage({step}){
  const [show,setShow]=useState(false);
  useEffect(()=>setShow(false),[step]);
- if(step==="music")return <LinkedPublishedSongLessonStage music={{assignmentKey:"A1-14.1",level:"A1",day:22,title:"Arzttermin",introQuestion:"Welche Körperteile und Beschwerden hörst du im Lied?"}} />;
+ if(step==="music")return <LinkedPublishedSongLessonStage music={{assignmentKey:"A1-14.1",level:"A1",day:22,title:"Ich brauche einen Termin",introQuestion:"Welche Körperteile und Beschwerden hörst du im Lied?"}} />;
  return <section className="a1day13" lang="de">
  {step==="intro"&&<><h1>Ich muss meinen Termin absagen.</h1><p>Heute lernst du: einen Termin absagen, einen Grund nennen und höflich einen neuen Termin vereinbaren.</p><div className="a1day13-grid"><Visual icon="🤒 🛏️" title="Ich bin krank." sub="I am sick."/><Visual icon="🌩️ ☔" title="Es gibt ein Gewitter." sub="There is a thunderstorm."/></div><Card><h2>Könnten wir einen anderen Termin vereinbaren?</h2><p>Could we arrange another appointment?</p></Card></>}
  {step==="symptoms"&&<><h1>Warum kannst du nicht kommen?</h1><div className="a1day13-grid"><Visual icon="🤒" title="Ich habe Fieber." sub="I have a fever."/><Visual icon="🤕" title="Ich habe Kopfschmerzen." sub="I have a headache."/><Visual icon="🤢" title="Mein Bauch tut weh." sub="My stomach hurts."/><Visual icon="🛏️" title="Ich bin krank." sub="I am sick."/></div><Card><p><strong>Merke:</strong> Ich bin krank. · Ich habe Fieber. · Mein Kopf tut weh. · Meine Beine tun weh.</p></Card></>}
