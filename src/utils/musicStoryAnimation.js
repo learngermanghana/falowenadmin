@@ -1,11 +1,12 @@
 // Local, deterministic scene matching. No network, generated images or paid services.
 export const STORY_SCENES = {
-  abstract:"Abstract / symbolic", transport:"Transport", station:"Station / waiting",
+  football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport", station:"Station / waiting",
   home:"Home / furniture", family:"Family / relationships", school:"School / learning",
   work:"Work / office", restaurant:"Restaurant", market:"Market / shopping",
   health:"Health / hospital", nature:"Nature / environment", world:"Culture / world"
 };
 const terms = {
+  football:/\b(fußball|fussball|football|chelsea|manchester|lieblingssport|tor(?:e|en)?)\b/u,
   station:/\b(bahnhof\w*|haltestelle\w*|verspät\w*|warten|station|kituoni|kituo|kusubiri|ninasubiri|inasubiri)\b/u,
   transport:/\b(zug|züge|bahn|bus\w*|fahr\w*|auto\w*|reise\w*|verkehr|train|treni|gari|magari|safari|barabara|basi)\b/u,
   home:/\b(zimmer|wohnung\w*|haus|häuser|möbel|bett\w*|schrank\w*|sofa|tisch\w*|nyumba|chumba|kitanda|meza|samani)\b/u,
@@ -58,7 +59,7 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={}}={}){
   return scenes.map((scene,index)=>{
     const screen=scene.lines.join(" ");
     const signature=screen.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
-    const automatic=repeated.get(signature)||chooseStoryScene({screen,title,topic});
+    const automatic=repeated.get(signature)||(match(title) === "football" ? "football" : chooseStoryScene({screen,title,topic}));
     repeated.set(signature,automatic);
     return {key:chooseStoryScene({override:overrides[index]&&overrides[index]!=="auto"?overrides[index]:automatic}),start:scene.start};
   });
@@ -73,6 +74,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   ctx.save();ctx.scale(w/1000,h/1000);
   const zoom=1.035+.025*Math.sin(t*.18);ctx.translate(500+8*Math.sin(t*.2),500);ctx.scale(zoom,zoom);ctx.translate(-500,-500);
   const palette={
+    football:["#193e48","#59945f","#f4d989"],
     transport:["#143b52","#5686a0","#eac16b"],station:["#233e52","#557d8b","#ffc56b"],
     home:["#563b54","#ad7f80","#eac7a0"],family:["#553b51","#aa7888","#efba9a"],
     school:["#244c4a","#729d88","#f4d997"],work:["#263950","#647f99","#c2dfed"],
@@ -103,7 +105,17 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     line(x+10,y+38,x+22-step,y+(action==="sit"?65:95),"#263044",13);
   };
   rect(0,0,1000,1000,options.night?"#18243e":dark);circle(800,175,95,options.night?"#c9d7e7":mid);rect(0,700,1000,300,mid);
-  if(key==="transport"||key==="station"){
+  if(key==="football"){
+    // Friends watch a match on a screen in the park; the song does not say they play.
+    rect(0,0,1000,700,"#80b9c9");circle(810,140,65,"#ffe29a");
+    rect(0,610,1000,390,"#75a866");
+    for(const x of [80,910]){rect(x,390,25,250,"#67513b");circle(x+12,355,105,"#568d57");}
+    rect(285,300,430,235,"#273b43");rect(301,316,398,203,"#7fba70");
+    line(500,316,500,519,"#e6f1db",4);ctx.strokeStyle="#e6f1db";ctx.lineWidth=4;ctx.beginPath();ctx.arc(500,417,48,0,Math.PI*2);ctx.stroke();
+    circle(460+70*Math.sin(t*.45),420,10,"#fff7df");
+    rect(475,535,50,90,"#38464b");rect(405,620,190,18,"#38464b");
+    person(240,755,0);person(500,790,1);person(760,755,2);
+  }else if(key==="transport"||key==="station"){
     for(let i=0;i<9;i++)rect(i*125,320+(i%3)*45,100,380-(i%3)*45,mid);
     rect(0,755,1000,18,light);rect(0,830,1000,18,light);
     const x=key==="transport"?((t*115)%1500)-450:160;
