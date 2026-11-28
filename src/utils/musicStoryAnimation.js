@@ -149,7 +149,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   }else{
     for(let i=0;i<9;i++)circle(500+340*Math.sin(t*.23+i*2.4),500+330*Math.cos(t*.19+i*1.7),45+i*8,i%2?mid:light);
   }
-  if(["home","transport","nature"].includes(key))person(830,670);
+  if(["home","transport","nature","world","abstract"].includes(key))person(830,670);
   if(options.rain)for(let i=0;i<32;i++){const x=(i*83+t*60)%1000,y=(i*137+t*340)%1000;line(x,y,x-10,y+30,"rgba(185,220,240,.45)",3);}
   for(let i=0;i<5;i++)circle(80+i*215+12*Math.sin(t*.35+i),950,48,mid);
   rect(-60,-60,1120,1120,"rgba(5,15,25,.67)");
