@@ -226,7 +226,7 @@ function captionLines(ctx, text, width, maxLines = 2) {
   if(row)rows.push(row);
   return rows.slice(0,maxLines).map((line,i)=>i===maxLines-1 && rows.length>maxLines ? line+'…' : line);
 }
-export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false, storyTopic = "", storyGenre = "", storyOverrides = {}, storyCharacter = "amber", storyPlan = null, learningWords = [], clipStart = 0, clipLength = 0} = {}) {
+export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false, storyTopic = "", storyGenre = "", storyOverrides = {}, storyCharacter = "amber", storyPlan = null, learningWords = [], clipStart = 0, clipLength = 0, branding = false} = {}) {
   const {width:w,height:h}=ctx.canvas, landscape=w>h, unit=Math.min(w,h);
   ctx.clearRect(0,0,w,h);
   const shade=ctx.createLinearGradient(0,0,w,h);
@@ -274,6 +274,15 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
   ctx.fillStyle='#c5ecd5';drawFit(ctx,'F A L O W E N  M U S I C',h*.08,w*.65,unit*.027,800);
   ctx.fillStyle='#ffffff';ctx.font='800 '+Math.round(unit*.053)+'px system-ui, sans-serif';
   captionLines(ctx,title,w*.86).forEach((line,i)=>ctx.fillText(line,w/2,h*.17+i*unit*.06,w*.86));
+  const edgeTime=time-clipStart, remaining=(clipLength||duration)-edgeTime;
+  if(branding && (edgeTime<1.5 || remaining<1.5)){
+    const intro=edgeTime<1.5;
+    ctx.fillStyle='rgba(7,19,30,.92)';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#b5efc3';drawFit(ctx,'FALOWEN MUSIC',h*.32,w*.85,unit*.06,800);
+    ctx.fillStyle='#fff';drawFit(ctx,intro?title:'Listen · Learn · Practise',h*.5,w*.86,unit*.065,800);
+    ctx.fillStyle='#b9ccd0';drawFit(ctx,intro?[level,day!==''?'DAY '+day:''].filter(Boolean).join(' · '):'music.falowen.app',h*.68,w*.85,unit*.034,600);
+    return;
+  }
   const scene=scenes[findLyricScene(scenes,time)];
   if(scene){
     const active=activeVideoLyricIndex(scene,time);
