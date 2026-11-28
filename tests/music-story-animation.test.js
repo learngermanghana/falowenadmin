@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { chooseStoryScene, storyTempo } from "../src/utils/musicStoryAnimation.js";
+import { lyricScenes, drawMusicVideoFrame } from "../src/utils/musicLyricsVideo.js";
+
+test("active lyrics take precedence over title and topic",()=>{
+  assert.equal(chooseStoryScene({line:"Ich warte am Bahnhof",title:"Mein Beruf"}),"station");
+  assert.equal(chooseStoryScene({line:"Ninanunua matunda sokoni",title:"Shule"}),"market");
+  assert.equal(chooseStoryScene({line:"Ich arbeite im Krankenhaus",topic:"Schule"}),"work");
+  assert.equal(chooseStoryScene({line:"Mein Zimmer",topic:"Verkehr"}),"home");
+  assert.equal(chooseStoryScene({line:"Kulturelle Identität"}),"world");
+});
+test("fallback, manual override and genre tempo",()=>{
+  assert.equal(chooseStoryScene({line:"Hmm",screen:"Mein Zug"}),"transport");
+  assert.equal(chooseStoryScene({line:"Hmm",title:"Sokoni"}),"market");
+  assert.equal(chooseStoryScene({line:"Hmm",topic:"Schule"}),"school");
+  assert.equal(chooseStoryScene({line:"Hmm"}),"abstract");
+  assert.equal(chooseStoryScene({line:"Mein Zug",override:"nature"}),"nature");
+  assert.ok(storyTempo("Trap")>storyTempo("Acoustic"));
+});
+test("second and third line animate at their own recorded start",()=>{
+  const scenes=lyricScenes("Hallo\\nGuten Tag\\nTschüss".replaceAll("\\n","\n"),12,[0],[{start:0},{start:4},{start:8}]);
+  const moves=[];
+  const ctx=new Proxy({canvas:{width:1000,height:1000},measureText:text=>({width:text.length*10}),createLinearGradient:()=>({addColorStop(){}}),translate:(x,y)=>moves.push(y)},{get(target,key){return key in target?target[key]:()=>{};}});
+  for(const start of [4,8]){
+    moves.length=0;
+    drawMusicVideoFrame(ctx,{scenes,time:start+.1,duration:12,motion:"cinematic"});
+    assert.ok(moves.some(y=>y>0),"active line must still be entering");
+    moves.length=0;
+    drawMusicVideoFrame(ctx,{scenes,time:start+.4,duration:12,motion:"cinematic"});
+    assert.ok(moves.every(y=>y===0));
+  }
+  const source=readFileSync(new URL("../src/utils/musicLyricsVideo.js",import.meta.url),"utf8");
+  assert.match(source,/scene\.lineCues\?\.\[i\]\?\.start/);
+});

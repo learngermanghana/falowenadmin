@@ -1,0 +1,88 @@
+// Local, deterministic scene matching. No network, generated images or paid services.
+export const STORY_SCENES = {
+  abstract:"Abstract / symbolic", transport:"Transport", station:"Station / waiting",
+  home:"Home / furniture", family:"Family / relationships", school:"School / learning",
+  work:"Work / office", restaurant:"Restaurant", market:"Market / shopping",
+  health:"Health / hospital", nature:"Nature / environment", world:"Culture / world"
+};
+const terms = {
+  station:/\b(bahnhof\w*|haltestelle\w*|verspät\w*|warten|station|kituoni|kituo|kusubiri|ninasubiri|inasubiri)\b/u,
+  transport:/\b(zug|züge|bahn|bus\w*|fahr\w*|auto\w*|reise\w*|verkehr|train|treni|gari|magari|safari|barabara|basi)\b/u,
+  home:/\b(zimmer|wohnung\w*|haus|häuser|möbel|bett\w*|schrank\w*|sofa|tisch\w*|nyumba|chumba|kitanda|meza|samani)\b/u,
+  family:/\b(familie\w*|mutter|vater|freund\w*|liebe|kind\w*|familia|rafiki|marafiki|mama|baba|watoto|upendo)\b/u,
+  school:/\b(schule\w*|lernen|lerne|unterricht|stud\w*|prüfung\w*|buch|bücher|shule|kusoma|nasoma|wanafunzi|mwalimu|kitabu|vitabu)\b/u,
+  work:/\b(arbeit\w*|beruf\w*|büro|kolleg\w*|vorstellungsgespräch|job\w*|kazi|ofisi|mfanyakazi|wafanyakazi|mahojiano)\b/u,
+  restaurant:/\b(restaurant\w*|kellner\w*|speisekarte|essen|küche|mgahawa\w*|chakula|kupika|mpishi)\b/u,
+  market:/\b(einkauf\w*|markt\w*|supermarkt\w*|kaufen|preis\w*|geld|soko\w*|duka\w*|kununua|bei|matunda|pesa)\b/u,
+  health:/\b(arzt|ärzt\w*|krankenhaus|krank\w*|apotheke\w*|gesund\w*|hospitali|daktari|afya|dawa|wagonjwa)\b/u,
+  nature:/\b(umwelt|natur|wald|bäum\w*|klima|meer|fluss|mazingira|miti|msitu|bahari|mto|hali ya hewa)\b/u,
+  world:/\b(kultur\w*|identität\w*|globalisierung|welt|sprache\w*|herkunft|utamaduni|dunia|lugha|ataifa|mataifa)\b/u
+};
+function match(text){
+  const value=String(text||"").normalize("NFC").toLowerCase();
+  // Whole-word matches, with explicitly permitted suffixes for German inflections.
+  return Object.keys(terms).find(key=>terms[key].test(value)) || "";
+}
+export function chooseStoryScene({line="",screen="",title="",topic="",override="auto"}={}){
+  if(override!=="auto" && Object.hasOwn(STORY_SCENES,override))return override;
+  return match(line)||match(screen)||match(title)||match(topic)||"abstract";
+}
+export function storyTempo(genre=""){
+  const g=String(genre).toLowerCase();
+  return /trap|hip.hop/.test(g)?1.35:/afrobeat|afropop|afro.pop|pop/.test(g)?1.2:/palm|acoustic|soul/.test(g)?.65:1;
+}
+export function drawStoryScene(ctx,key,time,genre=""){
+  const {width:w,height:h}=ctx.canvas;
+  const t=Math.max(0,time)*storyTempo(genre);
+  ctx.save();ctx.scale(w/1000,h/1000);
+  const palette={
+    transport:["#143b52","#5686a0","#eac16b"],station:["#233e52","#557d8b","#ffc56b"],
+    home:["#563b54","#ad7f80","#eac7a0"],family:["#553b51","#aa7888","#efba9a"],
+    school:["#244c4a","#729d88","#f4d997"],work:["#263950","#647f99","#c2dfed"],
+    restaurant:["#55392d","#ab8054","#ffd18b"],market:["#4b5136","#91a25e","#f8c56e"],
+    health:["#234c52","#70a5a4","#d8f1df"],nature:["#21493d","#719b69","#f5d484"],
+    world:["#283a64","#738fc6","#bce5df"],abstract:["#292b52","#65589b","#b9d9d2"]
+  };
+  const [dark,mid,light]=palette[key]||palette.abstract;
+  const rect=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,a,b);};
+  const circle=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
+  const line=(x,y,a,b,c,width=8)=>{ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();};
+  const person=(x,y,phase=0)=>{circle(x,y-72,24,light);rect(x-22,y-43,44,82,mid);line(x-10,y+38,x-22+8*Math.sin(t*3+phase),y+95,light,13);line(x+10,y+38,x+22-8*Math.sin(t*3+phase),y+95,light,13);};
+  rect(0,0,1000,1000,dark);circle(800,175,95,mid);rect(0,700,1000,300,mid);
+  if(key==="transport"||key==="station"){
+    for(let i=0;i<9;i++)rect(i*125,320+(i%3)*45,100,380-(i%3)*45,mid);
+    rect(0,755,1000,18,light);rect(0,830,1000,18,light);
+    const x=key==="transport"?((t*115)%1500)-450:160;
+    rect(x,535,420,210,light);rect(x+12,560,385,90,dark);
+    for(let i=0;i<4;i++)rect(x+30+i*92,570,72,68,mid);
+    circle(x+85,748,27,dark);circle(x+330,748,27,dark);
+    if(key==="station"){circle(760,265,60,light);circle(760,265,51,dark);line(760,265,760+36*Math.sin(t*.25),265-36*Math.cos(t*.25),light);line(760,265,790,270,light);person(870,680);}
+  }else if(key==="home"){
+    rect(110,270,245,210,light);rect(125,285,215,180,mid);line(232,285,232,465,dark);line(125,375,340,375,dark);
+    rect(90,620,380,100,light);rect(90,545,110,80,mid);rect(90,720,22,75,dark);rect(448,720,22,75,dark);
+    const x=630+30*Math.sin(t*.9);rect(x,580,220,135,light);rect(x+12,715,18,72,dark);rect(x+190,715,18,72,dark);
+  }else if(key==="family"){person(300,640);person(510,640,1);person(710,660,2);circle(500,310,85+8*Math.sin(t),mid);}
+  else if(key==="school"||key==="work"){
+    rect(135,290,730,290,mid);rect(155,310,690,250,dark);
+    for(let i=0;i<4;i++)rect(210,350+i*45,280+80*Math.sin(t*.4+i),12,light);
+    person(770,645);rect(150,700,400,35,light);rect(180,735,24,95,dark);rect(490,735,24,95,dark);
+    if(key==="work"){rect(280,625,150,75,light);rect(290,635,130,55,dark);}
+  }else if(key==="restaurant"||key==="market"){
+    for(let i=0;i<3;i++){const x=65+i*320;rect(x,415,260,48,light);rect(x,465,22,260,mid);rect(x+238,465,22,260,mid);rect(x,675,260,65,light);for(let j=0;j<4;j++)circle(x+35+j*60,650-7*Math.sin(t+j),22,mid);}
+    person(500+60*Math.sin(t*.6),765);
+  }else if(key==="health"){
+    rect(210,325,580,425,light);rect(440,535,120,215,dark);rect(460,365,80,150,mid);rect(425,400,150,80,mid);person(850,680);
+  }else if(key==="nature"){
+    for(let i=0;i<6;i++){const x=90+i*170;rect(x,530,22,245,dark);circle(x+11+12*Math.sin(t+i),490,85,light);}
+    for(let i=0;i<5;i++)circle((t*25+i*210)%1000,180+i*20,25,mid);
+  }else if(key==="world"){
+    circle(500,500,280,mid);ctx.strokeStyle=light;ctx.lineWidth=8;
+    for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(500,500,45+i*67,280,0,0,Math.PI*2);ctx.stroke();}
+    for(let i=0;i<3;i++)line(260,360+i*140,740,360+i*140,light,5);
+    circle(500+240*Math.sin(t*.5),500+170*Math.cos(t*.5),22,light);
+  }else{
+    for(let i=0;i<9;i++)circle(500+340*Math.sin(t*.23+i*2.4),500+330*Math.cos(t*.19+i*1.7),45+i*8,i%2?mid:light);
+  }
+  rect(0,0,1000,1000,"rgba(5,15,25,.67)");
+  ctx.restore();
+}

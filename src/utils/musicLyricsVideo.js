@@ -1,3 +1,4 @@
+import { chooseStoryScene, drawStoryScene } from "./musicStoryAnimation.js";
 import { validateLyricCues } from "./songLyrics.js";
 export const VIDEO_EXPORT_PRESETS = Object.freeze({
   youtube: Object.freeze({label:"YouTube landscape · 16:9",width:1280,height:720,ratio:"16/9",suffix:"youtube"}),
@@ -224,12 +225,17 @@ function captionLines(ctx, text, width, maxLines = 2) {
   if(row)rows.push(row);
   return rows.slice(0,maxLines).map((line,i)=>i===maxLines-1 && rows.length>maxLines ? line+'…' : line);
 }
-export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false} = {}) {
+export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false, storyTopic = "", storyGenre = "", storyOverrides = {}} = {}) {
   const {width:w,height:h}=ctx.canvas, landscape=w>h, unit=Math.min(w,h);
   ctx.clearRect(0,0,w,h);
   const shade=ctx.createLinearGradient(0,0,w,h);
   shade.addColorStop(0,'#102b33');shade.addColorStop(1,'#122139');ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
-  if(artwork && (artwork.naturalWidth || artwork.width)) {
+  if(motion==='story'){
+    const current=scenes[findLyricScene(scenes,time)];
+    const active=activeVideoLyricIndex(current,time);
+    const key=chooseStoryScene({line:current?.lines?.[active],screen:current?.lines?.join(' '),title,topic:storyTopic,override:storyOverrides[current?.index]||'auto'});
+    drawStoryScene(ctx,key,time,storyGenre);
+  } else if(artwork && (artwork.naturalWidth || artwork.width)) {
     const iw=artwork.naturalWidth||artwork.width,ih=artwork.naturalHeight||artwork.height;
     const zoom=motion==="cinematic"||motion==="artwork"||motion==="afrobeat" ? 1.08+.035*Math.sin(time*.24) : 1;
     const scale=Math.max(w/iw,h/ih)*zoom;
