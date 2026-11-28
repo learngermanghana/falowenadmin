@@ -21,10 +21,10 @@ export const MUSIC_SONG_DRAFTS_C1_PART1 = defineAdvancedSongDrafts([
   },
   {
     "key": "C1 3",
-    "title": "Der Satz im Umlauf",
-    "genre": "Downtempo Electronica",
-    "tempo": 90,
-    "arrangement": "Granular synth textures, hushed breakbeats, low bass pulse and a dark cinematic piano motif.",
+    "title": "Die Quelle mit",
+    "genre": "West African Palm Wine · Afro-Soul",
+    "tempo": 80,
+    "arrangement": "Gentle palm wine guitar, warm bass and soft percussion with a relaxed, unhurried feel.",
     "lyrics": "[Verse 1]\nEin Satz zieht Kreise durch die Nacht,\ngeteilt, verkürzt und neu behauptet.\nWer ihn ursprünglich ausgesprochen hat,\nverliert sich zwischen fremden Stimmen.\n\n[Chorus]\nNicht alles, was laut klingt, trägt Beweise;\nnicht jede Zahl erzählt die Welt.\nIch halte eine Frage offen,\nbis sich der Staub der Eile legt.\n\n[Verse 2]\nDie Nachricht sei bestätigt, heißt es,\ndoch niemand nennt mir ihre Quelle.\nIch folge Links durch alte Archive,\nbis ich den fehlenden Kontext finde.\nDie Wahrheit wirkt nun weniger bequem,\naber deutlich schwerer wegzuwischen.\n\n[Bridge]\nZweifel ist nicht immer Schwäche.\nManchmal schützt er das Gespräch.\n\n[Outro]\nIch teile keine schnelle Antwort.\nIch schicke die Quelle mit.",
     "curriculumTopic": "Medien und Informationskompetenz"
   },
