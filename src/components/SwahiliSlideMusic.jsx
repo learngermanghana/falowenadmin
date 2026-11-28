@@ -1,3 +1,4 @@
+import TeachingSongAnimation from "./TeachingSongAnimation.jsx";
 import { useEffect, useRef, useState } from "react";
 import LessonSongLyrics from "./LessonSongLyrics.jsx";
 import { hasCompleteSongTiming, lyricLines } from "../utils/songLyrics.js";
@@ -118,6 +119,7 @@ function RecordingLyrics({ track, lessonQuestions }) {
     </div>
 
     {view === "listen" && <div className="published-song-lesson__section">
+      {track.audioUrl && <TeachingSongAnimation audioRef={audioRef} title={track.title} lyrics={pack?.lyrics || ""} cues={pack?.cues || []} timingStatus={pack?.timingStatus} language="sw" />}
       {pack?.story && <details>
         <summary>Kuhusu wimbo · <span lang="en">Behind the Song</span></summary>
         <p>{pack.story.sw}</p>
