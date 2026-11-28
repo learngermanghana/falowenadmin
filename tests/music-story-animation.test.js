@@ -34,3 +34,14 @@ test("second and third line animate at their own recorded start",()=>{
   const source=readFileSync(new URL("../src/utils/musicLyricsVideo.js",import.meta.url),"utf8");
   assert.match(source,/scene\.lineCues\?\.\[i\]\?\.start/);
 });
+
+test('football story uses a park match scene consistently and respects overrides', async()=>{
+  const {buildStoryPlan, drawStoryScene}=await import('../src/utils/musicStoryAnimation.js');
+  assert.equal(chooseStoryScene({line:'Chelsea gegen Manchester'}),'football');
+  assert.equal(chooseStoryScene({title:'Fußball mit Freunden'}),'football');
+  const scenes=[{lines:['Meine Freunde waren schon da'],start:0},{lines:['Chelsea gewann zwei zu eins'],start:10}];
+  assert.deepEqual(buildStoryPlan(scenes,{title:'Fußball mit Freunden'}).map(x=>x.key),['football','football']);
+  assert.equal(buildStoryPlan(scenes,{title:'Fußball mit Freunden',overrides:{1:'nature'}})[1].key,'nature');
+  const ctx=new Proxy({canvas:{width:1000,height:1000}},{get(target,key){return key in target?target[key]:()=>{};},set(target,key,value){target[key]=value;return true;}});
+  assert.doesNotThrow(()=>drawStoryScene(ctx,'football',2,'acoustic'));
+});
