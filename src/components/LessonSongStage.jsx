@@ -1,3 +1,4 @@
+import TeachingSongAnimation from './TeachingSongAnimation.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { prepareLessonSong } from '../services/lessonSongService.js';
 import { lyricLines, songTime, hasCompleteSongTiming } from '../utils/songLyrics.js';
@@ -54,6 +55,7 @@ export default function LessonSongStage({ song, mode = 'listen' }) {
       </>}
       {error && <p role="alert">{error}</p>}
     </div>
+    {activeMode === 'listen' && url && <TeachingSongAnimation audioRef={audio} title={song.title} lyrics={recordedLyrics} cues={cues} timingStatus={recordingMetadata?.timingStatus} />}
     <div className={`lesson-song-columns ${activeMode === 'listen' ? 'is-listen' : ''}`}>
       <div><div className="lesson-song-panel-heading"><strong>Liedtext</strong><label><input type="checkbox" disabled={!synchronized} checked={synchronized && follow} onChange={e => setFollow(e.target.checked)} /> Mitlesen folgen</label></div>
         <LessonSongLyrics key={song.objectKey || song.audioKey} audioRef={audio} song={displaySong} cues={cues} time={time} onSeek={url ? seek : undefined} follow={follow} />
