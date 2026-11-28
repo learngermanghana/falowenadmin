@@ -22,6 +22,8 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
     ? 'music/a2/day-01/Ein nettes Gespräch.mp3'
     : normalized === 'A2' && Number(day) === 3
       ? 'music/a2/day-03/Zwei Städte.mp3'
+    : normalized === 'A2' && Number(day) === 15
+      ? 'music/a2/day-15/Fußball mit Freunden.mp3'
     : normalized === 'A2' && Number(day) === 21
       ? 'music/a2/day-21/Endlich Wochenende.mp3'
       : normalized === 'A2' && Number(day) === 23
@@ -37,7 +39,7 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
     }
     // The teacher supplied the exact uploaded Day-3 object. Never pick a
     // different Day-3 MP3 just because it is the only catalog match.
-    if (normalized === 'A2' && Number(day) === 3) return null;
+    if (normalized === 'A2' && [3, 15].includes(Number(day))) return null;
   }
   if (normalized === 'B1' && Number(day) === 27) return null;
   const matches=rows.filter(row=>titles.includes(String(row.title||'').trim().toLocaleLowerCase('de')));

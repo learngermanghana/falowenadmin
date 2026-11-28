@@ -2,10 +2,10 @@
 export const MUSIC_SONG_DRAFTS_A2_PART2 = Object.freeze([
   {
     "assignmentKey": "A2-6.15",
-    "title": "Mein Sport am Mittwoch",
-    "musicStyle": "Afrobeat, 98 BPM: laid-back modern Afrobeat with soft shakers, light kick, smooth electric bass and a bright plucked-synth hook; energetic yet never overpowering. One lead singer, clear German phrases, quiet instrumental mix.",
-    "lyrics": "[Verse 1]\nJeden Mittwoch treffe ich Fatima.\nWir spielen Basketball im Park.\nHeute habe ich wenig Energie.\nAber sie sagt: Komm, wir fangen langsam an.\n\n[Chorus]\nMein Lieblingssport macht mich froh,\nich bewege mich und bin dabei.\nZusammen geht es leichter.\n\n[Verse 2]\nZuerst laufen wir nur eine Runde.\nDann spielen wir mit anderen Freunden.\nIch habe schon lange nicht so gelacht.\nNach dem Spiel trinken wir Wasser.\n\n[Chorus]\nMein Lieblingssport macht mich froh,\nich bewege mich und bin dabei.\nZusammen geht es leichter.\n\n[Outro]\nJetzt fühle ich mich richtig gut.\nNächste Woche bin ich wieder hier.\nMit Falowen erzähle ich von meinem Sport.",
-    "genre": "Afrobeat"
+    "title": "Fußball mit Freunden",
+    "musicStyle": "Slow acoustic Afro-soul with soft guitar and a warm, gentle lead vocal.",
+    "lyrics": "[Verse 1]\nAm Samstag ging ich in den Park,\ndie Sonne schien, der Himmel war blau.\nMeine Freunde waren schon da,\ndas große Spiel fing bald an.\n\n[Chorus]\nFußball ist mein Lieblingssport,\nmit meinen Freunden an diesem Ort.\nOb wir gewinnen oder verlieren,\nich will diese Freude spüren.\n\n[Instrumental – Soft Guitar]\n\n[Verse 2]\nChelsea gegen Manchester,\ndas Spiel war wunderbar.\nDas erste Tor für Chelsea,\ndie Freude war schon da.\n\nDann stand es eins zu eins,\nes blieb noch etwas Zeit.\nChelsea schoss das zweite Tor,\nwir waren voller Freude.\n\n[Chorus]\nFußball ist mein Lieblingssport,\nmit meinen Freunden an diesem Ort.\nOb wir gewinnen oder verlieren,\nich will diese Freude spüren.\n\n[Outro – Soft and melodic]\nChelsea gewann zwei zu eins,\nwir gingen glücklich heim.\nEin schöner Tag mit Freunden,\nso soll das Leben sein.\n\n[Instrumental Fade Out]",
+    "genre": "Acoustic Afro-Soul"
   },
   {
     "assignmentKey": "A2-6.16",
