@@ -177,10 +177,10 @@ export const MUSIC_SONG_DRAFTS_A1 = Object.freeze([
   },
   {
     "assignmentKey": "A1-14.1",
-    "title": "Arzttermin",
-    "genre": "Warm German Pop",
-    "musicStyle": "Warm German Pop · Acoustic Guitar · Soft Piano · Gentle Afrobeat · One Singer. Mature warm low male lead vocal, melodic guitar, soft piano, light Afrobeat pulse, distinctive mellow brass/saxophone fills, calm reflective closing. Preserve the teacher-uploaded recording and its actual sung text.",
-    "lyrics": "[Verse 1]\nHeute fühle ich mich nicht gut,\nMein Kopf tut weh, mein Hals ist rot.\nIch habe Fieber und bin müde,\nIch möchte heute nicht zur Schule.\n\n[Verse 2]\nIch rufe bei meinem Arzt an\nund frage: „Haben Sie heute Zeit?“\nDie Frau sagt: „Ja, um zehn Uhr.“\nIch sage: „Danke, ich komme gleich.“\n\n[Chorus]\nMir geht es nicht gut, ich bin krank.\nMein Kopf tut weh, ich brauche Hilfe.\nIch möchte einen Termin beim Arzt,\nam besten noch heute, bitte.\n\nIch habe Husten, ich habe Fieber.\nIch brauche Ruhe und etwas Zeit.\nIch hoffe, morgen geht es mir besser,\ndann bin ich wieder fit.\n\n[Verse 3]\nUm zehn Uhr sitze ich beim Arzt.\nEr fragt mich: „Was fehlt Ihnen?“\nIch sage: „Mein Hals tut weh,\nund seit gestern habe ich Fieber.“\n\nDer Arzt sagt: „Trinken Sie viel Wasser\nund bleiben Sie heute zu Haus.“\nIch gehe danach zur Apotheke\nund ruhe mich zu Hause aus.\n\n[Final Chorus]\nMir geht es nicht gut, ich bin krank.\nMein Kopf tut weh, ich brauche Hilfe.\nIch möchte einen Termin beim Arzt,\nam besten noch heute, bitte.\n\nIch habe Husten, ich habe Fieber.\nIch brauche Ruhe und etwas Zeit.\nIch hoffe, morgen geht es mir besser,\ndann bin ich wieder fit.\n\n[Outro]\nDann bin ich wieder fit."
+    "title": "Ich brauche einen Termin",
+    "genre": "Acoustic Afro-Soul",
+    "musicStyle": "Gentle acoustic guitar and soft, relaxed Afro-soul accompaniment with a clear lead vocal.",
+    "lyrics": "[Verse 1]\nIch bin heute krank,\nmein Kopf tut weh.\nIch habe auch Fieber,\nund mein Hals tut weh.\n\n[Chorus]\nMir geht es nicht gut,\nich brauche etwas Ruhe.\nIch muss zum Arzt,\nich brauche einen Termin.\n\n[Instrumental – Soft Guitar]\n\n[Verse 2]\nIch rufe beim Arzt an.\nHaben Sie einen Termin?\nVielleicht heute Nachmittag?\nUm halb vier kann ich kommen.\n\nIch nehme den Bus,\ndie Praxis ist nicht weit.\nDer Arzt untersucht mich,\nund nimmt sich etwas Zeit.\n\n[Chorus]\nMir geht es nicht gut,\nich brauche etwas Ruhe.\nIch muss zum Arzt,\nich brauche einen Termin.\n\n[Outro]\nIch trinke viel Tee,\nich bleibe im Bett.\nMorgen geht es mir\nhoffentlich besser.\n\n[Instrumental Fade Out]"
   },
   {
     "assignmentKey": "A1-14.2",
