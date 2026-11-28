@@ -15,7 +15,7 @@ const terms = {
   work:/\b(arbeit\w*|beruf\w*|büro|kolleg\w*|vorstellungsgespräch|job\w*|kazi|ofisi|mfanyakazi|wafanyakazi|mahojiano)\b/u,
   restaurant:/\b(restaurant\w*|kellner\w*|speisekarte|essen|küche|mgahawa\w*|chakula|kupika|mpishi)\b/u,
   market:/\b(einkauf\w*|markt\w*|supermarkt\w*|kaufen|preis\w*|geld|soko\w*|duka\w*|kununua|bei|matunda|pesa)\b/u,
-  health:/\b(arzt|ärzt\w*|krankenhaus|krank\w*|apotheke\w*|gesund\w*|hospitali|daktari|afya|dawa|wagonjwa)\b/u,
+  health:/\b(arzt|ärzt\w*|termin|praxis|fieber|krankenhaus|krank\w*|apotheke\w*|gesund\w*|hospitali|daktari|afya|dawa|wagonjwa)\b/u,
   nature:/\b(umwelt|natur|wald|bäum\w*|klima|meer|fluss|mazingira|miti|msitu|bahari|mto|hali ya hewa)\b/u,
   world:/\b(kultur\w*|identität\w*|globalisierung|welt|sprache\w*|herkunft|utamaduni|dunia|lugha|ataifa|mataifa)\b/u
 };
@@ -59,7 +59,7 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={}}={}){
   return scenes.map((scene,index)=>{
     const screen=scene.lines.join(" ");
     const signature=screen.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
-    const automatic=repeated.get(signature)||(match(title) === "football" ? "football" : chooseStoryScene({screen,title,topic}));
+    const automatic=repeated.get(signature)||(match(title) === "football" ? "football" : /ich brauche einen termin/i.test(title) ? "health" : chooseStoryScene({screen,title,topic}));
     repeated.set(signature,automatic);
     return {key:chooseStoryScene({override:overrides[index]&&overrides[index]!=="auto"?overrides[index]:automatic}),start:scene.start};
   });
