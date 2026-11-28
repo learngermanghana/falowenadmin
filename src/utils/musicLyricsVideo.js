@@ -1,3 +1,4 @@
+import { learningWordForLine } from "./musicVideoProduction.js";
 import { buildStoryPlan, drawStoryScene, storyAction, storyMood, storyAtmosphere } from "./musicStoryAnimation.js";
 import { validateLyricCues } from "./songLyrics.js";
 export const VIDEO_EXPORT_PRESETS = Object.freeze({
@@ -225,7 +226,7 @@ function captionLines(ctx, text, width, maxLines = 2) {
   if(row)rows.push(row);
   return rows.slice(0,maxLines).map((line,i)=>i===maxLines-1 && rows.length>maxLines ? line+'…' : line);
 }
-export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false, storyTopic = "", storyGenre = "", storyOverrides = {}, storyCharacter = "amber", storyPlan = null} = {}) {
+export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false, storyTopic = "", storyGenre = "", storyOverrides = {}, storyCharacter = "amber", storyPlan = null, learningWords = [], clipStart = 0, clipLength = 0} = {}) {
   const {width:w,height:h}=ctx.canvas, landscape=w>h, unit=Math.min(w,h);
   ctx.clearRect(0,0,w,h);
   const shade=ctx.createLinearGradient(0,0,w,h);
@@ -236,7 +237,7 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     const plan=storyPlan||buildStoryPlan(scenes,{title,topic:storyTopic,overrides:storyOverrides});
     const key=plan[index]?.key||"abstract", previous=plan[index-1]?.key;
     const text=current?.lines?.[active]||"";
-    const options={character:storyCharacter,action:storyAction(text),mood:storyMood(text),...storyAtmosphere(current?.lines?.join(" "))};
+    const options={energy,character:storyCharacter,action:storyAction(text),mood:storyMood(text),...storyAtmosphere(current?.lines?.join(" "))};
     const fade=Math.max(0,Math.min(1,(time-(current?.start||0))/.45));
     if(previous && previous!==key && fade<1){
       drawStoryScene(ctx,previous,time,storyGenre,options);
@@ -294,17 +295,19 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
       rows.forEach((row,j)=>ctx.fillText(row,w/2,y+j*unit*.06,w*.82));
       ctx.restore();
     });
+    const vocabulary=active>=0?learningWordForLine(scene.lines[active],learningWords):null;
     const english=active>=0?scene.englishLines?.[active]:'';
     if(english){
       ctx.fillStyle='#b4cbd0';drawFit(ctx,'ENGLISH',h*.70,w*.84,unit*.019,700);
       ctx.fillStyle='#eff5f3';ctx.font='500 '+Math.round(unit*.033)+'px system-ui, sans-serif';
       captionLines(ctx,english,w*.84).forEach((row,i)=>ctx.fillText(row,w/2,h*.75+i*unit*.043,w*.84));
     }
+    if(vocabulary){ctx.fillStyle='#f8d58a';drawFit(ctx,vocabulary.word+' = '+vocabulary.meaning,h*.665,w*.84,unit*.023,700);}
   }else{ctx.fillStyle='#ffffff';drawFit(ctx,'Listen · Learn · Practise',h*.48,w*.85,unit*.05);}
   ctx.fillStyle='#b5efc3';drawFit(ctx,[level,day!==''?'DAY '+day:''].filter(Boolean).join('  ·  '),h*.85,w*.84,unit*.026,700);
   if(reviewNote){ctx.fillStyle='#c5d0ba';drawFit(ctx,reviewNote,h*.882,w*.84,unit*.017,500);}
   ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(w*.08,h*.91,w*.84,unit*.006);
-  ctx.fillStyle='#b5efc3';ctx.fillRect(w*.08,h*.91,w*.84*Math.min(1,Math.max(0,time/Math.max(1,duration))),unit*.006);
+  ctx.fillStyle='#b5efc3';ctx.fillRect(w*.08,h*.91,w*.84*Math.min(1,Math.max(0,(time-clipStart)/Math.max(1,clipLength||duration))),unit*.006);
   ctx.fillStyle='#b9ccd0';drawFit(ctx,'music.falowen.app',h*.955,w*.84,unit*.024,500);
 }
 export async function isRealMp4Blob(blob) {
