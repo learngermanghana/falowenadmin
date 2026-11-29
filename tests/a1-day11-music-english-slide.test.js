@@ -44,7 +44,7 @@ test('the A1 slide player passes verified or fallback English to the shared lyri
   const player = readFileSync(new URL('../src/components/PublishedSongLessonStage.jsx', import.meta.url), 'utf8');
   assert.match(player, /resolveTeachingSongEnglishTranslation\(\{/);
   assert.match(player, /publishedEnglish:recordingMetadata\?\.englishTranslation/);
-  assert.match(player, /<LessonSongLyrics song=\{displaySong\}/);
+  assert.match(player, /<LessonSongLyrics\b[^>]*\bsong=\{displaySong\}/);
   const renderer = readFileSync(new URL('../src/components/LessonSongLyrics.jsx', import.meta.url), 'utf8');
   assert.match(renderer, /English translation/);
   assert.match(renderer, /hasEnglish && showEnglish/);
