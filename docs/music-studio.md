@@ -346,3 +346,5 @@ For new mouth timing, choose the exact recording in Animation Studio, download i
 
 The 15-second export shortcut prepares a clip at the current player position. Before downloading, the Studio decodes the produced file and checks dimensions and finite duration against the selected range, allowing recorder padding. If duration metadata is unavailable, the preview explicitly requests manual duration verification. Actual audiovisual review of an exported clip is still required.
 
+
+In Animation Studio, open **Word highlights & beat movement** after marking the sung lines. Select a chorus line, cue it up, and mark each word against the recording or enter its start in seconds. The caption previews a marked line during a short gap before it starts and holds the final word through the line cue's end (or until the next line when the cue has no end). Assign a gesture to an accented word and enter the track's tempo and first downbeat for beat-matched movement in 4/4. Word marks and movement settings are stored with the browser-local story project and included in its backup. Preview and video export use the same marks.

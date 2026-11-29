@@ -161,7 +161,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
       if(action==="rest"||action==="sit"||action==="ride")y+=24;
     }else if(key==="health"){x=315;y=585;}
     ctx.save();ctx.translate(x+shift,y);ctx.scale(fit/aspect,fit);
-    drawIllustratedActor(ctx,character,{time:t+phase,action,mood,mouthShape:isLead?options.mouthShape||"X":"X",doctor:!isLead&&key==="health"});
+    drawIllustratedActor(ctx,character,{time:t+phase,action,mood,mouthShape:isLead?options.mouthShape||"X":"X",doctor:!isLead&&key==="health",performance:isLead?options.performance:undefined});
     ctx.restore();
   };
   const image=options.backgrounds?.[backgroundId(key,options.action)];

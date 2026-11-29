@@ -172,3 +172,47 @@ test("storyboard thumbnails render incoming scenery at exact screen start withou
  drawStoryScene(ctx,"home",2,"",{backgrounds:{home:background},character:"kwame",action:"drink"});assert.deepEqual(drawn,[background]);
  drawn.length=0;drawStoryScene(ctx,"home",2,"",{backgrounds:{},character:"kwame",action:"drink"});assert.deepEqual(drawn,[]);
  });
+
+test("chorus word highlights follow the media clock through the held note and stop at the cue end", () => {
+  const gold = [];
+  const captions = [];
+  const canvas = {
+    canvas: { width: 1280, height: 720 },
+    measureText: text => ({ width: text.length * 12 }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+    rect: (...args) => gold.push(args),
+    fillText: text => captions.push(text),
+  };
+  const ctx = new Proxy(canvas, { get: (target, key) => target[key] ?? (() => {}) });
+  const scenes = lyricScenes("Komm mit!", 6, [2], [{ start: 2, end: 4, text: "Komm mit!" }]);
+  const performance = { words: { 0: [2, 2.6] } };
+  function render(time) {
+    gold.length = 0;
+    captions.length = 0;
+    drawMusicVideoFrame(ctx, { scenes, time, duration: 6, motion: "singer", performance });
+  }
+  render(1.9);
+  assert.deepEqual(captions, ["Komm mit!"]);
+  assert.equal(gold.length, 0);
+  render(2.3);
+  const first = gold[0][0];
+  render(3.9);
+  assert.ok(gold[0][0] > first);
+  render(4);
+  assert.equal(captions.length, 0);
+  render(2.3);
+  assert.equal(gold[0][0], first);
+  performance.words[0] = [2.6, 2.2];
+  render(3);
+  assert.equal(gold.length, 0);
+});
+
+test("beat motion and word gestures use the same absolute time at any clip start", async () => {
+  const { performancePose } = await import("../src/utils/musicPerformance.js");
+  const settings = { bpm: 120, firstBeat: 1, accents: { 0: { 1: "beckon" } } };
+  assert.equal(performancePose(settings, 0, [1, 2], 0, .9).lift, 0);
+  assert.ok(performancePose(settings, 0, [1, 2], 0, 1.25).lift >
+    performancePose(settings, 0, [1, 2], 0, 1.75).lift);
+  assert.equal(performancePose(settings, 0, [1, 2], 1, 2).gesture, "beckon");
+  assert.equal(performancePose(settings, 0, [1, 2], 1, 2.6).gesture, null);
+});
