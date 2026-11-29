@@ -6,6 +6,7 @@ export const STORY_SCENES = {
   work:"Work / office", restaurant:"Restaurant", market:"Market / shopping",
   health:"Health / hospital", nature:"Nature / environment", world:"Culture / world"
 };
+export const STORY_ACTIONS = {idle:"Stand",walk:"Walk",dance:"Dance",call:"Phone call",eat:"Eat",drink:"Drink",work:"Work / study",talk:"Talk",wait:"Wait",sit:"Sit",rest:"Rest",ride:"Ride",headache:"Feel unwell",examine:"Examination"};
 const terms = {
   football:/\b(fußball|fussball|football|chelsea|manchester|lieblingssport|tor(?:e|en)?)\b/u,
   station:/\b(bahnhof\w*|haltestelle\w*|verspät\w*|warten|station|kituoni|kituo|kusubiri|ninasubiri|inasubiri)\b/u,
@@ -77,7 +78,7 @@ function explicitLocation(line,appointment){
   }
   return match(text);
 }
-export function buildStoryPlan(scenes,{title="",topic="",overrides={}}={}){
+export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}}={}){
   const repeated=new Map();
   let lastLocation="";
   const appointment=/ich brauche einen termin/i.test(title);
@@ -95,7 +96,8 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={}}={}){
       if(manual)location=override;
       else if(next)location=next;
       const cue=scene.lineCues?.[i];
-      return {key:location,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),action:storyAction(line),mood:storyMood(line)};
+      const selected=Object.hasOwn(STORY_ACTIONS,actions[index])?actions[index]:storyAction(line);
+      return {key:location,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),action:selected,mood:storyMood(line)};
     });
     lastLocation=location;
     return {key:manual?override:automatic,start:scene.start,beats};
@@ -121,7 +123,9 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   const {width:w,height:h}=ctx.canvas;
   const t=Math.max(0,time)*storyTempo(genre);
   ctx.save();ctx.scale(w/1000,h/1000);
-  const zoom=1.015+.008*Math.sin(t*.18);ctx.translate(500+8*Math.sin(t*.2),500);ctx.scale(zoom,zoom);ctx.translate(-500,-500);
+  // Keep the camera fixed within a shot. Character and environmental animation
+  // still use t, but mouth cues must never cause visible reframing or drift.
+  const zoom=1.02;ctx.translate(500,500);ctx.scale(zoom,zoom);ctx.translate(-500,-500);
   const palette={
     football:["#193e48","#59945f","#f4d989"],
     transport:["#143b52","#5686a0","#eac16b"],station:["#233e52","#557d8b","#ffc56b"],
