@@ -216,3 +216,19 @@ test("beat motion and word gestures use the same absolute time at any clip start
   assert.equal(performancePose(settings, 0, [1, 2], 1, 2).gesture, "beckon");
   assert.equal(performancePose(settings, 0, [1, 2], 1, 2.6).gesture, null);
 });
+
+test("automatic pacing uses existing line cues and leaves instrumental gaps alone", async () => {
+  const { estimateWordStarts, automaticAccents, performancePose, wordAtTime } = await import("../src/utils/musicPerformance.js");
+  const cue = { start: 8, end: 10 };
+  const line = "Komm mit!";
+  const starts = estimateWordStarts(line, cue, 12, 15);
+  assert.equal(starts[0], 8);
+  assert.ok(starts[1] > 9 && starts[1] < 10);
+  assert.equal(estimateWordStarts(line, null, 12, 15), null);
+  assert.equal(estimateWordStarts(line, { start: 8 }, undefined, 0), null);
+  const renderPose = time => performancePose({ automatic: true }, 0, starts, wordAtTime(starts, time), time, cue, 12, 15, automaticAccents(line));
+  assert.equal(renderPose(starts[1]).gesture, "beckon");
+  assert.ok(renderPose(9).lift > 0);
+  assert.equal(renderPose(8).lift, 0);
+  assert.ok(renderPose(10).lift < 1e-10);
+});

@@ -1,4 +1,4 @@
-import { drawHighlightedWord, performancePose, performanceWords, validWordStarts, wordAtTime } from "./musicPerformance.js";
+import { automaticAccents, estimateWordStarts, drawHighlightedWord, performancePose, performanceWords, validWordStarts, wordAtTime } from "./musicPerformance.js";
 import { mouthShapeAt } from "./musicLipSync.js";
 import { learningWordForLine } from "./musicVideoProduction.js";
 import { buildStoryPlan, drawStoryScene, storyAction, storyMood, storyAtmosphere, chooseStoryCamera, resolveStoryBeat } from "./musicStoryAnimation.js";
@@ -242,10 +242,13 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     const cue = current?.lineCues?.[active];
     const nextCue = current?.lineCues?.[active + 1] || scenes[index + 1]?.lineCues?.[0];
     const marked = performance.words?.[lineIndex];
-    const starts = active >= 0 && validWordStarts(current.lines[active], marked, cue, nextCue?.start, duration) ? marked : null;
+    const line = current?.lines[active] || "";
+    const starts = validWordStarts(line, marked, cue, nextCue?.start, duration) ? marked
+      : performance.automatic ? estimateWordStarts(line, cue, nextCue?.start, duration) : null;
     const word = wordAtTime(starts, time);
     highlightedWord = word;
-    const pose = performancePose(performance, lineIndex, starts, word, time);
+    const pose = performancePose(performance, lineIndex, starts, word, time, cue, nextCue?.start, duration,
+      performance.automatic ? automaticAccents(line) : null);
     const plan=storyPlan||buildStoryPlan(scenes,{title,topic:storyTopic,overrides:storyOverrides});
     const beat=resolveStoryBeat(plan[index],time);
     const key=motion==="singer"?"performance":beat.key;
@@ -299,14 +302,15 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     const index = findLyricScene(scenes, time);
     let scene = scenes[index];
     let active = activeVideoLyricIndex(scene, time);
-    if (active < 0 && performance.words) {
+    if (active < 0 && (performance.words || performance.automatic)) {
       for (const candidate of [index, index + 1]) {
         const upcoming = scenes[candidate];
         const entry = upcoming?.lineCues?.findIndex(cue => cue.start > time && cue.start - time <= .25);
         if (entry == null || entry < 0) continue;
         const cue = upcoming.lineCues[entry];
         const next = upcoming.lineCues[entry + 1] || scenes[candidate + 1]?.lineCues?.[0];
-        if (!validWordStarts(upcoming.lines[entry], performance.words[candidate * 3 + entry], cue, next?.start, duration)) continue;
+        if (!validWordStarts(upcoming.lines[entry], performance.words?.[candidate * 3 + entry], cue, next?.start, duration) &&
+          !(performance.automatic && estimateWordStarts(upcoming.lines[entry], cue, next?.start, duration))) continue;
         scene = upcoming;
         active = entry;
         break;

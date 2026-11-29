@@ -17,6 +17,9 @@ export default function MusicPerformanceEditor({ performance, update, lines, cue
   return (
     <details className="animation-fold">
       <summary>Word highlights &amp; beat movement</summary>
+      <label><input type="checkbox" disabled={disabled} checked={performance.automatic}
+        onChange={event => update({ automatic: event.target.checked })} /> Use existing lyric timing automatically</label>
+      {performance.automatic && <small>Word highlights are estimated from line timing. Movement follows lyric phrases unless you set a tempo.</small>}
       <fieldset disabled={disabled}>
         <legend>Beat movement</legend>
         <label>Tempo (BPM) <input type="number" min="40" max="240" step="0.1"
@@ -53,7 +56,7 @@ export default function MusicPerformanceEditor({ performance, update, lines, cue
       </fieldset>
       <small role="status">{!cue ? "Mark the sung lines in Lyric timing first." : valid
         ? "Word highlights are ready for this line. Review them against the recording."
-        : "Mark every word in order within this line to enable its highlights."}</small>
+        : "Mark every word in order to replace automatic timing for this line."}</small>
     </details>
   );
 }

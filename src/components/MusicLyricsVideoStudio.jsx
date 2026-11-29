@@ -232,7 +232,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   }, [file]);
   const performanceKey = file ? (performanceFile?.file === file ? performanceFile.hash : "")
     : publishedTrack?.objectKey || activeUrl;
-  const performanceSettings = storyProject.performances?.[performanceKey] || {};
+  const performanceSettings = { automatic: true, ...storyProject.performances?.[performanceKey] };
   function updatePerformance(patch) {
     setStoryEdits(old => {
       const project = old[storyIdentity] || {};
