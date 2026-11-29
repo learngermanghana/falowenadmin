@@ -45,6 +45,9 @@ export const STORY_CHARACTERS={
 export function storyAction(text=""){
   const v=String(text).toLowerCase();
   const rules=[
+    ["call",/telefon|anruf|anrufen|nampigia|simu/u],
+    ["rest",/ausruh|ruhe|schlaf|pumzik|lala/u],
+    ["drink",/trink|tee|kunywa|chai/u],
     ["sit",/\b(sitz\w*|setzen|kukaa|nimekaa|nakaa)\b/u],
     ["walk",/\b(geh\w*|lauf\w*|spazier\w*|kwenda|naenda|kutembea|natemb[eé]a)\b/u],
     ["dance",/\b(tanz\w*|tanzen|kucheza|nacheza)\b/u],
@@ -56,7 +59,7 @@ export function storyAction(text=""){
 }
 export function storyMood(text=""){
   const v=String(text).toLowerCase();
-  return /traurig|huzuni|weinen|kulia/u.test(v)?"sad":/glücklich|fröhlich|furaha|tabasamu/u.test(v)?"happy":"neutral";
+  return /krank|fieber|kopf tut weh|mgonjwa|homa/u.test(v)?"sick":/sorge|angst|wasiwasi/u.test(v)?"worried":/traurig|huzuni|weinen|kulia/u.test(v)?"sad":/glücklich|fröhlich|furaha|tabasamu/u.test(v)?"happy":/ruhe|pumzik/u.test(v)?"relaxed":"neutral";
 }
 // One setting per screen keeps the scenery stable even when the active lyric changes.
 export function buildStoryPlan(scenes,{title="",topic="",overrides={}}={}){
@@ -64,10 +67,16 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={}}={}){
   return scenes.map((scene,index)=>{
     const screen=scene.lines.join(" ");
     const signature=screen.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
-    const automatic=repeated.get(signature)||(match(title) === "football" ? "football" : /ich brauche einen termin/i.test(title) ? "health" : chooseStoryScene({screen,title,topic}));
+    const appointment=/ich brauche einen termin/i.test(title);
+    const contextual=appointment && /krank|fieber|kopf|hals|ruhe|bett|tee|telefon|anruf/u.test(screen.toLowerCase()) ? "home" : "";
+    const automatic=repeated.get(signature)||contextual||chooseStoryScene({screen,title,topic});
     repeated.set(signature,automatic);
     return {key:chooseStoryScene({override:overrides[index]&&overrides[index]!=="auto"?overrides[index]:automatic}),start:scene.start};
   });
+}
+export function chooseStoryCamera({override="auto", hasVocal=false, hasMouthCue=false}={}){
+  if (["wide","medium","close"].includes(override)) return override;
+  return hasVocal ? (hasMouthCue ? "close" : "medium") : "wide";
 }
 export function storyAtmosphere(text=""){
  const v=String(text).toLowerCase();
@@ -101,20 +110,29 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     const bounce=(action==="dance"?10*Math.abs(Math.sin(t*4)):0)+energy*8;
     y-=bounce;
     if(action==="sit")y+=20;
-    circle(x,y-72,27,character.hair);
+    ctx.save();
+    const actorScale=options.camera==="close"?3.0:options.camera==="medium"?2:1.28;
+    if(isLead){ctx.translate(x,y);ctx.scale(actorScale,actorScale);ctx.translate(-x,-y);}
+    const breath=Math.sin(t*1.4+phase)*1.5; y+=breath;
+    circle(x,y-72,29,character.hair);
     if(character.style==="bun")circle(x+19,y-94,13,character.hair);
     if(character.style==="braids"){for(const dx of [-23,-17,17,23])line(x+dx,y-84,x+dx*1.12,y-30,character.hair,6);}
     circle(x,y-65,23,character.skin);
     if(character.style==="swept")line(x-18,y-82,x+13,y-89,character.hair,10);
     rect(x-22,y-43,44,82,character.shirt);
-    circle(x-8,y-68,2.5,"#201c24");circle(x+8,y-68,2.5,"#201c24");
+    const blink=Math.sin(t*1.1+phase)>0.995;
+    if(blink){line(x-11,y-68,x-5,y-68,"#201c24",2);line(x+5,y-68,x+11,y-68,"#201c24",2);}
+    else {circle(x-8,y-68,2.5,"#201c24");circle(x+8,y-68,2.5,"#201c24");}
+    line(x-10,y-75,x-5,y-76,"#483026",1.5);line(x+5,y-76,x+10,y-75,"#483026",1.5);
     // Only the lead performs the vocal track; background actors remain silent.
     if(isLead && options.mouthShape)drawActorMouth(ctx,x,y-55,options.mouthShape,mood);
     else drawActorMouth(ctx,x,y-55,"X",mood);
     line(x-18,y-34,x-39+(action==="talk"?12*Math.sin(t*5):0),y+8,character.skin,10);
-    line(x+18,y-34,x+39,y+(action==="work"?-4:8),character.skin,10);
+    line(x+18,y-34,x+(action==="call"?24:39),y+(action==="call"?-64:action==="work"?-4:8),character.skin,10);
+    if(action==="call")rect(x+20,y-78,10,18,"#354255");
     line(x-10,y+38,x-22+step,y+(action==="sit"?65:95),"#263044",13);
     line(x+10,y+38,x+22-step,y+(action==="sit"?65:95),"#263044",13);
+    ctx.restore();
   };
   rect(0,0,1000,1000,options.night?"#18243e":dark);circle(800,175,95,options.night?"#c9d7e7":mid);rect(0,700,1000,300,mid);
   if(key==="football"){
@@ -162,9 +180,9 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     for(let i=0;i<9;i++)circle(500+340*Math.sin(t*.23+i*2.4),500+330*Math.cos(t*.19+i*1.7),45+i*8,i%2?mid:light);
   }
   if(["home","transport","nature"].includes(key))person(830,670);
-  if(!actorCount && options.mouthShape)person(800,670);
+  if(!actorCount)person(800,670);
   if(options.rain)for(let i=0;i<32;i++){const x=(i*83+t*60)%1000,y=(i*137+t*340)%1000;line(x,y,x-10,y+30,"rgba(185,220,240,.45)",3);}
   for(let i=0;i<5;i++)circle(80+i*215+12*Math.sin(t*.35+i),950,48,mid);
-  rect(-60,-60,1120,1120,"rgba(5,15,25,.67)");
+
   ctx.restore();
 }

@@ -40,15 +40,35 @@ test('football story uses a park match scene consistently and respects overrides
   assert.equal(chooseStoryScene({line:'Chelsea gegen Manchester'}),'football');
   assert.equal(chooseStoryScene({title:'Fußball mit Freunden'}),'football');
   const scenes=[{lines:['Meine Freunde waren schon da'],start:0},{lines:['Chelsea gewann zwei zu eins'],start:10}];
-  assert.deepEqual(buildStoryPlan(scenes,{title:'Fußball mit Freunden'}).map(x=>x.key),['football','football']);
+  assert.deepEqual(buildStoryPlan(scenes,{title:'Fußball mit Freunden'}).map(x=>x.key),['family','football']);
   assert.equal(buildStoryPlan(scenes,{title:'Fußball mit Freunden',overrides:{1:'nature'}})[1].key,'nature');
   const ctx=new Proxy({canvas:{width:1000,height:1000}},{get(target,key){return key in target?target[key]:()=>{};},set(target,key,value){target[key]=value;return true;}});
   assert.doesNotThrow(()=>drawStoryScene(ctx,'football',2,'acoustic'));
 });
 
-test('doctor appointment song uses the health scene and allows a manual scene override',async()=>{
+test('doctor appointment follows lyric locations and allows a manual scene override',async()=>{
  const {buildStoryPlan}=await import('../src/utils/musicStoryAnimation.js');
  const scenes=[{lines:['Ich bin heute krank'],start:0},{lines:['Ich nehme den Bus'],start:10},{lines:['Ich bleibe im Bett'],start:20}];
- assert.deepEqual(buildStoryPlan(scenes,{title:'Ich brauche einen Termin'}).map(x=>x.key),['health','health','health']);
+ assert.deepEqual(buildStoryPlan(scenes,{title:'Ich brauche einen Termin'}).map(x=>x.key),['home','transport','home']);
  assert.equal(buildStoryPlan(scenes,{title:'Ich brauche einen Termin',overrides:{1:'transport'}})[1].key,'transport');
+});
+
+
+test("camera selection respects vocal cues and storyboard overrides",async()=>{
+ const {chooseStoryCamera}=await import("../src/utils/musicStoryAnimation.js");
+ assert.equal(chooseStoryCamera({}),"wide");
+ assert.equal(chooseStoryCamera({hasVocal:true}),"medium");
+ assert.equal(chooseStoryCamera({hasVocal:true,hasMouthCue:true}),"close");
+ assert.equal(chooseStoryCamera({override:"wide",hasVocal:true,hasMouthCue:true}),"wide");
+});
+
+
+test("story subtitles stay in the lower third and use the active verified cue",()=>{
+ const text=[];
+ const ctx=new Proxy({canvas:{width:1280,height:720},measureText:s=>({width:s.length*12}),createLinearGradient:()=>({addColorStop(){}}),fillText:(value,x,y)=>text.push({value,y})},{get(target,key){return key in target?target[key]:()=>{};},set(target,key,value){target[key]=value;return true;}});
+ const scenes=[{start:0,lines:["First line","Second line"],lineCues:[{start:0,end:2},{start:2,end:4}],englishLines:["One","Two"]}];
+ drawMusicVideoFrame(ctx,{scenes,time:2.5,duration:4,motion:"story",subtitleMode:"bilingual"});
+ assert.ok(text.some(item=>item.value==="Second line" && item.y>480));
+ assert.ok(text.some(item=>item.value==="Two" && item.y>480));
+ assert.ok(!text.some(item=>item.value==="First line"));
 });

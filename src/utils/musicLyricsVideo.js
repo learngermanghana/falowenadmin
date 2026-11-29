@@ -1,6 +1,6 @@
 import { mouthShapeAt } from "./musicLipSync.js";
 import { learningWordForLine } from "./musicVideoProduction.js";
-import { buildStoryPlan, drawStoryScene, storyAction, storyMood, storyAtmosphere } from "./musicStoryAnimation.js";
+import { buildStoryPlan, drawStoryScene, storyAction, storyMood, storyAtmosphere, chooseStoryCamera } from "./musicStoryAnimation.js";
 import { validateLyricCues } from "./songLyrics.js";
 export const VIDEO_EXPORT_PRESETS = Object.freeze({
   youtube: Object.freeze({label:"YouTube landscape · 16:9",width:1280,height:720,ratio:"16/9",suffix:"youtube"}),
@@ -227,7 +227,7 @@ function captionLines(ctx, text, width, maxLines = 2) {
   if(row)rows.push(row);
   return rows.slice(0,maxLines).map((line,i)=>i===maxLines-1 && rows.length>maxLines ? line+'…' : line);
 }
-export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false, storyTopic = "", storyGenre = "", storyOverrides = {}, storyCharacter = "amber", storyPlan = null, lipSyncCues = [], learningWords = [], clipStart = 0, clipLength = 0, branding = false} = {}) {
+export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false, storyTopic = "", storyGenre = "", storyOverrides = {}, storyCharacter = "amber", storyPlan = null, cameraOverrides = {}, subtitleMode = "active", lipSyncCues = [], learningWords = [], clipStart = 0, clipLength = 0, branding = false} = {}) {
   const {width:w,height:h}=ctx.canvas, landscape=w>h, unit=Math.min(w,h);
   ctx.clearRect(0,0,w,h);
   const shade=ctx.createLinearGradient(0,0,w,h);
@@ -238,7 +238,7 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     const plan=storyPlan||buildStoryPlan(scenes,{title,topic:storyTopic,overrides:storyOverrides});
     const key=plan[index]?.key||"abstract", previous=plan[index-1]?.key;
     const text=current?.lines?.[active]||"";
-    const options={energy,character:storyCharacter,mouthShape:lipSyncCues.length?mouthShapeAt(lipSyncCues,time):null,action:storyAction(text),mood:storyMood(text),...storyAtmosphere(current?.lines?.join(" "))};
+    const options={energy,character:storyCharacter,camera:chooseStoryCamera({override:cameraOverrides[index],hasVocal:active>=0,hasMouthCue:lipSyncCues.length>0 && mouthShapeAt(lipSyncCues,time)!=="X"}),mouthShape:lipSyncCues.length?mouthShapeAt(lipSyncCues,time):null,action:storyAction(text),mood:storyMood(text),...storyAtmosphere(current?.lines?.join(" "))};
     const fade=Math.max(0,Math.min(1,(time-(current?.start||0))/.45));
     if(previous && previous!==key && fade<1){
       drawStoryScene(ctx,previous,time,storyGenre,options);
@@ -278,6 +278,22 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
       const bar=unit*(.002+strength*.035*(.3+.7*Math.abs(Math.sin(i*.7+time*8))));
       ctx.fillRect(w*(.1+i*.8/36),h*.825-bar,w*.012,bar);
     }
+  }
+  if(motion==="story" && !(branding && (time-clipStart<1.5 || (clipLength||duration)-(time-clipStart)<1.5))){
+    const scene=scenes[findLyricScene(scenes,time)], active=activeVideoLyricIndex(scene,time);
+    if(scene && active>=0){
+      ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
+      const entries=subtitleMode==="karaoke" ? scene.lines.map((line,i)=>({line,active:i===active})) : [{line:scene.lines[active],active:true}];
+      const english=subtitleMode==="bilingual" ? scene.englishLines?.[active] : "";
+      let font=unit*(subtitleMode==="karaoke"?.032:.045), rows=[];
+      do {ctx.font=`700 ${Math.round(font)}px system-ui, sans-serif`;rows=entries.flatMap(entry=>captionLines(ctx,entry.line,w*.86,8).map(text=>({...entry,text})));if(rows.length<=4)break;font*=.88;} while(font>unit*.022);
+      const spacing=font*1.25, total=rows.length*spacing+(english?unit*.06:0), top=h*.965-total;
+      ctx.fillStyle="rgba(8,22,30,.78)";ctx.fillRect(w*.04,top-unit*.02,w*.92,total+unit*.04);
+      rows.forEach((row,i)=>{ctx.fillStyle=row.active?"#d0f8d9":"#d0d8d8";ctx.fillText(row.text,w/2,top+i*spacing+spacing/2,w*.86);});
+      if(english){ctx.font=`500 ${Math.round(unit*.028)}px system-ui, sans-serif`;ctx.fillStyle="#ffffff";captionLines(ctx,english,w*.86,3).forEach((row,i)=>ctx.fillText(row,w/2,top+rows.length*spacing+unit*(.018+i*.035),w*.86));}
+      ctx.restore();
+    }
+    return;
   }
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillStyle='#b5efc3';ctx.beginPath();ctx.arc(w*.10,h*.08,unit*.028,0,Math.PI*2);ctx.fill();

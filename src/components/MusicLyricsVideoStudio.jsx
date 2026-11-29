@@ -98,6 +98,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const [lipNotice,setLipNotice]=useState("");
   const [lipBusy,setLipBusy]=useState(false);
   const lipRequest=useRef(0);
+  const lipHashCache=useRef(null);
   const [quality,setQuality]=useState("standard");
   const [branding,setBranding]=useState(false);
   const exportLock=useRef(false);
@@ -141,29 +142,31 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const activeUrl=fileUrl || publishedTrack?.audioUrl || generated?.url || "";
   const lipSource=JSON.stringify([activeUrl,publishedTrack?.objectKey||""]);
   const lipSyncCues=lipSync?.source===lipSource ? lipSync.pack.mouthCues : [];
-  useEffect(()=>{lipRequest.current++;setLipSync(null);setLipNotice("");setLipBusy(false);return()=>{lipRequest.current++;};},[lipSource,file]);
+  useEffect(()=>{lipRequest.current++;lipHashCache.current=null;setLipSync(null);setLipNotice("");setLipBusy(false);if(activeUrl)loadLipSync(null);return()=>{lipRequest.current++;};},[lipSource,file]);
   async function loadLipSync(importFile){
     const request=++lipRequest.current;
     setLipBusy(true);setLipNotice("");
     try{
       if(!activeUrl)throw Error("Select the recording first.");
       if(importFile && importFile.size>3000000)throw Error("Lip-sync file is too large.");
-      const bytes=file?await file.arrayBuffer():await (async()=>{
+      const bytes=lipHashCache.current?.source===lipSource ? null : file?await file.arrayBuffer():await (async()=>{
         const response=await fetch(musicVideoAudioUrl(activeUrl,publishedTrack),{signal:AbortSignal.timeout(45000)});
         if(!response.ok)throw Error("Could not verify the selected MP3.");
         return response.arrayBuffer();
       })();
-      const hash=await recordingSha256(bytes);
+      const hash=bytes ? await recordingSha256(bytes) : lipHashCache.current.hash;
+      if(request!==lipRequest.current)return;
+      lipHashCache.current={source:lipSource,hash};
       const key="falowen-lip-sync:"+hash;
       let data;
       if(importFile)data=JSON.parse(await importFile.text());
       else {try{data=JSON.parse(localStorage.getItem(key)||"null");}catch{}}
       if(request!==lipRequest.current)return;
-      if(!data){setLipNotice("No saved mouth timing for this exact recording. Import a lip-sync JSON.");return;}
+      if(!data){setLipNotice("No matching lip-sync available. Import a lip-sync JSON.");return;}
       const pack=validateLipSyncPack(data,hash,duration);
       setLipSync({source:lipSource,pack});
       let cached=true;try{localStorage.setItem(key,JSON.stringify(pack));}catch{cached=false;}
-      setLipNotice(pack.mouthCues.length+" mouth cues loaded. "+(cached?"Cached locally.":"Local cache unavailable; export a backup.")+" Review the singing before publishing.");
+      setLipNotice("Draft lip-sync — review required. "+pack.mouthCues.length+" mouth cues loaded. "+(cached?"Cached locally.":"Local cache unavailable; export a backup.")+" Review the singing before publishing.");
     }catch(cause){if(request===lipRequest.current)setLipNotice(cause.message||"Lip-sync import failed.");}
     finally{if(request===lipRequest.current)setLipBusy(false);}
   }
@@ -173,6 +176,8 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const storyProject=storyEdits[storyIdentity] || {};
   const storyOverrides=storyProject.overrides || {};
   const storyCharacter=storyProject.character || "kwame";
+  const cameraOverrides=storyProject.cameras || {};
+  const subtitleMode=storyProject.subtitleMode || "active";
   useEffect(()=>{
     let cancelled=false;
     setCoverImage(null);setCoverNotice('');
@@ -468,22 +473,24 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const hasLyrics=videoLyricLines(lyricText).length>0;
   const drawAt=(seconds)=>{
     const canvas=canvasRef.current,ctx=canvas?.getContext("2d");
-    if(ctx) drawMusicVideoFrame(ctx,{title:videoTitle,level:videoLevel,day:videoDay,scenes,time:seconds,duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan,lipSyncCues,learningWords,clipStart:clip.start,clipLength:clip.length,branding});
+    if(ctx) drawMusicVideoFrame(ctx,{title:videoTitle,level:videoLevel,day:videoDay,scenes,time:seconds,duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan,cameraOverrides,subtitleMode,lipSyncCues,learningWords,clipStart:clip.start,clipLength:clip.length,branding});
   };
   useEffect(()=>{if(!exporting)drawAt(audioRef.current?.currentTime||0);},[scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer,storyTopic,selectedPostingGenre,storyEdits,storyIdentity,learningWords,clipStart,clipLength,quality,branding,lipSync]);
   useEffect(()=>{
     if(exporting || !activeUrl || !active)return;
     let frame=0;
     let lastDraw=-Infinity;
-    const tick=(now)=>{const audio=audioRef.current;if(audio && !audio.paused && now-lastDraw>=1000/24){drawAt(audio.currentTime);lastDraw=now;}frame=requestAnimationFrame(tick);};
+    const tick=(now)=>{const audio=audioRef.current;if(!audio || audio.paused || document.hidden)return;if(now-lastDraw>=1000/24){drawAt(audio.currentTime);lastDraw=now;}frame=requestAnimationFrame(tick);};
     const audio=audioRef.current;
     const start=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(tick);};
     const stop=()=>cancelAnimationFrame(frame);
     const seek = () => drawAt(audio.currentTime);
+    const visibility=()=>{if(document.hidden)stop();else if(audio && !audio.paused)start();};
+    document.addEventListener("visibilitychange",visibility);
     audio?.addEventListener("play",start);audio?.addEventListener("pause",stop);audio?.addEventListener("ended",stop);
     audio?.addEventListener("seeked",seek);
     if(audio&&!audio.paused)start();
-    return()=>{stop();audio?.removeEventListener("play",start);audio?.removeEventListener("pause",stop);audio?.removeEventListener("ended",stop);audio?.removeEventListener("seeked",seek);};
+    return()=>{stop();document.removeEventListener("visibilitychange",visibility);audio?.removeEventListener("play",start);audio?.removeEventListener("pause",stop);audio?.removeEventListener("ended",stop);audio?.removeEventListener("seeked",seek);};
   },[active,activeUrl,scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer,storyTopic,selectedPostingGenre,storyEdits,storyIdentity,learningWords,clipStart,clipLength,quality,branding,lipSync]);
   useEffect(()=>()=>{cancelRef.current?.();if(exportedUrlRef.current)URL.revokeObjectURL(exportedUrlRef.current);},[]);
   async function publishTimingDirectly(){
@@ -583,7 +590,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         cues.filter((_,i)=>i%3===0).map(c=>c.start),
         cues, showEnglish ? englishLines : []);
       const exportStoryPlan=buildStoryPlan(exportScenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides});
-      drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:exportClip.start,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,lipSyncCues,learningWords,clipStart:exportClip.start,clipLength:exportClip.length,branding});
+      drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:exportClip.start,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,cameraOverrides,subtitleMode,lipSyncCues,learningWords,clipStart:exportClip.start,clipLength:exportClip.length,branding});
       canvasStream=quality==="standard"?exportCanvas.captureStream(24):exportCanvas.captureStream(videoPreset.fps);
       const destination=context.createMediaStreamDestination();
       source=context.createBufferSource();source.buffer=buffer;source.connect(destination);
@@ -616,7 +623,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         const t=exportClip.start+elapsed;
         analyser.getByteTimeDomainData(samples);
         const energy=Math.min(1,Math.sqrt(samples.reduce((sum,v)=>sum+((v-128)/128)**2,0)/samples.length)*3);
-        drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:t,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,lipSyncCues,energy,learningWords,clipStart:exportClip.start,clipLength:exportClip.length,branding});
+        drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:t,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,cameraOverrides,subtitleMode,lipSyncCues,energy,learningWords,clipStart:exportClip.start,clipLength:exportClip.length,branding});
         canvas.getContext("2d").drawImage(exportCanvas,0,0,canvas.width,canvas.height);
         setProgress(previous=>Math.abs(previous-elapsed)>0.5?elapsed:previous);
 
@@ -753,6 +760,9 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
           {!!lipSyncCues.length&&<><button type="button" disabled={exporting} onClick={()=>saveBlob(new Blob([JSON.stringify(lipSync.pack)],{type:"application/json"}),"falowen-"+nameSlug(videoTitle)+".lipsync.json")}>Download reusable mouth timing</button>
           <button type="button" disabled={exporting} onClick={()=>{setLipSync(null);setLipNotice("Lip-sync disabled for this session.");}}>Disable lip-sync</button></>}
         </section>
+        <label>Subtitle display <select style={fieldStyle} value={subtitleMode} disabled={exporting} onChange={event=>{const value=event.target.value;setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],subtitleMode:value}}));}}>
+          <option value="active">Active line only</option><option value="karaoke">Three-line karaoke</option><option value="bilingual">Bilingual subtitles</option>
+        </select></label>
         <details className="animation-fold"><summary>Storyboard &amp; scene changes · {scenes.length} screens</summary>
         <button type="button" disabled={exporting} onClick={()=>setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],overrides:{}}}))}>Reset to automatic scenes</button>
         <div aria-label="Storyboard timeline" style={{display:"flex",overflowX:"auto",gap:4,padding:4}}>
@@ -768,6 +778,9 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
             }}>
               <option value="auto">Automatic · {STORY_SCENES[buildStoryPlan([scene],{title:videoTitle,topic:storyTopic})[0].key]}</option>
               {Object.entries(STORY_SCENES).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+            </select>
+            <select aria-label={`Camera for screen ${i+1}`} style={fieldStyle} disabled={exporting} value={cameraOverrides[i]||"auto"} onChange={event=>{const value=event.target.value;setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],cameras:{...old[storyIdentity]?.cameras,[i]:value}}}));}}>
+              <option value="auto">Automatic camera</option><option value="wide">Wide shot</option><option value="medium">Medium shot</option><option value="close">Close-up</option>
             </select>
           </label>)}
         </div>
