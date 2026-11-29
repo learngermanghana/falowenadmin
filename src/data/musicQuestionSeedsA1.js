@@ -83,11 +83,11 @@ export const MUSIC_QUESTION_SEEDS_A1 = Object.freeze([
   ],
   [
     "A1-4",
-    "Woher kommt die erzählende Person?",
-    "Aus Ghana.",
-    "Welche Sprachen spricht der Freund aus der Schweiz?",
-    "Deutsch und Französisch.",
-    "Welche Sprachen sprichst du?"
+    "Wohin fliegt die Person zuerst?",
+    "Nach Frankreich.",
+    "Welche Sprache spricht man in Portugal?",
+    "Portugiesisch.",
+    "Wohin möchtest du reisen und welche Sprache spricht man dort?"
   ],
   [
     "A1-5",

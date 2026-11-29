@@ -113,6 +113,7 @@ function LinkedRecordedSongLessonStage({ music }) {
         // No recording-matched lyric cues yet? Keep the Day 26 classroom
         // selection layout as an explicitly unverified text practice only.
         if (!pack && !reference && (
+            (assignmentKey==='A1-4' && track.objectKey==='music/a1/day-08/Von Land zu Land.mp3') ||
             (assignmentKey==='A2-10.27' && track.objectKey==='music/a2/day-27/Handy weg.mp3') ||
             (assignmentKey==='A1-14.1' && track.objectKey==='music/a1/day-22/Ich brauche einen Termin.mp3'))) {
           const draft=getReusableSongDraft(assignmentKey);

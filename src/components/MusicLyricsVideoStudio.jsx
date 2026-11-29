@@ -23,7 +23,7 @@ import { readSongCues, validateLyricCues } from "../utils/songLyrics.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { videoLyricLines, lyricScenes, findLyricScene, videoRecorderFormat, drawMusicVideoFrame, isRealMp4Blob, timedLyricsPack, verifiedPublishedVideoTiming, musicVideoSocialCopy, resolveMusicVideoGenre, MUSIC_VIDEO_GENRE_SUGGESTIONS, videoEnglishLines, publishedVideoEnglish, musicVideoAudioUrl, VIDEO_EXPORT_PRESETS } from "../utils/musicLyricsVideo.js";
 
-const recordingReferences=[A1_DAY5_FINAL_RECORDING,A1_DAY6_FINAL_RECORDING,A1_DAY7_FINAL_RECORDING,A1_DAY8_FINAL_RECORDING,A1_DAY10_FINAL_RECORDING,A1_DAY17_FINAL_RECORDING,A1_DAY18_FINAL_RECORDING,...recordingTimingDrafts,A1_DAY22_FINAL_RECORDING,A2_DAY21_FINAL_RECORDING,A2_DAY22_FINAL_RECORDING];
+const recordingReferences=[A1_DAY5_FINAL_RECORDING,A1_DAY6_FINAL_RECORDING,A1_DAY7_FINAL_RECORDING,...(A1_DAY8_FINAL_RECORDING.cueStarts.length ? [A1_DAY8_FINAL_RECORDING] : []),A1_DAY10_FINAL_RECORDING,A1_DAY17_FINAL_RECORDING,A1_DAY18_FINAL_RECORDING,...recordingTimingDrafts,A1_DAY22_FINAL_RECORDING,A2_DAY21_FINAL_RECORDING,A2_DAY22_FINAL_RECORDING];
 const frameStyle = {width:"min(100%,440px)",borderRadius:14,background:"#102f34",boxShadow:"0 6px 20px #102f3426"};
 const fieldStyle = {width:"100%",maxWidth:520,padding:"8px",borderRadius:8,border:"1px solid #cbd5e1",boxSizing:"border-box"};
 function StoryThumbnail({options, time}) {
