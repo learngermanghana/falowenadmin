@@ -1,3 +1,4 @@
+import { mouthShapeAt } from "./musicLipSync.js";
 import { learningWordForLine } from "./musicVideoProduction.js";
 import { buildStoryPlan, drawStoryScene, storyAction, storyMood, storyAtmosphere } from "./musicStoryAnimation.js";
 import { validateLyricCues } from "./songLyrics.js";
@@ -226,7 +227,7 @@ function captionLines(ctx, text, width, maxLines = 2) {
   if(row)rows.push(row);
   return rows.slice(0,maxLines).map((line,i)=>i===maxLines-1 && rows.length>maxLines ? line+'…' : line);
 }
-export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false, storyTopic = "", storyGenre = "", storyOverrides = {}, storyCharacter = "amber", storyPlan = null, learningWords = [], clipStart = 0, clipLength = 0, branding = false} = {}) {
+export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false, storyTopic = "", storyGenre = "", storyOverrides = {}, storyCharacter = "amber", storyPlan = null, lipSyncCues = [], learningWords = [], clipStart = 0, clipLength = 0, branding = false} = {}) {
   const {width:w,height:h}=ctx.canvas, landscape=w>h, unit=Math.min(w,h);
   ctx.clearRect(0,0,w,h);
   const shade=ctx.createLinearGradient(0,0,w,h);
@@ -237,7 +238,7 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     const plan=storyPlan||buildStoryPlan(scenes,{title,topic:storyTopic,overrides:storyOverrides});
     const key=plan[index]?.key||"abstract", previous=plan[index-1]?.key;
     const text=current?.lines?.[active]||"";
-    const options={energy,character:storyCharacter,action:storyAction(text),mood:storyMood(text),...storyAtmosphere(current?.lines?.join(" "))};
+    const options={energy,character:storyCharacter,mouthShape:lipSyncCues.length?mouthShapeAt(lipSyncCues,time):null,action:storyAction(text),mood:storyMood(text),...storyAtmosphere(current?.lines?.join(" "))};
     const fade=Math.max(0,Math.min(1,(time-(current?.start||0))/.45));
     if(previous && previous!==key && fade<1){
       drawStoryScene(ctx,previous,time,storyGenre,options);
