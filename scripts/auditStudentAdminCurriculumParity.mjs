@@ -7,27 +7,30 @@ import {
 } from "../src/data/studentCurriculumParity.js";
 
 const LEARNER_REPO = "learngermanghana/falowenexamtrainer";
-// Reviewed against learner main after the intentional A2 Day 8 restaurant metadata correction:
- // B2 drift is the intentional grammar-label normalization and C1 drift is the
- // canonical title/grammar reconciliation already mirrored by Admin strict parity.
+// Reviewed learner changes: C1 topic and grammar components add academic practice
+// without changing the canonical titles, foundations or grammar labels. The
+// C1 Day 1 writing override is separate from the canonical speaking profile.
+// Keep the original source snapshot as the identity baseline; pin reviewed blobs
+// individually so new changes still fail the drift audit.
 const EXPECTED_SOURCE_BLOBS = Object.freeze({
   "web/src/components/A2SituationIntroduction.jsx": "a9f02875fcbe1b3df32b958ee935726914c01aa8",
   "web/src/components/B1TopicIntroduction.js": "4ada05e34ef79a7749bf1aa1b4993f2ee3e20d48",
   "web/src/data/b2LessonContentAlignment.js": "b4d5aa85272b2668f071bc5581f336900647de36",
-  "web/src/components/C1TopicIntroduction.jsx": "c2c221a6c850c8ad1f689827d417d62e8910c664",
-  "web/src/data/c1ContentRefresh.js": "d090f0d4a32d08d56bc9a166090cf588ca068ad1",
+  "web/src/components/C1TopicIntroduction.jsx": "34390b4be9e2eca79ab7b84e9245f2e34fc856cc",
+  "web/src/data/c1ContentRefresh.js": "b3bede7558c7789bfc0e6656eacef74dd0fd69c3",
+  "web/src/data/c1AcademicCurriculum.js": "0c6dbbfeedb84ed55a6ba174c5cfd7145b2f2b9c",
   "web/src/data/c2TopicKnowledge.js": "6c39d126a82527566bb38fd14d2744e4beee8a1a",
   "web/src/data/c2ExamStandardContent.js": "84465011451ff180c848579714aa7743a2324dae",
-  "web/src/components/C1Day1To6GrammarNotes.js": "2894491bcdd034ee210f7b5d4539421552033767",
-  "web/src/components/C1Day7ReisenGrammarNotes.js": "96fd017458ac225fa86ae377261610e604ba3819",
-  "web/src/components/C1Day8To10GrammarNotes.js": "c3f52c2a9b25df7a1960a412bff0f2f10a517ce8",
-  "web/src/components/C1Day11GrammarNotes.js": "9247d21bde0375b38d93d22be8949dc6a1409806",
-  "web/src/components/C1Day12To14GrammarNotes.js": "501df092d3f692c92dbfe56e3247b29db3cce3d2",
-  "web/src/components/C1Day15To17GrammarNotes.js": "0a447e3929bab4023cda22eba7247663e3c23285",
-  "web/src/components/C1Day18To20GrammarNotes.js": "200d122f143567c8f7e5271d009a5e410d5a7191",
-  "web/src/components/C1Day21To23GrammarNotes.js": "e8b274b6d4df8d332d1536388f6bead68c8e86d2",
-  "web/src/components/C1Day24To26GrammarNotes.js": "4ff2972400888b4a3b7e47a763347eb2cbc400d7",
-  "web/src/components/C1Day27To28GrammarNotes.js": "46458b0b54adab1273b8089885ec7992aca0b7d3",
+  "web/src/components/C1Day1To6GrammarNotes.js": "411e06cc3dcb8e2be6fc3fc966b6bce529326264",
+  "web/src/components/C1Day7ReisenGrammarNotes.js": "a33618b21a487082965224b69a652413e23a2331",
+  "web/src/components/C1Day8To10GrammarNotes.js": "da5ba107a2b111b1d843d82c5f73dde729023718",
+  "web/src/components/C1Day11GrammarNotes.js": "1b23094191709d06ebd0c9d5a6c0587307582950",
+  "web/src/components/C1Day12To14GrammarNotes.js": "b5dd862c0f84ba5828ff175868661bcaf9da8f52",
+  "web/src/components/C1Day15To17GrammarNotes.js": "b8af85db675954f7dd03175f1228ed5b843b69b5",
+  "web/src/components/C1Day18To20GrammarNotes.js": "236a39e61bb1d025f027c04d00114e3dc605d5c3",
+  "web/src/components/C1Day21To23GrammarNotes.js": "7b5db6007083b9e7baf875501704bd20c33a4291",
+  "web/src/components/C1Day24To26GrammarNotes.js": "36c2ad4246279b7bbb71fccb6e8d826dd444e371",
+  "web/src/components/C1Day27To28GrammarNotes.js": "ec008c45ffef7abdcef1aeb076c931c8678de933",
 });
 
 async function currentBlobSha(path) {
