@@ -322,3 +322,7 @@ the lyrics readable. Seeking while paused redraws the selected frame.
 ## Teaching-slide animation
 
 The listening step of the published German and Kiswahili teaching-song players draws the existing adaptive story scenes against the same audio element. Teachers can turn on the lyric overlay when a complete matching cue pack is available; estimated cues are identified as such. Without complete matching timing the animation still plays and the lyric overlay is disabled. Scene selection is automatic; Music Studio browser-local edits and exported videos are not shared with slides. No new service, storage, or playback request is added.
+
+## B2 core chapter dictionary
+
+Both German Music Studio lesson selectors list 20 required B2 core chapters in learner Course Book order, then seven optional Vertiefung lessons and the existing optional exam-practice lesson. Each option shows its original lesson day. The Admin dictionary carries the shared core chapter number, topic, grammar and required/optional status. Original assignment keys, recording titles, source days, saved lyrics, audio paths and full songbook exports remain unchanged. No unpublished intensive exam sessions are added; C1 remains a 28-lesson catalog. This grouping is local to Music Studio and does not alter scheduling or grading.
