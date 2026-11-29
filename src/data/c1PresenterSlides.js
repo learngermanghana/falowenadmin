@@ -41,8 +41,20 @@ function modelExamples(lesson) {
 }
 
 function speakingQuestions(lesson) {
-  const points = Array.isArray(lesson.profile.points) ? lesson.profile.points.slice(0, 4) : [];
-  return [...points, lesson.profile.question].filter(Boolean).slice(0, 5);
+  return [lesson.profile.question].filter(Boolean);
+}
+
+function speakingIdeas(lesson) {
+  const source = [
+    ...(Array.isArray(lesson.profile.points) ? lesson.profile.points : []),
+    ...(Array.isArray(lesson.profile.angles) ? lesson.profile.angles : []),
+    lesson.foundation.example,
+  ].filter(Boolean);
+  const ideas = source
+    .map((item) => String(item).replace(/^Welche\\s+[^?]*\\?\\s*/i, "").trim())
+    .map((item) => item.replace(/[.!?]+$/, ""))
+    .filter(Boolean);
+  return [...new Set(ideas)].slice(0, 5);
 }
 
 function speakingAnswer(lesson, question, index) {
@@ -101,6 +113,7 @@ function makeSlide(day) {
       "Zusammenfassend lässt sich festhalten, dass ...",
     ],
     studentQuestionsDe: questions,
+    speakingIdeasDe: speakingIdeas(lesson),
     speakingModels: questions.map((questionDe, index) => ({
       questionDe,
       modelAnswerDe: speakingAnswer(lesson, questionDe, index),
