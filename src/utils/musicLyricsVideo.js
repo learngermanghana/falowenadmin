@@ -227,7 +227,7 @@ function captionLines(ctx, text, width, maxLines = 2) {
   if(row)rows.push(row);
   return rows.slice(0,maxLines).map((line,i)=>i===maxLines-1 && rows.length>maxLines ? line+'…' : line);
 }
-export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false, storyTopic = "", storyGenre = "", storyOverrides = {}, storyCharacter = "amber", storyPlan = null, cameraOverrides = {}, subtitleMode = "active", lipSyncCues = [], learningWords = [], clipStart = 0, clipLength = 0, branding = false, skipStoryTransition = false} = {}) {
+export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false, storyTopic = "", storyGenre = "", storyOverrides = {}, storyCharacter = "amber", storyPlan = null, cameraOverrides = {}, subtitleMode = "active", lipSyncCues = [], learningWords = [], clipStart = 0, clipLength = 0, branding = false, staticStoryFrame = false} = {}) {
   const {width:w,height:h}=ctx.canvas, landscape=w>h, unit=Math.min(w,h);
   ctx.clearRect(0,0,w,h);
   const shade=ctx.createLinearGradient(0,0,w,h);
@@ -246,7 +246,7 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     const beatStart=Number.isFinite(beat.start)?beat.start:current?.start||0;
     const previousBeat=beatStart>(current?.start||0)?resolveStoryBeat(plan[index],beatStart-.001):resolveStoryBeat(plan[index-1],beatStart-.001);
     const fade=Math.max(0,Math.min(1,(time-beatStart)/.35));
-    if(!skipStoryTransition && index>=0 && (index>0||beatStart>(current?.start||0)) && motion!=="singer" && previousBeat.key!==key && fade<1){
+    if(!staticStoryFrame && index>=0 && (index>0||beatStart>(current?.start||0)) && motion!=="singer" && previousBeat.key!==key && fade<1){
       drawStoryScene(ctx,previousBeat.key,time,storyGenre,{...options,action:previousBeat.action,mood:previousBeat.mood});
       ctx.save();ctx.globalAlpha=fade;
       drawStoryScene(ctx,key,time,storyGenre,options);ctx.restore();
