@@ -35,7 +35,8 @@ const couch=(x,y,w)=>R(x,y,w,176,"#9fb2a8",30)+R(x-15,y+105,w+30,90,"#779b94",20
 const desk=(x,y,w)=>R(x,y,w,30,"#a88160",7)+R(x+18,y+25,18,125,"#88745f",3)+R(x+w-36,y+25,18,125,"#88745f",3);
 const tree=(x,y,s=1)=>R(x-12*s,y-145*s,24*s,150*s,"#89745d",8)+E(x,y-145*s,65*s,76*s,"#67996b")+E(x-35*s,y-120*s,45*s,50*s,"#83b17b")+E(x+32*s,y-170*s,40*s,43*s,"#91bc83");
 export function illustratedBackgroundSvg(id){
- const d=ANIMATION_BACKGROUNDS[id];if(!d)return null;
+ if(!Object.hasOwn(ANIMATION_BACKGROUNDS,id))return null;
+ const d=ANIMATION_BACKGROUNDS[id];
  const indoor=["home","bedroom","health","school","work","restaurant","market","family"].includes(id);
  let art=R(0,0,1000,1000,d.wall)+R(0,690,1000,310,d.floor)+L(0,688,1000,688,"#ffffff66",8);
  if(indoor){art+=windowArt(65,125,240,250)+R(0,670,1000,20,"#e9e0d2")+plant(930,625);for(let i=0;i<8;i++)art+=L(i*145,710,i*145-90,1000,"#6a53431b",3);}
@@ -85,3 +86,10 @@ export async function loadAnimationBackgrounds(ids,base=""){
  const pairs=await Promise.all(unique.map(async id=>[id,await loadAnimationBackground(id,base)]));
  return Object.fromEntries(pairs.filter(([,image])=>image));
 }
+
+// Only load assets used by the current song. Include fallback and performance
+// because preview/export may switch motion modes without changing the song.
+export function animationBackgroundIds(plan=[]){
+ return [...new Set(["abstract","performance",...plan.flatMap(entry=>[backgroundId(entry.key),...(entry.beats||[]).map(beat=>backgroundId(beat.key,beat.action))])])].sort();
+}
+export const configuredAnimationAssetBase=import.meta.env?.VITE_FALOWEN_ANIMATION_ASSET_BASE||"";
