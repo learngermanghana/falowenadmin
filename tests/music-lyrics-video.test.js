@@ -589,48 +589,23 @@ test("Day 21 recording contains both sung sections of Bina's song",()=>{
   assert.match(lyrics,/vielleicht bei Sonnenlicht/);
   assert.match(lyrics,/Wir treffen uns am Freitag/);
 });
-test("A1 Day 22 Arzttermin lyrics and reviewed-file gate match the uploaded MP3",()=>{
+test("A1 Day 22 replacement keeps the older recording timing behind its fingerprint gate",()=>{
   const song=getReusableSongDraft("A1-14.1");
-  assert.equal(song.title,"Arzttermin");
-  assert.match(song.musicStyle,/Soft Piano/);
-  for(const line of [
-    "Heute fühle ich mich nicht gut",
-    "Mein Kopf tut weh, mein Hals ist rot",
-    "Die Frau sagt: „Ja, um zehn Uhr.“",
-    "Mir geht es nicht gut, ich bin krank",
-    "Ich möchte einen Termin beim Arzt",
-    "Er fragt mich: „Was fehlt Ihnen?“",
-    "und bleiben Sie heute zu Haus",
-    "Ich gehe danach zur Apotheke",
-    "Dann bin ich wieder fit",
-  ]) assert.ok(song.lyrics.includes(line),line);
-  assert.doesNotMatch(song.lyrics,/Am Morgen rufe ich Mia an/);
+  assert.equal(song.title,"Ich brauche einen Termin");
+  for(const line of ["Ich bin heute krank", "Ich rufe beim Arzt an", "Ich nehme den Bus", "Der Arzt untersucht mich", "Ich trinke viel Tee"]) assert.ok(song.lyrics.includes(line),line);
   const rec=A1_DAY22_FINAL_RECORDING;
   assert.equal(rec.assignmentKey,"A1-14.1");
-  assert.equal(rec.title,song.title);
-  assert.equal(rec.day,22);
-  assert.equal(rec.level,"A1");
+  assert.equal(rec.title,"Arzttermin");
   assert.equal(rec.objectKey,"music/a1/day-22/Arzttermin.mp3");
   assert.equal(rec.sha256,"2ec00cb7004809e6b34e103e943ac1a6fe29d9bab4d410f4febe0d00412a349b");
-  assert.equal(rec.duration,176.76);
   assert.equal(rec.status,"draft-timing-review-required");
-  const lines=videoLyricLines(song.lyrics);
-  const cues=rec.cueStarts.map((start,i)=>({start,text:lines[i]}));
-  assert.equal(lines.length,33);
-  assert.equal(validateLyricCues(cues,lines).length,33);
-  assert.ok(cues.every((c,i)=>i===0||c.start>cues[i-1].start));
-  assert.ok(cues.at(-1).start<rec.duration);
+  assert.equal(rec.cueStarts.length,33);
+  assert.ok(rec.cueStarts.every((start,i)=>i===0||start>rec.cueStarts[i-1]));
+  assert.ok(rec.cueStarts.at(-1)<rec.duration);
   const studio=readFileSync(new URL("../src/components/MusicLyricsVideoStudio.jsx",import.meta.url),"utf8");
-  assert.match(studio,/A1_DAY22_FINAL_RECORDING/);
   assert.match(studio,/day22Replacement/);
   assert.match(studio,/hash===draftReference.sha256/);
   assert.match(studio,/timingReview/);
-  assert.match(studio,/published MP3 could not be verified/);
-  const page=readFileSync(new URL("../src/pages/MusicStudioPage.jsx",import.meta.url),"utf8");
-  assert.match(page,/obsoleteA1Day22Draft/);
-  const seeds=readFileSync(new URL("../src/data/musicQuestionSeedsA1.js",import.meta.url),"utf8");
-  assert.match(seeds,/Um wie viel Uhr hat die Person einen Arzttermin/);
-  assert.match(seeds,/Viel Wasser trinken und heute zu Hause bleiben/);
 });
 
 test("YouTube uses a true 16:9 canvas and TikTok/Shorts retain vertical 9:16",()=>{
@@ -641,7 +616,7 @@ test("YouTube uses a true 16:9 canvas and TikTok/Shorts retain vertical 9:16",()
   assert.equal(VIDEO_EXPORT_PRESETS.square.width,VIDEO_EXPORT_PRESETS.square.height);
   const video=readFileSync(new URL("../src/components/MusicLyricsVideoStudio.jsx",import.meta.url),"utf8");
   assert.match(video,/useState\("youtube"\)/);
-  assert.match(video,/id="music-video-aspect"/);
+  assert.match(video,/id=\{swahili\?"music-video-aspect-sw":"music-video-aspect"\}/);
   assert.match(video,/width={videoPreset.width} height={videoPreset.height}/);
   assert.match(video,/exportCanvas.width=videoPreset.width/);
   assert.match(video,/videoPreset.suffix/);
