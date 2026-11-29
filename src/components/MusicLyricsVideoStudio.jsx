@@ -659,7 +659,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   }
   const supported=typeof MediaRecorder!=="undefined" && typeof MediaRecorder.isTypeSupported==="function"
     ?videoRecorderFormat(mime=>MediaRecorder.isTypeSupported(mime)):null;
-  useEffect(()=>{if(!active&&!exporting)audioRef.current?.pause();},[active,exporting]);
+  useEffect(()=>{if(!active&&!exporting&&audioRef.current&&!audioRef.current.paused)audioRef.current.pause();},[active,exporting]);
   const visibleTracks=tracks.filter(track=>!catalogLevel||track.level===catalogLevel||track.objectKey===publishedTrack?.objectKey);
   const checks=musicVideoChecks({audio:activeUrl,lyrics:hasLyrics,cuesComplete:completeCues,duration,format:supported,allowWebm,showEnglish,englishComplete:englishLines.length===lines.length,artwork:coverImage,motion,lines});
   return <section className="music-card compact-animation-studio" aria-label="Lyrics video studio" style={{marginTop:18,padding:18,display:"grid",gap:14}}>
@@ -788,7 +788,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         </details>
       </div>}
     </section>
-    <details className="animation-fold"><summary>Video format &amp; export settings</summary>
+    <details className="animation-fold"><summary>Video format &amp; export settings · {videoPreset.label}</summary>
     <label style={{display:"grid",gap:5,maxWidth:410,fontWeight:700}} htmlFor={swahili?"music-video-aspect-sw":"music-video-aspect"}>Video format
       <select id={swahili?"music-video-aspect-sw":"music-video-aspect"} value={videoPresetId} disabled={exporting} onChange={event=>{
         setVideoPresetId(event.target.value);
@@ -839,7 +839,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       <a href="https://music.falowen.app/music/covers/credits.html" target="_blank" rel="noopener noreferrer">Song artwork credits</a>
     </label>
     </details>
-    <details className="animation-fold"><summary>Lyric timing &amp; Cloudflare save · {cues.length}/{lines.length} lines marked</summary>
+    <details className="animation-fold"><summary>Lyric timing &amp; Cloudflare save · {cues.length}/{lines.length} lines marked{timingReview?" (review required)":""}</summary>
     <p>Check the lyrics and timing against the exact finished recording before publishing.</p>
     <div style={{display:"flex",flexWrap:"wrap",gap:18,alignItems:"start"}}>
       <div style={{display:"grid",gap:9,flex:"1 1 280px",maxHeight:500,overflowY:"auto"}}>
@@ -888,6 +888,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       {!allowedMusicKey(objectKey) && <small>Select a published song or enter its exact R2 MP3 key in the backup section below.</small>}
     </div>
     </details>
+    {checks.some(check=>check.blocking&&!check.ok)&&<div role="status" className="animation-export-blockers"><strong>Before exporting</strong>{checks.filter(check=>check.blocking&&!check.ok).map(check=><small key={check.label}>{check.label}</small>)}</div>}
     <p style={{margin:0,fontSize:12,color:"#52635e"}}>{completeCues
       ? "The exported video follows each sung line using its saved timing, including the matching English translation when enabled."
       : "To export real active-line highlighting, play the song and mark every lyric line's beginning in the timing editor. Screen-only estimates are not sufficient."} Keep this browser tab open while exporting; recording runs in real time.</p>
