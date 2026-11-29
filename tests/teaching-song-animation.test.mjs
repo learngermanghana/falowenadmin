@@ -13,7 +13,7 @@ test('animation follows the existing player and shows lyrics only with complete 
  const previous={window:globalThis.window,document:globalThis.document,requestAnimationFrame:globalThis.requestAnimationFrame,cancelAnimationFrame:globalThis.cancelAnimationFrame,IS_REACT_ACT_ENVIRONMENT:globalThis.IS_REACT_ACT_ENVIRONMENT};
  globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
- const words=[];const ctx=new Proxy({canvas:{width:640,height:360},fillText:(s)=>words.push(s)},{get:(t,k)=>k in t?t[k]:()=>{},set:(t,k,v)=>(t[k]=v,true)});
+ const words=[];const ctx=new Proxy({canvas:{width:640,height:360},createLinearGradient:()=>({addColorStop(){}}),fillText:(s)=>words.push(s)},{get:(t,k)=>k in t?t[k]:()=>{},set:(t,k,v)=>(t[k]=v,true)});
  dom.window.HTMLCanvasElement.prototype.getContext=()=>ctx;
  const player=new dom.window.EventTarget();player.currentTime=2;player.paused=true;player.ended=false;
  const {default:Component}=await import('../'+out+'?test='+Date.now());

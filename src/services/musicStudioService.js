@@ -51,3 +51,17 @@ export async function savePublishedMusicTiming(payload) {
     throw new Error(result.error || 'Could not publish the timing. Your local corrections were kept.');
   return result;
 }
+
+/** Read the matching private music sidecar using existing language-scoped access. */
+export async function loadPublishedLipSync(objectKey) {
+  if (!auth?.currentUser) throw new Error('Sign in to Falowen Admin first.');
+  const response = await fetch('https://www.falowen.app/api/music-lyrics-save', {
+    method:'POST', cache:'no-store', signal:AbortSignal.timeout(15000),
+    headers:{Authorization:'Bearer '+await auth.currentUser.getIdToken(),'Content-Type':'application/json'},
+    body:JSON.stringify({action:'readLipSync',objectKey}),
+  });
+  if(response.status===404)return null;
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok || result.ok!==true)throw Error(result.error || 'Could not load the R2 lip-sync sidecar.');
+  return result.pack;
+}
