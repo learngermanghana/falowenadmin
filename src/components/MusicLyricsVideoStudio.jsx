@@ -1,6 +1,6 @@
 import { validateLipSyncPack, recordingSha256 } from "../utils/musicLipSync.js";
 import { musicClipRange, parseLearningWords, musicVideoChecks, MUSIC_PRODUCTION_PRESETS, musicVideoQuality, subtitleSrt } from "../utils/musicVideoProduction.js";
-import { STORY_SCENES, STORY_CHARACTERS, buildStoryPlan } from "../utils/musicStoryAnimation.js";
+import { STORY_SCENES, STORY_CHARACTERS, STORY_ACTIONS, buildStoryPlan } from "../utils/musicStoryAnimation.js";
 import { SWAHILI_MUSIC_TRACKS } from "../data/swahiliMusicTracks.js";
 import fixWebmDuration from "fix-webm-duration";
 import SongTimingEditor from "./SongTimingEditor.jsx";
@@ -194,6 +194,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const storyOverrides=storyProject.overrides || {};
   const storyCharacter=storyProject.character || "kwame";
   const cameraOverrides=storyProject.cameras || {};
+  const actionOverrides=storyProject.actions || {};
   const subtitleMode=storyProject.subtitleMode || "active";
   useEffect(()=>{
     let cancelled=false;
@@ -328,7 +329,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     completeCues ? cues.filter((_,i)=>i%3===0).map(c=>c.start) : starts,
     completeCues ? cues : [], showEnglish ? englishLines : []),
     [lyricText,duration,starts,cues,completeCues,showEnglish,englishLines]);
-  const storyPlan=useMemo(()=>buildStoryPlan(scenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides}),[scenes,videoTitle,storyTopic,storyEdits,storyIdentity,learningWords,clipStart,clipLength,quality,branding,lipSync]);
+  const storyPlan=useMemo(()=>buildStoryPlan(scenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides,actions:actionOverrides}),[scenes,videoTitle,storyTopic,storyEdits,storyIdentity,learningWords,clipStart,clipLength,quality,branding,lipSync]);
   const timingKey="falowen-video-timing:"+(publishedTrack?.objectKey || assignmentKey || objectKey || "custom");
   useEffect(()=>{
     // The published recording's verified timings are hydrated separately below.
@@ -606,7 +607,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       const exportScenes=lyricScenes(lyricText,buffer.duration,
         cues.filter((_,i)=>i%3===0).map(c=>c.start),
         cues, showEnglish ? englishLines : []);
-      const exportStoryPlan=buildStoryPlan(exportScenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides});
+      const exportStoryPlan=buildStoryPlan(exportScenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides,actions:actionOverrides});
       drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:exportClip.start,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,cameraOverrides,subtitleMode,lipSyncCues,learningWords,clipStart:exportClip.start,clipLength:exportClip.length,branding});
       canvasStream=quality==="standard"?exportCanvas.captureStream(24):exportCanvas.captureStream(videoPreset.fps);
       const destination=context.createMediaStreamDestination();
@@ -800,6 +801,9 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
             <select aria-label={`Camera for screen ${i+1}`} style={fieldStyle} disabled={exporting} value={cameraOverrides[i]||"auto"} onChange={event=>{const value=event.target.value;setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],cameras:{...old[storyIdentity]?.cameras,[i]:value}}}));}}>
               <option value="auto">Automatic camera</option><option value="wide">Wide shot</option><option value="medium">Medium shot</option><option value="close">Close-up</option>
             </select>
+            <select aria-label={`Action for screen ${i+1}`} style={fieldStyle} disabled={exporting} value={actionOverrides[i]||"auto"} onChange={event=>{const value=event.target.value;setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],actions:{...old[storyIdentity]?.actions,[i]:value}}}));}}>
+              <option value="auto">Automatic action</option>{Object.entries(STORY_ACTIONS).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+            </select>
           </label>)}
         </div>
         <small>Scenes are drawn from reusable code, not uploaded artwork. Character and scene overrides are saved in this browser.</small>
@@ -814,8 +818,9 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
             const character=Object.hasOwn(STORY_CHARACTERS,data.project?.character)?data.project.character:"amber";
             const overrides=Object.fromEntries(Object.entries(data.project?.overrides||{}).filter(([k,v])=>/^\d+$/.test(k)&&Number(k)<scenes.length&&(v==="auto"||Object.hasOwn(STORY_SCENES,v))));
             const cameras=Object.fromEntries(Object.entries(data.project?.cameras||{}).filter(([k,v])=>/^\d+$/.test(k)&&Number(k)<scenes.length&&["auto","wide","medium","close"].includes(v)));
+            const actions=Object.fromEntries(Object.entries(data.project?.actions||{}).filter(([k,v])=>/^\d+$/.test(k)&&Number(k)<scenes.length&&(v==="auto"||Object.hasOwn(STORY_ACTIONS,v))));
             const subtitleMode=["active","karaoke","bilingual"].includes(data.project?.subtitleMode)?data.project.subtitleMode:"active";
-            setStoryEdits(old=>({...old,[storyIdentity]:{character,overrides,cameras,subtitleMode}}));setMessage("Story project restored.");
+            setStoryEdits(old=>({...old,[storyIdentity]:{character,overrides,cameras,actions,subtitleMode}}));setMessage("Story project restored.");
           }catch(cause){setError(cause.message||"Invalid project backup.");}
         }}/></label>
         </details>
@@ -848,6 +853,8 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       <label>Export length <select style={fieldStyle} disabled={exporting} value={clipLength} onChange={event=>setClipLength(Number(event.target.value))}>
         <option value={0}>Full song</option>{[15,30,60].map(n=><option key={n} value={n}>{n} seconds</option>)}
       </select></label>
+      <button type="button" disabled={exporting || !duration} onClick={()=>{setClipStart(Math.min(audioRef.current?.currentTime||0,Math.max(0,duration-15)));setClipLength(15);}}>Prepare 15-second test from player time</button>
+      <small>Choose this to review a short section, then use Export video below. If the song is shorter than 15 seconds, the entire available audio is used.</small>
       {!!clipLength&&<label>Clip start (seconds) <input type="number" min={0} max={Math.max(0,duration-1)} step={.1} value={clipStart} disabled={exporting} onChange={event=>setClipStart(Number(event.target.value))}/>
         <button type="button" disabled={exporting} onClick={()=>setClipStart(audioRef.current?.currentTime||0)}>Use player time</button>
         <small>Actual export: {clip.start.toFixed(1)}–{(clip.start+clip.length).toFixed(1)} seconds.</small>

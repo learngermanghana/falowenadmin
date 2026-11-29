@@ -5,6 +5,8 @@ test("clip range stays inside audio",()=>{
  assert.deepEqual(musicClipRange(100,20,30),{start:20,length:30});
  assert.deepEqual(musicClipRange(100,90,30),{start:90,length:10});
  assert.deepEqual(musicClipRange(100,20,0),{start:0,length:100});
+ assert.deepEqual(musicClipRange(100,20,15),{start:20,length:15});
+ assert.deepEqual(musicClipRange(9,0,15),{start:0,length:9});
 });
 test("approved vocabulary matches complete phrases",()=>{
  const words=parseLearningWords("zu spät = too late\nZug = train");
