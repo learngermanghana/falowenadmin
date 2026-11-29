@@ -138,8 +138,8 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   let actorCount=0;
   const person=(x,y,phase=0)=>{
     const isLead=actorCount++===0;
-    const character=isLead?(STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber):STORY_CHARACTERS.amina;
-    const action=isLead?(options.action||"idle"):(key==="health"?"talk":"idle");
+    const character=isLead?(STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber):STORY_CHARACTERS[options.character==="amina"?"lukas":"amina"];
+    const action=isLead?(options.action||"idle"):(key==="health"?(options.action==="examine"?"doctor":"talk"):"idle");
     const mood=isLead?(options.mood||"neutral"):"neutral";
     const aspect=w/h;
     // Compensate for scene-space stretching so the illustrated actor is not distorted.
@@ -179,6 +179,13 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     circle(460+70*Math.sin(t*.45),420,10,"#fff7df");
     rect(475,535,50,90,"#38464b");rect(405,620,190,18,"#38464b");
     person(240,755,0);person(500,790,1);person(760,755,2);
+  }else if(key==="transport"&&options.action==="ride"){
+    // Bus interior: passing city silhouettes, upholstered seats and hand rails.
+    rect(0,0,1000,730,"#dce5e1");rect(50,105,900,440,"#a7cdd7");
+    for(let i=0;i<9;i++){const x=((i*150-t*65)%1350+1350)%1350-150;rect(x,230+(i%3)*60,115,315-(i%3)*60,"#87a8ac");}
+    for(const x of [50,350,650,950])rect(x,100,15,450,"#567785");
+    rect(0,550,1000,450,"#829fa5");rect(450,470,460,270,"#3c7580");rect(460,480,440,45,"#659da5");
+    rect(105,80,12,700,"#d6aa50");rect(890,80,12,700,"#d6aa50");rect(105,80,795,12,"#d6aa50");
   }else if(key==="transport"||key==="station"){
     for(let i=0;i<9;i++)rect(i*125,320+(i%3)*45,100,380-(i%3)*45,mid);
     rect(0,755,1000,18,light);rect(0,830,1000,18,light);
@@ -233,6 +240,11 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     for(let i=0;i<9;i++)circle(500+340*Math.sin(t*.23+i*2.4),500+330*Math.cos(t*.19+i*1.7),45+i*8,i%2?mid:light);
   }
   if(["home","transport","nature"].includes(key))person(key==="home"?710:650,570);
+  if(key==="home"&&options.action==="rest"){
+    // Front blanket layer covers the resting body but leaves the face unobstructed.
+    const center=w/h<1?500:710;rect(center-180,670,360,170,"#9bafbb");rect(center-180,670,360,18,"#d9e6e4");
+    for(let i=0;i<5;i++)line(center-160+i*72,690,center-160+i*72,830,"rgba(55,84,105,.18)",2);
+  }
   if(!actorCount)person(800,670);
   if(options.rain)for(let i=0;i<32;i++){const x=(i*83+t*60)%1000,y=(i*137+t*340)%1000;line(x,y,x-10,y+30,"rgba(185,220,240,.45)",3);}
   for(let i=0;i<5;i++)circle(80+i*215+12*Math.sin(t*.35+i),950,48,mid);
