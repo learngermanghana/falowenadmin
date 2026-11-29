@@ -26,7 +26,7 @@ export function musicVideoChecks({audio,lyrics,cuesComplete,duration,format,allo
   add("Audio duration loaded",duration>0&&duration<=600);
   add("Supported recording format",format&& (format.extension!=="webm"||allowWebm));
   add("English subtitles complete (if enabled)",!showEnglish||englishComplete,false);
-  add("Artwork or procedural background available",artwork||motion==="story",false);
+  add("Artwork or procedural background available",artwork||["story","singer","story-singing","story-only"].includes(motion),false);
   add("Review unusually long lyric lines",lines.every(line=>line.length<=85),false);
   return checks;
 }

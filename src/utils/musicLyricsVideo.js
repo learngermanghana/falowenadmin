@@ -232,13 +232,14 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
   ctx.clearRect(0,0,w,h);
   const shade=ctx.createLinearGradient(0,0,w,h);
   shade.addColorStop(0,'#102b33');shade.addColorStop(1,'#122139');ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
-  if(motion==='story'){
+  const storyMode=['story','singer','story-singing','story-only'].includes(motion);
+  if(storyMode){
     const index=findLyricScene(scenes,time), current=scenes[index];
     const active=activeVideoLyricIndex(current,time);
     const plan=storyPlan||buildStoryPlan(scenes,{title,topic:storyTopic,overrides:storyOverrides});
-    const key=plan[index]?.key||"abstract", previous=plan[index-1]?.key;
+    const key=motion==="singer"?"performance":plan[index]?.key||"abstract", previous=motion==="singer"?"performance":plan[index-1]?.key;
     const text=current?.lines?.[active]||"";
-    const options={energy,character:storyCharacter,camera:chooseStoryCamera({override:cameraOverrides[index],hasVocal:active>=0,hasMouthCue:lipSyncCues.length>0 && mouthShapeAt(lipSyncCues,time)!=="X"}),mouthShape:lipSyncCues.length?mouthShapeAt(lipSyncCues,time):null,action:storyAction(text),mood:storyMood(text),...storyAtmosphere(current?.lines?.join(" "))};
+    const options={energy,character:storyCharacter,camera:chooseStoryCamera({override:cameraOverrides[index] || (motion==="singer" || (motion==="story-singing" && active>=0)?"medium":"auto"),hasVocal:motion!=="story-only" && active>=0,hasMouthCue:motion!=="story-only" && lipSyncCues.length>0 && mouthShapeAt(lipSyncCues,time)!=="X"}),mouthShape:motion!=="story-only" && lipSyncCues.length?mouthShapeAt(lipSyncCues,time):null,action:motion==="singer"?"talk":storyAction(text),mood:storyMood(text),...storyAtmosphere(current?.lines?.join(" "))};
     const fade=Math.max(0,Math.min(1,(time-(current?.start||0))/.45));
     if(previous && previous!==key && fade<1){
       drawStoryScene(ctx,previous,time,storyGenre,options);
@@ -279,7 +280,7 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
       ctx.fillRect(w*(.1+i*.8/36),h*.825-bar,w*.012,bar);
     }
   }
-  if(motion==="story" && !(branding && (time-clipStart<1.5 || (clipLength||duration)-(time-clipStart)<1.5))){
+  if(storyMode && !(branding && (time-clipStart<1.5 || (clipLength||duration)-(time-clipStart)<1.5))){
     const scene=scenes[findLyricScene(scenes,time)], active=activeVideoLyricIndex(scene,time);
     if(scene && active>=0){
       ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
@@ -287,10 +288,19 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
       const english=subtitleMode==="bilingual" ? scene.englishLines?.[active] : "";
       let font=unit*(subtitleMode==="karaoke"?.032:.045), rows=[];
       do {ctx.font=`700 ${Math.round(font)}px system-ui, sans-serif`;rows=entries.flatMap(entry=>captionLines(ctx,entry.line,w*.86,8).map(text=>({...entry,text})));if(rows.length<=4)break;font*=.88;} while(font>unit*.022);
-      const spacing=font*1.25, total=rows.length*spacing+(english?unit*.06:0), top=h*.965-total;
+      const spacing=font*1.25;
+      ctx.font=`500 ${Math.round(unit*.028)}px system-ui, sans-serif`;
+      const englishRows=english?captionLines(ctx,english,w*.86,6):[];
+      const englishSpacing=unit*.035;
+      const vocabulary=learningWordForLine(scene.lines[active],learningWords);
+      const vocabularyHeight=vocabulary?unit*.04:0;
+      const total=rows.length*spacing+englishRows.length*englishSpacing+vocabularyHeight, top=h*.95-total;
       ctx.fillStyle="rgba(8,22,30,.78)";ctx.fillRect(w*.04,top-unit*.02,w*.92,total+unit*.04);
+      ctx.font=`700 ${Math.round(font)}px system-ui, sans-serif`;
       rows.forEach((row,i)=>{ctx.fillStyle=row.active?"#d0f8d9":"#d0d8d8";ctx.fillText(row.text,w/2,top+i*spacing+spacing/2,w*.86);});
-      if(english){ctx.font=`500 ${Math.round(unit*.028)}px system-ui, sans-serif`;ctx.fillStyle="#ffffff";captionLines(ctx,english,w*.86,3).forEach((row,i)=>ctx.fillText(row,w/2,top+rows.length*spacing+unit*(.018+i*.035),w*.86));}
+      ctx.font=`500 ${Math.round(unit*.028)}px system-ui, sans-serif`;ctx.fillStyle="#ffffff";
+      englishRows.forEach((row,i)=>ctx.fillText(row,w/2,top+rows.length*spacing+(i+.5)*englishSpacing,w*.86));
+      if(vocabulary){ctx.fillStyle="#f8d58a";drawFit(ctx,vocabulary.word+" = "+vocabulary.meaning,top+rows.length*spacing+englishRows.length*englishSpacing+vocabularyHeight/2,w*.84,unit*.023,700);}
       ctx.restore();
     }
     return;

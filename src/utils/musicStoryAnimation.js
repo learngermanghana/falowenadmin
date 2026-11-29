@@ -100,10 +100,10 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   const rect=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,a,b);};
   const circle=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
   const line=(x,y,a,b,c,width=8)=>{ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();};
-  const character=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber;
   let actorCount=0;
   const person=(x,y,phase=0)=>{
     const isLead=actorCount++===0;
+    const character=isLead?(STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber):STORY_CHARACTERS.lukas;
     const action=options.action||"idle",mood=options.mood||"neutral";
     const walk=action==="walk"||action==="dance",step=walk?24*Math.sin(t*4+phase):2*Math.sin(t*2+phase);
     const energy=Math.max(0,Math.min(1,Number(options.energy)||0));
@@ -117,24 +117,49 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     circle(x,y-72,29,character.hair);
     if(character.style==="bun")circle(x+19,y-94,13,character.hair);
     if(character.style==="braids"){for(const dx of [-23,-17,17,23])line(x+dx,y-84,x+dx*1.12,y-30,character.hair,6);}
-    circle(x,y-65,23,character.skin);
+    // Neck, face and hair are separate shapes so expressions remain legible in close shots.
+    rect(x-8,y-48,16,14,character.skin);
+    ctx.fillStyle=character.skin;ctx.beginPath();ctx.ellipse(x,y-65,23,28,0,0,Math.PI*2);ctx.fill();
+    circle(x-23,y-65,5,character.skin);circle(x+23,y-65,5,character.skin);
     if(character.style==="swept")line(x-18,y-82,x+13,y-89,character.hair,10);
-    rect(x-22,y-43,44,82,character.shirt);
+    ctx.fillStyle=character.shirt;ctx.beginPath();ctx.moveTo(x-19,y-44);ctx.lineTo(x-31,y-34);ctx.lineTo(x-25,y+38);ctx.lineTo(x+25,y+38);ctx.lineTo(x+31,y-34);ctx.lineTo(x+19,y-44);ctx.closePath();ctx.fill();
+    line(x-8,y-42,x,y-34,"rgba(255,255,255,.65)",3);line(x,y-34,x+8,y-42,"rgba(255,255,255,.65)",3);
+    line(x-18,y+25,x+18,y+25,"rgba(20,35,45,.18)",2);
     const blink=Math.sin(t*1.1+phase)>0.995;
     if(blink){line(x-11,y-68,x-5,y-68,"#201c24",2);line(x+5,y-68,x+11,y-68,"#201c24",2);}
     else {circle(x-8,y-68,2.5,"#201c24");circle(x+8,y-68,2.5,"#201c24");}
-    line(x-10,y-75,x-5,y-76,"#483026",1.5);line(x+5,y-76,x+10,y-75,"#483026",1.5);
+    const worried=mood==="worried"||mood==="sick"||mood==="sad";
+    line(x-12,y-(worried?77:76),x-5,y-(worried?74:77),character.hair,2);
+    line(x+5,y-(worried?74:77),x+12,y-(worried?77:76),character.hair,2);
+    line(x,y-66,x-1,y-59,"rgba(75,41,35,.45)",1.5);
+    if(mood==="sick") {circle(x-14,y-58,4,"rgba(205,85,85,.35)");circle(x+14,y-58,4,"rgba(205,85,85,.35)");}
     // Only the lead performs the vocal track; background actors remain silent.
     if(isLead && options.mouthShape)drawActorMouth(ctx,x,y-55,options.mouthShape,mood);
     else drawActorMouth(ctx,x,y-55,"X",mood);
-    line(x-18,y-34,x-39+(action==="talk"?12*Math.sin(t*5):0),y+8,character.skin,10);
-    line(x+18,y-34,x+(action==="call"?24:39),y+(action==="call"?-64:action==="work"?-4:8),character.skin,10);
+    const gesture=action==="talk"?12*Math.sin(t*2.5):action==="dance"?14*Math.sin(t*3):0;
+    line(x-23,y-32,x-34,y-8,character.shirt,15);
+    line(x-34,y-8,x-39+gesture,y+8,character.skin,10);circle(x-39+gesture,y+8,6,character.skin);
+    line(x+23,y-32,x+32,y-12,character.shirt,15);
+    line(x+32,y-12,x+(action==="call"?24:39),y+(action==="call"?-64:action==="work"?-4:8),character.skin,10);
+    circle(x+(action==="call"?24:39),y+(action==="call"?-64:action==="work"?-4:8),6,character.skin);
     if(action==="call")rect(x+20,y-78,10,18,"#354255");
     line(x-10,y+38,x-22+step,y+(action==="sit"?65:95),"#263044",13);
     line(x+10,y+38,x+22-step,y+(action==="sit"?65:95),"#263044",13);
     ctx.restore();
   };
-  rect(0,0,1000,1000,options.night?"#18243e":dark);circle(800,175,95,options.night?"#c9d7e7":mid);rect(0,700,1000,300,mid);
+  // Layered, softly lit interiors give each reusable scene depth without assets or network calls.
+  const indoor=["home","family","school","work","restaurant","market","health"].includes(key);
+  const wall=ctx.createLinearGradient(0,0,0,1000);
+  wall.addColorStop(0,options.night?"#465978":indoor?"#f8edda":"#a7d6df");
+  wall.addColorStop(1,options.night?"#2c3f56":indoor?light:mid);
+  ctx.fillStyle=wall;ctx.fillRect(0,0,1000,1000);
+  if(indoor){
+    rect(0,684,1000,316,"#bd9d82");rect(0,680,1000,12,"rgba(103,75,58,.24)");
+    for(let x=0;x<1000;x+=160)line(x,700,x-80,1000,"rgba(88,65,50,.12)",3);
+    rect(40,90,250,150,"rgba(255,255,255,.32)");rect(54,104,222,122,"#b8d9dc");line(165,104,165,226,"#f7f3e8",9);line(54,165,276,165,"#f7f3e8",8);
+    circle(840,110,45,"rgba(255,244,196,.55)");
+  }else {circle(800,175,95,options.night?"#c9d7e7":"#ffeab4");rect(0,700,1000,300,mid);}
+  ctx.fillStyle="rgba(38,42,40,.13)";ctx.beginPath();ctx.ellipse(785,820,150,24,0,0,Math.PI*2);ctx.fill();
   if(key==="football"){
     // Friends watch a match on a screen in the park; the song does not say they play.
     rect(0,0,1000,700,"#80b9c9");circle(810,140,65,"#ffe29a");
@@ -156,7 +181,9 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   }else if(key==="home"){
     rect(110,270,245,210,light);rect(125,285,215,180,mid);line(232,285,232,465,dark);line(125,375,340,375,dark);
     rect(90,620,380,100,light);rect(90,545,110,80,mid);rect(90,720,22,75,dark);rect(448,720,22,75,dark);
-    const x=630+30*Math.sin(t*.9);rect(x,580,220,135,light);rect(x+12,715,18,72,dark);rect(x+190,715,18,72,dark);
+    const x=590;rect(x,585,245,105,"#e8dbca");rect(x,555,80,45,"#fff9e9");rect(x+12,690,18,70,dark);rect(x+210,690,18,70,dark);
+    rect(450,715,115,16,"#92705b");rect(465,731,12,60,"#785848");rect(540,731,12,60,"#785848");
+    rect(491,685,28,29,"#faf5e5");line(518,692,528,698,"#faf5e5",4);
   }else if(key==="family"){person(300,640);person(510,640,1);person(710,660,2);circle(500,310,85+8*Math.sin(t),mid);}
   else if(key==="school"||key==="work"){
     rect(135,290,730,290,mid);rect(155,310,690,250,dark);
@@ -167,7 +194,17 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     for(let i=0;i<3;i++){const x=65+i*320;rect(x,415,260,48,light);rect(x,465,22,260,mid);rect(x+238,465,22,260,mid);rect(x,675,260,65,light);for(let j=0;j<4;j++)circle(x+35+j*60,650-7*Math.sin(t+j),22,mid);}
     person(500+60*Math.sin(t*.6),765);
   }else if(key==="health"){
-    rect(210,325,580,425,light);rect(440,535,120,215,dark);rect(460,365,80,150,mid);rect(425,400,150,80,mid);person(850,680);
+    // Consultation room: examination couch, cabinet, medical cross and two people.
+    rect(95,310,210,230,"#f6f8f3");rect(112,325,176,195,"#c9e1df");
+    rect(170,355,54,122,"#e7f2ef");rect(137,389,120,52,"#e7f2ef");
+    rect(380,610,310,75,"#f5faf8");rect(390,590,100,32,"#d2e9e7");
+    rect(400,685,18,75,"#718b8d");rect(655,685,18,75,"#718b8d");
+    rect(750,405,125,160,"#f5f8f4");rect(765,420,95,60,"#b3d3d2");
+    person(650,690);person(360,690,1);
+  }else if(key==="performance"){
+    rect(0,0,1000,1000,"#315c65");circle(500,300,260,"#568f89");
+    for(let i=0;i<5;i++)circle(120+i*190,160+(i%2)*70,30,"rgba(255,231,174,.55)");
+    rect(0,730,1000,270,"#294752");person(500,690);
   }else if(key==="nature"){
     for(let i=0;i<6;i++){const x=90+i*170;rect(x,530,22,245,dark);circle(x+11+12*Math.sin(t+i),490,85,light);}
     for(let i=0;i<5;i++)circle((t*25+i*210)%1000,180+i*20,25,mid);
