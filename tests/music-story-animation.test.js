@@ -154,3 +154,21 @@ test("storyboard thumbnails render incoming scenery at exact screen start withou
   assert.ok(paints.some(p=>p.color==="#f6f8f3"),"thumbnail must render incoming consultation room");
  }
 });
+
+
+ test("illustrated background library covers every scene and dedicated resting and riding variants",async()=>{
+ const {ANIMATION_BACKGROUNDS,backgroundId,illustratedBackgroundSvg,animationAssetUrl,animationBackgroundIds}=await import("../src/utils/musicAnimationBackgrounds.js");
+ for(const id of Object.keys(ANIMATION_BACKGROUNDS)){assert.match(illustratedBackgroundSvg(id),/^<svg /);assert.match(ANIMATION_BACKGROUNDS[id].objectKey,/^animation\/backgrounds\/v1\/[a-z]+\.webp$/);}
+ assert.equal(backgroundId("home","rest"),"bedroom");assert.equal(backgroundId("transport","ride"),"bus");
+ assert.equal(illustratedBackgroundSvg("__proto__"),null);
+ assert.equal(animationAssetUrl("home","http://example.test"),null);
+ assert.equal(animationAssetUrl("home","https://assets.example.test"),"https://assets.example.test/animation/backgrounds/v1/home.webp");
+ const plan=buildStoryPlan([{start:0,lines:["Ich nehme den Bus","Ich bleibe im Bett"],lineCues:[{start:0},{start:2}]}],{title:"Ich brauche einen Termin"});
+ const ids=animationBackgroundIds(plan);assert.ok(ids.includes("bus"));assert.ok(ids.includes("bedroom"));assert.ok(ids.includes("abstract"));
+ });
+ test("decoded scene artwork is drawn before articulated actors and fallback remains available",()=>{
+ const background={id:"home"},drawn=[];
+ const ctx=new Proxy({canvas:{width:1280,height:720},createLinearGradient:()=>({addColorStop(){}}),drawImage:image=>drawn.push(image)},{get(t,k){return k in t?t[k]:()=>{};},set(t,k,v){t[k]=v;return true;}});
+ drawStoryScene(ctx,"home",2,"",{backgrounds:{home:background},character:"kwame",action:"drink"});assert.deepEqual(drawn,[background]);
+ drawn.length=0;drawStoryScene(ctx,"home",2,"",{backgrounds:{},character:"kwame",action:"drink"});assert.deepEqual(drawn,[]);
+ });
