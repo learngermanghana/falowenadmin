@@ -152,11 +152,11 @@ test('A2 Day 25 follows the audio-aligned cues instead of the old estimates', as
   }
 });
 
-for (const [assignmentKey, courseDay, firstAnswer, cutoff, continuation] of [
-  ['A1-0.2', 2, 'Die Frau sagt freundlich: „Guten Tag!', 29.8, 31.86],
-  ['A1-8', 12, 'Am Samstag habe ich Zeit,', 7.6, 7.6],
+for (const [assignmentKey, courseDay, firstAnswer, cutoff] of [
+  ['A1-0.2', 2, 'Die Frau sagt freundlich: „Guten Tag!', 34.7],
+  ['A1-8', 12, 'Am Samstag habe ich Zeit,', 10.94],
 ]) {
-  test(`A1 Day ${courseDay} uses bilingual cues and hides the continuation until students answer`, async () => {
+  test(`A1 Day ${courseDay} uses bilingual cues and plays the correct lyric before students answer`, async () => {
     const dom = new JSDOM('<div id="root"></div>', {url: 'https://admin.falowen.app'});
     const {window: w} = dom;
     Object.assign(globalThis, {window: w, document: w.document, localStorage: w.localStorage, IS_REACT_ACT_ENVIRONMENT: true});
@@ -202,9 +202,9 @@ for (const [assignmentKey, courseDay, firstAnswer, cutoff, continuation] of [
       await click(firstAnswer);
       await click('Musterlösung für Lehrkraft zeigen');
       assert.match(document.querySelector('.published-song-lesson__answer').textContent, /Richtig!/);
-      await click('Weiterhören');
-      assert.ok(audio.currentTime >= previewEnd);
-      assert.equal(audio.currentTime, continuation);
+      const answerCue = pack.cues.find(cue => cue.text === firstAnswer);
+      assert.ok(answerCue && answerCue.end === previewEnd,'The excerpt includes the complete correct lyric.');
+      assert.ok(![...document.querySelectorAll('button')].some(button=>button.textContent.includes('Weiterhören')),'Heard-lyric activity must not offer an unheard-answer continuation.');
     } finally {
       await act(async () => root.unmount());
       w.close();
