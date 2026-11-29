@@ -98,10 +98,10 @@ test("camera remains stable while mouth shapes change within a vocal line",()=>{
  const ctx=new Proxy({canvas:{width:1280,height:720},measureText:s=>({width:s.length*10}),createLinearGradient:()=>({addColorStop(){}}),scale:(x,y)=>scales.push([x,y])},{get(target,key){return key in target?target[key]:()=>{};},set(target,key,value){target[key]=value;return true;}});
  const scenes=[{start:0,lines:["Hallo"],lineCues:[{start:0,end:3}]}];
  const lipSyncCues=[{start:0,end:1,value:"A"},{start:1,end:2,value:"X"},{start:2,end:3,value:"D"}];
- // First transform maps scene coordinates to pixels; second is intentional animated zoom.
+ // First transform maps scene coordinates to pixels; second is the fixed scene zoom introduced by #1839.
  // The third transform frames the lead actor. Its scale must stay constant.
  const shots=[],zooms=[];for(const time of [.5,1.5,2.5]){scales.length=0;drawMusicVideoFrame(ctx,{scenes,time,duration:3,motion:"story",lipSyncCues});assert.ok(scales.length>=3);zooms.push(scales[1][0]);shots.push(scales[2]);}
- assert.ok(new Set(zooms).size>1,"animated scene zoom should remain enabled");
+ assert.equal(new Set(zooms).size,1,"scene zoom must remain fixed during the shot");
  assert.deepEqual(shots[0],shots[1]);assert.deepEqual(shots[1],shots[2]);
  scales.length=0;drawMusicVideoFrame(ctx,{scenes,time:1.5,duration:3,motion:"story",lipSyncCues,cameraOverrides:{0:"wide"}});
  assert.notDeepEqual(scales[2],shots[0],"explicit wide framing must differ from close framing");
