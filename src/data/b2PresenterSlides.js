@@ -37,13 +37,15 @@ function makeSlide(definition) {
   const { day, topic, grammar, models } = definition;
   const assignmentId = assignmentIdForDay(day);
   const unit = Math.ceil(day / 4);
-  const questions = [
-    `Welche Bedeutung hat „${topic}“ heute?`,
-    `Welche Chancen oder Vorteile gibt es bei „${topic}“ und welche Probleme können entstehen?`,
-    `Welche konkrete Maßnahme oder Lösung hältst du bei diesem Thema für sinnvoll?`,
-    `Wie ist die Situation bei „${topic}“ in Deutschland und in deinem Heimatland?`,
-    `Welche Position vertrittst du persönlich zu „${topic}“? Begründe sie mit einem Beispiel.`,
+  const mainQuestion = `Wie lässt sich „${topic}“ differenziert beurteilen, und welche konkreten Schritte sind sinnvoll?`;
+  const speakingIdeas = [
+    "Bedeutung und aktuelle Relevanz — Folgen für Alltag und Gesellschaft",
+    "Chancen und Nutzen — konkrete Entwicklungen oder Beispiele",
+    "Herausforderungen und Zielkonflikte — Kosten, Zugang und Umsetzbarkeit",
+    "Mögliche Maßnahmen — Verantwortung von Einzelnen, Institutionen und Politik",
+    "Eigene begründete Einschätzung — Beispiel, Vergleich oder Gegenargument",
   ];
+  const questions = [mainQuestion, ...speakingIdeas];
   const speakingAnswers = [
     `${models[0]} Für die heutige Gesellschaft ist das Thema besonders relevant, weil individuelle Entscheidungen und politische Rahmenbedingungen zusammenwirken.`,
     `${models[1]} Ein Vorteil besteht darin, dass sinnvolle Maßnahmen langfristig Verbesserungen ermöglichen. Gleichzeitig müssen Kosten, Zugang und praktische Schwierigkeiten berücksichtigt werden.`,
@@ -63,9 +65,9 @@ function makeSlide(definition) {
     objective: `Students discuss ${topic} at B2 level with balanced arguments, precise connectors and exam-ready examples.`,
     estimatedDuration: "60 minutes",
     warmupQuestionsDe: [
-      `Welche persönlichen Erfahrungen hast du mit „${topic}“?`,
-      `Welche zwei Probleme fallen dir bei „${topic}“ zuerst ein?`,
-      `Welche Veränderung würdest du dir bei diesem Thema wünschen?`,
+      `Welche persönliche Beobachtung verbindest du mit „${topic}“?`,
+      `Welches Beispiel aus Alltag oder Gesellschaft passt zum Thema?`,
+      `Welche Veränderung wäre bei diesem Thema besonders sinnvoll?`,
     ],
     keyPhrasesDe: [
       ...getB2TopicCollocations(day),
@@ -76,8 +78,9 @@ function makeSlide(definition) {
       "Im Vergleich dazu ...",
       "Zusammenfassend bin ich der Auffassung, dass ...",
     ],
-    studentQuestionsDe: questions,
-    speakingModels: questions.map((questionDe, index) => ({ questionDe, modelAnswerDe: speakingAnswers[index] })),
+    studentQuestionsDe: [mainQuestion],
+    speakingIdeasDe: speakingIdeas,
+    speakingModels: [{ questionDe: mainQuestion, modelAnswerDe: speakingAnswers.join(" ") }],
     teacherNotesEn: [
       `Treat Day ${day} as an exam-domain B2 argument lesson, not as a vocabulary-only discussion.`,
       "Require position → reason → concrete example → counterpoint or comparison.",
