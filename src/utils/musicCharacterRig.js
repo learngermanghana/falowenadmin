@@ -42,14 +42,28 @@ export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X"){
   return pose;
 }
 
-export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="neutral",mouthShape="X",doctor=false}={}){
+export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="neutral",mouthShape="X",doctor=false,performance}={}){
   const pose=actorPose(action,time,mood,mouthShape), skin=character.skin, hair=character.hair, shirt=doctor?"#eaf3f3":character.shirt;
   const cloth=shade(ctx,shirt,-35,-42,35,54,.25);
   const face=shade(ctx,skin,-27,-115,32,-57,.18);
   const pants=doctor?"#536b80":"#34435a";
   ctx.save();
-  ctx.translate(0,Math.sin(time*1.6)*1.5);
-  ctx.rotate(pose.lean);
+  const { sway = 0, lift = 0, gesture, amount = 0 } = performance || {};
+  const standing = !pose.seated;
+  if (standing) {
+    if (gesture === "beckon" && !pose.prop) {
+      pose.right = pose.right.map((joint, index) => joint + ([43, -19, 32, -66][index] - joint) * amount);
+    } else if (gesture === "reach" && !pose.prop) {
+      pose.left = pose.left.map((joint, index) => joint + ([-47, -40, -53, -91][index] - joint) * amount);
+    }
+    pose.headTilt += sway * .035;
+  }
+  ctx.translate(standing ? sway * 5 : 0, Math.sin(time * 1.6) * 1.5 - (standing ? lift : 0));
+  ctx.rotate(pose.lean + (standing ? sway * .055 : 0));
+  if (standing && gesture === "turn") {
+    ctx.scale(1 - Math.sin(amount * Math.PI) * .42, 1);
+    ctx.rotate(Math.sin(amount * Math.PI * 2) * .14);
+  }
   // Back hair, legs, shoes and torso are separate layers.
   if(character.style==="braids")for(const x of [-33,-24,24,33])line(ctx,[[x,-116],[x*1.12,-82],[x*1.19,-41]],hair,8);
   pose.legs.forEach(([kx,ky,fx,fy],i)=>{

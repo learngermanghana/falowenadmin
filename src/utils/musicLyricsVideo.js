@@ -1,3 +1,4 @@
+import { automaticAccents, estimateWordStarts, drawHighlightedWord, performancePose, performanceWords, validWordStarts, wordAtTime } from "./musicPerformance.js";
 import { mouthShapeAt } from "./musicLipSync.js";
 import { learningWordForLine } from "./musicVideoProduction.js";
 import { buildStoryPlan, drawStoryScene, storyAction, storyMood, storyAtmosphere, chooseStoryCamera, resolveStoryBeat } from "./musicStoryAnimation.js";
@@ -227,22 +228,34 @@ function captionLines(ctx, text, width, maxLines = 2) {
   if(row)rows.push(row);
   return rows.slice(0,maxLines).map((line,i)=>i===maxLines-1 && rows.length>maxLines ? line+'…' : line);
 }
-export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false, storyTopic = "", storyGenre = "", storyOverrides = {}, storyCharacter = "amber", storyPlan = null, cameraOverrides = {}, subtitleMode = "active", lipSyncCues = [], learningWords = [], clipStart = 0, clipLength = 0, branding = false, skipStoryTransition = false, backgrounds = {}} = {}) {
+export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false, storyTopic = "", storyGenre = "", storyOverrides = {}, storyCharacter = "amber", storyPlan = null, cameraOverrides = {}, subtitleMode = "active", lipSyncCues = [], learningWords = [], clipStart = 0, clipLength = 0, branding = false, skipStoryTransition = false, backgrounds = {}, performance = {}} = {}) {
   const {width:w,height:h}=ctx.canvas, landscape=w>h, unit=Math.min(w,h);
   ctx.clearRect(0,0,w,h);
   const shade=ctx.createLinearGradient(0,0,w,h);
   shade.addColorStop(0,'#102b33');shade.addColorStop(1,'#122139');ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
   const storyMode=['story','singer','story-singing','story-only'].includes(motion);
+  let highlightedWord = -1;
   if(storyMode){
     const index=findLyricScene(scenes,time), current=scenes[index];
     const active=activeVideoLyricIndex(current,time);
+    const lineIndex = index * 3 + active;
+    const cue = current?.lineCues?.[active];
+    const nextCue = current?.lineCues?.[active + 1] || scenes[index + 1]?.lineCues?.[0];
+    const marked = performance.words?.[lineIndex];
+    const line = current?.lines[active] || "";
+    const starts = validWordStarts(line, marked, cue, nextCue?.start, duration) ? marked
+      : performance.automatic ? estimateWordStarts(line, cue, nextCue?.start, duration) : null;
+    const word = wordAtTime(starts, time);
+    highlightedWord = word;
+    const pose = performancePose(performance, lineIndex, starts, word, time, cue, nextCue?.start, duration,
+      performance.automatic ? automaticAccents(line) : null);
     const plan=storyPlan||buildStoryPlan(scenes,{title,topic:storyTopic,overrides:storyOverrides});
     const beat=resolveStoryBeat(plan[index],time);
     const key=motion==="singer"?"performance":beat.key;
     // Camera is tied to the lyric screen, not individual words or silent gaps.
     const hasVocal=Boolean(current?.lineCues?.length);
     const camera=chooseStoryCamera({override:cameraOverrides[index]&&cameraOverrides[index]!=="auto"?cameraOverrides[index]:(motion==="singer"?"close":motion==="story-singing"?"medium":"auto"),hasVocal:motion!=="story-only"&&hasVocal,hasMouthCue:motion!=="story-only"&&lipSyncCues.length>0});
-    const options={backgrounds,energy,character:storyCharacter,camera,mouthShape:motion!=="story-only"&&lipSyncCues.length?mouthShapeAt(lipSyncCues,time):"X",action:motion==="singer"?"talk":beat.action,mood:beat.mood,...storyAtmosphere(current?.lines?.join(" "))};
+    const options={backgrounds,energy,performance:pose,character:storyCharacter,camera,mouthShape:motion!=="story-only"&&lipSyncCues.length?mouthShapeAt(lipSyncCues,time):"X",action:motion==="singer"?"talk":beat.action,mood:beat.mood,...storyAtmosphere(current?.lines?.join(" "))};
     const beatStart=Number.isFinite(beat.start)?beat.start:current?.start||0;
     const previousBeat=beatStart>(current?.start||0)?resolveStoryBeat(plan[index],beatStart-.001):resolveStoryBeat(plan[index-1],beatStart-.001);
     const fade=Math.max(0,Math.min(1,(time-beatStart)/.35));
@@ -286,7 +299,23 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     }
   }
   if(storyMode && !(branding && (time-clipStart<1.5 || (clipLength||duration)-(time-clipStart)<1.5))){
-    const scene=scenes[findLyricScene(scenes,time)], active=activeVideoLyricIndex(scene,time);
+    const index = findLyricScene(scenes, time);
+    let scene = scenes[index];
+    let active = activeVideoLyricIndex(scene, time);
+    if (active < 0 && (performance.words || performance.automatic)) {
+      for (const candidate of [index, index + 1]) {
+        const upcoming = scenes[candidate];
+        const entry = upcoming?.lineCues?.findIndex(cue => cue.start > time && cue.start - time <= .25);
+        if (entry == null || entry < 0) continue;
+        const cue = upcoming.lineCues[entry];
+        const next = upcoming.lineCues[entry + 1] || scenes[candidate + 1]?.lineCues?.[0];
+        if (!validWordStarts(upcoming.lines[entry], performance.words?.[candidate * 3 + entry], cue, next?.start, duration) &&
+          !(performance.automatic && estimateWordStarts(upcoming.lines[entry], cue, next?.start, duration))) continue;
+        scene = upcoming;
+        active = entry;
+        break;
+      }
+    }
     if(scene && active>=0){
       ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
       const entries=subtitleMode==="karaoke" ? scene.lines.map((line,i)=>({line,active:i===active})) : [{line:scene.lines[active],active:true}];
@@ -302,7 +331,13 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
       const total=rows.length*spacing+englishRows.length*englishSpacing+vocabularyHeight, top=h*.965-total;
       ctx.fillStyle="rgba(8,22,30,.78)";ctx.fillRect(w*.04,top-unit*.02,w*.92,total+unit*.04);
       ctx.font=`700 ${Math.round(font)}px system-ui, sans-serif`;
-      rows.forEach((row,i)=>{ctx.fillStyle=row.active?"#d0f8d9":"#d0d8d8";ctx.fillText(row.text,w/2,top+i*spacing+spacing/2,w*.86);});
+      let wordOffset = 0;
+      rows.forEach((row, i) => {
+        const color = row.active ? "#d0f8d9" : "#d0d8d8";
+        const word = row.active ? highlightedWord - wordOffset : -1;
+        drawHighlightedWord(ctx, row.text, word, top + i * spacing + spacing / 2, w * .86, color);
+        if (row.active) wordOffset += performanceWords(row.text).length;
+      });
       ctx.font=`500 ${Math.round(unit*.036)}px system-ui, sans-serif`;ctx.fillStyle="#ffffff";
       englishRows.forEach((row,i)=>ctx.fillText(row,w/2,top+rows.length*spacing+(i+.5)*englishSpacing,w*.86));
       if(vocabulary){ctx.fillStyle="#f8d58a";drawFit(ctx,vocabulary.word+" = "+vocabulary.meaning,top+rows.length*spacing+englishRows.length*englishSpacing+vocabularyHeight/2,w*.84,unit*.023,700);}
