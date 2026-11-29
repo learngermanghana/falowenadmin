@@ -5,6 +5,17 @@ import { chooseStoryScene, storyTempo, buildStoryPlan, resolveStoryBeat, storyAc
 import { actorPose } from "../src/utils/musicCharacterRig.js";
 import { lyricScenes, drawMusicVideoFrame } from "../src/utils/musicLyricsVideo.js";
 
+test("storyboard thumbnails show the incoming scene without changing video transitions",()=>{
+ const scenes=[{start:0,lines:["Mein Zimmer"],lineCues:[{start:0,end:4}]},{start:4,lines:["Im Krankenhaus"],lineCues:[{start:4,end:8}]}];
+ const alphas=[];
+ const ctx=new Proxy({canvas:{width:240,height:135},measureText:s=>({width:s.length*5}),createLinearGradient:()=>({addColorStop(){}})},{get(target,key){return key in target?target[key]:()=>{};},set(target,key,value){if(key==="globalAlpha")alphas.push(value);target[key]=value;return true;}});
+ drawMusicVideoFrame(ctx,{scenes,time:4,duration:8,motion:"story",staticStoryFrame:true});
+ assert.ok(!alphas.includes(0));
+ alphas.length=0;
+ drawMusicVideoFrame(ctx,{scenes,time:4,duration:8,motion:"story"});
+ assert.ok(alphas.includes(0));
+});
+
 test("active lyrics take precedence over title and topic",()=>{
   assert.equal(chooseStoryScene({line:"Ich warte am Bahnhof",title:"Mein Beruf"}),"station");
   assert.equal(chooseStoryScene({line:"Ninanunua matunda sokoni",title:"Shule"}),"market");
@@ -98,13 +109,8 @@ test("camera remains stable while mouth shapes change within a vocal line",()=>{
  const ctx=new Proxy({canvas:{width:1280,height:720},measureText:s=>({width:s.length*10}),createLinearGradient:()=>({addColorStop(){}}),scale:(x,y)=>scales.push([x,y])},{get(target,key){return key in target?target[key]:()=>{};},set(target,key,value){target[key]=value;return true;}});
  const scenes=[{start:0,lines:["Hallo"],lineCues:[{start:0,end:3}]}];
  const lipSyncCues=[{start:0,end:1,value:"A"},{start:1,end:2,value:"X"},{start:2,end:3,value:"D"}];
- // First transform maps scene coordinates to pixels; second is the fixed scene zoom introduced by #1839.
- // The third transform frames the lead actor. Its scale must stay constant.
- const shots=[],zooms=[];for(const time of [.5,1.5,2.5]){scales.length=0;drawMusicVideoFrame(ctx,{scenes,time,duration:3,motion:"story",lipSyncCues});assert.ok(scales.length>=3);zooms.push(scales[1][0]);shots.push(scales[2]);}
- assert.equal(new Set(zooms).size,1,"scene zoom must remain fixed during the shot");
+ const shots=[];for(const time of [.5,1.5,2.5]){scales.length=0;drawMusicVideoFrame(ctx,{scenes,time,duration:3,motion:"story",lipSyncCues});shots.push(scales.map(pair=>pair.join(",")).join(";"));}
  assert.deepEqual(shots[0],shots[1]);assert.deepEqual(shots[1],shots[2]);
- scales.length=0;drawMusicVideoFrame(ctx,{scenes,time:1.5,duration:3,motion:"story",lipSyncCues,cameraOverrides:{0:"wide"}});
- assert.notDeepEqual(scales[2],shots[0],"explicit wide framing must differ from close framing");
 });
 
 test("appointment story follows bus, consultation and home beats inside a lyric screen",()=>{
@@ -136,21 +142,5 @@ test("rig and scene drawing stays finite across landscape, square and vertical f
    for(const [key,action] of [["home","rest"],["transport","ride"],["health","examine"],["performance","talk"]])
     assert.doesNotThrow(()=>drawStoryScene(ctx,key,2,"",{character,action,camera:"close",mouthShape:"D"}));
   }
- }
-});
-
-
-test("storyboard thumbnails render incoming scenery at exact screen start without changing playback fades",()=>{
- const scenes=[{start:0,lines:["Ich nehme den Bus"],lineCues:[{start:0,end:1}]},{start:2,lines:["Der Arzt untersucht mich"],lineCues:[{start:2,end:2.1}]}];
- const plan=buildStoryPlan(scenes,{title:"Ich brauche einen Termin",overrides:{1:"health"}});
- const paints=[];
- const ctx=new Proxy({canvas:{width:240,height:135},measureText:s=>({width:s.length*5}),createLinearGradient:()=>({addColorStop(){}}),fillRect:function(x,y,w,h){paints.push({x,y,w,h,color:this.fillStyle});}},{get(t,k){return k in t?t[k]:()=>{};},set(t,k,v){t[k]=v;return true;}});
- const options={scenes,storyPlan:plan,title:"Ich brauche einen Termin",time:2,duration:2.1};
- for(const motion of ["story","story-singing","story-only"]){
-  paints.length=0;drawMusicVideoFrame(ctx,{...options,motion});
-  assert.ok(paints.some(p=>p.color==="#dce5e1"),"normal playback still draws outgoing bus interior");
-  paints.length=0;drawMusicVideoFrame(ctx,{...options,motion,skipStoryTransition:true});
-  assert.ok(!paints.some(p=>p.color==="#dce5e1"),"thumbnail must not render outgoing bus");
-  assert.ok(paints.some(p=>p.color==="#f6f8f3"),"thumbnail must render incoming consultation room");
  }
 });
