@@ -37,6 +37,9 @@ const PRESETS = {
 };
 function GermanMusicStudio({ allowSwahili }) {
   const [studioTab, setStudioTab] = useState('generator');
+  const [animationLanguage,setAnimationLanguage]=useState('german');
+  const [swahiliAnimationDraft,setSwahiliAnimationDraft]=useState(null);
+  function openSwahiliAnimation(draft){setSwahiliAnimationDraft(draft);setAnimationLanguage('swahili');setStudioTab('video');}
   const [composerTab, setComposerTab] = useState('prompt');
   const [courseMode, setCourseMode] = useState('course');
   const [level, setLevel] = useState('A1');
@@ -308,9 +311,9 @@ function GermanMusicStudio({ allowSwahili }) {
     (composerTab === 'prompt' || Boolean(lyrics.trim()));
   return <main className="music-studio music-studio-simple">
     <header className="music-simple-header">
-      <p className="music-eyebrow">FALOWEN · MUSIC GENERATOR</p>
-      <h1>Create music</h1>
-      <p>Write a prompt or choose saved lesson lyrics. Generate a complete song without a complicated setup.</p>
+      <p className="music-eyebrow">FALOWEN · MUSIC STUDIO</p>
+      <h1>{studioTab==='video'?'Animation Studio':studioTab==='swahili'?'Kiswahili lyrics library':'Create music'}</h1>
+      <p>{studioTab==='video'?'Select a language and song, then animate and export locally.':studioTab==='swahili'?'Prepare lesson songs and open them in Animation Studio.':'Write a prompt or choose saved lesson lyrics.'}</p>
     </header>
     <div className="music-studio-tabs" role="tablist" aria-label="Falowen Music workspaces">
       <button id="music-generator-tab" type="button" role="tab" aria-controls="music-generator-panel"
@@ -318,10 +321,10 @@ function GermanMusicStudio({ allowSwahili }) {
         onClick={() => setStudioTab('generator')}>Music Generator</button>
       <button id="music-video-tab" type="button" role="tab" aria-controls="music-video-panel"
         aria-selected={studioTab === 'video'} className={studioTab === 'video' ? 'is-active' : ''}
-        onClick={() => setStudioTab('video')}>Lyrics Video Studio</button>
+        onClick={() => setStudioTab('video')}>Animation Studio</button>
       {allowSwahili && <button id="music-swahili-tab" type="button" role="tab" aria-controls="music-swahili-panel"
         aria-selected={studioTab === "swahili"} className={studioTab === "swahili" ? "is-active" : ""}
-        onClick={() => setStudioTab("swahili")}>Swahili Music</button>}
+        onClick={() => setStudioTab("swahili")}>Kiswahili Lyrics</button>}
     </div>
     {/* Keep both workspaces mounted so drafts and generated audio survive tab changes. */}
     <div id="music-generator-panel" role="tabpanel" aria-labelledby="music-generator-tab"
@@ -544,7 +547,9 @@ function GermanMusicStudio({ allowSwahili }) {
     <section id="music-video-panel" role="tabpanel" aria-labelledby="music-video-tab"
       style={{ display: studioTab === 'video' ? undefined : 'none' }}>
       <div className="music-video-main">
-    <MusicLyricsVideoStudio active={studioTab === 'video'} assignmentKey={result?.isFreeform ? '' : assignmentKey}
+        {allowSwahili && <label className="animation-language-filter">Language <select aria-label="Animation language" value={animationLanguage} onChange={event=>setAnimationLanguage(event.target.value)}><option value="german">German</option><option value="swahili">Kiswahili</option></select></label>}
+        <div hidden={allowSwahili && animationLanguage!=='german'}>
+    <MusicLyricsVideoStudio active={studioTab === 'video' && (!allowSwahili || animationLanguage==='german')} assignmentKey={result?.isFreeform ? '' : assignmentKey}
       generated={result?.isFreeform ? result : result && result.title === trackTitle && (courseMode === 'custom' || (result.level === level && result.day === lesson?.day)) ? result : null}
       title={result?.isFreeform ? result.title : trackTitle}
       level={result?.isFreeform ? '' : courseMode === 'course' ? level : ''}
@@ -553,10 +558,12 @@ function GermanMusicStudio({ allowSwahili }) {
       onOverwriteLyrics={!result?.isFreeform && courseMode === 'course' && assignmentKey ? overwriteLyrics : null}
       savingLyrics={savingLyrics} loadingLyrics={loadingLyrics}
       lyricsSaveNotice={lyricsNotice} />
+        </div>
+        {allowSwahili && <div hidden={animationLanguage!=='swahili'}><MusicLyricsVideoStudio key={swahiliAnimationDraft?.id||"swahili-catalog"} active={studioTab==='video'&&animationLanguage==='swahili'} swahili title={swahiliAnimationDraft?.title||"Falowen Music"} level={swahiliAnimationDraft?.level||""} day={swahiliAnimationDraft?.day||""} lyrics={swahiliAnimationDraft?.lyrics||""}/></div>}
       </div>
     </section>
     {allowSwahili && <section id="music-swahili-panel" role="tabpanel" aria-labelledby="music-swahili-tab" hidden={studioTab !== "swahili"}>
-      <SwahiliSongDraftWorkspace active={studioTab === "swahili"} />
+      <SwahiliSongDraftWorkspace active={studioTab === "swahili"} onOpenAnimation={openSwahiliAnimation} />
     </section>}
   </main>;
 }
@@ -565,8 +572,19 @@ function GermanMusicStudio({ allowSwahili }) {
 export default function MusicStudioPage({ languages = ["german", "swahili"] }) {
   if (languages.includes("german")) return <GermanMusicStudio allowSwahili={languages.includes("swahili")} />;
   if (!languages.includes("swahili")) return null;
+  return <SwahiliOnlyMusicStudio />;
+}
+
+function SwahiliOnlyMusicStudio(){
+  const [workspace,setWorkspace]=useState("library");
+  const [draft,setDraft]=useState(null);
   return <main className="music-studio music-studio-simple">
-    <header className="music-simple-header"><h1>Swahili Music Studio</h1></header>
-    <SwahiliSongDraftWorkspace />
+    <header className="music-simple-header"><h1>Kiswahili Music Studio</h1></header>
+    <div className="music-studio-tabs" role="tablist" aria-label="Kiswahili music workspaces">
+      <button type="button" role="tab" aria-selected={workspace==="library"} className={workspace==="library"?"is-active":""} onClick={()=>setWorkspace("library")}>Kiswahili Lyrics</button>
+      <button type="button" role="tab" aria-selected={workspace==="video"} className={workspace==="video"?"is-active":""} onClick={()=>setWorkspace("video")}>Animation Studio</button>
+    </div>
+    <div hidden={workspace!=="library"}><SwahiliSongDraftWorkspace active={workspace==="library"} onOpenAnimation={next=>{setDraft(next);setWorkspace("video");}}/></div>
+    <div hidden={workspace!=="video"}><MusicLyricsVideoStudio key={draft?.id||"swahili-catalog"} active={workspace==="video"} swahili title={draft?.title||"Falowen Music"} level={draft?.level||""} day={draft?.day||""} lyrics={draft?.lyrics||""}/></div>
   </main>;
 }

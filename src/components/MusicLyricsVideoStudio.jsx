@@ -92,7 +92,8 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const [englishText,setEnglishText] = useState("");
   const [publishedMetadata,setPublishedMetadata] = useState(null);
   const [showEnglish,setShowEnglish] = useState(true);
-  const [motion,setMotion] = useState("cinematic");
+  const [motion,setMotion] = useState("story");
+  const [catalogLevel,setCatalogLevel]=useState("");
   const [lipSync,setLipSync]=useState(null);
   const [lipNotice,setLipNotice]=useState("");
   const [lipBusy,setLipBusy]=useState(false);
@@ -658,10 +659,12 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   }
   const supported=typeof MediaRecorder!=="undefined" && typeof MediaRecorder.isTypeSupported==="function"
     ?videoRecorderFormat(mime=>MediaRecorder.isTypeSupported(mime)):null;
+  useEffect(()=>{if(!active&&!exporting&&audioRef.current&&!audioRef.current.paused)audioRef.current.pause();},[active,exporting]);
+  const visibleTracks=tracks.filter(track=>!catalogLevel||track.level===catalogLevel||track.objectKey===publishedTrack?.objectKey);
   const checks=musicVideoChecks({audio:activeUrl,lyrics:hasLyrics,cuesComplete:completeCues,duration,format:supported,allowWebm,showEnglish,englishComplete:englishLines.length===lines.length,artwork:coverImage,motion,lines});
-  return <section className="music-card" aria-label="Lyrics video studio" style={{marginTop:18,padding:18,display:"grid",gap:14}}>
-    <div><h2 style={{margin:"0 0 6px"}}>Lyrics Video Studio</h2>
-      <p style={{margin:0}}>Choose a published recording to load its saved lyrics and available timing automatically, then preview and export three lyric lines per screen. New tracks can still be marked manually. No extra AI generation or cloud rendering.</p>
+  return <section className="music-card compact-animation-studio" aria-label="Lyrics video studio" style={{marginTop:18,padding:18,display:"grid",gap:14}}>
+    <div><h2 style={{margin:"0 0 6px"}}>Animation Studio · {lyricLanguage}</h2>
+      <p style={{margin:0}}>Select a song, choose an actor and preview. Video rendering stays on this device.</p>
     </div>
     <div>
       <button type="button" disabled={exporting||loadingTracks} onClick={loadTracks}>{loadingTracks?"Loading songs…":"Load available Falowen songs"}</button>
@@ -670,17 +673,24 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       {!!tracks.length && <label>Published recording <select disabled={exporting} value={publishedTrack?.objectKey||""} onChange={event=>{
         const track=tracks.find(row=>row.objectKey===event.target.value)||null;
         selectPublishedTrack(track);
-      }}><option value="">Choose a recording</option>{tracks.map(track=><option key={track.objectKey} value={track.objectKey}>{track.level} · Day {track.day} · {track.title}</option>)}</select></label>}
+      }}><option value="">Choose a recording</option>{visibleTracks.map(track=><option key={track.objectKey} value={track.objectKey}>{track.level} · Day {track.day} · {track.title}</option>)}</select></label>}
+      {!!tracks.length && <label>Filter level <select aria-label="Filter animation songs by level" value={catalogLevel} disabled={exporting} onChange={event=>setCatalogLevel(event.target.value)}><option value="">All levels</option>{[...new Set(tracks.map(track=>track.level))].filter(Boolean).sort().map(item=><option key={item}>{item}</option>)}</select></label>}
     </div>
+    <details className="animation-fold"><summary>Use a local MP3 instead</summary>
     <label style={{display:"grid",gap:5,maxWidth:540,fontWeight:700}}>Audio source
       <input type="file" accept="audio/mpeg,audio/mp3,.mp3" disabled={exporting}
         onChange={event=>{setFile(event.target.files?.[0]||null);setPublishedTrack(null);setObjectKey("");setCues([]);setStarts([]);setDuration(0);setError("");setTimingReview(false);setRecordingFingerprint("");}} />
       <small>{file?"Using uploaded MP3: "+file.name:generated?.url?"Using the generated track shown above. You can also upload a final MP3.":"Upload the approved final MP3 to make a video. No audio is uploaded to Falowen."}</small>
     </label>
+    </details>
+    <div className="animation-preview-block">
+    <canvas ref={canvasRef} width={videoPreset.width} height={videoPreset.height} style={{...frameStyle,aspectRatio:videoPreset.ratio,width:videoPresetId==="youtube"?"min(100%,680px)":"min(100%,320px)"}} aria-label={videoPreset.label+" lyric video preview"} />
     {activeUrl?<audio ref={audioRef} src={activeUrl} controls preload="metadata"
       onSeeked={event=>{if(!exporting)drawAt(event.currentTarget.currentTime);}}
       onLoadedMetadata={event=>{const value=event.currentTarget.duration;setDuration(Number.isFinite(value)?value:0);}}
       onTimeUpdate={event=>{if(!exporting)drawAt(event.currentTarget.currentTime);}} />:null}
+    </div>
+    <details className="animation-fold"><summary>Lyrics &amp; English translation · {lines.length} lines</summary>
     <label style={{display:"grid",gap:5,fontWeight:700}}>Lyrics for this recording (editable)
       <textarea rows={9} style={{...fieldStyle,maxWidth:"100%",fontFamily:"inherit"}} disabled={exporting}
         value={lyricText} onChange={event=>{currentLyricText.current=event.target.value;setLyricText(event.target.value);setStarts([]);if(publishedTrack?.objectKey){setCues([]);setTimingStatus("edited");}}} />
@@ -714,6 +724,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       <small>Save the edited lyric layers for this course lesson. It does not alter the MP3 or your timing marks.</small>
       {lyricsSaveNotice && <p role="status" style={{width:"100%",fontSize:13}}>{lyricsSaveNotice}</p>}
     </div>}
+    </details>
     {publishedTrack?.objectKey && <p role="status" className={completeCues ? "music-video-timing-ready" : "music-video-timing-review"}>
       {timingStatus==="loading" ? "Loading the published recording's lyrics and timing…" :
         timingStatus === "estimated" ? "Approximate timing loaded for this recording. Listen and correct delayed lines before confirming or saving." :
@@ -723,40 +734,8 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         cues.length ? cues.length+" of "+lines.length+" line starts saved. Resume marking at line "+(cues.length+1)+"." :
         "Lyrics have changed. Review or re-import timing before exporting."}
     </p>}
-    <p style={{margin:0,fontSize:13,color:"#765616"}}>Check every lyric against the actual finished audio. A course-song draft may differ from what the singer recorded. Existing published timing is reused only when the recording and every lyric line match.</p>
-    <label style={{display:"grid",gap:5,maxWidth:410,fontWeight:700}} htmlFor="music-video-aspect">Video format
-      <select id="music-video-aspect" value={videoPresetId} disabled={exporting} onChange={event=>{
-        setVideoPresetId(event.target.value);
-        if(exportedUrlRef.current){URL.revokeObjectURL(exportedUrlRef.current);exportedUrlRef.current=null;}
-        setExportedVideo(null);
-      }} style={fieldStyle}>
-        {Object.entries(VIDEO_EXPORT_PRESETS).map(([id,preset])=><option key={id} value={id}>{preset.label} · {preset.width}×{preset.height}</option>)}
-      </select>
-      <small>Choose YouTube for normal widescreen videos, or vertical for TikTok, YouTube Shorts and Reels. The downloaded video uses this exact ratio.</small>
-    </label>
-    <section aria-label="Animation Studio" style={{display:"grid",gap:8,border:"1px solid #b5d7ba",borderRadius:12,padding:12}}>
-      <strong>Animation Studio</strong>
-      <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{Object.entries({cinematic:"Cinematic video",learning:"Learning video",social:"Social media video"}).map(([key,label])=><button key={key} type="button" disabled={exporting} onClick={()=>applyProductionPreset(key)}>{label}</button>)}</div>
-      <label>Export quality <select style={fieldStyle} value={quality} disabled={exporting} onChange={event=>setQuality(event.target.value)}>
-        <option value="low">480p · low performance</option><option value="standard">Standard</option><option value="high">1080p · high quality</option>
-      </select></label>
-      <small>{videoPreset.width} × {videoPreset.height} · {videoPreset.fps} fps · estimated {(clip.length*(videoPreset.bitrate+128000)/8000000).toFixed(1)} MB (actual size varies)</small>
-      <label><input type="checkbox" checked={branding} disabled={exporting} onChange={event=>setBranding(event.target.checked)}/> Branded intro and outro (covers first and last 1.5 seconds, audio unchanged)</label>
-      <label><input type="checkbox" checked={learningMode} disabled={exporting} onChange={event=>setLearningMode(event.target.checked)}/> Learning vocabulary overlay</label>
-      {learningMode&&<label style={{display:"grid",gap:4}}>Approved vocabulary (one word or phrase = English meaning per line)
-        <textarea style={fieldStyle} rows={4} disabled={exporting} value={learningText} onChange={event=>setLearningText(event.target.value)} placeholder="zu spät = too late"/>
-        <small>Only entries matching the active lyric appear. Paste approved course vocabulary; no AI translation is generated.</small>
-      </label>}
-      <label>Export length <select style={fieldStyle} disabled={exporting} value={clipLength} onChange={event=>setClipLength(Number(event.target.value))}>
-        <option value={0}>Full song</option>{[15,30,60].map(n=><option key={n} value={n}>{n} seconds</option>)}
-      </select></label>
-      {!!clipLength&&<label>Clip start (seconds) <input type="number" min={0} max={Math.max(0,duration-1)} step={.1} value={clipStart} disabled={exporting} onChange={event=>setClipStart(Number(event.target.value))}/>
-        <button type="button" disabled={exporting} onClick={()=>setClipStart(audioRef.current?.currentTime||0)}>Use player time</button>
-        <small>Actual export: {clip.start.toFixed(1)}–{(clip.start+clip.length).toFixed(1)} seconds.</small>
-      </label>}
-      <div aria-label="Video quality checker" style={{display:"grid",gap:4,border:"1px solid #cbd5e1",padding:8,borderRadius:8}}>
-        <strong>Export checklist</strong>{checks.map(check=><small key={check.label} style={{color:check.ok?"#166534":check.blocking?"#b91c1c":"#92400e"}}>{check.ok?"✓":check.blocking?"✕":"Review:"} {check.label}</small>)}
-      </div>
+
+    <section className="animation-main-controls" aria-label="Actor and animation settings">
       <label>Animation style <select style={fieldStyle} disabled={exporting} value={motion} onChange={event=>setMotion(event.target.value)}>
         <option value="story">Adaptive Story Animation</option><option value="cinematic">Cinematic motion</option><option value="karaoke">Karaoke motion</option><option value="artwork">Animated artwork</option><option value="minimal">Minimal typography</option><option value="afrobeat">Afrobeat particles</option><option value="classic">Classic (original)</option>
       </select></label>
@@ -774,6 +753,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
           {!!lipSyncCues.length&&<><button type="button" disabled={exporting} onClick={()=>saveBlob(new Blob([JSON.stringify(lipSync.pack)],{type:"application/json"}),"falowen-"+nameSlug(videoTitle)+".lipsync.json")}>Download reusable mouth timing</button>
           <button type="button" disabled={exporting} onClick={()=>{setLipSync(null);setLipNotice("Lip-sync disabled for this session.");}}>Disable lip-sync</button></>}
         </section>
+        <details className="animation-fold"><summary>Storyboard &amp; scene changes · {scenes.length} screens</summary>
         <button type="button" disabled={exporting} onClick={()=>setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],overrides:{}}}))}>Reset to automatic scenes</button>
         <div aria-label="Storyboard timeline" style={{display:"flex",overflowX:"auto",gap:4,padding:4}}>
           {scenes.map((scene,i)=><button type="button" key={i} disabled={exporting} style={{minWidth:100,flex:"0 0 auto",padding:8,borderRadius:8}} onClick={()=>{if(audioRef.current)audioRef.current.currentTime=scene.start;drawAt(scene.start);}}>
@@ -805,10 +785,48 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
             setStoryEdits(old=>({...old,[storyIdentity]:{character,overrides}}));setMessage("Story project restored.");
           }catch(cause){setError(cause.message||"Invalid project backup.");}
         }}/></label>
+        </details>
       </div>}
+    </section>
+    <details className="animation-fold"><summary>Video format &amp; export settings · {videoPreset.label}</summary>
+    <label style={{display:"grid",gap:5,maxWidth:410,fontWeight:700}} htmlFor={swahili?"music-video-aspect-sw":"music-video-aspect"}>Video format
+      <select id={swahili?"music-video-aspect-sw":"music-video-aspect"} value={videoPresetId} disabled={exporting} onChange={event=>{
+        setVideoPresetId(event.target.value);
+        if(exportedUrlRef.current){URL.revokeObjectURL(exportedUrlRef.current);exportedUrlRef.current=null;}
+        setExportedVideo(null);
+      }} style={fieldStyle}>
+        {Object.entries(VIDEO_EXPORT_PRESETS).map(([id,preset])=><option key={id} value={id}>{preset.label} · {preset.width}×{preset.height}</option>)}
+      </select>
+      <small>Choose YouTube for normal widescreen videos, or vertical for TikTok, YouTube Shorts and Reels. The downloaded video uses this exact ratio.</small>
+    </label>
+    <section aria-label="Animation Studio" style={{display:"grid",gap:8,border:"1px solid #b5d7ba",borderRadius:12,padding:12}}>
+      <strong>Animation Studio</strong>
+      <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{Object.entries({cinematic:"Cinematic video",learning:"Learning video",social:"Social media video"}).map(([key,label])=><button key={key} type="button" disabled={exporting} onClick={()=>applyProductionPreset(key)}>{label}</button>)}</div>
+      <label>Export quality <select style={fieldStyle} value={quality} disabled={exporting} onChange={event=>setQuality(event.target.value)}>
+        <option value="low">480p · low performance</option><option value="standard">Standard</option><option value="high">1080p · high quality</option>
+      </select></label>
+      <small>{videoPreset.width} × {videoPreset.height} · {videoPreset.fps} fps · estimated {(clip.length*(videoPreset.bitrate+128000)/8000000).toFixed(1)} MB (actual size varies)</small>
+      <label><input type="checkbox" checked={branding} disabled={exporting} onChange={event=>setBranding(event.target.checked)}/> Branded intro and outro (covers first and last 1.5 seconds, audio unchanged)</label>
+      <label><input type="checkbox" checked={learningMode} disabled={exporting} onChange={event=>setLearningMode(event.target.checked)}/> Learning vocabulary overlay</label>
+      {learningMode&&<label style={{display:"grid",gap:4}}>Approved vocabulary (one word or phrase = English meaning per line)
+        <textarea style={fieldStyle} rows={4} disabled={exporting} value={learningText} onChange={event=>setLearningText(event.target.value)} placeholder="zu spät = too late"/>
+        <small>Only entries matching the active lyric appear. Paste approved course vocabulary; no AI translation is generated.</small>
+      </label>}
+      <label>Export length <select style={fieldStyle} disabled={exporting} value={clipLength} onChange={event=>setClipLength(Number(event.target.value))}>
+        <option value={0}>Full song</option>{[15,30,60].map(n=><option key={n} value={n}>{n} seconds</option>)}
+      </select></label>
+      {!!clipLength&&<label>Clip start (seconds) <input type="number" min={0} max={Math.max(0,duration-1)} step={.1} value={clipStart} disabled={exporting} onChange={event=>setClipStart(Number(event.target.value))}/>
+        <button type="button" disabled={exporting} onClick={()=>setClipStart(audioRef.current?.currentTime||0)}>Use player time</button>
+        <small>Actual export: {clip.start.toFixed(1)}–{(clip.start+clip.length).toFixed(1)} seconds.</small>
+      </label>}
+      <div aria-label="Video quality checker" style={{display:"grid",gap:4,border:"1px solid #cbd5e1",padding:8,borderRadius:8}}>
+        <strong>Export checklist</strong>{checks.map(check=><small key={check.label} style={{color:check.ok?"#166534":check.blocking?"#b91c1c":"#92400e"}}>{check.ok?"✓":check.blocking?"✕":"Review:"} {check.label}</small>)}
+      </div>
       <label><input type="checkbox" checked={visualizer} disabled={exporting} onChange={event=>setVisualizer(event.target.checked)}/> Audio-reactive visualizer in exported video</label>
       <small>Play the song to preview lyric and artwork motion. The exported visualizer follows audio amplitude; preview shows its resting state. All rendering runs locally, with no new AI or cloud rendering service.</small>
     </section>
+    </details>
+    <details className="animation-fold"><summary>Custom artwork (optional)</summary>
     <label style={{display:'grid',gap:6}}>Video artwork (optional)
       <input type="file" accept="image/png,image/jpeg,image/webp" disabled={exporting} onChange={event=>{
         const file=event.target.files?.[0];
@@ -820,9 +838,10 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       {customCover && <button type="button" disabled={exporting} onClick={()=>setCustomCover('')}>Use song artwork instead</button>}
       <a href="https://music.falowen.app/music/covers/credits.html" target="_blank" rel="noopener noreferrer">Song artwork credits</a>
     </label>
+    </details>
+    <details className="animation-fold"><summary>Lyric timing &amp; Cloudflare save · {cues.length}/{lines.length} lines marked{timingReview?" (review required)":""}</summary>
+    <p>Check the lyrics and timing against the exact finished recording before publishing.</p>
     <div style={{display:"flex",flexWrap:"wrap",gap:18,alignItems:"start"}}>
-      <canvas ref={canvasRef} width={videoPreset.width} height={videoPreset.height}
-        style={{...frameStyle,aspectRatio:videoPreset.ratio,width:videoPresetId==="youtube"?"min(100%,440px)":"min(100%,270px)"}} aria-label={videoPreset.label+" lyric video preview"} />
       <div style={{display:"grid",gap:9,flex:"1 1 280px",maxHeight:500,overflowY:"auto"}}>
         <strong>Lyric layers · {scenes.length} screens (up to 3 lines each)</strong>
         {scenes.map((scene,index)=><div key={index} style={{padding:9,border:"1px solid #d1e5da",borderRadius:10,display:"grid",gap:4}}>
@@ -868,6 +887,8 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         onClick={publishTimingDirectly}>{savingTiming?"Saving to Cloudflare…":"Save Timing to Falowen · Cloudflare R2"}</button>
       {!allowedMusicKey(objectKey) && <small>Select a published song or enter its exact R2 MP3 key in the backup section below.</small>}
     </div>
+    </details>
+    {checks.some(check=>check.blocking&&!check.ok)&&<div role="status" className="animation-export-blockers"><strong>Before exporting</strong>{checks.filter(check=>check.blocking&&!check.ok).map(check=><small key={check.label}>{check.label}</small>)}</div>}
     <p style={{margin:0,fontSize:12,color:"#52635e"}}>{completeCues
       ? "The exported video follows each sung line using its saved timing, including the matching English translation when enabled."
       : "To export real active-line highlighting, play the song and mark every lyric line's beginning in the timing editor. Screen-only estimates are not sufficient."} Keep this browser tab open while exporting; recording runs in real time.</p>
@@ -886,6 +907,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       <p>The {exportedVideo.preset} {exportedVideo.format.toUpperCase()} file was checked in this browser. Play it here before uploading. To make another copy, use the button below.</p>
       <button type="button" onClick={()=>saveBlob(exportedVideo.blob,exportedVideo.filename)}>Download video again</button>
     </section>}
+    <details className="animation-fold"><summary>Publishing tools · thumbnail, subtitles, social copy</summary>
     <section aria-label="Publishing assets" style={{display:"grid",gap:6}}>
       <strong>Publishing assets</strong>
       <button type="button" disabled={exporting||!hasLyrics} onClick={()=>{const c=document.createElement("canvas");c.width=1280;c.height=720;const ctx=c.getContext("2d");drawMusicVideoFrame(ctx,{title:videoTitle,level:videoLevel,day:videoDay,scenes,time:clip.start,duration,artwork:coverImage,motion,storyTopic,storyGenre:selectedPostingGenre,storyCharacter,storyPlan,lipSyncCues,clipStart:clip.start,clipLength:clip.length,branding:true});c.toBlob(blob=>{if(blob)saveBlob(blob,"falowen-"+nameSlug(videoTitle)+"-thumbnail.png");else setError("Unable to create thumbnail.");},"image/png");}}>Download YouTube thumbnail</button>
@@ -895,23 +917,23 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     <section className="music-video-posting" aria-label="Video title and description for publishing">
       <h3>Video title & description · ready to copy</h3>
       <p>Prepared from the song's own genre and lesson (not a generic Afrobeat label). Edit the style, title or description before copying to YouTube, TikTok or Instagram.</p>
-      <label htmlFor="music-video-post-genre">Musical genre for this recording
-        <input id="music-video-post-genre" type="text" list="music-video-genre-options"
+      <label htmlFor={swahili?"music-video-post-genre-sw":"music-video-post-genre"}>Musical genre for this recording
+        <input id={swahili?"music-video-post-genre-sw":"music-video-post-genre"} type="text" list={swahili?"music-video-genre-options-sw":"music-video-genre-options"}
           maxLength={68} value={selectedPostingGenre}
           placeholder="Select or type the verified music style"
           onChange={event=>setPostingGenreOverride(event.target.value)}/>
-        <datalist id="music-video-genre-options">
+        <datalist id={swahili?"music-video-genre-options-sw":"music-video-genre-options"}>
           {MUSIC_VIDEO_GENRE_SUGGESTIONS.map(genre=><option key={genre} value={genre}/>)}
         </datalist>
       </label>
       <small>Use the actual sound of this recording. Changing the genre regenerates the suggested title and description; you can edit both afterwards.</small>
-      <label htmlFor="music-video-post-title">Video title
-        <input id="music-video-post-title" type="text" maxLength={100} value={postingTitle}
+      <label htmlFor={swahili?"music-video-post-title-sw":"music-video-post-title"}>Video title
+        <input id={swahili?"music-video-post-title-sw":"music-video-post-title"} type="text" maxLength={100} value={postingTitle}
           onChange={event=>setPostingTitle(event.target.value)} />
       </label>
       <button type="button" onClick={()=>copyPostingText(postingTitle,"Title")}>Copy title</button>
-      <label htmlFor="music-video-post-description">Video description
-        <textarea id="music-video-post-description" rows={7} value={postingDescription}
+      <label htmlFor={swahili?"music-video-post-description-sw":"music-video-post-description"}>Video description
+        <textarea id={swahili?"music-video-post-description-sw":"music-video-post-description"} rows={7} value={postingDescription}
           onChange={event=>setPostingDescription(event.target.value)} />
       </label>
       <div className="music-video-posting-buttons">
@@ -920,7 +942,8 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       </div>
       {copyNotice && <p role="status">{copyNotice}</p>}
     </section>
-    <details><summary>R2 object key and manual JSON backup (optional)</summary>
+    </details>
+    <details className="animation-fold"><summary>R2 object key and manual JSON backup (optional)</summary>
       <p>Normally use Save Timing to Falowen above. This optional backup downloads the same .lyrics.json file if you want a manual copy.</p>
       <label style={{display:"grid",gap:5}}>Published R2 MP3 object key
         <input style={fieldStyle} value={objectKey} disabled={exporting} onChange={event=>setObjectKey(event.target.value)}
