@@ -1,6 +1,6 @@
 import { mouthShapeAt } from "./musicLipSync.js";
 import { learningWordForLine } from "./musicVideoProduction.js";
-import { buildStoryPlan, drawStoryScene, storyAction, storyMood, storyAtmosphere, chooseStoryCamera } from "./musicStoryAnimation.js";
+import { buildStoryPlan, drawStoryScene, storyAction, storyMood, storyAtmosphere, chooseStoryCamera, resolveStoryBeat } from "./musicStoryAnimation.js";
 import { validateLyricCues } from "./songLyrics.js";
 export const VIDEO_EXPORT_PRESETS = Object.freeze({
   youtube: Object.freeze({label:"YouTube landscape · 16:9",width:1280,height:720,ratio:"16/9",suffix:"youtube"}),
@@ -237,12 +237,17 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     const index=findLyricScene(scenes,time), current=scenes[index];
     const active=activeVideoLyricIndex(current,time);
     const plan=storyPlan||buildStoryPlan(scenes,{title,topic:storyTopic,overrides:storyOverrides});
-    const key=motion==="singer"?"performance":plan[index]?.key||"abstract", previous=motion==="singer"?"performance":plan[index-1]?.key;
-    const text=current?.lines?.[active]||"";
-    const options={energy,character:storyCharacter,camera:chooseStoryCamera({override:cameraOverrides[index] || (motion==="singer" || (motion==="story-singing" && active>=0)?"medium":"auto"),hasVocal:motion!=="story-only" && active>=0,hasMouthCue:motion!=="story-only" && lipSyncCues.length>0}),mouthShape:motion!=="story-only" && lipSyncCues.length?mouthShapeAt(lipSyncCues,time):null,action:motion==="singer"?"talk":storyAction(text),mood:storyMood(text),...storyAtmosphere(current?.lines?.join(" "))};
-    const fade=Math.max(0,Math.min(1,(time-(current?.start||0))/.45));
-    if(previous && previous!==key && fade<1){
-      drawStoryScene(ctx,previous,time,storyGenre,options);
+    const beat=resolveStoryBeat(plan[index],time);
+    const key=motion==="singer"?"performance":beat.key;
+    // Camera is tied to the lyric screen, not individual words or silent gaps.
+    const hasVocal=Boolean(current?.lineCues?.length);
+    const camera=chooseStoryCamera({override:cameraOverrides[index]&&cameraOverrides[index]!=="auto"?cameraOverrides[index]:(motion==="singer"?"close":motion==="story-singing"?"medium":"auto"),hasVocal:motion!=="story-only"&&hasVocal,hasMouthCue:motion!=="story-only"&&lipSyncCues.length>0});
+    const options={energy,character:storyCharacter,camera,mouthShape:motion!=="story-only"&&lipSyncCues.length?mouthShapeAt(lipSyncCues,time):"X",action:motion==="singer"?"talk":beat.action,mood:beat.mood,...storyAtmosphere(current?.lines?.join(" "))};
+    const beatStart=Number.isFinite(beat.start)?beat.start:current?.start||0;
+    const previousBeat=beatStart>(current?.start||0)?resolveStoryBeat(plan[index],beatStart-.001):resolveStoryBeat(plan[index-1],beatStart-.001);
+    const fade=Math.max(0,Math.min(1,(time-beatStart)/.35));
+    if(index>=0 && (index>0||beatStart>(current?.start||0)) && motion!=="singer" && previousBeat.key!==key && fade<1){
+      drawStoryScene(ctx,previousBeat.key,time,storyGenre,{...options,action:previousBeat.action,mood:previousBeat.mood});
       ctx.save();ctx.globalAlpha=fade;
       drawStoryScene(ctx,key,time,storyGenre,options);ctx.restore();
     }else drawStoryScene(ctx,key,time,storyGenre,options);
@@ -286,19 +291,19 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
       ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
       const entries=subtitleMode==="karaoke" ? scene.lines.map((line,i)=>({line,active:i===active})) : [{line:scene.lines[active],active:true}];
       const english=subtitleMode==="bilingual" ? scene.englishLines?.[active] : "";
-      let font=unit*(subtitleMode==="karaoke"?.032:.045), rows=[];
+      let font=unit*(subtitleMode==="karaoke"?.044:.058), rows=[];
       do {ctx.font=`700 ${Math.round(font)}px system-ui, sans-serif`;rows=entries.flatMap(entry=>captionLines(ctx,entry.line,w*.86,8).map(text=>({...entry,text})));if(rows.length<=4)break;font*=.88;} while(font>unit*.022);
       const spacing=font*1.25;
-      ctx.font=`500 ${Math.round(unit*.028)}px system-ui, sans-serif`;
+      ctx.font=`500 ${Math.round(unit*.036)}px system-ui, sans-serif`;
       const englishRows=english?captionLines(ctx,english,w*.86,6):[];
-      const englishSpacing=unit*.035;
+      const englishSpacing=unit*.043;
       const vocabulary=learningWordForLine(scene.lines[active],learningWords);
-      const vocabularyHeight=vocabulary?unit*.04:0;
-      const total=rows.length*spacing+englishRows.length*englishSpacing+vocabularyHeight, top=h*.95-total;
+      const vocabularyHeight=vocabulary?unit*.045:0;
+      const total=rows.length*spacing+englishRows.length*englishSpacing+vocabularyHeight, top=h*.965-total;
       ctx.fillStyle="rgba(8,22,30,.78)";ctx.fillRect(w*.04,top-unit*.02,w*.92,total+unit*.04);
       ctx.font=`700 ${Math.round(font)}px system-ui, sans-serif`;
       rows.forEach((row,i)=>{ctx.fillStyle=row.active?"#d0f8d9":"#d0d8d8";ctx.fillText(row.text,w/2,top+i*spacing+spacing/2,w*.86);});
-      ctx.font=`500 ${Math.round(unit*.028)}px system-ui, sans-serif`;ctx.fillStyle="#ffffff";
+      ctx.font=`500 ${Math.round(unit*.036)}px system-ui, sans-serif`;ctx.fillStyle="#ffffff";
       englishRows.forEach((row,i)=>ctx.fillText(row,w/2,top+rows.length*spacing+(i+.5)*englishSpacing,w*.86));
       if(vocabulary){ctx.fillStyle="#f8d58a";drawFit(ctx,vocabulary.word+" = "+vocabulary.meaning,top+rows.length*spacing+englishRows.length*englishSpacing+vocabularyHeight/2,w*.84,unit*.023,700);}
       ctx.restore();

@@ -1,4 +1,4 @@
-import { drawActorMouth } from "./musicLipSync.js";
+import { drawIllustratedActor } from "./musicCharacterRig.js";
 // Local, deterministic scene matching. No network, generated images or paid services.
 export const STORY_SCENES = {
   football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport", station:"Station / waiting",
@@ -45,8 +45,12 @@ export const STORY_CHARACTERS={
 export function storyAction(text=""){
   const v=String(text).toLowerCase();
   const rules=[
-    ["call",/telefon|anruf|anrufen|nampigia|simu/u],
-    ["rest",/ausruh|ruhe|schlaf|pumzik|lala/u],
+    ["call",/telefon|anruf|anrufen|ruf\w*.*\ban\b|nampigia|simu/u],
+    ["examine",/untersuch\w*|abhör\w*|chunguz\w*/u],
+    ["headache",/kopf.*weh|kopfschmerz|hals.*weh|fieber|kichwa.*um\w*|homa/u],
+    ["ride",/\b(bus|zug|treni|basi)\b/u],
+    ["eat",/\b(ess\w*|chakula|kula|nakula)\b/u],
+    ["rest",/ausruh|ruhe|schlaf|bett|pumzik|lala|kitanda/u],
     ["drink",/trink|tee|kunywa|chai/u],
     ["sit",/\b(sitz\w*|setzen|kukaa|nimekaa|nakaa)\b/u],
     ["walk",/\b(geh\w*|lauf\w*|spazier\w*|kwenda|naenda|kutembea|natemb[eé]a)\b/u],
@@ -61,18 +65,49 @@ export function storyMood(text=""){
   const v=String(text).toLowerCase();
   return /krank|fieber|kopf tut weh|mgonjwa|homa/u.test(v)?"sick":/sorge|angst|wasiwasi/u.test(v)?"worried":/traurig|huzuni|weinen|kulia/u.test(v)?"sad":/glücklich|fröhlich|furaha|tabasamu/u.test(v)?"happy":/ruhe|pumzik/u.test(v)?"relaxed":"neutral";
 }
-// One setting per screen keeps the scenery stable even when the active lyric changes.
+// Location changes are tied to explicit lyric content, never to individual visemes.
+function explicitLocation(line,appointment){
+  const text=String(line||"").normalize("NFC").toLowerCase();
+  if(appointment){
+    if(/untersuch|arzt.*(frag|sag|hör|nimmt)|praxis|sprechstunde|daktari.*chunguz/u.test(text))return "health";
+    if(/\b(bus|zug|bahn|basi|treni)\b/u.test(text))return "transport";
+    if(/krank|fieber|kopf|hals|ruhe|bett|tee|telefon|anruf|ruf\w*.*\ban\b|zu hause|nach hause|mgonjwa|homa|kitanda|chai/u.test(text))return "home";
+    // Asking for an appointment is not evidence that the patient is already at the clinic.
+    return "";
+  }
+  return match(text);
+}
 export function buildStoryPlan(scenes,{title="",topic="",overrides={}}={}){
   const repeated=new Map();
+  let lastLocation="";
+  const appointment=/ich brauche einen termin/i.test(title);
   return scenes.map((scene,index)=>{
     const screen=scene.lines.join(" ");
     const signature=screen.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
-    const appointment=/ich brauche einen termin/i.test(title);
-    const contextual=appointment && /krank|fieber|kopf|hals|ruhe|bett|tee|telefon|anruf/u.test(screen.toLowerCase()) ? "home" : "";
-    const automatic=repeated.get(signature)||contextual||chooseStoryScene({screen,title,topic});
+    const override=overrides[index];
+    const manual=override&&override!=="auto"&&Object.hasOwn(STORY_SCENES,override);
+    const firstExplicit=scene.lines.map(line=>explicitLocation(line,appointment)).find(Boolean);
+    const automatic=repeated.get(signature)||firstExplicit||lastLocation||chooseStoryScene({screen,title,topic});
     repeated.set(signature,automatic);
-    return {key:chooseStoryScene({override:overrides[index]&&overrides[index]!=="auto"?overrides[index]:automatic}),start:scene.start};
+    let location=manual?override:(lastLocation||automatic);
+    const beats=scene.lines.map((line,i)=>{
+      const next=explicitLocation(line,appointment);
+      if(manual)location=override;
+      else if(next)location=next;
+      const cue=scene.lineCues?.[i];
+      return {key:location,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),action:storyAction(line),mood:storyMood(line)};
+    });
+    lastLocation=location;
+    return {key:manual?override:automatic,start:scene.start,beats};
   });
+}
+// Hold a beat across silent gaps; change scenery only at a recorded line start.
+export function resolveStoryBeat(planEntry,time){
+  if(!planEntry)return {key:"abstract",start:0,action:"idle",mood:"neutral"};
+  const beats=planEntry.beats||[];
+  let beat=null;
+  for(const candidate of beats)if(Number.isFinite(candidate.start)&&candidate.start<=time)beat=candidate;
+  return beat||{key:planEntry.key,start:planEntry.start,action:"idle",mood:"neutral"};
 }
 export function chooseStoryCamera({override="auto", hasVocal=false, hasMouthCue=false}={}){
   if (["wide","medium","close"].includes(override)) return override;
@@ -86,7 +121,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   const {width:w,height:h}=ctx.canvas;
   const t=Math.max(0,time)*storyTempo(genre);
   ctx.save();ctx.scale(w/1000,h/1000);
-  const zoom=1.035+.025*Math.sin(t*.18);ctx.translate(500+8*Math.sin(t*.2),500);ctx.scale(zoom,zoom);ctx.translate(-500,-500);
+  const zoom=1.015+.008*Math.sin(t*.18);ctx.translate(500+8*Math.sin(t*.2),500);ctx.scale(zoom,zoom);ctx.translate(-500,-500);
   const palette={
     football:["#193e48","#59945f","#f4d989"],
     transport:["#143b52","#5686a0","#eac16b"],station:["#233e52","#557d8b","#ffc56b"],
@@ -103,48 +138,22 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   let actorCount=0;
   const person=(x,y,phase=0)=>{
     const isLead=actorCount++===0;
-    const character=isLead?(STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber):STORY_CHARACTERS.lukas;
-    const action=options.action||"idle",mood=options.mood||"neutral";
-    const walk=action==="walk"||action==="dance",step=walk?24*Math.sin(t*4+phase):2*Math.sin(t*2+phase);
-    const energy=Math.max(0,Math.min(1,Number(options.energy)||0));
-    const bounce=(action==="dance"?10*Math.abs(Math.sin(t*4)):0)+energy*8;
-    y-=bounce;
-    if(action==="sit")y+=20;
-    ctx.save();
-    const actorScale=options.camera==="close"?3.0:options.camera==="medium"?2:1.28;
-    if(isLead){ctx.translate(x,y);ctx.scale(actorScale,actorScale);ctx.translate(-x,-y);}
-    const breath=Math.sin(t*1.4+phase)*1.5; y+=breath;
-    circle(x,y-72,29,character.hair);
-    if(character.style==="bun")circle(x+19,y-94,13,character.hair);
-    if(character.style==="braids"){for(const dx of [-23,-17,17,23])line(x+dx,y-84,x+dx*1.12,y-30,character.hair,6);}
-    // Neck, face and hair are separate shapes so expressions remain legible in close shots.
-    rect(x-8,y-48,16,14,character.skin);
-    ctx.fillStyle=character.skin;ctx.beginPath();ctx.ellipse(x,y-65,23,28,0,0,Math.PI*2);ctx.fill();
-    circle(x-23,y-65,5,character.skin);circle(x+23,y-65,5,character.skin);
-    if(character.style==="swept")line(x-18,y-82,x+13,y-89,character.hair,10);
-    ctx.fillStyle=character.shirt;ctx.beginPath();ctx.moveTo(x-19,y-44);ctx.lineTo(x-31,y-34);ctx.lineTo(x-25,y+38);ctx.lineTo(x+25,y+38);ctx.lineTo(x+31,y-34);ctx.lineTo(x+19,y-44);ctx.closePath();ctx.fill();
-    line(x-8,y-42,x,y-34,"rgba(255,255,255,.65)",3);line(x,y-34,x+8,y-42,"rgba(255,255,255,.65)",3);
-    line(x-18,y+25,x+18,y+25,"rgba(20,35,45,.18)",2);
-    const blink=Math.sin(t*1.1+phase)>0.995;
-    if(blink){line(x-11,y-68,x-5,y-68,"#201c24",2);line(x+5,y-68,x+11,y-68,"#201c24",2);}
-    else {circle(x-8,y-68,2.5,"#201c24");circle(x+8,y-68,2.5,"#201c24");}
-    const worried=mood==="worried"||mood==="sick"||mood==="sad";
-    line(x-12,y-(worried?77:76),x-5,y-(worried?74:77),character.hair,2);
-    line(x+5,y-(worried?74:77),x+12,y-(worried?77:76),character.hair,2);
-    line(x,y-66,x-1,y-59,"rgba(75,41,35,.45)",1.5);
-    if(mood==="sick") {circle(x-14,y-58,4,"rgba(205,85,85,.35)");circle(x+14,y-58,4,"rgba(205,85,85,.35)");}
-    // Only the lead performs the vocal track; background actors remain silent.
-    if(isLead && options.mouthShape)drawActorMouth(ctx,x,y-55,options.mouthShape,mood);
-    else drawActorMouth(ctx,x,y-55,"X",mood);
-    const gesture=action==="talk"?12*Math.sin(t*2.5):action==="dance"?14*Math.sin(t*3):0;
-    line(x-23,y-32,x-34,y-8,character.shirt,15);
-    line(x-34,y-8,x-39+gesture,y+8,character.skin,10);circle(x-39+gesture,y+8,6,character.skin);
-    line(x+23,y-32,x+32,y-12,character.shirt,15);
-    line(x+32,y-12,x+(action==="call"?24:39),y+(action==="call"?-64:action==="work"?-4:8),character.skin,10);
-    circle(x+(action==="call"?24:39),y+(action==="call"?-64:action==="work"?-4:8),6,character.skin);
-    if(action==="call")rect(x+20,y-78,10,18,"#354255");
-    line(x-10,y+38,x-22+step,y+(action==="sit"?65:95),"#263044",13);
-    line(x+10,y+38,x+22-step,y+(action==="sit"?65:95),"#263044",13);
+    const character=isLead?(STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber):STORY_CHARACTERS[options.character==="amina"?"lukas":"amina"];
+    const action=isLead?(options.action||"idle"):(key==="health"?(options.action==="examine"?"doctor":"talk"):"idle");
+    const mood=isLead?(options.mood||"neutral"):"neutral";
+    const aspect=w/h;
+    // Compensate for scene-space stretching so the illustrated actor is not distorted.
+    const camera=options.camera||"medium";
+    const scale=isLead?(camera==="close"?3.0:camera==="medium"?2.35:1.65):1.55;
+    const fit=Math.min(scale,aspect*5.8);
+    const shift=action==="walk"?Math.sin(t*.6)*50:0;
+    if(isLead){
+      x=key==="health"?650:key==="performance"?500:aspect<1?500:Math.min(710,Math.max(320,x));
+      y=camera==="close"?545:camera==="medium"?560:570;
+      if(action==="rest"||action==="sit"||action==="ride")y+=24;
+    }else if(key==="health"){x=315;y=585;}
+    ctx.save();ctx.translate(x+shift,y);ctx.scale(fit/aspect,fit);
+    drawIllustratedActor(ctx,character,{time:t+phase,action,mood,mouthShape:isLead?options.mouthShape||"X":"X",doctor:!isLead&&key==="health"});
     ctx.restore();
   };
   // Layered, softly lit interiors give each reusable scene depth without assets or network calls.
@@ -170,6 +179,13 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     circle(460+70*Math.sin(t*.45),420,10,"#fff7df");
     rect(475,535,50,90,"#38464b");rect(405,620,190,18,"#38464b");
     person(240,755,0);person(500,790,1);person(760,755,2);
+  }else if(key==="transport"&&options.action==="ride"){
+    // Bus interior: passing city silhouettes, upholstered seats and hand rails.
+    rect(0,0,1000,730,"#dce5e1");rect(50,105,900,440,"#a7cdd7");
+    for(let i=0;i<9;i++){const x=((i*150-t*65)%1350+1350)%1350-150;rect(x,230+(i%3)*60,115,315-(i%3)*60,"#87a8ac");}
+    for(const x of [50,350,650,950])rect(x,100,15,450,"#567785");
+    rect(0,550,1000,450,"#829fa5");rect(450,470,460,270,"#3c7580");rect(460,480,440,45,"#659da5");
+    rect(105,80,12,700,"#d6aa50");rect(890,80,12,700,"#d6aa50");rect(105,80,795,12,"#d6aa50");
   }else if(key==="transport"||key==="station"){
     for(let i=0;i<9;i++)rect(i*125,320+(i%3)*45,100,380-(i%3)*45,mid);
     rect(0,755,1000,18,light);rect(0,830,1000,18,light);
@@ -184,6 +200,11 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     const x=590;rect(x,585,245,105,"#e8dbca");rect(x,555,80,45,"#fff9e9");rect(x+12,690,18,70,dark);rect(x+210,690,18,70,dark);
     rect(450,715,115,16,"#92705b");rect(465,731,12,60,"#785848");rect(540,731,12,60,"#785848");
     rect(491,685,28,29,"#faf5e5");line(518,692,528,698,"#faf5e5",4);
+    // Sofa, cushions, plant and lamp form a reusable home set.
+    rect(490,500,420,170,"#d8c7b0");rect(475,605,450,115,"#c7a88f");
+    rect(500,530,90,84,"#bb7b79");rect(805,530,85,84,"#6f9f96");
+    rect(70,440,12,185,"#76604b");circle(76,429,35,"#ffe7af");
+    rect(920,610,55,68,"#a97558");for(let i=0;i<5;i++)circle(947+25*Math.sin(i*2),590-i*13,20,"#609575");
   }else if(key==="family"){person(300,640);person(510,640,1);person(710,660,2);circle(500,310,85+8*Math.sin(t),mid);}
   else if(key==="school"||key==="work"){
     rect(135,290,730,290,mid);rect(155,310,690,250,dark);
@@ -200,6 +221,8 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     rect(380,610,310,75,"#f5faf8");rect(390,590,100,32,"#d2e9e7");
     rect(400,685,18,75,"#718b8d");rect(655,685,18,75,"#718b8d");
     rect(750,405,125,160,"#f5f8f4");rect(765,420,95,60,"#b3d3d2");
+    rect(105,570,235,42,"#b6d3d1");rect(115,612,14,132,"#75928d");rect(310,612,14,132,"#75928d");
+    rect(150,537,70,34,"#6e8a91");rect(158,542,54,22,"#c5e2db");
     person(650,690);person(360,690,1);
   }else if(key==="performance"){
     rect(0,0,1000,1000,"#315c65");circle(500,300,260,"#568f89");
@@ -216,7 +239,12 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   }else{
     for(let i=0;i<9;i++)circle(500+340*Math.sin(t*.23+i*2.4),500+330*Math.cos(t*.19+i*1.7),45+i*8,i%2?mid:light);
   }
-  if(["home","transport","nature"].includes(key))person(830,670);
+  if(["home","transport","nature"].includes(key))person(key==="home"?710:650,570);
+  if(key==="home"&&options.action==="rest"){
+    // Front blanket layer covers the resting body but leaves the face unobstructed.
+    const center=w/h<1?500:710;rect(center-180,670,360,170,"#9bafbb");rect(center-180,670,360,18,"#d9e6e4");
+    for(let i=0;i<5;i++)line(center-160+i*72,690,center-160+i*72,830,"rgba(55,84,105,.18)",2);
+  }
   if(!actorCount)person(800,670);
   if(options.rain)for(let i=0;i<32;i++){const x=(i*83+t*60)%1000,y=(i*137+t*340)%1000;line(x,y,x-10,y+30,"rgba(185,220,240,.45)",3);}
   for(let i=0;i<5;i++)circle(80+i*215+12*Math.sin(t*.35+i),950,48,mid);
