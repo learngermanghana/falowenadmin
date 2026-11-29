@@ -1789,7 +1789,7 @@ function makeSlide(lesson) {
     commonMistakesDe: commonMistakesDe(lesson),
     studentQuestionsDe: questions,
     speakingIdeasDe: makeSpeakingIdeas(lesson),
-    speakingModels: [makeSpeakingModels(lesson, questions)[4]],
+    speakingModels: [makeSpeakingModels(lesson, questions)[0]],
     teacherNotesEn: [
       "Runtime source: Falowen C2 standard curriculum, not the older mastery title list.",
       "Teach the topic foundation first: simple meaning, concrete example and central tension. Then teach the three debate perspectives and grammar focus.",
