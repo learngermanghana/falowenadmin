@@ -817,7 +817,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
             <p>Download the exact selected recording. Use the free local Rhubarb phonetic recognizer with FFmpeg, preferably with an aligned vocal stem. Review the resulting draft and import it above. No browser audio analysis or paid service is used.</p>
             <button type="button" disabled={!activeUrl||exporting||lipBusy} onClick={downloadLipSyncRecording}>Download exact recording for local lip-sync</button>
             <a href="https://github.com/learngermanghana/falowenadmin/blob/main/scripts/generate_music_lipsync.py" target="_blank" rel="noreferrer">Open local generator</a>
-            <pre style={{whiteSpace:"pre-wrap"}}>python generate_music_lipsync.py falowen-recording.mp3</pre>
+            <pre style={{whiteSpace:"pre-wrap"}}>python generate_music_lipsync.py --choose</pre>
             <small>After review, import the generated falowen-recording.lipsync.json. For automatic R2 retrieval, save it beside the published MP3 using its exact basename plus .lipsync.json.</small>
           </details>
           {!!lipSyncCues.length&&<><button type="button" disabled={exporting} onClick={()=>saveBlob(new Blob([JSON.stringify(lipSync.pack)],{type:"application/json"}),"falowen-"+nameSlug(videoTitle)+".lipsync.json")}>Download reusable mouth timing</button>
