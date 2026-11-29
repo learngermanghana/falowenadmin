@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {getStudioCourseCatalog} from '../src/utils/hoerenCourseCatalog.js';
+import {getMusicDays,getMusicDayChoices,getMusicDayLabel} from '../src/utils/musicCourseContext.js';
 import {getReusableSongDrafts} from '../src/data/reusableMusicSongbook.js';
 import {B2_CANONICAL_MUSIC_LESSONS} from '../src/data/b2CanonicalMusicCurriculum.js';
 import {C1_CANONICAL_TITLES} from '../src/data/c1CanonicalCurriculum.js';
@@ -43,4 +44,22 @@ test("retired cloud lyrics are rejected while custom edits and current C1 remain
  assert.equal(isRetiredAdvancedMusicDraft("B2-1.1",retired),true);
  assert.equal(isRetiredAdvancedMusicDraft("B2-1.1",retired+"\nMy own edited ending."),false);
  assert.equal(isRetiredAdvancedMusicDraft("C1 1",retired),false);
+});
+
+test('Music Studio groups B2 core and optional lessons without changing recording identity',()=>{
+ const groups=getMusicDayChoices('B2');
+ assert.deepEqual(groups.map(group=>group.days.length),[20,7,1]);
+ assert.deepEqual(groups[0].days.map(group=>group.day),[1,3,5,6,8,11,12,13,15,16,17,18,19,20,22,23,24,25,26,27]);
+ assert.deepEqual(groups[0].days.map(group=>group.lessons[0].coreChapter),Array.from({length:20},(_,i)=>i+1));
+ assert.ok(groups[0].days.every(group=>group.lessons[0].required===true));
+ assert.ok(groups.slice(1).flatMap(group=>group.days).every(group=>group.lessons[0].required===false));
+ assert.equal(groups[2].days[0].day,28);
+ const all=groups.flatMap(group=>group.days).sort((a,b)=>a.day-b.day);
+ assert.deepEqual(all.map(group=>group.lessons[0].assignmentKey),B2_CANONICAL_MUSIC_LESSONS.map(entry=>entry.assignmentKey));
+ assert.match(getMusicDayLabel(groups[0].days[1],'B2'),/Kapitel 2.*Original Day 3/);
+ assert.match(getMusicDayLabel(groups[1].days[0],'B2'),/Vertiefung.*Original Day 2/);
+ assert.equal(getMusicDayChoices('C1').length,1);
+ assert.equal(getMusicDays('C1').length,28);
+ const page=readFileSync('src/pages/MusicStudioPage.jsx','utf8');
+ assert.equal((page.match(/<MusicDayOptions level=\{level\} days=\{days\}/g)||[]).length,2);
 });
