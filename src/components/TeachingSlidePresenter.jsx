@@ -7,6 +7,7 @@ import useReadingTranslation from "../hooks/useReadingTranslation.js";
 import LessonSongStage from "./LessonSongStage.jsx";
 import PresenterControls, { PresenterActions, PresenterStageJump, usePresenterKeyboard } from "./PresenterControls.jsx";
 import C2GrammarTeaching from "./C2GrammarTeaching.jsx";
+import { getB2CoreTeaching } from "../data/b2CoreTeaching.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   buildTeachingPresenterStages,
@@ -227,6 +228,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   ]));
   const translatableReading=["A1","A2","B1","B2","C1","C2"].includes(String(slide.course||"").toUpperCase()) && stage?.variant==="lesson-reading";
   const presenterReadingDay = Number(slide.dayNumber || String(slide.day || "").match(/\d+$/)?.[0] || String(slide.assignmentId || "").match(/\.(\d+)$/)?.[1] || 0);
+  const b2CoreTeaching = String(slide.course || "").toUpperCase() === "B2" ? getB2CoreTeaching(presenterReadingDay) : null;
   const isLessonMusicStage = stage?.type === "lesson-music";
   const isMusicVideoStage = stage?.variant === "interactive-music-video" || isLessonMusicStage;
   // The Day 25 oral challenge has a taller sequence of cards than a normal
@@ -1151,6 +1153,20 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                 <h1>{stage.title}</h1>
                 <p>German first. Use the short English note only to confirm the logical function of the structure.</p>
               </div>
+              {b2CoreTeaching ? <section data-b2-core-teaching={b2CoreTeaching.number} className="presenter-b2-grammar-support">
+                <h2>Kapitel {b2CoreTeaching.number} · {b2CoreTeaching.topic}</h2>
+                <p><strong>{b2CoreTeaching.grammar}</strong> – {b2CoreTeaching.explanation}</p>
+                <p><strong>Beispiel:</strong> {b2CoreTeaching.example}</p>
+                <p><strong>Satztraining:</strong> {b2CoreTeaching.exercise}</p>
+                <details><summary>Musterlösung</summary><p>{b2CoreTeaching.solution}</p></details>
+                <details><summary>Wortschatz, Sprechen und Schreiben</summary>
+                  <ul>{b2CoreTeaching.vocabulary.map(term => <li key={term}>{term}</li>)}</ul>
+                  <p><strong>{b2CoreTeaching.question}</strong></p>
+                  <ul>{b2CoreTeaching.ideas.map(idea => <li key={idea}>{idea}</li>)}</ul>
+                  <p>{b2CoreTeaching.writing}</p>
+                  <p>{b2CoreTeaching.summary}</p>
+                </details>
+              </section> : null}
               <div className="presenter-b2-grammar-rules">
                 {presenterItems.map((item, index) => (
                   <article key={item + index}>
