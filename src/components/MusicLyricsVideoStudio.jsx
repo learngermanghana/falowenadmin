@@ -25,6 +25,14 @@ import { videoLyricLines, lyricScenes, findLyricScene, videoRecorderFormat, draw
 const recordingReferences=[A1_DAY5_FINAL_RECORDING,A1_DAY6_FINAL_RECORDING,A1_DAY7_FINAL_RECORDING,A1_DAY8_FINAL_RECORDING,A1_DAY10_FINAL_RECORDING,A1_DAY17_FINAL_RECORDING,A1_DAY18_FINAL_RECORDING,...recordingTimingDrafts,A1_DAY22_FINAL_RECORDING,A2_DAY21_FINAL_RECORDING,A2_DAY22_FINAL_RECORDING];
 const frameStyle = {width:"min(100%,440px)",borderRadius:14,background:"#102f34",boxShadow:"0 6px 20px #102f3426"};
 const fieldStyle = {width:"100%",maxWidth:520,padding:"8px",borderRadius:8,border:"1px solid #cbd5e1",boxSizing:"border-box"};
+function StoryThumbnail({options, time}) {
+  const canvas = useRef(null);
+  useEffect(() => {
+    const context = canvas.current?.getContext("2d");
+    if (context) drawMusicVideoFrame(context, {...options, time});
+  }, [options, time]);
+  return <canvas ref={canvas} width={240} height={135} aria-hidden="true" style={{display:"block",width:120,height:67.5,borderRadius:4}} />;
+}
 function saveBlob(blob, name) {
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");a.href=url;a.download=name;
@@ -775,7 +783,8 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         <details className="animation-fold"><summary>Storyboard &amp; scene changes · {scenes.length} screens</summary>
         <button type="button" disabled={exporting} onClick={()=>setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],overrides:{}}}))}>Reset to automatic scenes</button>
         <div aria-label="Storyboard timeline" style={{display:"flex",overflowX:"auto",gap:4,padding:4}}>
-          {scenes.map((scene,i)=><button type="button" key={i} disabled={exporting} style={{minWidth:100,flex:"0 0 auto",padding:8,borderRadius:8}} onClick={()=>{if(audioRef.current)audioRef.current.currentTime=scene.start;drawAt(scene.start);}}>
+          {scenes.map((scene,i)=><button type="button" key={i} disabled={exporting} style={{minWidth:136,flex:"0 0 auto",padding:8,borderRadius:8}} onClick={()=>{if(audioRef.current)audioRef.current.currentTime=scene.start;drawAt(scene.start);}}>
+            <StoryThumbnail time={scene.start} options={{title:videoTitle,level:videoLevel,day:videoDay,scenes,duration,artwork:coverImage,motion,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan,cameraOverrides,subtitleMode,lipSyncCues,learningWords}} />
             {i+1} · {STORY_SCENES[storyPlan[i]?.key]||"Abstract"}<br/>{scene.start.toFixed(1)}s
           </button>)}
         </div>
@@ -804,7 +813,9 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
             if(data.version!==1||data.identity!==storyIdentity)throw Error("Select the matching song and lyrics before restoring.");
             const character=Object.hasOwn(STORY_CHARACTERS,data.project?.character)?data.project.character:"amber";
             const overrides=Object.fromEntries(Object.entries(data.project?.overrides||{}).filter(([k,v])=>/^\d+$/.test(k)&&Number(k)<scenes.length&&(v==="auto"||Object.hasOwn(STORY_SCENES,v))));
-            setStoryEdits(old=>({...old,[storyIdentity]:{character,overrides}}));setMessage("Story project restored.");
+            const cameras=Object.fromEntries(Object.entries(data.project?.cameras||{}).filter(([k,v])=>/^\d+$/.test(k)&&Number(k)<scenes.length&&["auto","wide","medium","close"].includes(v)));
+            const subtitleMode=["active","karaoke","bilingual"].includes(data.project?.subtitleMode)?data.project.subtitleMode:"active";
+            setStoryEdits(old=>({...old,[storyIdentity]:{character,overrides,cameras,subtitleMode}}));setMessage("Story project restored.");
           }catch(cause){setError(cause.message||"Invalid project backup.");}
         }}/></label>
         </details>
