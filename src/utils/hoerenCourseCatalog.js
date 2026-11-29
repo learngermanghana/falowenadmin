@@ -41,6 +41,13 @@ export function getStudioCourseCatalog(level, publishLessons = []) {
       title,
       germanTitle,
       englishTitle,
+      ...(name === "B2" ? {
+        coreChapter: entry.coreChapter,
+        coreTopic: entry.coreTopic,
+        coreGrammar: entry.coreGrammar,
+        coreRole: entry.coreRole,
+        required: entry.required,
+      } : {}),
       label: `${chapter ? `Chapter ${chapter} · ` : ""}${title} (${assignmentKey})`,
       day: dayById.get(canonicalId(assignmentKey)) ?? index + 1,
       publishable,
