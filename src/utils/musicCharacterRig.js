@@ -12,7 +12,7 @@ function path(ctx,fill,commands,stroke=null,width=1.4){
 const M=(...a)=>["moveTo",...a], L=(...a)=>["lineTo",...a], Q=(...a)=>["quadraticCurveTo",...a], C=(...a)=>["bezierCurveTo",...a], Z=["closePath"];
 function oval(ctx,x,y,rx,ry,color,stroke=null){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.3;ctx.stroke();}}
 function line(ctx,points,color,width=2){ctx.lineCap="round";ctx.lineJoin="round";path(ctx,null,[M(...points[0]),...points.slice(1).map(p=>L(...p))],color,width);}
-function shade(ctx,color,x,y,x2,y2,dark="rgba(35,24,35,.23)"){const g=ctx.createLinearGradient(x,y,x2,y2);g.addColorStop(0,color);g.addColorStop(1,dark);return g;}
+function shade(ctx,color,x,y,x2,y2,amount=.2){const g=ctx.createLinearGradient(x,y,x2,y2);const rgb=color.slice(1).match(/../g).map(v=>parseInt(v,16));const darker="#"+rgb.map(v=>Math.round(v*(1-amount)).toString(16).padStart(2,"0")).join("");g.addColorStop(0,color);g.addColorStop(1,darker);return g;}
 
 // Pure joint layout, shared by all seven existing character IDs.
 export function actorPose(action="idle",time=0,mood="neutral"){
@@ -31,6 +31,7 @@ export function actorPose(action="idle",time=0,mood="neutral"){
     pose.left=[-40,1,-23,40];pose.right=[40,1,26,40];
     if(action==="rest"){pose.lean=-.13;pose.headTilt=-.12;}
   }else if(action==="examine"){pose.left=[-40,6,-15,17];pose.right=[40,6,16,17];pose.headTilt=.04;}
+  else if(action==="doctor"){pose.left=[-42,4,-18,24];pose.right=[44,-8,72,-9];pose.prop="stethoscope";}
   else if(action==="talk"||action==="work"||action==="eat"){
     pose.right=[43,4,55,-12+sway*8];pose.left=[-44,4,-30,22];
     if(action==="eat"){pose.right=[44,3,12,-53];pose.prop="spoon";}
@@ -40,8 +41,8 @@ export function actorPose(action="idle",time=0,mood="neutral"){
 
 export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="neutral",mouthShape="X",doctor=false}={}){
   const pose=actorPose(action,time,mood), skin=character.skin, hair=character.hair, shirt=doctor?"#eaf3f3":character.shirt;
-  const cloth=shade(ctx,shirt,-35,-42,35,54,"rgba(35,28,48,.38)");
-  const face=shade(ctx,skin,-27,-115,32,-57,"rgba(76,37,27,.27)");
+  const cloth=shade(ctx,shirt,-35,-42,35,54,.25);
+  const face=shade(ctx,skin,-27,-115,32,-57,.18);
   const pants=doctor?"#536b80":"#34435a";
   ctx.save();
   ctx.translate(0,Math.sin(time*1.6)*1.5);
@@ -92,6 +93,7 @@ export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="n
       path(ctx,"#35465a",[M(-6,-13),Q(-8,-16,-4,-16),L(6,-16),Q(9,-16,9,-12),L(9,13),Q(9,16,5,16),L(-5,16),Q(-8,16,-8,12),Z],INK);line(ctx,[[-3,-11],[4,-11]],"#9ac5cd",2);ctx.restore();
     }
     if(side===1&&pose.prop==="cup"){path(ctx,"#f9f3e4",[M(hx-12,hy-12),L(hx+10,hy-12),L(hx+8,hy+8),Q(hx,hy+12,hx-9,hy+8),Z],INK);path(ctx,null,[M(hx+10,hy-7),Q(hx+22,hy-7,hx+10,hy+4)],INK,2);oval(ctx,hx-1,hy-12,10,3,"#9b673f");}
+    if(side===1&&pose.prop==="stethoscope"){path(ctx,null,[M(0,2),Q(43,42,hx,hy)],"#4b6678",3);oval(ctx,hx+4,hy,6,6,"#b9cbd0",INK);}
     if(side===1&&pose.prop==="spoon")line(ctx,[[hx,hy],[hx-7,hy-12]],"#c5cbd0",3);
   }
   ctx.restore();
