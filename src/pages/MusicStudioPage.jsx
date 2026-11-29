@@ -5,7 +5,7 @@ import { buildFalowenMusicPrompt, buildFalowenShortMusicPrompt, musicLyricLimit 
 import { waitingRoomMusicObjectKey } from '../utils/waitingRoomDayMusic.js';
 import './MusicStudioPage.css';
 import SwahiliSongDraftWorkspace from '../components/SwahiliSongDraftWorkspace.jsx';
-import { getMusicDays, musicLessonContext } from '../utils/musicCourseContext.js';
+import { getMusicDays, getMusicDayChoices, getMusicDayLabel, musicLessonContext } from '../utils/musicCourseContext.js';
 import { matchingMusicEnglishDraft } from '../utils/musicEnglishDrafts.js';
 import { STUDIO_COURSE_LEVELS } from '../utils/hoerenCourseCatalog.js';
 import { getMusicTopicStyle, suggestLessonMusicDirection } from '../utils/musicTopicStyle.js';
@@ -35,6 +35,14 @@ const PRESETS = {
   instrumental: 'An original intimate fingerstyle acoustic guitar instrumental for adult listeners, with a flowing Dadd9 – A/C# – Bm7 – Gmaj7 chord progression, beautiful natural acoustic tone, expressive melody, evolving dynamics and a resolved outro. Warm, calm, unhurried. No vocals, lyrics or drums.',
   acoustic: 'An original emotional singer-songwriter pop song with warm acoustic guitar, expressive piano chords, one rich adult lead voice, natural storytelling and a moving chorus. Clear German with musical phrasing rather than childish rhymes.',
 };
+function MusicDayOptions({ level, days, includeTopic = false }) {
+  const options = (groups) => groups.map(group => (
+    <option key={group.day} value={group.day}>{getMusicDayLabel(group, level, includeTopic)}</option>
+  ));
+  return getMusicDayChoices(level, days).map(group => group.label
+    ? <optgroup key={group.label} label={group.label}>{options(group.days)}</optgroup>
+    : options(group.days));
+}
 function GermanMusicStudio({ allowSwahili }) {
   const [studioTab, setStudioTab] = useState('generator');
   const [animationLanguage,setAnimationLanguage]=useState('german');
@@ -349,7 +357,7 @@ function GermanMusicStudio({ allowSwahili }) {
               </div>
               <div><label htmlFor="music-saved-day">Day</label>
                 <select id="music-saved-day" value={selectedDay?.day ?? ''} disabled={busy} onChange={e => { setDay(e.target.value); setAssignment(''); setFocus(''); }}>
-                  {days.map(group => <option key={group.day} value={group.day}>{group.day === 0 ? 'Orientation' : 'Day ' + group.day}</option>)}
+                  <MusicDayOptions level={level} days={days} />
                 </select>
               </div>
             </div>
@@ -423,9 +431,9 @@ function GermanMusicStudio({ allowSwahili }) {
         <label htmlFor="music-source">Song purpose</label><select id="music-source" value={courseMode} onChange={e => setCourseMode(e.target.value)}><option value="course">Course lesson from dictionary</option><option value="custom">Custom / class welcome</option></select>
         {courseMode === 'course' && <>
           <label htmlFor="music-level">Level</label><select id="music-level" value={level} onChange={e => { setLevel(e.target.value); setDay('1'); setAssignment(''); setFocus(''); }}>{STUDIO_COURSE_LEVELS.map(value => <option key={value}>{value}</option>)}</select>
-          <label htmlFor="music-day">Course day</label><select id="music-day" value={selectedDay?.day ?? ''} onChange={e => { setDay(e.target.value); setAssignment(''); setFocus(''); }}>{days.map(group => <option key={group.day} value={group.day}>{group.day === 0 ? 'Orientation' : `Day ${group.day}`} · {group.lessons.map(entry => entry.title).join(' / ')}</option>)}</select>
+          <label htmlFor="music-day">{level === 'B2' ? 'Core chapter / optional lesson' : 'Course day'}</label><select id="music-day" value={selectedDay?.day ?? ''} onChange={e => { setDay(e.target.value); setAssignment(''); setFocus(''); }}><MusicDayOptions level={level} days={days} includeTopic /></select>
           <label htmlFor="music-lesson">Dictionary lesson</label><select id="music-lesson" value={lesson?.assignmentKey ?? ''} onChange={e => { setAssignment(e.target.value); setFocus(''); }}>{(selectedDay?.lessons || []).map(entry => <option key={entry.assignmentKey} value={entry.assignmentKey}>{entry.label}</option>)}</select>
-          {lesson && <p className="music-lesson-summary"><strong>{lesson.germanTitle}</strong><br />{lesson.englishTitle}<br /><small>{lesson.level} · Day {lesson.day} · {lesson.assignmentKey}</small></p>}
+          {lesson && <p className="music-lesson-summary"><strong>{lesson.coreTopic || lesson.germanTitle}</strong><br />{level === 'B2' ? lesson.germanTitle : lesson.englishTitle}<br />{level === 'B2' && lesson.coreGrammar && <><small>Grammatik: {lesson.coreGrammar}</small><br /></>}<small>{lesson.level} · {level === 'B2' ? 'Original Day' : 'Day'} {lesson.day} · {lesson.assignmentKey}{level === 'B2' ? (lesson.required ? ' · Required core chapter' : ' · Optional practice') : ''}</small></p>}
           <label htmlFor="music-language">Song language</label><select id="music-language" value={language} onChange={e => setLanguage(e.target.value)}><option value="bilingual">German + English support</option><option value="german">German only</option></select>
           <label htmlFor="music-focus">Words or grammar to practise (optional)</label><textarea id="music-focus" rows={2} maxLength={400} value={focus} onChange={e => setFocus(e.target.value)} placeholder="Add specific words or structures from your lesson" />
           <p className="music-note">The selected level, day and dictionary topic guide the song automatically. Changing lessons loads the matching prewritten lyrics and style when available. Your edits stay with that lesson while the page is open. Choosing or copying lyrics is free.</p>
