@@ -1,5 +1,5 @@
 const { readCleanupCandidate, hasConversion } = require("./enrollmentCleanupProtection");
-const {rootCandidate,advancePartialTuition,readTerminatedCandidate}=require("./partialTuitionLifecycle");
+const {rootCandidate,recoveryDates,overdueEnrollmentQuery,advancePartialTuition,readTerminatedCandidate}=require("./partialTuitionLifecycle");
 const TRIAL_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 const TRIAL_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 const DEFAULT_BATCH_LIMIT = 50;
@@ -479,20 +479,32 @@ async function runExpiredPendingStudentCleanup({
   syncSecret = "",
   batchLimit = DEFAULT_BATCH_LIMIT,
 } = {}) {
+  const today = new Date(now).toISOString().slice(0,10);
   const snap = await db.collection("students").get();
   const actions = snap.docs
     .map((docSnap) => ({
       docSnap,
-      reason: rootCandidate(docSnap.data() || {},new Date(now).toISOString().slice(0,10))?"partial_tuition":expiredPendingReason({ id: docSnap.id, ...(docSnap.data() || {}) }, now),
+      reason: rootCandidate(docSnap.data() || {},today)?"partial_tuition":expiredPendingReason({ id: docSnap.id, ...(docSnap.data() || {}) }, now),
     }))
-    .filter((item) => item.reason === "needs_block" || item.reason === "purge_due" || item.reason === "partial_tuition")
-    .slice(0, Math.max(1, Number(batchLimit) || DEFAULT_BATCH_LIMIT));
+    .filter((item) => item.reason === "needs_block" || item.reason === "purge_due" || item.reason === "partial_tuition");
+  const cap = Math.max(1, Number(batchLimit) || DEFAULT_BATCH_LIMIT);
+  const studentsByPath = new Map(snap.docs.map(doc => [doc.ref.path, doc]));
+  if(actions.length < cap){
+    const overdue = await overdueEnrollmentQuery(db,today).get();
+    for(const enrollment of overdue.docs){
+      const docSnap = studentsByPath.get(enrollment.ref.parent.parent.path);
+      const dates = recoveryDates(enrollment.data());
+      if(!docSnap||!dates||dates.terminateOn>today||docSnap.data()?.effectiveEnrollmentId===enrollment.id)continue;
+      actions.push({docSnap,reason:"partial_tuition",enrollmentId:enrollment.id});
+      if(actions.length>=cap)break;
+    }
+  }
 
   const results = [];
-  for (const item of actions) {
+  for (const item of actions.slice(0,cap)) {
     try {
       if(item.reason==="partial_tuition"){
-        const args={db,admin,ref:item.docSnap.ref,today:new Date(now).toISOString().slice(0,10)};
+        const args={db,admin,ref:item.docSnap.ref,today,enrollmentId:item.enrollmentId};
         let advanced=await advancePartialTuition(args);
         if(advanced.migrated)advanced=await advancePartialTuition(args);
         if(advanced.purge){
@@ -500,7 +512,10 @@ async function runExpiredPendingStudentCleanup({
           const id=latest.data()?.partialTuitionTermination?.enrollmentId;
           if(id)await require("./levelEnrollmentSheetSync").syncEnrollmentRef({ref:item.docSnap.ref.collection("levelEnrollments").doc(id),db,admin});
           results.push({...advanced,...await deleteExpiredPendingStudent({admin,db,docSnap:item.docSnap,now,appsScriptUrl,syncSecret,partialTuition:true})});
-        }else results.push(advanced);
+        }else{
+          if(advanced.terminated)await require("./levelEnrollmentSheetSync").syncEnrollmentRef({ref:item.docSnap.ref.collection("levelEnrollments").doc(advanced.enrollmentId),db,admin});
+          results.push(advanced);
+        }
       } else if (item.reason === "needs_block") {
         results.push(await blockExpiredTrialStudent({
           admin,

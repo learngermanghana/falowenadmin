@@ -32,7 +32,7 @@ function manualTotals(input){
 function paymentPatch(enrollment,amount,date){
  if(enrollment.accessType==="complimentary"||enrollment.status==="cancelled")fail("This enrollment does not accept payments; a terminated enrollment requires a new registration",409);
  const dates=require("./partialTuitionLifecycle").recoveryDates(enrollment);
- if(dates&&!isManagedUpgrade(enrollment)&&(date||new Date().toISOString().slice(0,10))>=dates.terminateOn)fail("The 30-day recovery period ended. Register a new enrollment.",409);
+ if(dates&&(date||new Date().toISOString().slice(0,10))>=dates.terminateOn)fail("The 30-day recovery period ended. Register a new enrollment.",409);
  if(enrollment.tuitionFee==null||enrollment.balanceDue==null)fail("Set the tuition fee before recording a new payment",409);
  const fee=moneyCents(enrollment.tuitionFee),paid=moneyCents(enrollment.paid),balance=moneyCents(enrollment.balanceDue),credit=moneyCents(amount);
  if(paid+balance!==fee||!credit||credit>balance) fail("Payment exceeds remaining tuition or ledger requires review",409);

@@ -51,3 +51,44 @@ test("fully paid contracts have no additional recovery period",()=>{
  assert.equal(otherCourseRisk(paid,[paid,previous],paid,"2027-06-01"),false);
  assert.equal(otherCourseRisk(paid,[paid,{...previous,contractEnd:"2027-07-05"}],paid,"2027-06-01"),true);
 });
+
+test("a longer A2 contract does not extend the payment window, including managed upgrades",()=>{
+ const a2={...row,id:"german-A2",level:"A2",contractStart:"2026-11-02",paymentDeadline:"2026-12-02",contractEnd:"2027-05-24"};
+ const managed={...a2,accountingMode:require("./levelUpgradeLifecycle").MODE,upgradeBaseContractEnd:"2027-03-01"};
+ assert.deepEqual(recoveryDates(a2),{lastAccess:"2026-12-02",recoveryEnd:"2027-01-01",terminateOn:"2027-01-02"});
+ for(const enrollment of [a2,managed]){
+  assert.equal(paymentPatch(enrollment,1000,"2027-01-01").status,"active");
+  assert.throws(()=>paymentPatch(enrollment,1000,"2027-01-02"),/recovery period ended/);
+ }
+});
+
+test("overdue A2 closes without changing the profile after it falls back to A1",async()=>{
+ const {advancePartialTuition}=require("./partialTuitionLifecycle");
+ const a1={...row,paid:3000,balanceDue:0,contractEnd:"2027-04-01",paymentDeadline:""};
+ const a2={...row,id:"german-A2",level:"A2",status:"expired",paymentDeadline:"2026-12-02",contractStart:"2026-11-02",contractEnd:"2027-05-24"};
+ const docs=[a1,a2].map(record=>({id:record.id,data:()=>record}));
+ const operations=[];
+ const nested=key=>({doc:id=>({path:key+"/"+id,collection:nested}),where(){return this;}});
+ const ref={path:"student",collection:nested};
+ const tx={
+  get:async key=>key===ref?{exists:true,data:()=>({...a1,effectiveEnrollmentId:a1.id})}:key.doc&&key.doc("x").path==="levelEnrollments/x"?{docs}:{docs:[],exists:false},
+  create:(ref,value)=>operations.push(["create",ref.path,value]),
+  update:(ref,value)=>operations.push(["update",ref.path,value]),
+ };
+ const db={collection:nested,runTransaction:work=>work(tx)};
+ const admin={firestore:{FieldValue:{serverTimestamp:()=>0}}};
+ const result=await advancePartialTuition({db,admin,ref,today:"2027-02-01",enrollmentId:a2.id});
+ assert.equal(result.purge,false);
+ assert.equal(result.terminated,true);
+ assert.deepEqual(operations.filter(([operation])=>operation==="update").map(([,path,data])=>[path,data.status]),[["levelEnrollments/german-A2","cancelled"]]);
+});
+
+test("Contract Reminder copy shows the same payment window without the cleanup date",()=>{
+ const fs=require("node:fs"),vm=require("node:vm");
+ const context=vm.createContext({Utilities:{formatDate:date=>date.toISOString().slice(0,10)}});
+ vm.runInContext(fs.readFileSync(require("node:path").join(__dirname,"../apps-script/contract-reminder-copy.gs"),"utf8"),context);
+ const {body}=context.buildContractPaymentReminder({name:"Student",course:"German A2",paymentDeadline:"2026-12-02",contractEnd:"2027-05-24",paidText:"GH₵2,000",balanceText:"GH₵1,000"});
+ assert.match(body,/access will pause/);
+ assert.match(body,/Pay the full balance by 2027-01-01/);
+ assert.doesNotMatch(body,/2027-05-24|cleanup|2027-02-01/);
+});
