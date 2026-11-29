@@ -15,7 +15,7 @@ function line(ctx,points,color,width=2){ctx.lineCap="round";ctx.lineJoin="round"
 function shade(ctx,color,x,y,x2,y2,amount=.2){const g=ctx.createLinearGradient(x,y,x2,y2);const rgb=color.slice(1).match(/../g).map(v=>parseInt(v,16));const darker="#"+rgb.map(v=>Math.round(v*(1-amount)).toString(16).padStart(2,"0")).join("");g.addColorStop(0,color);g.addColorStop(1,darker);return g;}
 
 // Pure joint layout, shared by all seven existing character IDs.
-export function actorPose(action="idle",time=0,mood="neutral"){
+export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X"){
   const sway=Math.sin(time*2), stride=Math.sin(time*5);
   const pose={left:[-43,-5,-48,32],right:[43,-5,48,32],legs:[[-18,87,-21,145],[18,87,21,145]],lean:sway*.018,headTilt:Math.sin(time*.9)*.025,seated:false,prop:null};
   if(action==="walk"||action==="dance"){
@@ -25,7 +25,7 @@ export function actorPose(action="idle",time=0,mood="neutral"){
     if(action==="dance"){pose.left=[-45,-25,-57,-48];pose.right=[45,-25,55,-48];}
   }else if(action==="call"){pose.right=[51,-6,33,-85];pose.headTilt=.09;pose.prop="phone";}
   else if(action==="headache"||mood==="sick"&&action==="idle"){pose.left=[-52,-19,-32,-108];pose.headTilt=-.10;pose.lean=-.035;}
-  else if(action==="drink"){pose.right=[47,6,12,-49+3*sway];pose.prop="cup";}
+  else if(action==="drink"){const sip=mouthShape==="X"?(1+Math.sin(time*2))/2:0;pose.right=[47,6,28-8*sip,9-57*sip];pose.prop="cup";}
   else if(action==="rest"||action==="sit"||action==="ride"){
     pose.seated=true;pose.legs=[[-35,69,-32,121],[39,69,42,121]];
     pose.left=[-40,1,-23,40];pose.right=[40,1,26,40];
@@ -35,12 +35,15 @@ export function actorPose(action="idle",time=0,mood="neutral"){
   else if(action==="talk"||action==="work"||action==="eat"){
     pose.right=[43,4,55,-12+sway*8];pose.left=[-44,4,-30,22];
     if(action==="eat"){pose.right=[44,3,12,-53];pose.prop="spoon";}
-  }else if(action==="wait"){pose.left=[-41,8,-13,28];pose.right=[41,8,13,28];}
+  }else if(action==="read"){pose.left=[-42,4,-22,8];pose.right=[42,4,22,8];pose.headTilt=.08;pose.prop="book";}
+  else if(action==="write"){pose.left=[-40,8,-18,22];pose.right=[42,8,13+sway*5,20];pose.headTilt=.08;pose.prop="pen";}
+  else if(action==="greet"){pose.right=[47,-18,55+8*sway,-70];pose.headTilt=.025;}
+  else if(action==="wait"){pose.left=[-41,8,-13,28];pose.right=[41,8,13,28];}
   return pose;
 }
 
 export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="neutral",mouthShape="X",doctor=false}={}){
-  const pose=actorPose(action,time,mood), skin=character.skin, hair=character.hair, shirt=doctor?"#eaf3f3":character.shirt;
+  const pose=actorPose(action,time,mood,mouthShape), skin=character.skin, hair=character.hair, shirt=doctor?"#eaf3f3":character.shirt;
   const cloth=shade(ctx,shirt,-35,-42,35,54,.25);
   const face=shade(ctx,skin,-27,-115,32,-57,.18);
   const pants=doctor?"#536b80":"#34435a";
@@ -94,6 +97,8 @@ export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="n
     }
     if(side===1&&pose.prop==="cup"){path(ctx,"#f9f3e4",[M(hx-12,hy-12),L(hx+10,hy-12),L(hx+8,hy+8),Q(hx,hy+12,hx-9,hy+8),Z],INK);path(ctx,null,[M(hx+10,hy-7),Q(hx+22,hy-7,hx+10,hy+4)],INK,2);oval(ctx,hx-1,hy-12,10,3,"#9b673f");}
     if(side===1&&pose.prop==="stethoscope"){path(ctx,null,[M(0,2),Q(43,42,hx,hy)],"#4b6678",3);oval(ctx,hx+4,hy,6,6,"#b9cbd0",INK);}
+    if(side===1&&pose.prop==="book"){path(ctx,"#f6e5b5",[M(-27,-1),Q(-12,-7,0,2),Q(13,-7,27,-1),L(25,28),Q(12,21,0,30),Q(-13,21,-25,28),Z],INK);line(ctx,[[0,3],[0,28]],"#9e8965",1.5);for(let i=0;i<3;i++){line(ctx,[[-20,5+i*6],[-5,9+i*6]],"#c6b493",1.4);line(ctx,[[5,9+i*6],[20,5+i*6]],"#c6b493",1.4);}}
+    if(side===1&&pose.prop==="pen"){line(ctx,[[hx-7,hy+10],[hx+8,hy-10]],"#3b5b75",3);}
     if(side===1&&pose.prop==="spoon")line(ctx,[[hx,hy],[hx-7,hy-12]],"#c5cbd0",3);
   }
   ctx.restore();
