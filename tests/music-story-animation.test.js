@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { chooseStoryScene, storyTempo } from "../src/utils/musicStoryAnimation.js";
+import { chooseStoryScene, storyTempo, buildStoryPlan, resolveStoryBeat, storyAction, drawStoryScene, STORY_CHARACTERS } from "../src/utils/musicStoryAnimation.js";
+import { actorPose } from "../src/utils/musicCharacterRig.js";
 import { lyricScenes, drawMusicVideoFrame } from "../src/utils/musicLyricsVideo.js";
 
 test("active lyrics take precedence over title and topic",()=>{
@@ -97,6 +98,38 @@ test("camera remains stable while mouth shapes change within a vocal line",()=>{
  const ctx=new Proxy({canvas:{width:1280,height:720},measureText:s=>({width:s.length*10}),createLinearGradient:()=>({addColorStop(){}}),scale:(x,y)=>scales.push([x,y])},{get(target,key){return key in target?target[key]:()=>{};},set(target,key,value){target[key]=value;return true;}});
  const scenes=[{start:0,lines:["Hallo"],lineCues:[{start:0,end:3}]}];
  const lipSyncCues=[{start:0,end:1,value:"A"},{start:1,end:2,value:"X"},{start:2,end:3,value:"D"}];
- const shots=[];for(const time of [.5,1.5,2.5]){scales.length=0;drawMusicVideoFrame(ctx,{scenes,time,duration:3,motion:"story",lipSyncCues});shots.push(scales.at(-1));}
+ const shots=[];for(const time of [.5,1.5,2.5]){scales.length=0;drawMusicVideoFrame(ctx,{scenes,time,duration:3,motion:"story",lipSyncCues});shots.push(scales.map(pair=>pair.join(",")).join(";"));}
  assert.deepEqual(shots[0],shots[1]);assert.deepEqual(shots[1],shots[2]);
+});
+
+test("appointment story follows bus, consultation and home beats inside a lyric screen",()=>{
+ const scenes=[{start:10,lines:["Ich nehme den Bus","Die Praxis ist nicht weit","Der Arzt untersucht mich"],lineCues:[{start:10,end:12},{start:14,end:16},{start:18,end:20}]},{start:24,lines:["Ich trinke viel Tee","Ich bleibe im Bett"],lineCues:[{start:24,end:26},{start:28,end:30}]}];
+ const plan=buildStoryPlan(scenes,{title:"Ich brauche einen Termin"});
+ assert.equal(resolveStoryBeat(plan[0],10).key,"transport");
+ assert.equal(resolveStoryBeat(plan[0],13).key,"transport");
+ assert.equal(resolveStoryBeat(plan[0],14).key,"health");
+ assert.equal(resolveStoryBeat(plan[0],19).action,"examine");
+ assert.equal(resolveStoryBeat(plan[1],25).key,"home");
+ assert.equal(resolveStoryBeat(plan[1],25).action,"drink");
+ assert.equal(resolveStoryBeat(plan[1],29).action,"rest");
+ assert.equal(resolveStoryBeat(buildStoryPlan(scenes,{overrides:{0:"nature"}})[0],19).key,"nature");
+ assert.equal(storyAction("Ich rufe beim Arzt an."),"call");
+ assert.equal(storyAction("Ninakunywa chai"),"drink");
+});
+test("rig poses have distinct joints and reusable props",()=>{
+ assert.equal(actorPose("call").prop,"phone");
+ assert.equal(actorPose("drink").prop,"cup");
+ assert.equal(actorPose("doctor").prop,"stethoscope");
+ assert.equal(actorPose("rest").seated,true);
+ assert.notDeepEqual(actorPose("headache").left,actorPose("idle").left);
+ assert.notDeepEqual(actorPose("walk",0).legs,actorPose("walk",.25).legs);
+});
+test("rig and scene drawing stays finite across landscape, square and vertical formats",()=>{
+ for(const [width,height] of [[1280,720],[720,1280],[720,720]]){
+  const ctx=new Proxy({canvas:{width,height},createLinearGradient:()=>({addColorStop(){}})},{get(t,k){return k in t?t[k]:(...args)=>{for(const arg of args)if(typeof arg==="number")assert.ok(Number.isFinite(arg));};},set(t,k,v){t[k]=v;return true;}});
+  for(const character of Object.keys(STORY_CHARACTERS)){
+   for(const [key,action] of [["home","rest"],["transport","ride"],["health","examine"],["performance","talk"]])
+    assert.doesNotThrow(()=>drawStoryScene(ctx,key,2,"",{character,action,camera:"close",mouthShape:"D"}));
+  }
+ }
 });
