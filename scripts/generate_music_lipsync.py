@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import pathlib
+import shutil
 import subprocess
 import tempfile
 
@@ -19,11 +20,39 @@ def duration(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("recording", type=pathlib.Path, help="Exact published MP3")
+    parser.add_argument("recording", nargs="?", type=pathlib.Path, help="Exact published MP3")
+    parser.add_argument("--choose", action="store_true", help="Choose the exact recording using a local file picker")
     parser.add_argument("--vocals", type=pathlib.Path, help="Optional isolated vocal stem, same timeline")
     parser.add_argument("--rhubarb", default="rhubarb", help="Path to Rhubarb executable")
     parser.add_argument("--output", type=pathlib.Path)
     args = parser.parse_args()
+    if args.choose:
+        if args.recording:
+            parser.error("Use either a recording path or --choose.")
+        try:
+            import tkinter as tk
+            from tkinter import filedialog
+            root = tk.Tk()
+            root.withdraw()
+            try:
+                selected = filedialog.askopenfilename(
+                    title="Choose the exact published Falowen recording",
+                    filetypes=[("Audio files", "*.mp3 *.wav *.m4a"), ("All files", "*.*")]
+                )
+            finally:
+                root.destroy()
+        except Exception as exc:
+            parser.error(f"File picker unavailable; specify the recording path instead: {exc}")
+        if not selected:
+            parser.exit(0, "No recording selected.\n")
+        args.recording = pathlib.Path(selected)
+    if not args.recording or not args.recording.is_file():
+        parser.error("Choose an existing exact published recording.")
+    for binary in ("ffmpeg", "ffprobe", args.rhubarb):
+        if not shutil.which(binary):
+            parser.error(f"Missing local tool: {binary}. Install it and add it to PATH.")
+    if args.vocals and not args.vocals.is_file():
+        parser.error("The optional aligned vocal stem was not found.")
     output = args.output or args.recording.with_suffix(".lipsync.json")
     source = args.vocals or args.recording
     total = duration(args.recording)
@@ -45,7 +74,16 @@ def main():
         last = cue["end"]
     pack = {"version": 1, "recordingSha256": hashlib.sha256(args.recording.read_bytes()).hexdigest(),
             "mouthCues": cues}
-    output.write_text(json.dumps(pack, separators=(",", ":")), encoding="utf-8")
+    if output.resolve() == args.recording.resolve() or output.resolve() == source.resolve():
+        parser.error("The JSON output cannot replace the recording or vocal stem.")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=output.parent, delete=False) as handle:
+        temp_output = pathlib.Path(handle.name)
+        json.dump(pack, handle, separators=(",", ":"))
+    try:
+        temp_output.replace(output)
+    finally:
+        temp_output.unlink(missing_ok=True)
     print(f"{output}: {len(cues)} mouth cues. Review timing against the song.")
 
 if __name__ == "__main__":
