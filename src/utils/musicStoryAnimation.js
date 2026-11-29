@@ -7,7 +7,7 @@ export const STORY_SCENES = {
   work:"Work / office", restaurant:"Restaurant", market:"Market / shopping",
   health:"Health / hospital", nature:"Nature / environment", world:"Culture / world"
 };
-export const STORY_ACTIONS = {idle:"Stand",walk:"Walk",dance:"Dance",call:"Phone call",eat:"Eat",drink:"Drink",work:"Work / study",talk:"Talk",wait:"Wait",sit:"Sit",rest:"Rest",ride:"Ride",headache:"Feel unwell",examine:"Examination"};
+export const STORY_ACTIONS = {idle:"Stand",walk:"Walk",dance:"Dance",call:"Phone call",eat:"Eat",drink:"Drink",work:"Work / study",talk:"Talk",wait:"Wait",sit:"Sit",rest:"Rest",ride:"Ride",headache:"Feel unwell",examine:"Examination",read:"Read",write:"Write",greet:"Greet / wave"};
 const terms = {
   football:/\b(fußball|fussball|football|chelsea|manchester|lieblingssport|tor(?:e|en)?)\b/u,
   station:/\b(bahnhof\w*|haltestelle\w*|verspät\w*|warten|station|kituoni|kituo|kusubiri|ninasubiri|inasubiri)\b/u,
@@ -52,6 +52,9 @@ export function storyAction(text=""){
     ["headache",/kopf.*weh|kopfschmerz|hals.*weh|fieber|kichwa.*um\w*|homa/u],
     ["ride",/\b(bus|zug|treni|basi)\b/u],
     ["eat",/\b(ess\w*|chakula|kula|nakula)\b/u],
+    ["read",/\b(lese\w*|liest|gelesen)\b|(?:nasoma|kusoma).*\b(?:kitabu|vitabu)\b/u],
+    ["write",/\b(schreib\w*|geschrieben|kuandika|ninaandika)\b/u],
+    ["greet",/\b(wink\w*|begrüß\w*|salim\w*|ninasalimia)\b/u],
     ["rest",/ausruh|ruhe|schlaf|bett|pumzik|lala|kitanda/u],
     ["drink",/trink|tee|kunywa|chai/u],
     ["sit",/\b(sitz\w*|setzen|kukaa|nimekaa|nakaa)\b/u],
