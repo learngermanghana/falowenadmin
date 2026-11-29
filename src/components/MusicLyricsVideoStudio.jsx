@@ -4,7 +4,7 @@ import { STORY_SCENES, STORY_CHARACTERS, buildStoryPlan } from "../utils/musicSt
 import { SWAHILI_MUSIC_TRACKS } from "../data/swahiliMusicTracks.js";
 import fixWebmDuration from "fix-webm-duration";
 import SongTimingEditor from "./SongTimingEditor.jsx";
-import { savePublishedMusicTiming } from "../services/musicStudioService.js";
+import { savePublishedMusicTiming, loadPublishedLipSync } from "../services/musicStudioService.js";
 import { A1_DAY5_FINAL_RECORDING } from "../data/a1Day5FinalRecording.js";
 import { A1_DAY6_FINAL_RECORDING } from "../data/a1Day6FinalRecording.js";
 import { A1_DAY7_FINAL_RECORDING } from "../data/a1Day7FinalRecording.js";
@@ -160,16 +160,25 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       const key="falowen-lip-sync:"+hash;
       let data;
       if(importFile)data=JSON.parse(await importFile.text());
-      else {try{data=JSON.parse(localStorage.getItem(key)||"null");}catch{}}
+      else {
+        try{data=JSON.parse(localStorage.getItem(key)||"null");}catch{}
+        if(!data && !file && publishedTrack?.objectKey && allowedMusicKey(publishedTrack.objectKey))
+          data=await loadPublishedLipSync(publishedTrack.objectKey);
+      }
       if(request!==lipRequest.current)return;
       if(!data){setLipNotice("No matching lip-sync available. Import a lip-sync JSON.");return;}
       const pack=validateLipSyncPack(data,hash,duration);
       setLipSync({source:lipSource,pack});
       let cached=true;try{localStorage.setItem(key,JSON.stringify(pack));}catch{cached=false;}
       setLipNotice("Draft lip-sync — review required. "+pack.mouthCues.length+" mouth cues loaded. "+(cached?"Cached locally.":"Local cache unavailable; export a backup.")+" Review the singing before publishing.");
-    }catch(cause){if(request===lipRequest.current)setLipNotice(cause.message||"Lip-sync import failed.");}
+    }catch(cause){if(request===lipRequest.current)setLipNotice(/different recording/i.test(cause.message)?"Recording mismatch. Lip-sync was not loaded.":cause.message||"Lip-sync import failed.");}
     finally{if(request===lipRequest.current)setLipBusy(false);}
   }
+  useEffect(()=>{
+    if(!duration || !lipSync || lipSync.source!==lipSource)return;
+    try{validateLipSyncPack(lipSync.pack,lipSync.pack.recordingSha256,duration);}
+    catch{setLipSync(null);setLipNotice("Recording mismatch or lip-sync extends beyond this recording.");}
+  },[duration,lipSync,lipSource]);
   const videoTitle=publishedTrack?.title || title;
   const storyTopic=publishedTrack?.topic || "";
   const storyIdentity=JSON.stringify([publishedTrack?.objectKey||assignmentKey,videoTitle,lyricText]);
@@ -744,9 +753,9 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
 
     <section className="animation-main-controls" aria-label="Actor and animation settings">
       <label>Animation style <select style={fieldStyle} disabled={exporting} value={motion} onChange={event=>setMotion(event.target.value)}>
-        <option value="story">Adaptive Story Animation</option><option value="cinematic">Cinematic motion</option><option value="karaoke">Karaoke motion</option><option value="artwork">Animated artwork</option><option value="minimal">Minimal typography</option><option value="afrobeat">Afrobeat particles</option><option value="classic">Classic (original)</option>
+        <option value="story">Adaptive Story Animation</option><option value="singer">Singer performance</option><option value="story-singing">Story and singing</option><option value="story-only">Story only</option><option value="cinematic">Cinematic motion</option><option value="karaoke">Karaoke motion</option><option value="artwork">Animated artwork</option><option value="minimal">Minimal typography</option><option value="afrobeat">Afrobeat particles</option><option value="classic">Classic (original)</option>
       </select></label>
-      {motion==="story" && <div style={{display:"grid",gap:8}}>
+      {["story","singer","story-singing","story-only"].includes(motion) && <div style={{display:"grid",gap:8}}>
         <small>Scenes stay stable for each lyric screen; the active German or Swahili line controls actions and expressions. Unknown topics use abstract motion.</small>
         <label>Lead character <select style={fieldStyle} disabled={exporting} value={storyCharacter} onChange={event=>{const character=event.target.value;setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],character}}));}}>
           {Object.keys(STORY_CHARACTERS).map(key=><option key={key} value={key}>{STORY_CHARACTERS[key].name||key}</option>)}

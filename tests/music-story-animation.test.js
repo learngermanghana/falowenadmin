@@ -42,7 +42,7 @@ test('football story uses a park match scene consistently and respects overrides
   const scenes=[{lines:['Meine Freunde waren schon da'],start:0},{lines:['Chelsea gewann zwei zu eins'],start:10}];
   assert.deepEqual(buildStoryPlan(scenes,{title:'Fußball mit Freunden'}).map(x=>x.key),['family','football']);
   assert.equal(buildStoryPlan(scenes,{title:'Fußball mit Freunden',overrides:{1:'nature'}})[1].key,'nature');
-  const ctx=new Proxy({canvas:{width:1000,height:1000}},{get(target,key){return key in target?target[key]:()=>{};},set(target,key,value){target[key]=value;return true;}});
+  const ctx=new Proxy({canvas:{width:1000,height:1000},createLinearGradient:()=>({addColorStop(){}})},{get(target,key){return key in target?target[key]:()=>{};},set(target,key,value){target[key]=value;return true;}});
   assert.doesNotThrow(()=>drawStoryScene(ctx,'football',2,'acoustic'));
 });
 
@@ -71,4 +71,22 @@ test("story subtitles stay in the lower third and use the active verified cue",(
  assert.ok(text.some(item=>item.value==="Second line" && item.y>480));
  assert.ok(text.some(item=>item.value==="Two" && item.y>480));
  assert.ok(!text.some(item=>item.value==="First line"));
+});
+
+
+test("wrapped translations and vocabulary stay inside the story caption",()=>{
+ const text=[];const boxes=[];
+ const ctx=new Proxy({canvas:{width:1280,height:720},measureText:s=>({width:s.length*25}),createLinearGradient:()=>({addColorStop(){}}),fillText:(value,x,y)=>text.push({value,y}),fillRect:(x,y,w,h)=>boxes.push({x,y,w,h})},{get(target,key){return key in target?target[key]:()=>{};},set(target,key,value){target[key]=value;return true;}});
+ const scene={start:0,lines:["Der Termin"],lineCues:[{start:0,end:4}],englishLines:["A long English translation that wraps over several lines to remain readable on screen"]};
+ drawMusicVideoFrame(ctx,{scenes:[scene],time:1,duration:4,motion:"story",subtitleMode:"bilingual",learningWords:[{word:"Termin",meaning:"appointment"}]});
+ assert.ok(text.some(row=>row.value.includes("appointment")));
+ assert.ok(text.every(row=>row.y<720));
+ const caption=boxes.find(b=>b.x===1280*.04);assert.ok(caption);assert.ok(text.every(row=>row.y>=caption.y && row.y<=caption.y+caption.h));
+});
+
+
+test("all story modes render without inventing mouth cues",()=>{
+ const ctx=new Proxy({canvas:{width:1280,height:720},measureText:s=>({width:s.length*10}),createLinearGradient:()=>({addColorStop(){}})},{get(target,key){return key in target?target[key]:()=>{};},set(target,key,value){target[key]=value;return true;}});
+ const scenes=[{start:0,lines:["Ich rufe an"],lineCues:[{start:0,end:2}]}];
+ for(const motion of ["story","story-only","story-singing","singer"])assert.doesNotThrow(()=>drawMusicVideoFrame(ctx,{scenes,time:1,duration:3,motion}));
 });
