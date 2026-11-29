@@ -1713,11 +1713,17 @@ function commonMistakesDe(lesson) {
 
 function makeSpeakingQuestions(lesson) {
   return [
-    "Welche zentrale Spannung steckt hinter „" + lesson.title + "“?",
-    "Nimm differenziert Stellung zu: „" + lesson.perspectives[0] + "“",
-    "Nimm differenziert Stellung zu: „" + lesson.perspectives[1] + "“",
-    "Nimm differenziert Stellung zu: „" + lesson.perspectives[2] + "“",
-    "Halte einen strukturierten 3–5-minütigen Vortrag zu „" + lesson.title + "“ und schließe mit einer klaren Synthese.",
+    "Wie lässt sich „" + lesson.title + "“ unter Berücksichtigung unterschiedlicher Perspektiven differenziert beurteilen?",
+  ];
+}
+
+function makeSpeakingIdeas(lesson) {
+  return [
+    "Begriff und gesellschaftlicher Kontext — " + lesson.topic,
+    "Zentrale Annahmen — " + lesson.perspectives[0],
+    "Gegenperspektive und ihre Voraussetzungen — " + lesson.perspectives[1],
+    "Folgen, Grenzen und unbeabsichtigte Nebenwirkungen — " + lesson.perspectives[2],
+    "Eigenständige Synthese — Bedingungen, Reichweite und konkretes Beispiel",
   ];
 }
 
@@ -1782,7 +1788,8 @@ function makeSlide(lesson) {
     grammarTeachDe: ["Zielstruktur: " + lesson.grammarFocus + ".", ...lesson.grammar],
     commonMistakesDe: commonMistakesDe(lesson),
     studentQuestionsDe: questions,
-    speakingModels: makeSpeakingModels(lesson, questions),
+    speakingIdeasDe: makeSpeakingIdeas(lesson),
+    speakingModels: [makeSpeakingModels(lesson, questions)[4]],
     teacherNotesEn: [
       "Runtime source: Falowen C2 standard curriculum, not the older mastery title list.",
       "Teach the topic foundation first: simple meaning, concrete example and central tension. Then teach the three debate perspectives and grammar focus.",
