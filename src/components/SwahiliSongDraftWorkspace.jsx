@@ -17,7 +17,7 @@ function readEdits() {
   catch { return {}; }
 }
 const dayLabel = day => "Day " + String(day).padStart(2,"0");
-export default function SwahiliSongDraftWorkspace({ active = true }) {
+export default function SwahiliSongDraftWorkspace({ active = true, onOpenAnimation = null }) {
   const [level,setLevel]=useState("A1");
   const [day,setDay]=useState(2);
   const [edits,setEdits]=useState(readEdits);
@@ -68,12 +68,13 @@ export default function SwahiliSongDraftWorkspace({ active = true }) {
     document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
   };
   useEffect(()=>{setNotice("");},[id]);
+  const openAnimation=()=>onOpenAnimation?onOpenAnimation({id,level,day:selected.day,title:selected.title,lyrics}):setWorkspace("video");
   if(!selected)return <p>No Swahili lyrics found for this level.</p>;
   return <div className="swahili-song-workspace" style={{padding:"16px 0"}}>
-    <nav aria-label="Swahili Music workspaces" className="music-studio-tabs" style={{display:"flex",flexWrap:"wrap",gap:10,marginBottom:20}}>
+    {!onOpenAnimation&&<nav aria-label="Swahili Music workspaces" className="music-studio-tabs" style={{display:"flex",flexWrap:"wrap",gap:10,marginBottom:20}}>
       <button type="button" className={workspace==="library"?"is-active":""} aria-current={workspace==="library"?"page":undefined} onClick={()=>setWorkspace("library")}>1. Song lyrics &amp; drafts</button>
-      <button type="button" className={workspace==="video"?"is-active":""} aria-current={workspace==="video"?"page":undefined} onClick={()=>setWorkspace("video")}>2. Load music &amp; create lyrics video</button>
-    </nav>
+      <button type="button" className={workspace==="video"?"is-active":""} aria-current={workspace==="video"?"page":undefined} onClick={openAnimation}>2. Load music &amp; create lyrics video</button>
+    </nav>}
     <div hidden={workspace!=="library"}>
     <section className="music-card" aria-label="Swahili course lyric drafts" style={{marginBottom:20,padding:20}}>
       <h2>Swahili A1–B1 lyrics library</h2>
@@ -100,11 +101,11 @@ export default function SwahiliSongDraftWorkspace({ active = true }) {
         : "Loading published lyrics…"}</p>}
       {notice&&<p role="status">{notice}</p>}
       <p><small>Draft changes are stored only in this browser. No music is generated or published automatically. Open “Load music & create lyrics video” to select a published recording or use an approved MP3, review timing and export.</small></p>
-      <button type="button" onClick={()=>setWorkspace("video")}>Continue to music &amp; video studio</button>
+      <button type="button" onClick={openAnimation}>Continue to music &amp; video studio</button>
     </section>
     </div>
-    <div hidden={workspace!=="video"}>
+    {!onOpenAnimation&&<div hidden={workspace!=="video"}>
       <MusicLyricsVideoStudio key={id} active={active && workspace==="video"} swahili title={selected.title} level={level} day={selected.day} lyrics={lyrics} />
-    </div>
+    </div>}
   </div>;
 }
