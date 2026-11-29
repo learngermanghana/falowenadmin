@@ -1,6 +1,6 @@
 import { animationBackgroundIds, loadAnimationBackgrounds, configuredAnimationAssetBase } from "../utils/musicAnimationBackgrounds.js";
 import { validateLipSyncPack, recordingSha256 } from "../utils/musicLipSync.js";
-import { musicClipRange, parseLearningWords, musicVideoChecks, MUSIC_PRODUCTION_PRESETS, musicVideoQuality, subtitleSrt } from "../utils/musicVideoProduction.js";
+import { musicClipRange, parseLearningWords, musicVideoChecks, MUSIC_PRODUCTION_PRESETS, musicVideoQuality, subtitleSrt, verifyRecordedVideo } from "../utils/musicVideoProduction.js";
 import { STORY_SCENES, STORY_CHARACTERS, STORY_ACTIONS, buildStoryPlan } from "../utils/musicStoryAnimation.js";
 import { SWAHILI_MUSIC_TRACKS } from "../data/swahiliMusicTracks.js";
 import fixWebmDuration from "fix-webm-duration";
@@ -41,13 +41,13 @@ function saveBlob(blob, name) {
   window.setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 // Check actual local decoding before telling the owner a recorded file is playable.
-async function canReadVideoBlob(blob) {
-  if (!blob || blob.size < 1000) return false;
+async function canReadVideoBlob(blob, expected) {
+  if (!blob || blob.size < 1000) return {ok:false,error:"Video file is empty."};
   const url=URL.createObjectURL(blob);
   const video=document.createElement("video");
   return new Promise(resolve=>{
     let finished=false;
-    const timer=window.setTimeout(()=>finish(false),12000);
+    const timer=window.setTimeout(()=>finish({ok:false,error:"Video preview timed out."}),12000);
     function finish(ok) {
       if(finished)return;
       finished=true;
@@ -61,8 +61,8 @@ async function canReadVideoBlob(blob) {
     }
     video.muted=true;
     video.preload="auto";
-    video.onloadeddata=()=>finish(video.videoWidth>0&&video.videoHeight>0);
-    video.onerror=()=>finish(false);
+    video.onloadeddata=()=>finish(verifyRecordedVideo({width:video.videoWidth,height:video.videoHeight,duration:video.duration},expected));
+    video.onerror=()=>finish({ok:false,error:"Video could not be decoded."});
     video.src=url;
     video.load();
   });
@@ -152,6 +152,26 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const lipSource=JSON.stringify([activeUrl,publishedTrack?.objectKey||""]);
   const lipSyncCues=lipSync?.source===lipSource ? lipSync.pack.mouthCues : [];
   useEffect(()=>{lipRequest.current++;lipHashCache.current=null;setLipSync(null);setLipNotice("");setLipBusy(false);if(activeUrl)loadLipSync(null);return()=>{lipRequest.current++;};},[lipSource,file]);
+  async function downloadLipSyncRecording(){
+    if(!activeUrl||lipBusy||exporting)return;
+    const request=++lipRequest.current;
+    setLipBusy(true);setLipNotice("");
+    try{
+      const bytes=file?await file.arrayBuffer():await (async()=>{
+        const response=await fetch(musicVideoAudioUrl(activeUrl,publishedTrack),{signal:AbortSignal.timeout(45000)});
+        if(!response.ok)throw Error("Could not download this recording.");
+        if(Number(response.headers.get("content-length"))>40_000_000)throw Error("Recording exceeds 40 MB.");
+        return response.arrayBuffer();
+      })();
+      if(bytes.byteLength>40_000_000)throw Error("Recording exceeds 40 MB.");
+      const hash=await recordingSha256(bytes);
+      if(request!==lipRequest.current)return;
+      lipHashCache.current={source:lipSource,hash};
+      saveBlob(new Blob([bytes],{type:file?.type||"audio/mpeg"}),"falowen-recording.mp3");
+      setLipNotice("Exact recording downloaded. Generate a draft locally, then import its JSON. SHA-256: "+hash);
+    }catch(cause){if(request===lipRequest.current)setLipNotice(cause.message||"Recording download failed.");}
+    finally{if(request===lipRequest.current)setLipBusy(false);}
+  }
   async function loadLipSync(importFile){
     const request=++lipRequest.current;
     setLipBusy(true);setLipNotice("");
@@ -681,17 +701,18 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         // Keep the original recording and fall back to it if the repaired copy cannot decode.
         try {
           const repaired=await fixWebmDuration(blob,performance.now()-recordingStart,{logger:false});
-          if(await canReadVideoBlob(repaired))blob=repaired;
+          const repairedCheck=await canReadVideoBlob(repaired,{width:videoPreset.width,height:videoPreset.height,length:exportClip.length});
+          if(repairedCheck.ok&&repairedCheck.durationVerified)blob=repaired;
         } catch { /* The original WebM can still be checked for playback. */ }
       }
-      if(!(await canReadVideoBlob(blob)))
-        throw Error("The recording could not be played back in this browser. Nothing was downloaded. Try an MP4-capable browser (Chrome or Edge may support it), then export again.");
+      const verified=await canReadVideoBlob(blob,{width:videoPreset.width,height:videoPreset.height,length:exportClip.length});
+      if(!verified.ok)throw Error(verified.error+" Nothing was downloaded. Try an MP4-capable browser or export again.");
       const extension=format.extension;
       if(exportedUrlRef.current)URL.revokeObjectURL(exportedUrlRef.current);
       const previewUrl=URL.createObjectURL(blob);
       exportedUrlRef.current=previewUrl;
       const filename="falowen-lyrics-"+nameSlug(videoTitle)+"-"+videoPreset.suffix+(clipLength?"-clip-"+Math.round(exportClip.start)+"s":"")+"."+extension;
-      setExportedVideo({url:previewUrl,blob,filename,format:extension,preset:videoPreset.label});
+      setExportedVideo({url:previewUrl,blob,filename,format:extension,preset:videoPreset.label,durationVerified:verified.durationVerified,expectedLength:exportClip.length});
       saveBlob(blob,filename);
       setMessage(extension==="mp4"
         ? "MP4 was checked for playback in this browser and downloaded. Preview the result below before sharing."
@@ -792,6 +813,13 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
           <button type="button" disabled={!activeUrl||exporting||lipBusy} onClick={()=>loadLipSync(null)}>Verify recording and restore cached lip-sync</button>
           <label>Import lip-sync JSON <input type="file" accept=".json,application/json" disabled={!activeUrl||exporting||lipBusy} onChange={event=>{const selected=event.target.files?.[0];event.target.value="";if(selected)loadLipSync(selected);}}/></label>
           <small role="status">{lipBusy?"Verifying recording…":lipNotice||"No verified mouth timing loaded."}</small>
+          <details><summary>Generate new mouth timing locally</summary>
+            <p>Download the exact selected recording. Use the free local Rhubarb phonetic recognizer with FFmpeg, preferably with an aligned vocal stem. Review the resulting draft and import it above. No browser audio analysis or paid service is used.</p>
+            <button type="button" disabled={!activeUrl||exporting||lipBusy} onClick={downloadLipSyncRecording}>Download exact recording for local lip-sync</button>
+            <a href="https://github.com/learngermanghana/falowenadmin/blob/main/scripts/generate_music_lipsync.py" target="_blank" rel="noreferrer">Open local generator</a>
+            <pre style={{whiteSpace:"pre-wrap"}}>python generate_music_lipsync.py falowen-recording.mp3</pre>
+            <small>After review, import the generated falowen-recording.lipsync.json. For automatic R2 retrieval, save it beside the published MP3 using its exact basename plus .lipsync.json.</small>
+          </details>
           {!!lipSyncCues.length&&<><button type="button" disabled={exporting} onClick={()=>saveBlob(new Blob([JSON.stringify(lipSync.pack)],{type:"application/json"}),"falowen-"+nameSlug(videoTitle)+".lipsync.json")}>Download reusable mouth timing</button>
           <button type="button" disabled={exporting} onClick={()=>{setLipSync(null);setLipNotice("Lip-sync disabled for this session.");}}>Disable lip-sync</button></>}
         </section>
@@ -961,7 +989,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     {exportedVideo && <section className="music-video-export-preview" aria-label="Verify downloaded video">
       <h3>Check your exported video</h3>
       <video controls playsInline preload="metadata" src={exportedVideo.url}/>
-      <p>The {exportedVideo.preset} {exportedVideo.format.toUpperCase()} file was checked in this browser. Play it here before uploading. To make another copy, use the button below.</p>
+      <p>The {exportedVideo.preset} {exportedVideo.format.toUpperCase()} file decoded with the expected dimensions. {exportedVideo.durationVerified?("Duration verified against the selected "+exportedVideo.expectedLength.toFixed(1)+"-second range."):"The browser could not report a finite duration; check playback length manually."} Play it here before uploading.</p>
       <button type="button" onClick={()=>saveBlob(exportedVideo.blob,exportedVideo.filename)}>Download video again</button>
     </section>}
     <details className="animation-fold"><summary>Publishing tools · thumbnail, subtitles, social copy</summary>
