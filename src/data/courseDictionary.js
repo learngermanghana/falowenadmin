@@ -90,8 +90,15 @@ export const courseDictionary = {
     "B1-10.27": { assignment_id: "B1-10.27", chapter: "10.27", de: "Umweltfreundlich im Alltag", en: "Environmentally Friendly in Everyday Life" },
     "B1-10.28": { assignment_id: "B1-10.28", chapter: "10.28", de: "Klimafreundlich leben", en: "Living in a Climate-Friendly Way" },
   },
-  B2: Object.fromEntries(B2_CANONICAL_MUSIC_LESSONS.map(({assignmentKey, chapter, title, day}) =>
-    [assignmentKey, {assignment_id: assignmentKey, chapter, day, de: title, en: title, coreChapter: getB2CoreTeaching(day)?.number ?? null, coreTopic: getB2CoreTeaching(day)?.topic ?? null, coreGrammar: getB2CoreTeaching(day)?.grammar ?? null}])),
+  B2: Object.fromEntries(B2_CANONICAL_MUSIC_LESSONS.map(({assignmentKey, chapter, title, day}) => {
+    const core = getB2CoreTeaching(day);
+    const role = core ? (core.coreDay === day ? "core" : "revision") : "exam-practice";
+    return [assignmentKey, {
+      assignment_id: assignmentKey, chapter, day, de: title, en: title,
+      coreChapter: core?.number ?? null, coreTopic: core?.topic ?? null,
+      coreGrammar: core?.grammar ?? null, coreRole: role, required: role === "core",
+    }];
+  })),
   C1: Object.fromEntries(
     C1_CANONICAL_TITLES.map((title, index) => {
       const day = index + 1;

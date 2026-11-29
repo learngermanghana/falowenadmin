@@ -326,3 +326,7 @@ The listening step of the published German and Kiswahili teaching-song players d
 ## Animation sidecar read
 
 Animation Studio checks a browser-cached mouth-cue pack against the selected MP3 SHA-256. If none exists, it requests the matching `.lipsync.json` through the existing language-authorized music metadata endpoint. That endpoint must be deployed from the learner repository before the Admin UI; absent files are not generated. Packs remain draft until reviewed, and the browser rejects a recording mismatch or out-of-range cues. Selecting a new recording may download it once to compute its hash; subsequent imports in that selection reuse the hash. No finished video is uploaded or rendered on a server.
+
+## B2 core chapter dictionary
+
+Both German Music Studio lesson selectors list 20 required B2 core chapters in learner Course Book order, then seven optional Vertiefung lessons and the existing optional exam-practice lesson. Each option shows its original lesson day. The Admin dictionary carries the shared core chapter number, topic, grammar and required/optional status. Original assignment keys, recording titles, source days, saved lyrics, audio paths and full songbook exports remain unchanged. No unpublished intensive exam sessions are added; C1 remains a 28-lesson catalog. This grouping is local to Music Studio and does not alter scheduling or grading.
