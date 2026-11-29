@@ -1413,7 +1413,7 @@ function buildClosingSentenceStage(slide, level) {
 
 function buildAdvancedDiscussionStage(slide = {}, speakingStage = {}, level = "") {
   const questions = Array.isArray(speakingStage.items) ? speakingStage.items.filter(Boolean) : [];
-  const centralQuestion = questions.length ? questions[questions.length - 1] : "";
+  const centralQuestion = questions.length ? questions[0] : "";
   const matchingModel = (Array.isArray(speakingStage.questionModels) ? speakingStage.questionModels : [])
     .find((item) => item?.questionDe === centralQuestion);
   const instructionByLevel = {
@@ -1427,6 +1427,7 @@ function buildAdvancedDiscussionStage(slide = {}, speakingStage = {}, level = ""
     title: level === "C2" ? "Seminargespräch · eine Frage vertiefen" : "Diskussion · eine Frage vertiefen",
     instruction: instructionByLevel[level] || "",
     items: centralQuestion ? [centralQuestion] : [],
+    ideaItems: Array.isArray(speakingStage.ideaItems) ? speakingStage.ideaItems.slice(0, 5) : [],
     questionModels: matchingModel ? [matchingModel] : [],
     coachingItems: centralQuestion
       ? [(speakingStage.coachingItems || []).find((item) => item?.questionDe === centralQuestion) || null]
@@ -1465,6 +1466,7 @@ function buildPresenterV2Stages(slide = {}, topicLabel = "") {
     kicker: "Sprechen",
     title: slide.studentQuestionTitle || (advanced ? "Sprechtraining" : "Speaking questions"),
     items: Array.isArray(slide.studentQuestionsDe) ? slide.studentQuestionsDe : [],
+    ideaItems: Array.isArray(slide.speakingIdeasDe) ? slide.speakingIdeasDe.slice(0, 5) : [],
     supportItems: [...new Set([
       ...(Array.isArray(support.modelExamplesDe) ? support.modelExamplesDe : []),
       ...(Array.isArray(slide.keyPhrasesDe) ? slide.keyPhrasesDe : []),
