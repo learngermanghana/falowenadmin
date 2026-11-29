@@ -16,3 +16,8 @@ test("German and Kiswahili actions and emotions",()=>{
  assert.equal(storyMood("Ich bin traurig"),"sad");
  assert.equal(storyMood("Furaha"),"happy");
 });
+test("scene action override applies to each lyric and invalid values fall back",()=>{
+ const scenes=[{lines:["Ich gehe", "Ich trinke Tee"],start:0,lineCues:[{start:0},{start:2}]}];
+ assert.deepEqual(buildStoryPlan(scenes,{actions:{0:"dance"}})[0].beats.map(beat=>beat.action),["dance","dance"]);
+ assert.deepEqual(buildStoryPlan(scenes,{actions:{0:"invalid"}})[0].beats.map(beat=>beat.action),["walk","drink"]);
+});
