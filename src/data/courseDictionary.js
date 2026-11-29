@@ -1,4 +1,5 @@
 import { B2_CANONICAL_MUSIC_LESSONS } from "./b2CanonicalMusicCurriculum.js";
+import { getB2CoreTeaching } from "./b2CoreTeaching.js";
 import { C1_CANONICAL_TITLES } from "./c1CanonicalCurriculum.js";
 
 export const courseDictionary = {
@@ -90,7 +91,7 @@ export const courseDictionary = {
     "B1-10.28": { assignment_id: "B1-10.28", chapter: "10.28", de: "Klimafreundlich leben", en: "Living in a Climate-Friendly Way" },
   },
   B2: Object.fromEntries(B2_CANONICAL_MUSIC_LESSONS.map(({assignmentKey, chapter, title, day}) =>
-    [assignmentKey, {assignment_id: assignmentKey, chapter, day, de: title, en: title}])),
+    [assignmentKey, {assignment_id: assignmentKey, chapter, day, de: title, en: title, coreChapter: getB2CoreTeaching(day)?.number ?? null, coreTopic: getB2CoreTeaching(day)?.topic ?? null, coreGrammar: getB2CoreTeaching(day)?.grammar ?? null}])),
   C1: Object.fromEntries(
     C1_CANONICAL_TITLES.map((title, index) => {
       const day = index + 1;
