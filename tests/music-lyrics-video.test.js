@@ -126,7 +126,12 @@ test("Falowen Music keeps both tabs mounted and the video reuses public timings"
   const video=readFileSync(new URL("../src/components/MusicLyricsVideoStudio.jsx",import.meta.url),"utf8");
   assert.match(studio,/role="tablist"/);
   assert.match(studio,/Music Generator/);
-  assert.match(studio,/Lyrics Video Studio/);
+  assert.match(studio,/Animation Studio/);
+  assert.match(studio,/aria-label="Animation language"/);
+  assert.match(studio,/animationLanguage===\x27swahili\x27/);
+  assert.match(video,/Actor lip-sync/);
+  assert.match(video,/animation-preview-block/);
+  assert.match(video,/Lyric timing &amp; Cloudflare save/);
   assert.match(studio,/style=\{\{\s*display:\s*studioTab === 'video' \? undefined : 'none'\s*\}\}/);
   assert.ok(!studio.includes("key={courseMode + '-' + assignmentKey}"));
   assert.ok(video.includes("api/music-lyrics?key="));
