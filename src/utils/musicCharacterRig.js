@@ -1,0 +1,98 @@
+import { drawActorMouth } from "./musicLipSync.js";
+
+// Original, resolution-independent illustrated parts. All coordinates are in
+// character-local units; joints and mouth cues are independent of scene layout.
+const INK="#302b39";
+function path(ctx,fill,commands,stroke=null,width=1.4){
+  ctx.beginPath();
+  for(const [op,...args] of commands)ctx[op](...args);
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}
+}
+const M=(...a)=>["moveTo",...a], L=(...a)=>["lineTo",...a], Q=(...a)=>["quadraticCurveTo",...a], C=(...a)=>["bezierCurveTo",...a], Z=["closePath"];
+function oval(ctx,x,y,rx,ry,color,stroke=null){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.3;ctx.stroke();}}
+function line(ctx,points,color,width=2){ctx.lineCap="round";ctx.lineJoin="round";path(ctx,null,[M(...points[0]),...points.slice(1).map(p=>L(...p))],color,width);}
+function shade(ctx,color,x,y,x2,y2,dark="rgba(35,24,35,.23)"){const g=ctx.createLinearGradient(x,y,x2,y2);g.addColorStop(0,color);g.addColorStop(1,dark);return g;}
+
+// Pure joint layout, shared by all seven existing character IDs.
+export function actorPose(action="idle",time=0,mood="neutral"){
+  const sway=Math.sin(time*2), stride=Math.sin(time*5);
+  const pose={left:[-43,-5,-48,32],right:[43,-5,48,32],legs:[[-18,87,-21,145],[18,87,21,145]],lean:sway*.018,headTilt:Math.sin(time*.9)*.025,seated:false,prop:null};
+  if(action==="walk"||action==="dance"){
+    pose.left=[-42,0,-48+stride*15,30];pose.right=[42,0,48-stride*15,30];
+    pose.legs=[[-18,87,-21+stride*22,141],[18,87,21-stride*22,141]];
+    pose.lean=stride*.045;
+    if(action==="dance"){pose.left=[-45,-25,-57,-48];pose.right=[45,-25,55,-48];}
+  }else if(action==="call"){pose.right=[51,-6,33,-85];pose.headTilt=.09;pose.prop="phone";}
+  else if(action==="headache"||mood==="sick"&&action==="idle"){pose.left=[-52,-19,-32,-108];pose.headTilt=-.10;pose.lean=-.035;}
+  else if(action==="drink"){pose.right=[47,6,12,-49+3*sway];pose.prop="cup";}
+  else if(action==="rest"||action==="sit"||action==="ride"){
+    pose.seated=true;pose.legs=[[-35,69,-32,121],[39,69,42,121]];
+    pose.left=[-40,1,-23,40];pose.right=[40,1,26,40];
+    if(action==="rest"){pose.lean=-.13;pose.headTilt=-.12;}
+  }else if(action==="examine"){pose.left=[-40,6,-15,17];pose.right=[40,6,16,17];pose.headTilt=.04;}
+  else if(action==="talk"||action==="work"||action==="eat"){
+    pose.right=[43,4,55,-12+sway*8];pose.left=[-44,4,-30,22];
+    if(action==="eat"){pose.right=[44,3,12,-53];pose.prop="spoon";}
+  }else if(action==="wait"){pose.left=[-41,8,-13,28];pose.right=[41,8,13,28];}
+  return pose;
+}
+
+export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="neutral",mouthShape="X",doctor=false}={}){
+  const pose=actorPose(action,time,mood), skin=character.skin, hair=character.hair, shirt=doctor?"#eaf3f3":character.shirt;
+  const cloth=shade(ctx,shirt,-35,-42,35,54,"rgba(35,28,48,.38)");
+  const face=shade(ctx,skin,-27,-115,32,-57,"rgba(76,37,27,.27)");
+  const pants=doctor?"#536b80":"#34435a";
+  ctx.save();
+  ctx.translate(0,Math.sin(time*1.6)*1.5);
+  ctx.rotate(pose.lean);
+  // Back hair, legs, shoes and torso are separate layers.
+  if(character.style==="braids")for(const x of [-33,-24,24,33])line(ctx,[[x,-116],[x*1.12,-82],[x*1.19,-41]],hair,8);
+  pose.legs.forEach(([kx,ky,fx,fy],i)=>{
+    const hip=[i===0?-17:17,43];line(ctx,[hip,[kx,ky],[fx,fy]],INK,24);
+    line(ctx,[hip,[kx,ky],[fx,fy]],pants,20);
+    path(ctx,"#253245",[M(fx-10,fy-5),Q(fx-13,fy+9,fx-7,fy+11),L(fx+18,fy+11),Q(fx+23,fy+4,fx+9,fy-3),Z],INK);
+    line(ctx,[[fx-8,fy+10],[fx+17,fy+10]],"#e1e5de",2);
+  });
+  oval(ctx,0,-46,13,16,skin,INK);
+  path(ctx,cloth,[M(-17,-48),Q(-43,-45,-45,-22),L(-35,46),Q(0,57,35,46),L(45,-22),Q(43,-45,17,-48),Q(0,-30,-17,-48),Z],INK,2);
+  path(ctx,"rgba(255,255,255,.24)",[M(-18,-46),Q(0,-24,18,-46),L(12,-33),Q(0,-22,-12,-33),Z]);
+  line(ctx,[[-24,40],[24,40]],"rgba(35,28,48,.25)",2);
+  if(doctor){line(ctx,[[-18,-44],[-14,-13],[0,1],[14,-13],[18,-44]],"#4c6577",3);oval(ctx,0,2,4,4,"#617f92");path(ctx,"#6e9cac",[M(15,-7),L(29,-7),L(29,5),L(15,5),Z]);}
+  else {path(ctx,"rgba(35,28,48,.12)",[M(-19,13),L(19,13),L(14,32),L(-14,32),Z]);}
+  // Head rotates independently; eyes and visemes are drawn in the same local space.
+  ctx.save();ctx.translate(0,-89);ctx.rotate(pose.headTilt);
+  oval(ctx,-31,1,7,11,skin,INK);oval(ctx,31,1,7,11,skin,INK);
+  path(ctx,face,[M(-30,-22),Q(-25,-43,0,-42),Q(26,-43,30,-22),L(29,8),Q(24,31,0,36),Q(-24,31,-29,8),Z],INK,1.8);
+  path(ctx,hair,[M(-33,-11),Q(-38,-44,-15,-49),Q(13,-58,32,-35),Q(38,-22,29,-10),L(25,-25),Q(8,-19,-3,-30),Q(-20,-21,-28,-12),Z],INK);
+  if(character.style==="short"||!character.style){for(let i=0;i<8;i++)oval(ctx,-25+i*7,-35-5*Math.sin(i*.7),6,7,hair);}
+  if(character.style==="swept")path(ctx,hair,[M(-31,-21),Q(-24,-52,9,-53),Q(30,-52,36,-35),Q(1,-43,-10,-24),Z]);
+  if(character.style==="bun")oval(ctx,20,-49,18,16,hair,INK);
+  if(character.style==="braids"){for(let i=0;i<5;i++)line(ctx,[[-22+i*10,-36],[-20+i*10,-23]],"#59414b",1.4);}
+  const troubled=["sick","sad","worried"].includes(mood);
+  const blink= Math.sin(time*1.53)>.992 || action==="rest"&&mouthShape==="X";
+  for(const side of [-1,1]){
+    const ex=side*12;
+    path(ctx,null,[M(ex-7,-7),Q(ex,-12+(troubled?side*2:0),ex+7,-7)],hair,2.5);
+    if(blink)path(ctx,null,[M(ex-6,2),Q(ex,5,ex+6,2)],INK,2);
+    else {oval(ctx,ex,2,8,5,"#fff5e5",INK);oval(ctx,ex+Math.sin(time*.4),2,3.5,4,"#49332b");oval(ctx,ex+1,1,1.2,1.3,"#fff");}
+  }
+  path(ctx,null,[M(0,2),Q(-4,12,1,13)],"rgba(77,40,32,.55)",1.6);
+  if(mood==="sick"){oval(ctx,-18,14,7,4,"rgba(220,91,88,.34)");oval(ctx,18,14,7,4,"rgba(220,91,88,.34)");}
+  ctx.save();ctx.translate(0,22);ctx.scale(1.25,1.12);drawActorMouth(ctx,0,0,mouthShape,troubled?"sad":mood);ctx.restore();
+  ctx.restore();
+  // Front arms are articulated at shoulder/elbow/wrist, not whole-body shapes.
+  for(const [side,joints] of [[-1,pose.left],[1,pose.right]]){
+    const [ex,ey,hx,hy]=joints, shoulder=[side*34,-29];
+    line(ctx,[shoulder,[ex,ey]],INK,21);line(ctx,[shoulder,[ex,ey]],shirt,17);
+    line(ctx,[[ex,ey],[hx,hy]],INK,15);line(ctx,[[ex,ey],[hx,hy]],skin,12);
+    oval(ctx,hx,hy,7,8,skin,INK);
+    if(side===1&&pose.prop==="phone"){
+      ctx.save();ctx.translate(hx,hy-12);ctx.rotate(.16);
+      path(ctx,"#35465a",[M(-6,-13),Q(-8,-16,-4,-16),L(6,-16),Q(9,-16,9,-12),L(9,13),Q(9,16,5,16),L(-5,16),Q(-8,16,-8,12),Z],INK);line(ctx,[[-3,-11],[4,-11]],"#9ac5cd",2);ctx.restore();
+    }
+    if(side===1&&pose.prop==="cup"){path(ctx,"#f9f3e4",[M(hx-12,hy-12),L(hx+10,hy-12),L(hx+8,hy+8),Q(hx,hy+12,hx-9,hy+8),Z],INK);path(ctx,null,[M(hx+10,hy-7),Q(hx+22,hy-7,hx+10,hy+4)],INK,2);oval(ctx,hx-1,hy-12,10,3,"#9b673f");}
+    if(side===1&&pose.prop==="spoon")line(ctx,[[hx,hy],[hx-7,hy-12]],"#c5cbd0",3);
+  }
+  ctx.restore();
+}
