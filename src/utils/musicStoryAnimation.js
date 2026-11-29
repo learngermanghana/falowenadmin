@@ -1,4 +1,5 @@
 import { drawIllustratedActor } from "./musicCharacterRig.js";
+import { backgroundId } from "./musicAnimationBackgrounds.js";
 // Local, deterministic scene matching. No network, generated images or paid services.
 export const STORY_SCENES = {
   football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport", station:"Station / waiting",
@@ -160,7 +161,21 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     drawIllustratedActor(ctx,character,{time:t+phase,action,mood,mouthShape:isLead?options.mouthShape||"X":"X",doctor:!isLead&&key==="health"});
     ctx.restore();
   };
-  // Layered, softly lit interiors give each reusable scene depth without assets or network calls.
+  const image=options.backgrounds?.[backgroundId(key,options.action)];
+  if(image){
+    // The approved background is behind all articulated actors and dynamic foreground layers.
+    ctx.drawImage(image,0,0,1000,1000);
+    if(options.night)rect(0,0,1000,1000,"rgba(21,31,62,.24)");
+    if(key==="transport"&&options.action==="ride"){
+      // Passing reflections provide motion without moving the camera.
+      for(let i=0;i<4;i++){const x=((i*260-t*65)%1100+1100)%1100-80;rect(x,112,35,390,"rgba(255,255,255,.08)");}
+    }
+    if(key==="football"){circle(460+65*Math.sin(t*.45),420,8,"#fff7df");person(240,755);person(500,790,1);person(760,755,2);}
+    else if(key==="health"){person(650,690);person(360,690,1);}
+    else if(key==="family"){person(300,640);person(510,640,1);person(710,660,2);}
+    else if(!["home","transport","nature"].includes(key))person(key==="performance"?500:650,570);
+  }else{
+  // Existing fallback is available before decoding or when images fail.
   const indoor=["home","family","school","work","restaurant","market","health"].includes(key);
   const wall=ctx.createLinearGradient(0,0,0,1000);
   wall.addColorStop(0,options.night?"#465978":indoor?"#f8edda":"#a7d6df");
@@ -243,6 +258,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   }else{
     for(let i=0;i<9;i++)circle(500+340*Math.sin(t*.23+i*2.4),500+330*Math.cos(t*.19+i*1.7),45+i*8,i%2?mid:light);
   }
+  }
   if(["home","transport","nature"].includes(key))person(key==="home"?710:650,570);
   if(key==="home"&&options.action==="rest"){
     // Front blanket layer covers the resting body but leaves the face unobstructed.
@@ -251,7 +267,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   }
   if(!actorCount)person(800,670);
   if(options.rain)for(let i=0;i<32;i++){const x=(i*83+t*60)%1000,y=(i*137+t*340)%1000;line(x,y,x-10,y+30,"rgba(185,220,240,.45)",3);}
-  for(let i=0;i<5;i++)circle(80+i*215+12*Math.sin(t*.35+i),950,48,mid);
+  if(!image)for(let i=0;i<5;i++)circle(80+i*215+12*Math.sin(t*.35+i),950,48,mid);
 
   ctx.restore();
 }
