@@ -1,5 +1,13 @@
 export const SWAHILI_MUSIC_TRACKS = [
   {
+    "id": "swahili-b1-day-26",
+    "level": "B1",
+    "day": 26,
+    "title": "Safari Bila Stress",
+    "objectKey": "swahili/music/B1/day-26/Safari Bila Stress.mp3",
+    "audioUrl": "https://www.falowen.app/api/music?track=swahili-b1-day-26"
+  },
+  {
     id: "swahili-a1-day-12",
     level: "A1",
     day: 12,
