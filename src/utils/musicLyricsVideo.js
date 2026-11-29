@@ -239,7 +239,7 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     const plan=storyPlan||buildStoryPlan(scenes,{title,topic:storyTopic,overrides:storyOverrides});
     const key=motion==="singer"?"performance":plan[index]?.key||"abstract", previous=motion==="singer"?"performance":plan[index-1]?.key;
     const text=current?.lines?.[active]||"";
-    const options={energy,character:storyCharacter,camera:chooseStoryCamera({override:cameraOverrides[index] || (motion==="singer" || (motion==="story-singing" && active>=0)?"medium":"auto"),hasVocal:motion!=="story-only" && active>=0,hasMouthCue:motion!=="story-only" && lipSyncCues.length>0 && mouthShapeAt(lipSyncCues,time)!=="X"}),mouthShape:motion!=="story-only" && lipSyncCues.length?mouthShapeAt(lipSyncCues,time):null,action:motion==="singer"?"talk":storyAction(text),mood:storyMood(text),...storyAtmosphere(current?.lines?.join(" "))};
+    const options={energy,character:storyCharacter,camera:chooseStoryCamera({override:cameraOverrides[index] || (motion==="singer" || (motion==="story-singing" && active>=0)?"medium":"auto"),hasVocal:motion!=="story-only" && active>=0,hasMouthCue:motion!=="story-only" && lipSyncCues.length>0}),mouthShape:motion!=="story-only" && lipSyncCues.length?mouthShapeAt(lipSyncCues,time):null,action:motion==="singer"?"talk":storyAction(text),mood:storyMood(text),...storyAtmosphere(current?.lines?.join(" "))};
     const fade=Math.max(0,Math.min(1,(time-(current?.start||0))/.45));
     if(previous && previous!==key && fade<1){
       drawStoryScene(ctx,previous,time,storyGenre,options);

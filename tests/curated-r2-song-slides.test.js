@@ -74,8 +74,8 @@ test("curated Day 21 and Day 22 songs use the new uploaded R2 audio instead of o
   assert.equal(day21.title,"Bina, tut mir leid");
   assert.equal(day21.objectKey,"music/a1/day-21/Bina, tut mir leid.mp3");
   assert.equal(day22.assignmentKey,"A1-14.1");
-  assert.equal(day22.title,"Arzttermin");
-  assert.equal(day22.objectKey,"music/a1/day-22/Arzttermin.mp3");
+  assert.equal(day22.title,"Ich brauche einen Termin");
+  assert.equal(day22.objectKey,"music/a1/day-22/Ich brauche einen Termin.mp3");
   assert.notEqual(day22.trackId,"a1-day-22-health");
   for(const song of [day21,day22]){
     const match=song.trackId.match(/^r2-a1-day-(\d+)-b64_([A-Za-z0-9_-]+)$/);

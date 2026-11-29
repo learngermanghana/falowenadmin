@@ -90,3 +90,13 @@ test("all story modes render without inventing mouth cues",()=>{
  const scenes=[{start:0,lines:["Ich rufe an"],lineCues:[{start:0,end:2}]}];
  for(const motion of ["story","story-only","story-singing","singer"])assert.doesNotThrow(()=>drawMusicVideoFrame(ctx,{scenes,time:1,duration:3,motion}));
 });
+
+
+test("camera remains stable while mouth shapes change within a vocal line",()=>{
+ const scales=[];
+ const ctx=new Proxy({canvas:{width:1280,height:720},measureText:s=>({width:s.length*10}),createLinearGradient:()=>({addColorStop(){}}),scale:(x,y)=>scales.push([x,y])},{get(target,key){return key in target?target[key]:()=>{};},set(target,key,value){target[key]=value;return true;}});
+ const scenes=[{start:0,lines:["Hallo"],lineCues:[{start:0,end:3}]}];
+ const lipSyncCues=[{start:0,end:1,value:"A"},{start:1,end:2,value:"X"},{start:2,end:3,value:"D"}];
+ const shots=[];for(const time of [.5,1.5,2.5]){scales.length=0;drawMusicVideoFrame(ctx,{scenes,time,duration:3,motion:"story",lipSyncCues});shots.push(scales.at(-1));}
+ assert.deepEqual(shots[0],shots[1]);assert.deepEqual(shots[1],shots[2]);
+});

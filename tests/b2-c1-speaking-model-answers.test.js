@@ -5,14 +5,15 @@ import { getSlidesByCourse } from "../src/data/teachingSlides.js";
 import { buildTeachingPresenterStages, getSpeakingQuestionModel } from "../src/utils/teachingPresenter.js";
 
 for (const level of ["B2", "C1"]) {
-  test(`${level} Days 1–28 have direct model answers for every speaking question`, () => {
+  test(`${level} Days 1–28 have a model answer and five ideas for each main speaking question`, () => {
     const slides = getSlidesByCourse(level);
     assert.equal(slides.length, 28);
 
     const allAnswers = [];
     for (const slide of slides) {
-      assert.equal(slide.studentQuestionsDe.length, 5, `${slide.assignmentId} should have five speaking questions`);
-      assert.equal(slide.speakingModels.length, 5, `${slide.assignmentId} should have five direct model answers`);
+      assert.equal(slide.studentQuestionsDe.length, 1, `${slide.assignmentId} should have one main speaking question`);
+      assert.equal(slide.speakingModels.length, 1, `${slide.assignmentId} should have one direct model answer`);
+      assert.equal(slide.speakingIdeasDe.length, 5, `${slide.assignmentId} should provide five speaking ideas`);
       assert.deepEqual(
         slide.speakingModels.map((item) => item.questionDe),
         slide.studentQuestionsDe,
@@ -37,8 +38,8 @@ for (const level of ["B2", "C1"]) {
       assert.equal(questionStage.supportItems.includes(model.modelAnswerDe), false, `${slide.assignmentId} should not reuse generic lesson examples as the direct answer`);
     }
 
-    assert.equal(allAnswers.length, 140);
-    assert.equal(new Set(allAnswers).size, 140, `${level} should have 140 distinct question-specific answers`);
+    assert.equal(allAnswers.length, 28);
+    assert.equal(new Set(allAnswers).size, 28, `${level} should have 28 distinct question-specific answers`);
   });
 
   test(`${level} speaking reveal resolves by question text rather than array position`, () => {
