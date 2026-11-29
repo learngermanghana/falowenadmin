@@ -1,3 +1,4 @@
+import { drawActorMouth } from "./musicLipSync.js";
 // Local, deterministic scene matching. No network, generated images or paid services.
 export const STORY_SCENES = {
   football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport", station:"Station / waiting",
@@ -35,7 +36,11 @@ export function storyTempo(genre=""){
 export const STORY_CHARACTERS={
   amber:{skin:"#a66b48",shirt:"#e9af53",hair:"#29212c"},
   teal:{skin:"#754b37",shirt:"#55b9b2",hair:"#252329"},
-  violet:{skin:"#bd8864",shirt:"#a595da",hair:"#382632"}
+  violet:{skin:"#bd8864",shirt:"#a595da",hair:"#382632"},
+  kwame:{name:"Kwame",skin:"#875338",shirt:"#e9af53",hair:"#27232a",style:"short"},
+  ama:{name:"Ama",skin:"#9b6246",shirt:"#cb788a",hair:"#30212b",style:"braids"},
+  lukas:{name:"Lukas",skin:"#e5b394",shirt:"#688ebd",hair:"#68452e",style:"swept"},
+  amina:{name:"Amina",skin:"#704733",shirt:"#55b9b2",hair:"#252329",style:"bun"}
 };
 export function storyAction(text=""){
   const v=String(text).toLowerCase();
@@ -87,18 +92,25 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   const circle=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
   const line=(x,y,a,b,c,width=8)=>{ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();};
   const character=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber;
+  let actorCount=0;
   const person=(x,y,phase=0)=>{
+    const isLead=actorCount++===0;
     const action=options.action||"idle",mood=options.mood||"neutral";
     const walk=action==="walk"||action==="dance",step=walk?24*Math.sin(t*4+phase):2*Math.sin(t*2+phase);
     const energy=Math.max(0,Math.min(1,Number(options.energy)||0));
     const bounce=(action==="dance"?10*Math.abs(Math.sin(t*4)):0)+energy*8;
     y-=bounce;
     if(action==="sit")y+=20;
-    circle(x,y-72,27,character.hair);circle(x,y-65,23,character.skin);
+    circle(x,y-72,27,character.hair);
+    if(character.style==="bun")circle(x+19,y-94,13,character.hair);
+    if(character.style==="braids"){for(const dx of [-23,-17,17,23])line(x+dx,y-84,x+dx*1.12,y-30,character.hair,6);}
+    circle(x,y-65,23,character.skin);
+    if(character.style==="swept")line(x-18,y-82,x+13,y-89,character.hair,10);
     rect(x-22,y-43,44,82,character.shirt);
     circle(x-8,y-68,2.5,"#201c24");circle(x+8,y-68,2.5,"#201c24");
-    if(energy>.12){ctx.fillStyle="#382632";ctx.beginPath();ctx.ellipse(x,y-55,6,2+energy*5,0,0,Math.PI*2);ctx.fill();}
-    else line(x-6,y-55,x+6,y-55+(mood==="sad"?-3:mood==="happy"?3:0),"#382632",3);
+    // Only the lead performs the vocal track; background actors remain silent.
+    if(isLead && options.mouthShape)drawActorMouth(ctx,x,y-55,options.mouthShape,mood);
+    else drawActorMouth(ctx,x,y-55,"X",mood);
     line(x-18,y-34,x-39+(action==="talk"?12*Math.sin(t*5):0),y+8,character.skin,10);
     line(x+18,y-34,x+39,y+(action==="work"?-4:8),character.skin,10);
     line(x-10,y+38,x-22+step,y+(action==="sit"?65:95),"#263044",13);
@@ -150,6 +162,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     for(let i=0;i<9;i++)circle(500+340*Math.sin(t*.23+i*2.4),500+330*Math.cos(t*.19+i*1.7),45+i*8,i%2?mid:light);
   }
   if(["home","transport","nature"].includes(key))person(830,670);
+  if(!actorCount && options.mouthShape)person(800,670);
   if(options.rain)for(let i=0;i<32;i++){const x=(i*83+t*60)%1000,y=(i*137+t*340)%1000;line(x,y,x-10,y+30,"rgba(185,220,240,.45)",3);}
   for(let i=0;i<5;i++)circle(80+i*215+12*Math.sin(t*.35+i),950,48,mid);
   rect(-60,-60,1120,1120,"rgba(5,15,25,.67)");
