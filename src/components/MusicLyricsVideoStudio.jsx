@@ -29,7 +29,7 @@ function StoryThumbnail({options, time}) {
   const canvas = useRef(null);
   useEffect(() => {
     const context = canvas.current?.getContext("2d");
-    if (context) drawMusicVideoFrame(context, {...options, time});
+    if (context) drawMusicVideoFrame(context, {...options, time, skipStoryTransition:true});
   }, [options, time]);
   return <canvas ref={canvas} width={240} height={135} aria-hidden="true" style={{display:"block",width:120,height:67.5,borderRadius:4}} />;
 }
