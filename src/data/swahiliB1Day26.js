@@ -1,3 +1,4 @@
+import { SWAHILI_MUSIC_TRACKS } from "./swahiliMusicTracks.js";
 // Source: teacher-provided Day 26 recording and verbatim dialogue. Classroom only.
 export const SWAHILI_B1_DAY26_AUDIO_KEY = "swahili/B1/day-26/swahili-listening matitizo.mp3";
 const transcript = [
@@ -101,7 +102,33 @@ export const swahiliB1Day26 = Object.freeze({
   objective: "Eleza tatizo la safari, sababu zake na suluhisho linalowezekana.",
   stages: [
     { id:"intro", type:"intro", kicker:"Utangulizi · B1", title:"Matatizo ya safari", heading:"Matatizo ya safari na suluhisho zake", content:"Eleza safari ambayo haikuenda kama ulivyopanga." },
-    { id:"music", type:"media-pending", kicker:"Muziki · B1", title:"Wimbo wa somo", content:"Wimbo wa somo hili bado haujawekwa. Endelea na zoezi la kusikiliza." },
+    { id:"music", type:"music", kicker:"Muziki · B1", title:"Safari Bila Stress", audio:SWAHILI_MUSIC_TRACKS.find(track => track.id === "swahili-b1-day-26"), questions:[
+  {
+    "prompt": "Kwa nini treni ilichelewa?",
+    "answer": "Kwa sababu ya matatizo ya kiufundi.",
+    "english": "Why was the train delayed?"
+  },
+  {
+    "prompt": "Wasafiri walichelewa kwa muda gani?",
+    "answer": "Walichelewa kwa saa moja.",
+    "english": "How long were the travellers delayed?"
+  },
+  {
+    "prompt": "Ni kitu gani kilipotea, na ni vitu gani vilibaki salama?",
+    "answer": "Begi lilipotea; tiketi haikupotea na pasipoti ilikuwa salama.",
+    "english": "What was lost, and what remained safe?"
+  },
+  {
+    "prompt": "Kwa nini msafiri alitengeneza nakala za nyaraka?",
+    "answer": "Ili asipate shida ugenini.",
+    "english": "Why did the traveller make copies of the documents?"
+  },
+  {
+    "prompt": "Wimbo unatoa ushauri gani kuhusu matatizo ya safari?",
+    "answer": "Jiandae mapema, kuwa na subira, tafuta suluhisho na usikate tamaa.",
+    "english": "What advice does the song give about travel problems?"
+  }
+] },
     { id:"knowledge", type:"classroom-listening", kicker:"Kusikiliza · B1", title:"Matatizo ya safari · Amina na Juma", listening:SWAHILI_B1_DAY26_LISTENING },
     { id:"reading", type:"reading-text", kicker:"Kusoma · B1", title:"Matatizo ya safari na suluhisho zake", content:readingPassage.join("\n\n") },
     ...readingChecks.map(([prompt,answer],i)=>({id:"reading-"+(i+1),type:"question",kicker:"Kusoma · Ufahamu",title:"Swali "+(i+1),prompt,answer})),
