@@ -50,3 +50,12 @@ export function subtitleSrt(cues,lines,english,clip){
   return to>from?{from:from-clip.start,to:to-clip.start,text:[lines[i],english?.[i]].filter(Boolean).join("\n")}:null;
  }).filter(Boolean).map((c,i)=>[i+1,stamp(c.from)+" --> "+stamp(c.to),c.text].join("\n")).join("\n\n")+"\n";
 }
+
+// Recorder startup/stop padding is allowed, but reject truncated exports and
+// wrong canvas dimensions instead of merely checking the container can decode.
+export function verifyRecordedVideo({width,height,duration}, expected){
+ if(width!==expected.width||height!==expected.height)return {ok:false,error:"Export dimensions do not match the selected preset."};
+ if(!Number.isFinite(duration)||duration<=0)return {ok:true,durationVerified:false};
+ if(Math.abs(duration-expected.length)>Math.max(.85,expected.length*.035))return {ok:false,error:"Recorded video duration does not match the selected clip."};
+ return {ok:true,durationVerified:true};
+}

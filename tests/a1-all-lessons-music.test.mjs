@@ -25,6 +25,50 @@ async function loadStageBuilder(){
  return module.exports.stageList;
 }
 
+// The approved dedicated projector layouts have their own stage IDs and media
+// placements. Do not mistake their embedded listening/reading/exit pages for
+// missing generic published-music stages.
+function assertDedicatedRoute(slide,stages){
+ const key=slide.assignmentId;
+ const song=Boolean(getA1PresenterMusicStage(key,slide.dayNumber));
+ if(key==='A1-1.2'){
+  const day3Song=Boolean(getA1PresenterMusicStage('A1-1.1',slide.dayNumber));
+  assert.equal(stages.length,10+Number(day3Song),key);
+  assert.deepEqual(stages.slice(0,10).map(s=>s.step),['intro','pronouns','endings','lernen','sie-sie','corrections','arbeiten','heissen','practice','recap']);
+  if(day3Song){assert.equal(stages[10].type,'published-music');assert.equal(stages[10].musicAssignmentKey,'A1-1.1');}
+  return true;
+ }
+ if(key==='A1-2'){
+  assert.equal(stages.length,11+Number(song),key);
+  assert.equal(stages[0].type,'a1-day4');
+  assert.equal(stages[8].id,'grammar-check');
+  if(song)assert.equal(stages[9].type,'published-music');
+  assert.equal(stages.at(-2).type,'reading');assert.equal(stages.at(-1).activityKind,'tutor-marked');
+  return true;
+ }
+ const layouts={
+  'A1-3.5':['a1-day13',10,'music',null],
+  'A1-3.6':['a1-day14',10,null,'published-music'],
+  'A1-4.7':['a1-day15',10,null,'published-music'],
+  'A1-9':['a1-day16-negation',10,'music-reading',null],
+  'A1-11':['a1-day17',10,'listening',null],
+  'A1-12.1':['a1-day18',11,'exit',null],
+  'A1-5.9':['a1-day19',11,'workbook',null],
+  'A1-12.3':['a1-day20',11,'workbook',null],
+  'A1-13':['a1-day21',9,'music',null],
+  'A1-14.1':['a1-day22',10,'music',null],
+ };
+ if(!Object.hasOwn(layouts,key))return false;
+ const [type,index,step,mediaType]=layouts[key];
+ assert.equal(stages.length,12,key);
+ assert.equal(stages[0].type,type,key);
+ if(step)assert.equal(stages[index].step,step,key);
+ if(mediaType)assert.equal(stages[index].type,mediaType,key);
+ assert.equal(stages.filter(s=>s.type==='published-music').length,mediaType==='published-music'?1:0,key);
+ if(['A1-9','A1-11','A1-12.1','A1-5.9','A1-12.3','A1-13'].includes(key))assert.equal(stages[index].hasMusic,song,key);
+ return true;
+}
+
 test('A1 presenter uses one music stage for each lesson with complete authored song activity',async()=>{
  const stagesFor=await loadStageBuilder();
  const slides=getSlidesByCourse('A1').filter(s=>s.dayNumber>0);
@@ -37,6 +81,7 @@ test('A1 presenter uses one music stage for each lesson with complete authored s
    assert.ok(!stages.some(stage => stage.step === 'music-challenge'), slide.assignmentId);
    continue;
   }
+  if(assertDedicatedRoute(slide,stages))continue;
   assert.equal(stages[0].type,'intro',slide.assignmentId);
   // Do not create empty music slides for A1 lessons with no complete
   // authored lyrics and question pack. Day 22 owns a separate music finale.
@@ -57,11 +102,11 @@ test('A1 presenter uses one music stage for each lesson with complete authored s
  }
  const day5=slides.find(s=>s.id==='a1-day-5-introducing-yourself-articles');
  const day5Stages=stagesFor(day5,day5.topic);
- assert.equal(day5Stages.length,12,'Day 5 now uses the approved 12-page visual sequence');
- assert.equal(day5Stages[10].type,'published-music');
- assert.equal(day5Stages[10].day5CombinedReading,true);
- assert.equal(day5Stages[10].reading?.title,'Sich vorstellen');
- assert.equal(day5Stages[11].activityKind,'self-practice');
+ assert.equal(day5Stages.length,10,'Day 5 uses eight teaching pages plus combined music/reading and the workbook');
+ assert.equal(day5Stages[8].type,'published-music');
+ assert.equal(day5Stages[8].day5CombinedReading,true);
+ assert.equal(day5Stages[8].reading?.title,'Sich vorstellen');
+ assert.equal(day5Stages[9].activityKind,'self-practice');
  assert.equal(getA1PresenterMusicStage('A1-Tutorial',0),null);
 });
 
@@ -120,21 +165,22 @@ test('actual A1 presenter orders workbook grammar, Lesen and speaking for every 
    continue;
   }
   if (slide.assignmentId === 'A1-1.3') {
-   assert.equal(stages.length,12);
-   assert.equal(stages[9].id,'grammar-check');
-   assert.equal(stages[10].type,'published-music');
-   assert.equal(stages[10].reading?.checks.length,3);
-   assert.equal(stages[11].activityKind,'self-practice');
+   assert.equal(stages.length,10);
+   assert.equal(stages[7].step,'word-order');
+   assert.equal(stages[8].type,'published-music');
+   assert.equal(stages[8].reading?.checks.length,3);
+   assert.equal(stages[9].activityKind,'self-practice');
    continue;
   }
   if (slide.assignmentId === 'A1-2.3') {
-   assert.equal(stages.length,12);
-   assert.equal(stages[9].id,'grammar-check');
-   assert.equal(stages[10].day6CombinedReading,true);
-   assert.equal(stages[10].reading?.checks.length,3);
-   assert.equal(stages[10].hasMusic,Boolean(getA1PresenterMusicStage('A1-2.3',6)));
-   assert.equal(stages[11].activityKind,'self-practice');
-   assert.equal(stages[11].items.length,5);
+   const song=Boolean(getA1PresenterMusicStage('A1-2.3',6));
+   assert.equal(stages.length,11+Number(song));
+   assert.equal(stages[8].step,'hobbies');
+   if(song)assert.equal(stages[9].type,'published-music');
+   assert.equal(stages.at(-2).id,'a1-day6-reading');
+   assert.equal(stages.at(-2).reading?.checks.length,3);
+   assert.equal(stages.at(-1).activityKind,'self-practice');
+   assert.equal(stages.at(-1).items.length,5);
    continue;
   }
   if (slide.assignmentId === 'A1-3') {
@@ -144,9 +190,10 @@ test('actual A1 presenter orders workbook grammar, Lesen and speaking for every 
    assert.equal(stages[10].reading?.checks.length,3);
    assert.equal(stages[10].hasMusic,Boolean(getA1PresenterMusicStage('A1-3',7)));
    assert.equal(stages[11].activityKind,'tutor-marked');
-   assert.equal(stages[11].items.filter(p=>/^Teil\\s/.test(p.label)).length,3);
+   assert.equal(stages[11].items.filter(p=>/^Teil\s/.test(p.label)).length,3);
    continue;
   }
+  if(assertDedicatedRoute(slide,stages))continue;
   assert.equal(stages[0].id, 'intro', slide.assignmentId);
   assert.equal(stages[1].grammarTeaching, true, slide.assignmentId);
   const grammar = stages.filter(stage => stage.grammarTeaching);

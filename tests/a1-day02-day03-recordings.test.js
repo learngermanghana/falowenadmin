@@ -35,9 +35,9 @@ test('new R2 filenames map only to their correct lessons and comprehension answe
   for(const q of bank.questions.filter(q=>q.type==='listening')){assert.equal(q.options[q.correctIndex],q.answer);assert.ok(q.evidence);assert.ok(getReusableSongDraft(key).lyrics.includes(q.evidence));}
  }
 });
-test('Day 22 completion uses Arzttermin playback, the ten o’clock appointment and actual doctor advice',()=>{
- const recording=getCuratedMusicByAssignment('A1-14.1');assert.equal(A1_DAY22_MUSIC.audioKey,'music/a1/day-22/Arzttermin.mp3');assert.equal(A1_DAY22_MUSIC.id,recording.trackId);
- const questions=A1_DAY22_MUSIC.questions;assert.deepEqual(questions.map(q=>q.answer),['Um zehn Uhr.','Viel Wasser trinken und heute zu Hause bleiben.']);
+test('Day 22 completion uses the replacement recording and its actual appointment and rest lyrics',()=>{
+ const recording=getCuratedMusicByAssignment('A1-14.1');assert.equal(A1_DAY22_MUSIC.audioKey,'music/a1/day-22/Ich brauche einen Termin.mp3');assert.equal(A1_DAY22_MUSIC.id,recording.trackId);
+ const questions=A1_DAY22_MUSIC.questions;assert.deepEqual(questions.map(q=>q.answer),['Um halb vier.','Sie trinkt viel Tee und bleibt im Bett.']);
  for(const q of questions){assert.equal(q.options[q.correctIndex],q.answer);for(const line of lyricLines(q.evidence))assert.ok(lyricLines(A1_DAY22_MUSIC.lyrics).includes(line));}
  assert.doesNotMatch(questions.map(q=>q.evidence).join(' '),/Mia bringt/);
 });
@@ -46,10 +46,11 @@ test('superseded PR 1292 keeps the full Day 21 replacement and Day 22 recording-
  const weather=getReusableSongDraft('A1-13');assert.equal(weather.title,'Bina, tut mir leid');
  assert.equal(lyricLines(weather.lyrics).length,26);assert.match(weather.lyrics,/Heute treffe ich Bina/);
  const recording=A1_DAY22_FINAL_RECORDING,lines=lyricLines(getReusableSongDraft('A1-14.1').lyrics);
- assert.equal(recording.objectKey,A1_DAY22_MUSIC.audioKey);
+ assert.equal(recording.objectKey,'music/a1/day-22/Arzttermin.mp3');
+ assert.notEqual(recording.objectKey,A1_DAY22_MUSIC.audioKey);
  assert.equal(recording.sha256,'2ec00cb7004809e6b34e103e943ac1a6fe29d9bab4d410f4febe0d00412a349b');
  assert.equal(recording.duration,176.76);assert.equal(recording.status,'draft-timing-review-required');
- assert.equal(lines.length,33);assert.equal(recording.cueStarts.length,33);
- const cues=recording.cueStarts.map((start,i)=>({start,text:lines[i]}));assert.equal(validateLyricCues(cues,lines).length,33);
- assert.ok(cues.at(-1).start<recording.duration);
+ assert.equal(lines.length,24);assert.equal(recording.cueStarts.length,33);
+ assert.ok(recording.cueStarts.every((start,i)=>Number.isFinite(start)&&start>=0&&start<recording.duration&&(!i||start>recording.cueStarts[i-1])));
+ assert.deepEqual(A1_DAY22_MUSIC.cues,[],'Retired recording timing must never populate the replacement song.');
 });
