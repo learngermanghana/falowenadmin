@@ -110,3 +110,19 @@
 .music-english-translation summary{cursor:pointer;font-weight:700;color:#19463f}
 .music-english-translation p{font-size:12px;color:#50645c;margin:10px 0}
 .music-english-translation pre{font:inherit;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin:0;color:#233b35}
+
+/* Compact Animation Studio: keep the essential workflow above collapsed tools. */
+.animation-language-filter{display:flex;align-items:center;gap:12px;max-width:380px;margin:0 auto 14px;font-weight:700}
+.animation-language-filter select{flex:1;min-width:0}
+.compact-animation-studio{max-width:1000px;margin:0 auto;min-width:0}
+.compact-animation-studio .animation-preview-block{display:grid;justify-items:center;gap:10px;padding:12px;background:#f1f5fa;border-radius:12px;min-width:0}
+.animation-preview-block audio{width:min(100%,680px)}
+.compact-animation-studio .animation-main-controls{display:grid;gap:10px;padding:14px;border:1px solid #cbd5e1;border-radius:12px}
+.compact-animation-studio .animation-fold{border:1px solid #d5e0ec;border-radius:10px;padding:10px 12px;background:#fff;min-width:0}
+.compact-animation-studio .animation-fold summary{cursor:pointer;font-weight:700;color:#23486e;padding:4px 0}
+.compact-animation-studio .animation-fold[open]>summary{margin-bottom:12px}
+.compact-animation-studio .animation-fold[open]>:not(summary){margin-bottom:10px}
+.compact-animation-studio label:has(>input[type="checkbox"]){display:flex!important;align-items:center;gap:8px;flex-wrap:wrap}
+.compact-animation-studio input[type="checkbox"]{width:auto!important;flex:none;margin:0}
+.music-studio [hidden]{display:none!important}
+@media(max-width:600px){.compact-animation-studio{padding:12px!important}.animation-language-filter{max-width:100%}.compact-animation-studio select{max-width:100%}}
