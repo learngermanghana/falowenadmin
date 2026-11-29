@@ -1609,6 +1609,13 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
               <h1>{stage.title}</h1>
               {stage.instruction ? <p className="presenter-question-instruction">{stage.instruction}</p> : null}
               <p className="presenter-question">{activeQuestion}</p>
+              {advancedClassroom && stage.ideaItems?.length ? (
+                <div className="presenter-speaking-ideas">
+                  <strong>Ideen zur Vorbereitung</strong>
+                  <ul>{stage.ideaItems.slice(0, 5).map((idea, index) => <li key={idea}><span>{index + 1}.</span> {idea}</li>)}</ul>
+                  <small>Die Stichpunkte helfen bei der Antwort. Sie sind keine zusätzlichen Fragen.</small>
+                </div>
+              ) : null}
               <div className="presenter-question-actions">
                 {activeCoaching ? (
                   <>
