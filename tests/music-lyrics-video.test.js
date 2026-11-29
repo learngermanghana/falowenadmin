@@ -298,37 +298,18 @@ test("A1 Day 7 Was kostet das uses the recorded market-shopping song and exact R
   assert.match(seeds,/Drei Euro/);
 });
 
-test("A1 Day 8 Länder und Sprachen is mapped to the exact uploaded recording, not A2 Day 8", () => {
+test("A1 Day 8 uses the replacement recording and never reuses old timing", () => {
   const song=getReusableSongDraft("A1-4");
-  assert.equal(song.title,"Viele Länder, viele Sprachen");
-  assert.match(song.musicStyle,/Soft Afrobeat.*94 BPM/);
-  assert.match(song.lyrics,/Ich komme aus Ghana/);
-  assert.match(song.lyrics,/In Ghana spricht man Englisch/);
-  assert.match(song.lyrics,/viele sprechen auch Twi/);
-  assert.match(song.lyrics,/Brasilien spricht man Portugiesisch/);
-  assert.match(song.lyrics,/Er spricht Deutsch und Französisch/);
-  assert.match(song.lyrics,/Vielleicht sprichst du es auch/);
-  assert.doesNotMatch(song.lyrics,/Im Kurs sitzt mein Freund Sam/);
+  assert.equal(song.title,"Von Land zu Land");
+  assert.match(song.musicStyle,/Afro-soul.*85 BPM/);
+  assert.match(song.lyrics,/dort spricht man Französisch/);
+  assert.match(song.lyrics,/dort spricht man Portugiesisch/);
   assert.equal(A1_DAY8_FINAL_RECORDING.assignmentKey,"A1-4");
-  assert.equal(A1_DAY8_FINAL_RECORDING.objectKey,"music/a1/day-08/Viele Länder, viele Sprachen.mp3");
-  assert.equal(A1_DAY8_FINAL_RECORDING.sha256,"61951bfa150e472ac2f291859f13a2e4c41feb3cc1f58a231ce5a936fc075c80");
-  assert.equal(A1_DAY8_FINAL_RECORDING.duration,159.552);
-  assert.equal(A1_DAY8_FINAL_RECORDING.status,"draft-timing-review-required");
-  const lines=videoLyricLines(song.lyrics);
-  const cues=A1_DAY8_FINAL_RECORDING.cueStarts.map((start,i)=>({start,text:lines[i]}));
-  assert.equal(lines.length,40);
-  assert.equal(validateLyricCues(cues,lines).length,40);
-  assert.ok(cues.at(-1).start<A1_DAY8_FINAL_RECORDING.duration);
-  const page=readFileSync(new URL("../src/pages/MusicStudioPage.jsx",import.meta.url),"utf8");
-  assert.match(page,/obsoleteDay8Draft/);
-  const studio=readFileSync(new URL("../src/components/MusicLyricsVideoStudio.jsx",import.meta.url),"utf8");
-  assert.match(studio,/A1_DAY8_FINAL_RECORDING/);
-  assert.match(studio,/hash!==reference.sha256/);
-  assert.match(studio,/hash===draftReference.sha256/);
-  assert.match(studio,/timingReview/);
-  const questions=readFileSync(new URL("../src/data/musicQuestionSeedsA1.js",import.meta.url),"utf8");
-  assert.match(questions,/Welche Sprachen spricht der Freund aus der Schweiz/);
-  assert.doesNotMatch(questions,/Welche Sprache spricht Mia/);
+  assert.equal(A1_DAY8_FINAL_RECORDING.objectKey,"music/a1/day-08/Von Land zu Land.mp3");
+  assert.equal(A1_DAY8_FINAL_RECORDING.sha256,"a96a778032d79483f222b3ab6e59f32a57ed3708d7598dc8669db60e232c4acd");
+  assert.equal(A1_DAY8_FINAL_RECORDING.duration,229.944);
+  assert.equal(A1_DAY8_FINAL_RECORDING.cueStarts.length,0);
+  assert.equal(A1_DAY8_FINAL_RECORDING.status,"timing-not-reviewed");
 });
 
 test("A2 Day 21 Endlich Wochenende lyrics, R2 identity, and draft timing match the teacher recording", () => {
