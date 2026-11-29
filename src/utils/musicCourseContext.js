@@ -30,6 +30,31 @@ export function getMusicDays(level) {
   return [...groups].sort(([a], [b]) => a - b).map(([day, lessons]) => ({ day, lessons }));
 }
 
+// Group only the visible Music Studio selector. All 28 original day records
+// remain available to songbook exports, media lookup and existing drafts.
+export function getMusicDayChoices(level, days = getMusicDays(level)) {
+  if (String(level || '').toUpperCase() !== 'B2') return [{ label: '', days }];
+  const sorted = (role) => days.filter(group => group.lessons[0]?.coreRole === role)
+    .sort((a, b) => (a.lessons[0]?.coreChapter ?? 99) - (b.lessons[0]?.coreChapter ?? 99));
+  return [
+    { label: '20 core chapters', days: sorted('core') },
+    { label: 'Optional revision · Vertiefung', days: sorted('revision') },
+    { label: 'Optional exam practice', days: sorted('exam-practice') },
+  ];
+}
+
+export function getMusicDayLabel(group, level, includeTopic = false) {
+  const entry = group.lessons[0];
+  if (String(level || '').toUpperCase() !== 'B2') {
+    const day = group.day === 0 ? 'Orientation' : 'Day ' + group.day;
+    return includeTopic ? day + ' · ' + group.lessons.map(item => item.title).join(' / ') : day;
+  }
+  const source = 'Original Day ' + group.day;
+  if (entry?.coreRole === 'core') return 'Kapitel ' + entry.coreChapter + ' · ' + entry.coreTopic + ' (' + source + ')';
+  if (entry?.coreRole === 'revision') return 'Kapitel ' + entry.coreChapter + ' · Vertiefung: ' + entry.title + ' (' + source + ')';
+  return 'Prüfungsvorbereitung · ' + entry?.title + ' (' + source + ')';
+}
+
 export function musicLessonContext(entry, language = 'bilingual', focus = '', options = {}) {
   if (!entry) return '';
   const { songStyle = 'story', storyIdea = '', teacherLyricsProvided = false, rewriteFromLyrics = false, instrumentalOnly = false } = options || {};
