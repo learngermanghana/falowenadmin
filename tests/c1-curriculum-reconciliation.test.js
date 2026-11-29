@@ -45,9 +45,13 @@ test("C1 learner, dictionary and Presenter share one 28-day curriculum identity"
     assert.equal(foundation.tension, canonical.foundation.tension);
     assert.equal(foundation.question, canonical.profile.question);
 
-    assert.equal(slide.studentQuestionsDe.length, 5);
-    assert.deepEqual(slide.studentQuestionsDe.slice(0, 4), canonical.profile.points.slice(0, 4));
-    assert.equal(slide.studentQuestionsDe[4], canonical.profile.question);
+    assert.deepEqual(slide.studentQuestionsDe, [canonical.profile.question]);
+    assert.equal(slide.speakingIdeasDe.length, 5);
+    const canonicalIdeas = [...new Set([...canonical.profile.points, ...canonical.profile.angles, canonical.foundation.example]
+      .filter(Boolean).map(item => String(item).replace(/^Welche\s+[^?]*\?\s*/i, "").trim().replace(/[.!?]+$/, "")).filter(Boolean))].slice(0, 5);
+    assert.deepEqual(slide.speakingIdeasDe, canonicalIdeas);
+    assert.equal(slide.speakingModels.length, 1);
+    assert.equal(slide.speakingModels[0].questionDe, canonical.profile.question);
     assert.ok(slide.teacherSupport.grammarFocusEn.some((item) => item.includes(canonical.grammarTitle)));
 
     assert.equal(parity.status, "aligned");
