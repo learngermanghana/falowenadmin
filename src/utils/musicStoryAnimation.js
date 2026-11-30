@@ -161,7 +161,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   if(key==="directions"){
     const aspect=w/h, character=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber;
     drawDirectionsTown(ctx,options.route,time,options.beatStart,options.beatEnd,action=>{
-      ctx.save();ctx.translate(760,805);ctx.scale(1.05/aspect,1.05);
+      ctx.save();ctx.translate(760,700);ctx.scale(.70/aspect,.70);
       drawIllustratedActor(ctx,character,{time:t,action,mood:options.mood||"neutral",mouthShape:options.mouthShape||"X"});
       ctx.restore();
     });ctx.restore();return;
