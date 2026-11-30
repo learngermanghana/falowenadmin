@@ -91,7 +91,7 @@ export default function InteractiveLessonOpening({ stage, slide }) {
       if (isSwahiliClassroom || isSwahiliDay26Classroom) params.set("level", "SWAHILI-B1");
       const audioEndpoint = isB1Classroom || isSwahiliClassroom || isSwahiliDay26Classroom
         ? "https://www.falowen.app/api/course-media/classroom/audio-url"
-        : lesson.listening.level === "A2" && [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28].includes(lesson.listening.day)
+        : lesson.listening.level === "A2" && [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28].includes(lesson.listening.day)
           ? "https://www.falowen.app/api/course-media/a2/classroom-audio-url"
           : `${AUDIO_API}/course-media/${lesson.listening.level.toLowerCase()}/audio-url`;
       const stablePath = classroomRecordingPath(lesson.listening, swahili);
