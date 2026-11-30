@@ -98,6 +98,7 @@ test("Original Mila reading and discovery-backed song are retained on page 11",a
   assert.match(mediaSource,/<InlineReadingTranslations/);
   assert.match(mediaSource,/reading\.answers\[index\]/);
   assert.match(mediaSource,/role="tablist"/);
+  assert.match(mediaSource,/useState\("music"\)/);
   assert.match(mediaSource,/active==="music" && hasMusic/);
 });
 

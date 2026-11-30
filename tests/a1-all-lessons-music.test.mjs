@@ -46,6 +46,18 @@ function assertDedicatedRoute(slide,stages){
   assert.equal(stages.at(-2).type,'reading');assert.equal(stages.at(-1).activityKind,'tutor-marked');
   return true;
  }
+ if(slide.id==='a1-day-8-countries-languages'){
+  assert.deepEqual(stages.map(stage=>stage.id),[
+   'intro','places','languages','quick-check','travel-dialogue','grammar-check',
+   ...(song?['music-lesson']:[]),'reading','exit-check','a1-day8-workbook',
+  ]);
+  assert.equal(stages[0].type,'a1-day8');
+  assert.equal(stages[4].step,'dialogue');
+  assert.ok(stages[5].items.length>1);
+  assert.equal(stages.at(-1).activityKind,'tutor-marked');
+  assert.equal(stages.at(-1).workbookUrl,slide.workbookConnection.workbookUrl);
+  return true;
+ }
  const layouts={
   'A1-3.5':['a1-day13',10,'music',null],
   'A1-3.6':['a1-day14',10,null,'published-music'],
