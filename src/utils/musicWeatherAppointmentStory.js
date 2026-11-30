@@ -14,7 +14,7 @@ export function weatherInstruction(line=""){
   else if(/schnee|schneit/.test(v)){weather="snow";label="Es schneit.";}
   else if(/windig|wind weht|sturm/.test(v)){weather="wind";label="Es ist windig.";}
   else if(/himmel.*grau|bewölkt|wolken/.test(v)){weather="cloud";label="Der Himmel ist grau.";}
-  else if(/kein sonnenlicht/.test(v)){weather="cloud";label="Kein Sonnenlicht";}
+  else if(/kein sonnenlicht/.test(v)){label="Kein Sonnenlicht";}
   else if(/wetter.*nicht gut|schlechtes wetter/.test(v)){label="Das Wetter ist nicht gut.";}
   else if(/sonne scheint|sonnig|wetter.*gut/.test(v)){weather="sun";label=hope?"Hoffentlich ist das Wetter gut.":"Das Wetter ist gut.";}
   if(weekday)label="am "+weekday;
@@ -38,7 +38,7 @@ export function weatherAppointmentStep(line,previous={}){
   // A hope for sunshine is not a change in the actual weather.
   if(weather&&!hope)after.weather=weather;
   if(kind==="call"){after.call="calling";after.mood="worried";}
-  if(kind==="reply"){after.call="answered";after.mood="relaxed";}
+  if(kind==="reply"&&before.call==="calling"){after.call="answered";after.mood="relaxed";}
   if(kind==="cancel")after.mood=before.weekday?"relaxed":"sad";
   if(kind==="appointment"){after.weekday=weekday;after.call="ended";after.mood="happy";}
   if(kind==="relief"||kind==="hope")after.mood="happy";
