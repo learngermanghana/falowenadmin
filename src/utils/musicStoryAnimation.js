@@ -1,17 +1,23 @@
 import { drawIllustratedActor } from "./musicCharacterRig.js";
+import { drawVocabularyProps, vocabularyProps } from "./musicVocabularyProps.js";
 import { backgroundId } from "./musicAnimationBackgrounds.js";
 // Local, deterministic scene matching. No network, generated images or paid services.
 export const STORY_SCENES = {
   football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport", station:"Station / waiting",
   home:"Home / furniture", family:"Family / relationships", school:"School / learning",
   work:"Work / office", restaurant:"Restaurant", market:"Market / shopping",
+  beach:"Beach / seaside", holiday:"Holiday / hotel", museum:"Museum / gallery",
   health:"Health / hospital", nature:"Nature / environment", world:"Culture / world"
 };
 export const STORY_ACTIONS = {idle:"Stand",walk:"Walk",dance:"Dance",call:"Phone call",eat:"Eat",drink:"Drink",work:"Work / study",talk:"Talk",wait:"Wait",sit:"Sit",rest:"Rest",ride:"Ride",headache:"Feel unwell",examine:"Examination",read:"Read",write:"Write",greet:"Greet / wave"};
 const terms = {
+  museum: /\b(?:museum|museen|kunstgalerie[n]?|kunstausstellung(?:en)?)\b/u,
+  beach: /\b(?:strand(?:bad|urlaub|korb|spaziergang)?|strände[n]?|am meer|sandstrand|sonnenschirm[e]?)\b/u,
+  holiday: /\b(?:urlaub(?:sreise|sort|stag[e]?)?|ferien(?:wohnung)?|hotel[s]?|sommerferien)\b/u,
   football:/\b(fußball|fussball|football|chelsea|manchester|lieblingssport|tor(?:e|en)?)\b/u,
   station:/\b(bahnhof\w*|haltestelle\w*|verspät\w*|warten|station|kituoni|kituo|kusubiri|ninasubiri|inasubiri)\b/u,
   transport:/\b(zug|züge|bahn|bus\w*|fahr\w*|auto\w*|reise\w*|verkehr|train|treni|gari|magari|safari|barabara|basi)\b/u,
+  produce: /(?:^|[^\p{L}])(?:apfel|äpfel[n]?|gemüse|obst|karotte[n]?|möhr[e]n?|tomate[n]?|kartoffel[n]?)(?![\p{L}])/u,
   home:/\b(zimmer|wohnung\w*|haus|häuser|möbel|bett\w*|schrank\w*|sofa|tisch\w*|nyumba|chumba|kitanda|meza|samani)\b/u,
   family:/\b(familie\w*|mutter|vater|freund\w*|liebe|kind\w*|familia|rafiki|marafiki|mama|baba|watoto|upendo)\b/u,
   school:/\b(schule\w*|lernen|lerne|unterricht|stud\w*|prüfung\w*|buch|bücher|shule|kusoma|nasoma|wanafunzi|mwalimu|kitabu|vitabu)\b/u,
@@ -25,7 +31,8 @@ const terms = {
 function match(text){
   const value=String(text||"").normalize("NFC").toLowerCase();
   // Whole-word matches, with explicitly permitted suffixes for German inflections.
-  return Object.keys(terms).find(key=>terms[key].test(value)) || "";
+  const key = Object.keys(terms).find(key => terms[key].test(value));
+  return key === "produce" ? "market" : key || "";
 }
 export function chooseStoryScene({line="",screen="",title="",topic="",override="auto"}={}){
   if(override!=="auto" && Object.hasOwn(STORY_SCENES,override))return override;
@@ -101,7 +108,7 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
       else if(next)location=next;
       const cue=scene.lineCues?.[i];
       const selected=Object.hasOwn(STORY_ACTIONS,actions[index])?actions[index]:storyAction(line);
-      return {key:location,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),action:selected,mood:storyMood(line)};
+      return {key:location,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),action:selected,mood:storyMood(line),props:vocabularyProps(line)};
     });
     lastLocation=location;
     return {key:manual?override:automatic,start:scene.start,beats};
@@ -137,6 +144,8 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     school:["#244c4a","#729d88","#f4d997"],work:["#263950","#647f99","#c2dfed"],
     restaurant:["#55392d","#ab8054","#ffd18b"],market:["#4b5136","#91a25e","#f8c56e"],
     health:["#234c52","#70a5a4","#d8f1df"],nature:["#21493d","#719b69","#f5d484"],
+    beach:["#225567","#55aeba","#ffe4a7"], holiday:["#274e5a","#89b8b4","#f7dbac"],
+    museum:["#474766","#a49cba","#e9d7b6"],
     world:["#283a64","#738fc6","#bce5df"],abstract:["#292b52","#65589b","#b9d9d2"]
   };
   const [dark,mid,light]=palette[key]||palette.abstract;
@@ -233,6 +242,21 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     for(let i=0;i<4;i++)rect(210,350+i*45,280+80*Math.sin(t*.4+i),12,light);
     person(770,645);rect(150,700,400,35,light);rect(180,735,24,95,dark);rect(490,735,24,95,dark);
     if(key==="work"){rect(280,625,150,75,light);rect(290,635,130,55,dark);}
+  }else if(key==="beach"){
+    rect(0,425,1000,255,"#43aabb");
+    rect(0,660,1000,340,"#f6d895");
+    circle(170,190,76,"#fff4b8");
+    line(180,515,180,750,"#663f45",10);
+    ctx.beginPath();ctx.arc(180,515,112,Math.PI,Math.PI*2);ctx.fillStyle="#e67c63";ctx.fill();
+  }else if(key==="holiday"||key==="museum"){
+    rect(0,690,1000,310,"#aebcba");
+    for(let i=0;i<3;i++){
+      const x=80+i*287;
+      rect(x,240,220,295,"#685a56");
+      rect(x+12,252,196,271,key==="museum"?"#efd9ae":"#a9dae2");
+      circle(x+65,336,30,"#fff0ac");
+      rect(x+12,407,196,116,key==="museum"?"#849074":"#76b8a6");
+    }
   }else if(key==="restaurant"||key==="market"){
     for(let i=0;i<3;i++){const x=65+i*320;rect(x,415,260,48,light);rect(x,465,22,260,mid);rect(x+238,465,22,260,mid);rect(x,675,260,65,light);for(let j=0;j<4;j++)circle(x+35+j*60,650-7*Math.sin(t+j),22,mid);}
     person(500+60*Math.sin(t*.6),765);
@@ -269,6 +293,8 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     for(let i=0;i<5;i++)line(center-160+i*72,690,center-160+i*72,830,"rgba(55,84,105,.18)",2);
   }
   if(!actorCount)person(800,670);
+  const props=options.props?.length ? options.props : key==="holiday" ? ["suitcase"] : [];
+  if(props.length)drawVocabularyProps(ctx,props,t,w/h);
   if(options.rain)for(let i=0;i<32;i++){const x=(i*83+t*60)%1000,y=(i*137+t*340)%1000;line(x,y,x-10,y+30,"rgba(185,220,240,.45)",3);}
   if(!image)for(let i=0;i<5;i++)circle(80+i*215+12*Math.sin(t*.35+i),950,48,mid);
 

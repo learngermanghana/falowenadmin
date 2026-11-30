@@ -232,3 +232,30 @@ test("automatic pacing uses existing line cues and leaves instrumental gaps alon
   assert.equal(renderPose(8).lift, 0);
   assert.ok(renderPose(10).lift < 1e-10);
 });
+
+test("common German vocabulary selects specific scenes and props at lyric boundaries", async () => {
+  const {animationBackgroundIds} = await import("../src/utils/musicAnimationBackgrounds.js");
+  const lines = [
+    "Ich esse einen Apfel und kaufe Gemüse.",
+    "Am Strand steht ein Sonnenschirm.",
+    "Im Urlaub packe ich meinen Koffer.",
+    "Wir gehen ins Museum.",
+    "Wir trinken Kaffee und essen Brot.",
+  ];
+  const scene = {start: 0, lines, lineCues: lines.map((_, i) => ({start: i * 4}))};
+  const [plan] = buildStoryPlan([scene]);
+  assert.equal(resolveStoryBeat(plan, 3.99).key, "market");
+  assert.deepEqual(resolveStoryBeat(plan, 0).props, ["apple", "vegetables"]);
+  assert.equal(resolveStoryBeat(plan, 4).key, "beach");
+  assert.equal(resolveStoryBeat(plan, 8).key, "holiday");
+  assert.deepEqual(resolveStoryBeat(plan, 8).props, ["suitcase"]);
+  assert.equal(resolveStoryBeat(plan, 12).key, "museum");
+  assert.deepEqual(resolveStoryBeat(plan, 16).props, ["bread", "coffee"]);
+  for (const key of ["market", "beach", "holiday", "museum"]) {
+    assert.ok(animationBackgroundIds([plan]).includes(key));
+  }
+  assert.equal(chooseStoryScene({line: "Wir besuchen zwei Museen."}), "museum");
+  assert.equal(chooseStoryScene({line: "Äpfel und Möhren"}), "market");
+  assert.equal(chooseStoryScene({line: "Strandbad", override: "home"}), "home");
+  assert.deepEqual(buildStoryPlan([{start: 0, lines: ["Apfelbaum"]}])[0].beats[0].props, []);
+});

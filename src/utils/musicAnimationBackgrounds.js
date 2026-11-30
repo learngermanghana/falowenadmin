@@ -13,6 +13,9 @@ const definitions={
  market:{label:"Market",wall:"#f4e1bf",floor:"#b49d75",accent:"#5d966b"},
  family:{label:"Family room",wall:"#fae7d4",floor:"#c49c81",accent:"#bd7d86"},
  football:{label:"Football park",wall:"#b5dce7",floor:"#91b779",accent:"#4d875d"},
+ beach:{label:"Beach",wall:"#a4dae5",floor:"#f4d69e",accent:"#439daa"},
+ holiday:{label:"Holiday hotel",wall:"#e5eadf",floor:"#c6b8a5",accent:"#619b97"},
+ museum:{label:"Museum gallery",wall:"#f0e9df",floor:"#b7abb7",accent:"#7c6b8b"},
  nature:{label:"Nature",wall:"#bfe3e3",floor:"#9ac28a",accent:"#548d66"},
  world:{label:"Culture and world",wall:"#dbe8f3",floor:"#a2b5d5",accent:"#6488b0"},
  performance:{label:"Music stage",wall:"#325767",floor:"#253d52",accent:"#56988e"},
@@ -49,6 +52,9 @@ export function illustratedBackgroundSvg(id){
  case "school":case "work":art+=R(360,150,530,285,"#f7f4e8",10)+R(378,168,494,249,d.accent,4);for(let i=0;i<4;i++)art+=R(410,205+i*42,210+i*30,10,"#ffffff88",4);art+=desk(105,650,310)+desk(510,650,350);if(id==="work")art+=R(555,555,170,100,"#51677a",7)+R(567,566,146,77,"#b9d8df",3);else art+=R(565,620,120,24,"#d69675",3)+R(575,599,110,20,"#6c9e96",3);break;
  case "restaurant":case "market":for(let i=0;i<3;i++){const x=75+i*310;art+=R(x,325,260,45,d.accent,8)+R(x+15,370,230,220,"#f6e8cd",8)+desk(x+12,625,230);for(let j=0;j<4;j++)art+=E(x+48+j*52,604,19,17,["#d89167","#e6bc62","#79a76e","#bc7e82"][j]);}break;
  case "football":case "nature":art+=P("M0 610 Q180 420 390 590 T1000 550V1000H0Z","#b5cfa1")+P("M0 730 Q300 590 580 710 T1000 680V1000H0Z",d.floor);for(let i=0;i<5;i++)art+=tree(85+i*205,670+(i%2)*38,.8+(i%3)*.15);if(id==="football")art+=R(340,320,320,200,"#425b5e",10)+R(352,332,296,176,"#8aba78",4)+L(500,332,500,508,"#e5f1de",4)+E(500,420,46,42,"#b7cf9f")+R(488,520,24,130,"#425b5e",3);break;
+ case "beach":art+=E(160,195,73,73,"#fff1ba")+R(0,454,1000,276,"#54b7c4")+P("M0 690 Q240 630 490 700 T1000 690 V1000H0Z","#f4d69e")+L(180,586,180,777,"#65494c",10)+P("M65 586 Q180 410 295 586Z","#e58160");break;
+ case "holiday":art+=windowArt(75,150,450,430)+desk(635,635,300)+plant(880,627);break;
+ case "museum":for(let i=0;i<3;i++){const x=85+i*290;art+=R(x,215,245,260,"#8f6a51",8)+R(x+12,227,221,236,"#eedcb8",4)+P("M"+(x+12)+" 405 q65 -120 115 -45 t106 15 v88 h-221Z","#73957d");}art+=R(822,567,100,140,"#b4aaa1")+E(872,530,41,58,"#f5eee2");break;
  case "world":art+=E(500,405,245,245,"#80adc6")+P("M310 350 Q360 220 470 230L540 300 490 385 560 430 500 525 380 490Z","#a9c69a")+P("M590 250 Q720 285 725 420L620 470 570 365Z","#a9c69a");break;
  case "performance":art+=E(500,300,350,245,"#4c7b7d")+P("M100 0L390 690H70Z","#f9e6a51c")+P("M900 0L610 690H930Z","#f9e6a51c")+E(500,740,360,75,"#567a81");for(let i=0;i<6;i++)art+=E(90+i*164,100,22,22,"#e9d496");break;
  default:for(let i=0;i<7;i++)art+=E(100+i*145,260+(i%3)*110,85,85,i%2?d.accent:"#ffffff66");break;
@@ -57,6 +63,12 @@ export function illustratedBackgroundSvg(id){
 }
 // Cache decoded images; never fetch every frame. Remote R2 artwork is optional,
 // public/CORS-enabled, versioned, and falls back to bundled original artwork.
+const photoBackgrounds = {
+ market: "/animation/backgrounds/market.webp",
+ beach: "/animation/backgrounds/beach.webp",
+ holiday: "/animation/backgrounds/holiday.webp",
+ museum: "/animation/backgrounds/museum.webp",
+};
 const imageCache=new Map();
 function loadImage(url,cors=false){
  return new Promise((resolve,reject)=>{
@@ -76,7 +88,8 @@ export function loadAnimationBackground(id,base=""){
  if(!Object.hasOwn(ANIMATION_BACKGROUNDS,id)||typeof Image==="undefined")return Promise.resolve(null);
  const remote=animationAssetUrl(id,base), key=remote||id;
  if(!imageCache.has(key)){
-  const bundled=()=>loadImage("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(illustratedBackgroundSvg(id)));
+  const vector=()=>loadImage("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(illustratedBackgroundSvg(id)));
+  const bundled=()=>photoBackgrounds[id] ? loadImage(photoBackgrounds[id]).catch(vector) : vector();
   imageCache.set(key,(remote?loadImage(remote,true).catch(bundled):bundled()).catch(()=>null));
  }
  return imageCache.get(key);
