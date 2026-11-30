@@ -77,7 +77,7 @@ test('A2 days 18-20 retain music, separate Hören, Lesen, Common Mistakes and ap
     const slide = slides.find(row => row.assignmentId === assignmentId);
     assert.ok(slide, assignmentId);
     const stages = buildTeachingPresenterStages(slide, slide.topic);
-    assert.equal(stages.length, 12, assignmentId);
+    assert.equal(stages.length, assignmentId === "A2-7.20" ? 12 : 13, assignmentId);
     assert.deepEqual(stages.slice(0, 7).map(s => s.id),
       ['intro', 'warmup', 'knowledge', 'workbook-grammar', 'common-mistakes', 'reading', 'grammar-check'], assignmentId);
     assert.equal(stages[1].variant, 'interactive-music-video', assignmentId);

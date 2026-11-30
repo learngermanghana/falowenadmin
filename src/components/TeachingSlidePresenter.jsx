@@ -908,7 +908,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
           ) : null}
           {stage.type === "a1-day2" ? (
             <A1Day2TeachingStage key={stage.id} step={stage.step} />
-          ) : stage.type === "b1-goethe-practice" ? (
+          ) : ["b1-goethe-practice", "a2-curriculum-practice"].includes(stage.type) ? (
             <section className="presenter-knowledge" lang="de">
               <h1>{stage.title}</h1>
               {stage.focus && <p>{stage.focus}</p>}
@@ -917,6 +917,14 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                   <strong>{task.label}</strong><p>{task.prompt}</p>
                 </article>)}
               </div>
+              {stage.listening && !focusMode && (
+                <details>
+                  <summary>Hörtext und Lösungen · Lehrkraft</summary>
+                  <p>{stage.listening.script}</p>
+                  <ol>{stage.listening.answers.map(answer => <li key={answer}>{answer}</li>)}</ol>
+                </details>
+              )}
+              {stage.url && <a href={stage.url} target="_blank" rel="noreferrer">Goethe-Institut · Modellsatz und Audio</a>}
             </section>
           ) : stage.type === "teacher-lecture" ? (
             <section aria-label="Teacher lecture video" style={{width:"min(100%,1000px)",margin:"auto",display:"grid",gap:"16px"}}>

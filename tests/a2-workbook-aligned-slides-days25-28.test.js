@@ -82,8 +82,8 @@ test("Day 26 uses the Gefühle reactions reading and graded protected Hören", (
   const slide = getA2WorkbookAlignedSlideDay25To28("A2-10.26");
   const reading = slide.workbookConnection.parts.find((part) => part.label === "Teil 3 · Lesen");
   const listening = slide.workbookConnection.parts.find((part) => part.label === "Teil 4 · Hören");
-  assert.match(reading.detailEn, /Gefühle und Reaktionen/i);
-  assert.match(reading.detailEn, /enthusiasm|interest|calmness|gratitude|satisfaction/i);
+  assert.match(reading.detailEn, /Fünf Nachrichten, fünf Gefühle/i);
+  assert.match(reading.detailEn, /personal messages as evidence/i);
   assert.match(listening.detailEn, /Protected Falowen/i);
   assert.match(listening.detailEn, /graded questions|submitted assessment/i);
 });
@@ -92,18 +92,18 @@ test("Day 27 uses digital notices Lesen and graded protected Hören", () => {
   const slide = getA2WorkbookAlignedSlideDay25To28("A2-10.27");
   const reading = slide.workbookConnection.parts.find((part) => part.label === "Teil 3 · Lesen");
   const listening = slide.workbookConnection.parts.find((part) => part.label === "Teil 4 · Hören");
-  assert.match(reading.detailEn, /Digitale Mitteilungen|Online-Anzeigen|app notification|booking email/i);
+  assert.match(reading.detailEn, /Digital unterwegs.*password-reset notice/i);
   assert.match(listening.detailEn, /Protected Falowen/i);
   assert.match(listening.detailEn, /five graded questions|submitted assessment/i);
 });
 
-test("Day 28 uses the canonical Futur-I route with Hamburg future-plans Lesen", () => {
+test("Day 28 uses the canonical Futur-I route with topic-specific future-plans Lesen", () => {
   const slide = getA2WorkbookAlignedSlideDay25To28("A2-10.28");
   const reading = slide.workbookConnection.parts.find((part) => part.label === "Teil 3 · Lesen");
   const listening = slide.workbookConnection.parts.find((part) => part.label === "Teil 4 · Hören");
   assert.equal(slide.workbookConnection.grammarUrl, "/campus/course/ueber-die-zukunft-sprechen-10-28-final-a2-grammar-notes");
-  assert.match(reading.detailEn, /Reisepläne für Hamburg/i);
-  assert.match(reading.detailEn, /Seeblick|Elbphilharmonie|Hafenmuseum|Gästekarte/i);
+  assert.match(reading.detailEn, /Meine Pläne für das nächste Jahr/i);
+  assert.match(reading.detailEn, /course, internship, website project and trip/i);
   assert.match(listening.detailEn, /Protected Falowen/i);
   assert.match(listening.detailEn, /graded questions|submitted assessment/i);
 });

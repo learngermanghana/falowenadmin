@@ -262,7 +262,7 @@ export const a2WorkbookAlignedSlidesDays11To15 = [
       "Teach the three core past modal forms as interview tools: konnte for past ability/opportunity, musste for past obligation and wollte for past intention.",
       "Keep the infinitive at the end: Ich musste jeden Tag Berichte schreiben. Avoid turning this into a full Präteritum survey of unrelated verbs.",
       "Bridge to the CityMall formal application: reason for writing → experience/strengths → questions about working hours, tasks or training opportunities.",
-      "Make the workbook topic split explicit: Lesen is childcare in Germany, while Hören returns to interview preparation and professional behaviour.",
+      "Use Termin bei der Firma Novak to identify the interview date, venue, contact and documents to bring.",
     ],
     interactionFlow: [
       { phase: "Interview frame", detailEn: "7 min: build a five-part self-introduction from identity through motivation." },
@@ -279,12 +279,12 @@ export const a2WorkbookAlignedSlidesDays11To15 = [
         { label: "Grammar", detailEn: "Modalverben im Präteritum for interview stories: konnte, musste, wollte (plus person endings), with the main infinitive at the end." },
         { label: "Teil 1 · Sprechen", detailEn: "Amazon-style interview self-introduction: identity/interests, education, professional experience, skills/qualifications and motivation for the position." },
         { label: "Teil 2 · Schreiben", detailEn: "Formal CityMall job application: explain why you are writing, present experience and strengths, then ask about working hours, duties or training opportunities." },
-        { label: "Teil 3 · Lesen", detailEn: "Separate comprehension topic: childcare in Germany—Kinderkrippe, Kindergarten/Kita, opening hours, fees and language support." },
+        { label: "Teil 3 · Lesen", detailEn: "Termin bei der Firma Novak: Identify the interview date, venue, contact and documents to bring." },
         { label: "Teil 4 · Hören", detailEn: "Interview preparation: researching the company, punctuality, asking the employer questions, speaking clearly and sending a thank-you email." },
       ],
     },
     teacherSupport: {
-      lessonOverviewEn: "Day 13 is a professional self-presentation lesson anchored in past modal verbs. Students describe what they could, had to and wanted to do in previous work, then apply that experience language in a mock interview and formal application. Keep the childcare reading clearly separate from the interview grammar target.",
+      lessonOverviewEn: "Use past modal verbs to explain work experience in an interview. In Termin bei der Firma Novak, learners identify the interview date, venue, contact and documents to bring.",
       grammarFocusEn: [
         "Use konnte for past ability/opportunity, musste for past obligation and wollte for past intention.",
         "Pattern: subject + past modal in position 2 + ... + infinitive at the end: Ich musste täglich E-Mails beantworten.",

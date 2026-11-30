@@ -67,9 +67,9 @@ test("A2 days 1-5 use the grammar actually taught in their linked workbook notes
   }
 });
 
-test("Day 5 explicitly treats the restaurant reading as a separate comprehension task", () => {
+test("Day 5 aligns the workbook reading with leisure advertisements", () => {
   const slide = getA2WorkbookAlignedSlide("A2-2.5");
   const reading = slide.workbookConnection.parts.find((part) => part.label === "Teil 3 · Lesen");
-  assert.match(reading.detailEn, /restaurant/i);
-  assert.match(reading.detailEn, /separate comprehension/i);
+  assert.match(reading.detailEn, /Was passt am Samstag/i);
+  assert.match(reading.detailEn, /leisure advertisements/i);
 });

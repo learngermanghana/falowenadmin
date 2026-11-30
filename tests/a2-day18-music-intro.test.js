@@ -41,10 +41,10 @@ test("A2 Day 18 slide 2 is real Falowen R2 music with original questions, slide 
   assert.equal(isInteractiveOpeningStage("A2-7.18","warmup"),false);
   assert.equal(isInteractiveOpeningStage("A2-7.18","knowledge"),true);
   const remainingIds = stages.slice(3).map(s => s.id);
-  assert.equal(remainingIds.length, 9);
+  assert.equal(remainingIds.length, 10);
   assert.deepEqual(remainingIds.slice(0, 4), ["workbook-grammar", "common-mistakes", "reading", "grammar-check"]);
   assert.equal(remainingIds[4], "scenario-challenge");
-  assert.deepEqual(remainingIds.slice(5), ["workbook-presentation", "questions", "workbook", "lesson-summary"]);
+  assert.deepEqual(remainingIds.slice(5), ["a2-curriculum-practice", "workbook-presentation", "questions", "workbook", "lesson-summary"]);
 });
 
 test("Music stage uses signed R2 music, lyrics and 3 canonical questions without breaking B1 YouTube lessons",()=>{

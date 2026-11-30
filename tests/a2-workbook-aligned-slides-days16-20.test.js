@@ -84,12 +84,12 @@ test("Day 16 follows the actual reflexive-verbs grammar page", () => {
   assert.match(slide.teacherNotesEn.join(" "), /actual Day 16 grammar page.*reflexive verbs/i);
 });
 
-test("Day 17 keeps the A2 context query and uses the Hamburg Lesen", () => {
+test("Day 17 keeps the A2 context query and uses the pharmacy notice", () => {
   const slide = getA2WorkbookAlignedSlideDay16To20("A2-6.17");
   assert.equal(slide.workbookConnection.grammarUrl, "/campus/course/modal-verbs-day-14-3-6?level=A2&day=17");
   const reading = slide.workbookConnection.parts.find((part) => part.label === "Teil 3 · Lesen");
-  assert.match(reading.detailEn, /Hamburg|harbour cruise|Gästekarte|Richtig\/Falsch/i);
-  assert.match(slide.teacherNotesEn.join(" "), /Hamburg|Richtig\/Falsch/i);
+  assert.match(reading.detailEn, /Die Sonnen-Apotheke informiert/i);
+  assert.match(slide.teacherNotesEn.join(" "), /Die Sonnen-Apotheke informiert/i);
 });
 
 test("Day 19 keeps the furniture-shopping invitation distinct from the consumption lesson", () => {
@@ -100,12 +100,12 @@ test("Day 19 keeps the furniture-shopping invitation distinct from the consumpti
   assert.match(slide.teacherNotesEn.join(" "), /writing-task shift/i);
 });
 
-test("Day 20 marks Lesen as mixed revision and Hören as complaint-specific", () => {
+test("Day 20 aligns Lesen with the return policy and Hören with complaints", () => {
   const slide = getA2WorkbookAlignedSlideDay16To20("A2-7.20");
   const reading = slide.workbookConnection.parts.find((part) => part.label === "Teil 3 · Lesen");
   const listening = slide.workbookConnection.parts.find((part) => part.label === "Teil 4 · Hören");
-  assert.match(reading.detailEn, /Separate mixed-revision section/i);
-  assert.match(reading.detailEn, /job application|career choice/i);
+  assert.match(reading.detailEn, /Rückgabe im Kaufhaus Linden/i);
+  assert.match(reading.detailEn, /return window, proof of purchase and refund method/i);
   assert.match(listening.detailEn, /kettle|receipt|return label/i);
-  assert.match(slide.teacherNotesEn.join(" "), /Do not present it as complaint-specific reading/i);
+  assert.match(slide.teacherNotesEn.join(" "), /Rückgabe im Kaufhaus Linden/i);
 });
