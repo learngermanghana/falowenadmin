@@ -1,3 +1,4 @@
+import A1ClassroomCards from "./A1ClassroomCards.jsx";
 import PresenterControls, { PresenterActions, PresenterStageJump, usePresenterKeyboard } from "./PresenterControls.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildTeacherSlideSupport } from "../data/teacherSlideSupport.js";
@@ -452,6 +453,7 @@ export function stageList(slide, topicLabel) {
       type: "intro",
       kicker: `${slide.course || "A1"}${slide.day ? ` · ${slide.day}` : ""}`,
       title: slide.title || "A1 grammar check",
+      classroomLayout: true,
       topic: topicLabel || slide.topic || "",
       objective: slide.objective || "",
       duration: slide.estimatedDuration || "",
@@ -572,6 +574,7 @@ export default function A1GrammarPresenter({
     expired: false,
   });
   const stage = stages[stageIndex] || stages[0];
+  const classroomLayout = stages[0]?.classroomLayout === true;
   const isMusicStage = stage?.type === "published-music" || stage?.id === "a1-day16-negation-music-reading";
   const stagePhoto = getPresenterSlidePhoto(slide, stage);
   const teacherPurpose = a1TeacherPurpose(stage);
@@ -899,7 +902,7 @@ export default function A1GrammarPresenter({
           />
         </div>
 
-        <main ref={contentRef} className={`presenter-content presenter-content-${stage.type} presenter-fit-${fitMode} ${stagePhoto ? `presenter-has-photo presenter-photo-${stagePhoto.density}` : ""}`}>
+        <main ref={contentRef} className={`presenter-content presenter-content-${stage.type} presenter-fit-${fitMode} ${classroomLayout ? "a1-classroom-layout" : ""} ${stagePhoto ? `presenter-has-photo presenter-photo-${stagePhoto.density}` : ""}`}>
           {stagePhoto ? (
             <figure className="presenter-slide-photo" aria-hidden="true">
               <img src={stagePhoto.src} alt="" width="640" height="420" loading="lazy" decoding="async" draggable="false" />
@@ -993,6 +996,14 @@ export default function A1GrammarPresenter({
             <A1Day6TeachingStage key={stage.id} step="intro" />
           ) : stage.type === "intro" && stage.day7VisualIntro ? (
             <A1Day7TeachingStage key={stage.id} step="intro" />
+          ) : stage.type === "intro" && classroomLayout ? (
+            <section className="a1-day6-page">
+              <span className="a1-day6-eyebrow">{stage.kicker}</span>
+              <h1>{stage.title}</h1>
+              {stage.objective && <p className="a1-day6-lead">{stage.objective}</p>}
+              {slide.keyPhrasesDe?.length > 0 && <A1ClassroomCards items={slide.keyPhrasesDe.slice(0, 3)} />}
+              {stage.duration && <small className="a1-day6-note">{stage.duration}</small>}
+            </section>
           ) : stage.type === "intro" ? (
             <>
               <h1>{stage.title}</h1>
@@ -1007,7 +1018,7 @@ export default function A1GrammarPresenter({
               </div>
             </>
           ) : stage.type === "check" ? (
-            <section className="presenter-question-reveal">
+            <section className={classroomLayout ? "presenter-question-reveal a1-day6-page" : "presenter-question-reveal"}>
               <div className="presenter-question-counter">
                 {participationCheckMode
                   ? activeCheck
@@ -1134,6 +1145,13 @@ export default function A1GrammarPresenter({
                 </>
               )}
             </section>
+          ) : classroomLayout && stage.type === "list" ? (
+            <section className="a1-day6-page">
+              <span className="a1-day6-eyebrow">{stage.kicker}</span>
+              <h1>{stage.title}</h1>
+              {stage.grammarTeaching && <p className="a1-day6-rule">{stage.items[0]}</p>}
+              <A1ClassroomCards items={stage.grammarTeaching ? stage.items.slice(1) : stage.items} />
+            </section>
           ) : stage.grammarTeaching ? (
             <section aria-label="Workbook grammar">
               <h1>{stage.title}</h1>
@@ -1143,13 +1161,13 @@ export default function A1GrammarPresenter({
               </ul>
             </section>
           ) : stage.type === "reading" ? (
-            <section className={slide.assignmentId === "A1-4" && slide.dayNumber === 8 ? "a1-day6-page" : "presenter-knowledge"} aria-label="A1 reading practice">
+            <section className={(classroomLayout || (slide.assignmentId === "A1-4" && slide.dayNumber === 8)) ? "a1-day6-page" : "presenter-knowledge"} aria-label="A1 reading practice">
               <h1>{stage.title}</h1>
               <p>{stage.reading.readingPurpose}</p>
-              <div className="presenter-model-support" lang="de">
+              <div className={classroomLayout ? "a1-day6-reading-text" : "presenter-model-support"} lang="de">
                 <InlineReadingTranslations text={stage.reading.textDe} level="A1" day={slide.dayNumber} assignmentId={slide.assignmentId} />
               </div>
-              <ol className="presenter-list">
+              <ol className={classroomLayout ? "a1-day6-reading-checks" : "presenter-list"}>
                 {stage.items.map((question, index) => (
                   <li key={question}>
                     <details>

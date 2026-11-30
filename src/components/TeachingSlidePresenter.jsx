@@ -1,3 +1,4 @@
+import A1ClassroomCards from "./A1ClassroomCards.jsx";
 import A2GrammarTools from "./A2GrammarTools.jsx";
 import B1WorkbookPresentation from "./B1WorkbookPresentation.jsx";
 import A2WorkbookPresentation from "./A2WorkbookPresentation.jsx";
@@ -244,6 +245,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     // class controls even when the safe-top layout padding is correct.
     if (interactiveOpening && contentRef.current) contentRef.current.scrollTop = 0;
   }, [interactiveOpening, slide?.assignmentId, stage?.id]);
+  const a1Orientation = slide.id === "a1-tutorial";
   const presenterLevel = String(slide.course || "").trim().toUpperCase();
   const readingEligible = (["A2", "B1"].includes(presenterLevel) || (["A1", "B2", "C1", "C2"].includes(presenterLevel) && stage?.variant === "lesson-reading"))
     && stage?.type === "knowledge"
@@ -857,7 +859,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
           onReadingAssignmentChange={setActiveReadingAssignment}
         />
 
-        <main ref={contentRef} className={`presenter-content presenter-content-${stage.type} presenter-stage-${stage.id} presenter-fit-${fitMode} ${interactiveOpening ? "presenter-content-interactive" : ""} ${isMusicVideoStage ? "presenter-content-music-video" : ""} ${isDay25ScenarioStage ? "presenter-content-day25-scenario" : ""} ${stagePhoto ? `presenter-has-photo presenter-photo-${stagePhoto.density}` : ""}`}>
+        <main ref={contentRef} className={`presenter-content presenter-content-${stage.type} presenter-stage-${stage.id} presenter-fit-${fitMode} ${a1Orientation ? "a1-classroom-orientation" : ""} ${interactiveOpening ? "presenter-content-interactive" : ""} ${isMusicVideoStage ? "presenter-content-music-video" : ""} ${isDay25ScenarioStage ? "presenter-content-day25-scenario" : ""} ${stagePhoto ? `presenter-has-photo presenter-photo-${stagePhoto.density}` : ""}`}>
           {stagePhoto ? (
             <figure className="presenter-slide-photo" aria-hidden="true">
               <img src={stagePhoto.src} alt="" width="640" height="420" loading="lazy" decoding="async" draggable="false" />
@@ -921,6 +923,14 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                 />
               </div>
               <a href={`https://www.youtube.com/watch?v=${stage.videoId}`} target="_blank" rel="noopener noreferrer">Lehrervideo auf YouTube öffnen</a>
+            </section>
+          ) : a1Orientation && ["numbered-list", "task"].includes(stage.type) ? (
+            <section className="a1-day6-page">
+              <span className="a1-day6-eyebrow">{stage.kicker}</span>
+              <h1>{stage.title}</h1>
+              {stage.type === "task"
+                ? <p className="presenter-task">{stage.body}</p>
+                : <A1ClassroomCards items={stage.items} ordered />}
             </section>
           ) : stage.type === "intro" ? (
             <>
@@ -2194,6 +2204,8 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                       </section>
                     ) : null}
                     </>
+                  ) : a1Orientation ? (
+                    <A1ClassroomCards items={visibleStageItems || []} />
                   ) : (
                     <ul className="presenter-list">
                       {(visibleStageItems || []).map((item) => <li key={item}>{item}</li>)}

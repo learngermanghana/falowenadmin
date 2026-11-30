@@ -1,0 +1,59 @@
+.a1-classroom-cards {
+  margin: 0;
+  padding: 0;
+}
+
+.a1-classroom-cards > li {
+  min-height: clamp(76px, 12vh, 126px);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.a1-classroom-cards:not(ol) {
+  list-style: none;
+}
+
+ol.a1-classroom-cards {
+  padding-inline-start: 1.5rem;
+}
+
+ol.a1-classroom-cards > li {
+  display: list-item;
+  align-content: center;
+}
+
+.a1-classroom-layout .presenter-question-reveal,
+.a1-classroom-layout .presenter-a1-speaking-stage {
+  width: min(100%, 1120px);
+  margin-inline: auto;
+}
+
+.a1-classroom-layout .presenter-question-reveal > .presenter-question,
+.a1-classroom-layout .presenter-a1-speaking-situation,
+.a1-classroom-layout .presenter-a1-speaking-prompt {
+  color: #103c74;
+  background: #eaf2ff;
+  border: 1px solid #bed4f0;
+  border-radius: 18px;
+  padding: clamp(14px, 2vw, 24px);
+}
+
+.a1-classroom-layout .presenter-a1-speaking-prompt {
+  background: #e8f8f4;
+  border-color: #b5e2d6;
+}
+
+.a1-classroom-orientation .presenter-objective,
+.a1-classroom-orientation .presenter-task {
+  color: #103c74;
+  background: #eaf2ff;
+  border-inline-start: 4px solid #1557a3;
+  border-radius: 11px;
+  padding: clamp(14px, 2vw, 24px);
+}
+
+@media (max-width: 570px) {
+  .a1-classroom-cards {
+    grid-template-columns: 1fr;
+  }
+}

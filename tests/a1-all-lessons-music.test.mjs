@@ -122,6 +122,23 @@ test('A1 presenter uses one music stage for each lesson with complete authored s
  assert.equal(getA1PresenterMusicStage('A1-Tutorial',0),null);
 });
 
+test('Every A1 route that used the text layout opts into the classroom design', async () => {
+ const stagesFor = await loadStageBuilder();
+ const updated = getSlidesByCourse('A1').filter(slide =>
+  slide.dayNumber && stagesFor(slide, slide.topic)[0].classroomLayout);
+ assert.deepEqual(updated.map(slide => slide.assignmentId), [
+  'A1-0.1', 'A1-0.2', 'A1-1.1', 'A1-1.1-practice', 'A1-5',
+  'A1-6', 'A1-7', 'A1-10', 'A1-5.10', 'A1-14.2',
+ ]);
+ for (const slide of updated) {
+  const stages = stagesFor(slide, slide.topic);
+  assert.ok(stages.some(stage => stage.grammarTeaching));
+  assert.ok(stages.some(stage => stage.id === 'grammar-check' && stage.items.length));
+  assert.ok(stages.some(stage => stage.type === 'reading'));
+  assert.equal(stages.at(-1).id, 'exit-check');
+ }
+});
+
 test('Day 5 discovery accepts only its exact public day and fails closed for missing or ambiguous audio',()=>{
  const recording=getA1PresenterRecording('A1-1.3',5);
  assert.equal(recording.discover,true);
