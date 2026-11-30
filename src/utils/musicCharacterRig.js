@@ -23,6 +23,9 @@ export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X"){
     pose.legs=[[-18,87,-21+stride*22,141],[18,87,21-stride*22,141]];
     pose.lean=stride*.045;
     if(action==="dance"){pose.left=[-45,-25,-57,-48];pose.right=[45,-25,55,-48];}
+  }else if(action==="cycle"){
+    pose.seated=true;pose.lean=.09;pose.left=[-36,-6,52,-23];pose.right=[43,-10,85,-24];
+    pose.legs=[[-15,64,12+stride*17,110+Math.cos(time*4)*19],[26,75,43-stride*17,108-Math.cos(time*4)*19]];
   }else if(action==="call"){pose.right=[51,-6,33,-85];pose.headTilt=.09;pose.prop="phone";}
   else if(action==="headache"||mood==="sick"&&action==="idle"){pose.left=[-52,-19,-32,-108];pose.headTilt=-.10;pose.lean=-.035;}
   else if(action==="drink"){const sip=mouthShape==="X"?(1+Math.sin(time*2))/2:0;pose.right=[47,6,28-8*sip,9-57*sip];pose.prop="cup";}

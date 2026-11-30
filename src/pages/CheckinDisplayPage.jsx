@@ -1,8 +1,10 @@
 import { getLessonSong } from "../data/a1Day22Music.js";
-import { getCuratedMusicForSession } from "../data/curatedLessonMusic.js";
+import { getCuratedMusicByAssignment, getCuratedMusicForSession } from "../data/curatedLessonMusic.js";
 import { prepareLessonSong } from "../services/lessonSongService.js";
 import useSongTiming from "../hooks/useSongTiming.js";
 import WaitingRoomLyricsSlide from "../components/WaitingRoomLyricsSlide.jsx";
+import WaitingRoomTransportAnimation from "../components/WaitingRoomTransportAnimation.jsx";
+import { isRadZugTrack } from "../utils/musicRadZugStory.js";
 import useLobbySlideshow from "../hooks/useLobbySlideshow.js";
 import { hasCompleteSongTiming } from "../utils/songLyrics.js";
 import "../components/LessonSongStage.css";
@@ -314,7 +316,9 @@ export default function CheckinDisplayPage() {
   const [currentMusicTrack, setCurrentMusicTrack] = useState(pianoPlaylist[0]?.title || "Waiting room music");
   const [currentLyricTrack,setCurrentLyricTrack]=useState(null);
   const [songPosition,setSongPosition]=useState(0);
-  const [songCues,,recordedSongLyrics]=useSongTiming(currentLyricTrack);
+  const [songCues,,recordedSongLyrics,recordedSongPack]=useSongTiming(currentLyricTrack);
+  const lobbyTransportAvailable=musicPlaying && isRadZugTrack(currentLyricTrack||{});
+  const transportTimingConfirmed=hasCompleteSongTiming(songCues,recordedSongLyrics) && recordedSongPack?.timingStatus !== "estimated" && recordedSongPack?.referenceOnly !== true;
   const lobbyLyricsAvailable=musicPlaying && Boolean(currentLyricTrack?.objectKey)
     && hasCompleteSongTiming(songCues,recordedSongLyrics);
   const audioContextRef = useRef(null);
@@ -655,6 +659,8 @@ export default function CheckinDisplayPage() {
           ? ["lesson", "outcomes", "warmup", "starting", "checkin"]
           : ["checkin", "lesson", "outcomes", "warmup", "starting"];
 
+    if(lobbyTransportAvailable)sequence.push("animation");
+    available.animation={id:"animation",label:"Transport animation"};
     if(lobbyLyricsAvailable)sequence.push("lyrics");
     available.lyrics={id:"lyrics",label:"Song lyrics"};
     return sequence
@@ -671,9 +677,10 @@ export default function CheckinDisplayPage() {
     startTime,
     waitingWarmupTeaser,
     lobbyLyricsAvailable,
+    lobbyTransportAvailable,
   ]);
 
-  const {index:smartLobbyIndex,active:activeSmartLobbySlide,setIndex:setSmartLobbyIndex,lyricsHeld:lobbyLyricsHeld}=useLobbySlideshow(
+  const {index:smartLobbyIndex,active:activeSmartLobbySlide,setIndex:setSmartLobbyIndex,lyricsHeld:lobbyLyricsHeld,animationHeld:lobbyAnimationHeld}=useLobbySlideshow(
     smartLobbySlides,{paused:smartLobbyPaused,started:Boolean(actualStartedAt),intervalMs:SMART_LOBBY_ROTATION_MS,sessionKey:`${classId}:${sessionId}:${effectiveAssignmentId}`});
 
   useEffect(() => {
@@ -737,11 +744,12 @@ export default function CheckinDisplayPage() {
   // Read one small public JSON catalog when the teacher changes the class/day.
   // No background polling, Firebase reads, or automatic music generation.
   const lessonSong = getLessonSong({ level: waitingClassLevel, day: presenterCurriculumDay });
-  const curatedDayMusic = getCuratedMusicForSession({
+  // The explicit Day 11 assignment in a check-in link takes precedence over an inferred schedule day.
+  const curatedDayMusic = (effectiveAssignmentId.toUpperCase()==="A2-4.11" ? getCuratedMusicByAssignment(effectiveAssignmentId) : null) || getCuratedMusicForSession({
     level: waitingClassLevel, day: presenterCurriculumDay, assignmentKey: effectiveAssignmentId,
   });
   const [publishedDayMusic, setPublishedDayMusic] = useState(null);
-  const musicSessionKey = `${String(waitingClassLevel || "").toUpperCase()}:${presenterCurriculumDay}`;
+  const musicSessionKey = `${String(waitingClassLevel || "").toUpperCase()}:${presenterCurriculumDay}:${effectiveAssignmentId}`;
   useEffect(() => {
     const controller = new AbortController();
     setPublishedDayMusic(null);
@@ -2473,10 +2481,12 @@ export default function CheckinDisplayPage() {
                 </div>
                 <div className="checkin-display-lobby-controls" role="group" aria-label="Lobby slideshow controls">
                   <button type="button" onClick={showPreviousLobbySlide}>Previous</button>
+                  {lobbyTransportAvailable && <button type="button" aria-pressed={lobbyAnimationHeld}
+                    onClick={()=>setSmartLobbyIndex(smartLobbySlides.findIndex(slide=>slide.id==="animation"))}>Show animation</button>}
                   {lobbyLyricsAvailable && <button type="button" aria-pressed={lobbyLyricsHeld}
                     onClick={()=>setSmartLobbyIndex(smartLobbySlides.findIndex(slide=>slide.id==="lyrics"))}>Show lyrics</button>}
-                  <button type="button" disabled={lobbyLyricsHeld} onClick={() => setSmartLobbyPaused((value) => !value)}>
-                    {lobbyLyricsHeld ? "Lyrics · rotation paused" : smartLobbyPaused ? "Resume rotation" : "Pause rotation"}
+                  <button type="button" disabled={lobbyLyricsHeld||lobbyAnimationHeld} onClick={() => setSmartLobbyPaused((value) => !value)}>
+                    {lobbyLyricsHeld ? "Lyrics · rotation paused" : lobbyAnimationHeld ? "Animation · rotation paused" : smartLobbyPaused ? "Resume rotation" : "Pause rotation"}
                   </button>
                   <button type="button" onClick={showNextLobbySlide}>Next</button>
                 </div>
@@ -2501,7 +2511,9 @@ export default function CheckinDisplayPage() {
                   ) : null}
                 </aside>
               <div className="checkin-display-lobby-stage" key={activeSmartLobbySlide.sequenceKey || activeSmartLobbySlide.id}>
-                {activeSmartLobbySlide.id === "lyrics" ? (
+                {activeSmartLobbySlide.id === "animation" ? (
+                  <WaitingRoomTransportAnimation title={currentLyricTrack?.title} cues={songCues} time={songPosition} timed={transportTimingConfirmed}/>
+                ) : activeSmartLobbySlide.id === "lyrics" ? (
                   <WaitingRoomLyricsSlide title={currentLyricTrack?.title} cues={songCues} time={songPosition} playing={musicPlaying}/>
                 ) : activeSmartLobbySlide.id === "checkin" ? (
                   <div className="checkin-display-lobby-content checkin-display-lobby-arrival">
@@ -2615,7 +2627,7 @@ export default function CheckinDisplayPage() {
                   ))}
                 </div>
                 <span>
-                  {lobbyLyricsHeld ? "Lyrics · rotation paused" : smartLobbyPaused ? "Rotation paused" : "Adaptive rotation · every 14 seconds"} · {smartLobbyIndex + 1}/{smartLobbySlides.length}
+                  {lobbyLyricsHeld ? "Lyrics · rotation paused" : lobbyAnimationHeld ? "Animation · rotation paused" : smartLobbyPaused ? "Rotation paused" : "Adaptive rotation · every 14 seconds"} · {smartLobbyIndex + 1}/{smartLobbySlides.length}
                 </span>
               </div>
             </section>

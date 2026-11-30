@@ -2519,3 +2519,8 @@
   .checkin-display-lyric-window { min-height: 180px; gap: 8px; }
   .checkin-display-lyric-window p.is-current { padding: 12px 8px; }
 }
+
+/* Transport animation sits inside the existing rotating stage; QR rail stays untouched. */
+.checkin-display-transport-animation canvas { display:block; width:min(100%, 900px); max-height: min(48vh, 440px); object-fit:contain; margin:0 auto; border-radius:16px; background:#b6e0e6; }
+.checkin-display-transport-animation h2 { font-size:clamp(1.3rem, 2.2vw, 2.2rem); margin:.3rem 0 .65rem; }
+.checkin-display-transport-animation .checkin-display-transport-caption { font-size:clamp(.9rem, 1.45vw, 1.25rem); margin:.45rem 0 0; }
