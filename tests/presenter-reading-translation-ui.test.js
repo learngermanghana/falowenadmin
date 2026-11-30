@@ -162,6 +162,12 @@ for(const level of ['A2','B1'])test(level+' all 28 real reading slides reveal on
    assert.equal(correction.open,false);
    await click(correction.querySelector('summary'));assert.equal(correction.open,true);
    await navigate('workbook-presentation');
+   if (slide.dayNumber === 22) {
+    const mock = document.querySelector('[aria-label="Goethe A2 Sprechprüfung"]');
+    assert.ok(mock);
+    assert.equal(mock.querySelector("select").options.length, 3);
+    continue;
+   }
    const task=A2_WORKBOOK_PRESENTATIONS[slide.dayNumber];
    assert.ok(document.querySelector('[aria-label="Workbook presentation"]'));
    if(task.mode!=='speaking-mock'){
