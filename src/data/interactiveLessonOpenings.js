@@ -28,7 +28,15 @@ import { A2_DAY18_BANK_MUSIC } from "./a2Day18BankMusic.js";
 import { A2_DAY20_LISTENING } from "./a2Day20Listening.js";
 import { A2_DAY21_CLASSROOM_LISTENING } from "./a2Day21ClassroomListening.js";
 
+import { A2_DAY13_VORSTELLUNGSGESPRAECH_LISTENING } from './a2Day13VorstellungsgespraechListening.js';
+
 const ENTRIES = {
+  'A2-5.13': {
+    assignmentId: 'A2-5.13',
+    title: 'Ein Vorstellungsgespräch',
+    warmup: [],
+    listening: A2_DAY13_VORSTELLUNGSGESPRAECH_LISTENING,
+  },
   'A2-1.2': {
     assignmentId: 'A2-1.2', title: 'Personen beschreiben', warmup: [],
     musicIntro: {
