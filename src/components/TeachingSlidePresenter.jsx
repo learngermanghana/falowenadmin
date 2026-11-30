@@ -180,6 +180,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   // the latest choice available when a different stage is initialized, without
   // making preset changes themselves retrigger the stage initialization effect.
   const activityTimerMinutesRef = useRef(DEFAULT_ACTIVITY_TIMER_MINUTES);
+  const preserveTimerForStageRef = useRef("");
   const [rosterCount, setRosterCount] = useState(0);
   const [warmupQuestionCount, setWarmupQuestionCount] = useState(4);
   const [warmupSupportOpen, setWarmupSupportOpen] = useState({});
@@ -355,7 +356,10 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     setC2RubricChecks({});
     setExamSolutionUnlocked(false);
     setShowC2TeacherInfo(false);
-    setStageIndex(clampPresenterIndex(index, stages.length));
+    const targetIndex = clampPresenterIndex(index, stages.length);
+    const targetStageId = stages[targetIndex]?.id || "";
+    if (targetStageId !== preserveTimerForStageRef.current) preserveTimerForStageRef.current = "";
+    setStageIndex(targetIndex);
   }
 
   async function exitPresentationView() {
@@ -398,7 +402,9 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     setShowSpeakingFeedback(false);
       return;
     }
-    goTo(stageIndex - 1);
+    const previousIndex = clampPresenterIndex(stageIndex - 1, stages.length);
+    preserveTimerForStageRef.current = stages[previousIndex]?.id || "";
+    goTo(previousIndex);
   }
 
   function setTimerMinutes(minutes, mode = "activity") {
@@ -577,7 +583,8 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     setShowSpeakingFeedback(false);
     setWarmupSupportOpen({});
     setWarmupAnswered({});
-    setTimerRunning(false);
+    const preserveActivityTimer = Boolean(stage?.id && stage.id === preserveTimerForStageRef.current);
+    if (!preserveActivityTimer) setTimerRunning(false);
     setFitMode("normal");
     setContentPage(0);
     setContentPageSize(0);
@@ -594,6 +601,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     if (stage?.id === "warmup" && stage?.timingMode === "per-student") {
       setWarmupQuestionCount(4);
     }
+    if (preserveActivityTimer) return;
     if (a2B1ActivityTimer) {
       setTimerMode("activity");
       if (stage?.variant === "interactive-warmup" || stage?.variant === "interactive-listening" || stage?.variant === "interactive-music") {

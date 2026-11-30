@@ -57,7 +57,7 @@ async function getClass(db,id) {
   if(lower(klass.language)==="swahili" || ![klass.level,klass.levelId,klass.courseLevel,klass.name,klass.className,klass.classId].some(v=>/^a2(?:\b|$)/i.test(clean(v)))) fail(403,"Only German A2 classes are supported.");
   return klass;
 }
-function sessionView(s){return {activity:/^grammar-workbook-grammar(?:-\d+)?-\d+$/.test(s.choice||"")?"grammar":"presentation",id:s.id,className:s.className,assignmentId:s.assignmentId,sessionDate:s.sessionDate,prompt:s.prompt,keywords:s.keywords,questions:s.questions,expiresAt:s.expiresAt};}
+function sessionView(s){return {activity:/^grammar-workbook-grammar(?:-\d+)?-\d+$/.test(s.choice||"")?"grammar":"presentation",id:s.id,className:s.className,assignmentId:s.assignmentId,sessionDate:s.sessionDate,prompt:s.prompt,keywords:s.keywords,questions:s.questions,expiresAt:s.expiresAt,timerStartedAt:s.timerStartedAt||null,timerEndsAt:s.timerEndsAt||null};}
 function registerClassPresentationRoutes({app,db,admin}) {
   const sessions=db.collection("classPresentationSessions");
   const auth=async req=>{
@@ -70,6 +70,7 @@ function registerClassPresentationRoutes({app,db,admin}) {
   const wrap=fn=>async(req,res)=>{res.set("Cache-Control","no-store");try{const user=await auth(req);res.json({ok:true,...await fn(req,user)});}catch(e){res.status(e.status||500).json({ok:false,error:e.status?e.message:"Presentation request failed. Please retry."});}};
   const load=async id=>{if(!/^[a-f0-9]{64}$/.test(clean(id)))fail(404,"Presentation not found.");const ref=sessions.doc(id),snap=await ref.get();if(!snap.exists)fail(404,"Presentation not found.");return {ref,s:{id:snap.id,...snap.data()}};};
   const teacher= (u,s)=> {const role=teacherRole(u);if(!role || (s && role!=="admin" && s.teacherUid!==u.uid))fail(403,"Teacher access required.");};
+  const startTimer=async ref=>db.runTransaction(async tx=>{const snap=await tx.get(ref);if(!snap.exists)fail(404,"Presentation not found.");const current={id:snap.id,...snap.data()};if(current.timerEndsAt)return current;const timerStartedAt=Date.now();const timerEndsAt=timerStartedAt+5*60*1000;tx.update(ref,{timerStartedAt,timerEndsAt});return {...current,timerStartedAt,timerEndsAt};});
   const student=async (u,s)=>{
     if(Date.now()>s.expiresAt)fail(410,"This presentation link has expired.");
     const [record,klass]=await Promise.all([findStudent(db,u),getClass(db,s.classId)]);
@@ -85,7 +86,7 @@ function registerClassPresentationRoutes({app,db,admin}) {
     const session=await db.runTransaction(async tx=>{
       const snap=await tx.get(ref);
       if(snap.exists){const current={id,...snap.data()};teacher(u,current);return current;}
-      const value={...payload,className:clean(klass.name||klass.className||klass.classId)||klass.id,teacherUid:u.uid,expiresAt:Date.now()+12*60*60*1000,createdAt:Date.now()};
+      const value={...payload,className:clean(klass.name||klass.className||klass.classId)||klass.id,teacherUid:u.uid,expiresAt:Date.now()+12*60*60*1000,createdAt:Date.now(),timerStartedAt:null,timerEndsAt:null};
       tx.create(ref,value);return {id,...value};
     });
     if(Date.now()>session.expiresAt)fail(410,"This class presentation has expired.");
@@ -93,8 +94,9 @@ function registerClassPresentationRoutes({app,db,admin}) {
   }));
   app.get("/class-presentation/student/:id",wrap(async(req,u)=>{
     const {ref,s}=await load(req.params.id);const record=await student(u,s);
+    const timedSession=await startTimer(ref);
     const snap=await ref.collection("responses").doc(hash(record.id)).get();
-    return {session:sessionView(s),answer:snap.exists?clean(snap.data().answer):""};
+    return {session:sessionView(timedSession),answer:snap.exists?clean(snap.data().answer):""};
   }));
   app.post("/class-presentation/student/:id",wrap(async(req,u)=>{
     const {ref,s}=await load(req.params.id);const record=await student(u,s);
