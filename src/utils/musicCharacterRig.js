@@ -38,6 +38,14 @@ export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X"){
   }else if(action==="read"){pose.left=[-42,4,-22,8];pose.right=[42,4,22,8];pose.headTilt=.08;pose.prop="book";}
   else if(action==="write"){pose.left=[-40,8,-18,22];pose.right=[42,8,13+sway*5,20];pose.headTilt=.08;pose.prop="pen";}
   else if(action==="greet"){pose.right=[47,-18,55+8*sway,-70];pose.headTilt=.025;}
+  else if(action==="search"){pose.left=[-44,4,-18,26];pose.right=[44,-8,62,-12];pose.headTilt=.08;pose.lean=.035;}
+  else if(action==="kneel"){pose.seated=true;pose.legs=[[-30,70,-45,118],[26,70,48,120]];pose.left=[-42,10,-18,32];pose.right=[40,8,52,35];pose.headTilt=.12;pose.lean=.08;}
+  else if(action==="open-door"){pose.right=[42,0,78,-10];pose.headTilt=.05;}
+  else if(action==="bag-search"){pose.left=[-40,4,-18,24];pose.right=[40,4,24,30];pose.headTilt=.1;}
+  else if(action==="reveal"){pose.left=[-42,-10,-22,-40];pose.right=[42,8,20,24];pose.headTilt=-.04;}
+  else if(action==="pickup"){pose.left=[-40,8,-18,24];pose.right=[44,10,10,48];}
+  else if(action==="put-pocket"){pose.left=[-42,6,-18,24];pose.right=[42,6,18,38];}
+  else if(action==="dress"){pose.left=[-44,-18,-32,-66];pose.right=[44,-18,32,-66];}
   else if(action==="stop"){pose.right=[49,-18,62,-76];pose.headTilt=-.06;}
   else if(action==="wait"){pose.left=[-41,8,-13,28];pose.right=[41,8,13,28];}
   return pose;
