@@ -1,0 +1,59 @@
+{
+  "mode": "course",
+  "level": "A2",
+  "examPart": "",
+  "title": "Ein Vorstellungsgespräch",
+  "kind": "multiple-choice",
+  "questions": [
+    {
+      "question": "Als welche Position bewirbt sich Frau Weber?",
+      "evidence": "Sie bewerben sich hier als Rezeptionistin.",
+      "options": [
+        "Als Rezeptionistin",
+        "Als Managerin",
+        "Als Köchin"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "question": "Wie viel Berufserfahrung bringt Frau Weber mit?",
+      "evidence": "ich habe zwei Jahre lang in einem kleineren Hotel gearbeitet",
+      "options": [
+        "Ein Jahr",
+        "Zwei Jahre",
+        "Drei Jahre"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "question": "Welche weitere Sprache spricht Frau Weber fließend?",
+      "evidence": "Ja, ich spreche fließend Spanisch",
+      "options": [
+        "Französisch",
+        "Italienisch",
+        "Spanisch"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "question": "Kann Frau Weber am Wochenende arbeiten?",
+      "evidence": "Das ist kein Problem für mich. Ich kann auch am Wochenende arbeiten.",
+      "options": [
+        "Ja, das ist kein Problem",
+        "Nein, das geht leider nicht",
+        "Nur nach Absprache im Sommer"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "question": "Wie viele Urlaubstage bekommt man pro Jahr?",
+      "evidence": "Bei uns haben alle Mitarbeiter dreißig Tage Urlaub im Jahr.",
+      "options": [
+        "25 Tage",
+        "30 Tage",
+        "35 Tage"
+      ],
+      "correctIndex": 1
+    }
+  ]
+}
