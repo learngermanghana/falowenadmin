@@ -82,6 +82,12 @@ export function drawDirectionsTown(ctx,route,time,start,end,drawActor){
   building(720,118,180,103,"Bahnhof","#d5c0b5");
   building(720,450,160,102,"Bank","#c9d4dd");
   rect(20,70,150,132,"#92b978");for(let i=0;i<4;i++)circle(48+i%2*82,99+Math.floor(i/2)*65,20,"#4c8054");text("Park",95,229,24);
+  // Supplementary lesson signs are scenery, not asserted to be sung lyrics.
+  rect(903,115,65,61,"#2466ad");text("P",935,158,43,"#fff");
+  text("Parken erlaubt",920,198,17);
+  circle(905,248,25,"#c93439");circle(905,248,19,"#fff");
+  rect(891,246,28,5,"#333");line(891,234,919,262,"#c93439",5);
+  text("Rauchen verboten",905,281,16);
   // Traffic lights switch only during a crossing; the wait beat stays red.
   rect(327,227,12,72,"#3b4d51");rect(313,182,40,72,"#35434d");
   circle(333,201,12,instruction?.kind==="cross"?"#6c4141":"#ed5854");
