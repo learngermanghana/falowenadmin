@@ -11,7 +11,7 @@ const signs=[
 ];
 export function directionInstruction(line){
   const v=normalize(line);
-  const permission=/verboten|nicht erlaubt|darf\s+(?:\w+\s+){0,4}nicht|dürfen\s+(?:\w+\s+){0,4}nicht|bitte.*nicht/.test(v)?"forbidden":/erlaubt|\bdarf\b|\bdürfen\b/.test(v)&&!v.includes("?")?"allowed":"";
+  const permission=/verboten|nicht erlaubt|darf\s+(?:\w+\s+){0,4}(?:nicht|kein\w*)|dürfen\s+(?:\w+\s+){0,4}(?:nicht|kein\w*)|bitte.*nicht/.test(v)?"forbidden":/erlaubt|\bdarf\b|\bdürfen\b/.test(v)&&!v.includes("?")?"allowed":"";
   const sign=permission&&signs.find(([, ,pattern])=>pattern.test(v));
   if(sign)return {kind:permission,sign:sign[0],label:sign[1]+(permission==="forbidden"?" verboten":" erlaubt")};
   if(/links ist|rechts ist|linken seite|rechten seite/.test(v))return {kind:"landmarks",label:"links · rechts"};
@@ -97,17 +97,17 @@ export function drawDirectionsTown(ctx,route,time,start,end,drawActor){
   circle(x,y,22,"#fff");circle(x,y,15,"#17674f");
   rect(0,695,1000,305,"#e8f0e5");
   const moving=route&&route.from.some((v,i)=>v!==route.to[i])&&p<1;
-  drawActor(moving?"walk":instruction?.kind==="forbidden"?"wait":instruction?.kind==="ask"?"talk":"idle");
+  drawActor(moving?"walk":instruction?.kind==="forbidden"?"stop":instruction?.kind==="ask"?"talk":"idle");
   if(instruction){
     const sign=["forbidden","allowed"].includes(instruction.kind);
-    rect(33,719,460,118,"#fffaf0");
+    rect(35,624,460,102,"#fffaf0");
     if(sign){
-      circle(100,778,39,instruction.kind==="forbidden"?"#c93439":"#2466ad");
-      circle(100,778,31,instruction.kind==="forbidden"?"#fff":"#2466ad");
+      circle(100,675,39,instruction.kind==="forbidden"?"#c93439":"#2466ad");
+      circle(100,675,31,instruction.kind==="forbidden"?"#fff":"#2466ad");
       const symbols={smoking:"🚬",phone:"☎",photo:"📷",dog:"🐕",parking:"P",entry:"–"};
-      text(symbols[instruction.sign]||"!",100,792,38,instruction.kind==="allowed"?"white":"#29323b");
-      if(instruction.kind==="forbidden")line(75,753,125,803,"#c93439",8);
-      text(instruction.label,295,787,25);
-    }else text(instruction.label,263,787,30);
+      text(symbols[instruction.sign]||"!",100,689,38,instruction.kind==="allowed"?"white":"#29323b");
+      if(instruction.kind==="forbidden")line(75,650,125,700,"#c93439",8);
+      text(instruction.label,295,684,25);
+    }else text(instruction.label,263,684,30);
   }
 }
