@@ -38,6 +38,7 @@ export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X"){
   }else if(action==="read"){pose.left=[-42,4,-22,8];pose.right=[42,4,22,8];pose.headTilt=.08;pose.prop="book";}
   else if(action==="write"){pose.left=[-40,8,-18,22];pose.right=[42,8,13+sway*5,20];pose.headTilt=.08;pose.prop="pen";}
   else if(action==="greet"){pose.right=[47,-18,55+8*sway,-70];pose.headTilt=.025;}
+  else if(action==="stop"){pose.right=[49,-18,62,-76];pose.headTilt=-.06;}
   else if(action==="wait"){pose.left=[-41,8,-13,28];pose.right=[41,8,13,28];}
   return pose;
 }
