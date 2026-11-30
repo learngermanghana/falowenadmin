@@ -121,8 +121,9 @@ test("A1-1.1-practice is self-practice with no direct grammar route or tutor sub
 
 test("A1-2 Day 4 contains no Hören section", () => {
   const slide = getA1WorkbookAlignedSlideDay1To5("A1-2");
-  assert.ok(part(slide, "Teil 1 · Reading / Writing"));
-  assert.ok(part(slide, "Teil 2 · Questions"));
+  assert.ok(part(slide, "Teil 1 · Formular ausfüllen"));
+  assert.ok(part(slide, "Teil 2 · Zahlen als Wörter"));
+  assert.ok(part(slide, "Teil 3 · Sprechen: Telefonnummer"));
   assert.equal(slide.workbookConnection.parts.some((entry) => /Hören/i.test(entry.label)), false);
   assert.match(slide.workbookConnection.subtitle, /no Hören/i);
 });
@@ -246,4 +247,12 @@ test("A1 Day 3 present-tense slide tests pronoun-to-ending recognition instead o
   assert.match(searchable, /arbeitest/i);
   assert.match(searchable, /heißt/i);
   assert.doesNotMatch((slide.studentQuestionsDe || []).join(" "), /Wie fragst|Stell dich|Vorstellung nennen/i);
+});
+
+
+test("active Day 2 references one unified five-section assignment", () => {
+  const slide = getTeachingSlideByAssignmentId("A1-0.2_1.1");
+  assert.equal(slide.workbookConnection.workbookUrl, "/campus/course/a1-day-2-foundations-workbook");
+  assert.equal(slide.workbookConnection.parts.length, 5);
+  assert.match(slide.workbookConnection.subtitle, /100 marks/);
 });
