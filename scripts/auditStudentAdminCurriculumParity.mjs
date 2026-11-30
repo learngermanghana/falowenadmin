@@ -17,7 +17,7 @@ const EXPECTED_SOURCE_BLOBS = Object.freeze({
   "web/src/components/B1TopicIntroduction.js": "4ada05e34ef79a7749bf1aa1b4993f2ee3e20d48",
   "web/src/data/b2LessonContentAlignment.js": "b4d5aa85272b2668f071bc5581f336900647de36",
   "web/src/components/C1TopicIntroduction.jsx": "34390b4be9e2eca79ab7b84e9245f2e34fc856cc",
-  "web/src/data/c1ContentRefresh.js": "b3bede7558c7789bfc0e6656eacef74dd0fd69c3",
+  "web/src/data/c1ContentRefresh.js": "00356a50ec8344a999b71fc002a02d427e74679a",
   "web/src/data/c1AcademicCurriculum.js": "0c6dbbfeedb84ed55a6ba174c5cfd7145b2f2b9c",
   "web/src/data/c2TopicKnowledge.js": "6c39d126a82527566bb38fd14d2744e4beee8a1a",
   "web/src/data/c2ExamStandardContent.js": "84465011451ff180c848579714aa7743a2324dae",
