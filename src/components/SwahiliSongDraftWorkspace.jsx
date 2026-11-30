@@ -31,7 +31,9 @@ export default function SwahiliSongDraftWorkspace({ active = true, onOpenAnimati
   const objectKey = recording?.objectKey;
   const publishedLyrics = published?.objectKey === objectKey ? published?.lyrics : "";
   const originalLyrics = publishedLyrics || selected?.lyrics || "";
-  const localLyrics = typeof edits[id] === "string" ? edits[id] : undefined;
+  // Keep edits for the previous Day 26 song without applying them to its replacement.
+  const editKey = id === "swahili-b1-day-26" && objectKey ? objectKey : id;
+  const localLyrics = typeof edits[editKey] === "string" ? edits[editKey] : undefined;
   const lyrics = localLyrics ?? originalLyrics;
 
   useEffect(() => {
@@ -55,7 +57,7 @@ export default function SwahiliSongDraftWorkspace({ active = true, onOpenAnimati
   }, [active, workspace, objectKey]);
   const saveEdit=value=>{
     setEdits(previous=>{
-      const next={...previous,[id]:value};
+      const next={...previous,[editKey]:value};
       try {localStorage.setItem(LOCAL_KEY,JSON.stringify(next));setNotice("Draft saved on this device only.");}
       catch {setNotice("Could not save on this device. Copy or download your draft.");}
       return next;
@@ -78,7 +80,7 @@ export default function SwahiliSongDraftWorkspace({ active = true, onOpenAnimati
     <div hidden={workspace!=="library"}>
     <section className="music-card" aria-label="Swahili course lyric drafts" style={{marginBottom:20,padding:20}}>
       <h2>Swahili A1–B1 lyrics library</h2>
-      <p>Original teaching drafts by lesson. A1 Days 1, 5 and 6 retain their existing songs and are not replaced here. A2/B1 lessons are currently titles-only; Dr. Ruth should review the language before any audio is published.</p>
+      <p>Browse course song drafts and lyrics for published recordings.</p>
       <div style={{display:"flex",gap:12,flexWrap:"wrap",margin:"14px 0"}}>
         <label>Level <select aria-label="Swahili song level" value={level} onChange={event=>{const next=event.target.value;setLevel(next);setDay(next==="A1"?2:1);}}>
           <option>A1</option><option>A2</option><option>B1</option>
