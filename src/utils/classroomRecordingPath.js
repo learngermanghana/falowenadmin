@@ -19,6 +19,7 @@ export const CLASSROOM_RECORDING_KEYS=Object.freeze({
   "A2-8": "a2/day-08/im-restaurant-bestellen-und-reagieren.mp3",
   "A2-9": "a2/day-09/urlaub.mp3",
   "A2-10": "a2/day-10/eine-stadt-entdecken-und-etwas-erleben.mp3",
+  "A2-11": "a2/day-11/falowen-a2-hoeren-verkehrsmittel-vergleichen.mp3",
   "A2-18": "a2/day-18/bank-telefonat.mp3",
   "A2-20": "a2/day-20/reklamation-falsches-hemd.mp3",
   "A2-19": "a2/day-19/einkaufen-wo-und-wie.mp3",
