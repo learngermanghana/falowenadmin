@@ -6,7 +6,7 @@ import { getA1PresenterUnderstandingChecks } from "../data/a1PresenterUnderstand
 import { buildA1CheckCoaching } from "../data/a1CheckCoaching.js";
 import { buildA1SlideReviewChecks } from "../data/a1SlideReview.js";
 import { getA1Days1To5QuickChecks } from "../data/a1Days1To5Understanding.js";
-import { getA1Days6To10QuickChecks, getA1Days6To10ApplicationChecks } from "../data/a1Days6To10Understanding.js";
+import { getA1Days6To10UnderstandingChecks, getA1Days6To10QuickChecks, getA1Days6To10ApplicationChecks } from "../data/a1Days6To10Understanding.js";
 import { getA1Days11To15QuickChecks } from "../data/a1Days11To15Understanding.js";
 import { getA1Days16To20QuickChecks } from "../data/a1Days16To20Understanding.js";
 import { getA1Days21To24QuickChecks } from "../data/a1Days21To24Understanding.js";
@@ -37,6 +37,7 @@ import A1Day5TeachingStage from "./A1Day5TeachingStage.jsx";
 import A1Day5MusicReadingStage from "./A1Day5MusicReadingStage.jsx";
 import A1Day6TeachingStage from "./A1Day6TeachingStage.jsx";
 import A1Day6MusicReadingStage from "./A1Day6MusicReadingStage.jsx";
+import A1Day8TeachingStage from "./A1Day8TeachingStage.jsx";
 import A1Day7TeachingStage from "./A1Day7TeachingStage.jsx";
 import A1Day7MusicReadingStage from "./A1Day7MusicReadingStage.jsx";
 import { A1_DAY2_LESSON_ID, A1_DAY2_CLASSROOM_STAGES } from "../data/a1Day2Classroom.js";
@@ -283,6 +284,30 @@ export function stageList(slide, topicLabel) {
         activityInstruction:"Bearbeite die drei bestehenden Teile: Preise und Kosten (mit Pronomen), Writing About Family und Hobbys. Reiche die Antworten wie gewohnt im Falowen Workbook zur Tutor-Bewertung ein. Es gibt keine zusätzliche Hören-Abgabe.",
         actionLabel:"Open tutor-marked Day 7 workbook",
       },
+    ];
+  }
+  if (String(slide?.assignmentId || "").trim().toUpperCase() === "A1-4" && slide.dayNumber === 8) {
+    const song = getA1PresenterMusicStage("A1-4", 8);
+    const reading = getA1PresenterReadingLesson("A1-4");
+    const workbook = slide.workbookConnection;
+    const checks = getA1Days6To10UnderstandingChecks("A1-4");
+    return [
+      { id: "intro", type: "a1-day8", step: "intro", kicker: "A1 · Day 8", title: "Länder und Sprachen" },
+      { id: "places", type: "a1-day8", step: "places", kicker: "Grammatik", title: "Woher, wo oder wohin?" },
+      { id: "languages", type: "a1-day8", step: "languages", kicker: "Grammatik", title: "Welche Sprachen sprichst du?" },
+      { id: "quick-check", type: "check", kicker: "Kurze Übung", title: "Wende die Regel an",
+        items: getA1Days6To10QuickChecks("A1-4") },
+      { id: "travel-dialogue", type: "a1-day8", step: "dialogue", kicker: "Sprechen", title: slide.presenterDialogue.title },
+      { id: "grammar-check", type: "check", kicker: "Verständnis prüfen", title: "Eine Frage pro Person",
+        items: checks.slice(0, -1) },
+      ...(song ? [song] : []),
+      { id: "reading", type: "reading", kicker: "Lesen", title: reading.title, reading, items: reading.checks },
+      { id: "exit-check", type: "check", kicker: "Abschluss", title: "Eine letzte Frage", items: checks.slice(-1), exitCheck: true },
+      { id: "a1-day8-workbook", type: "workbook", kicker: "Abschluss · Workbook", title: "Abschluss und Workbook",
+        grammarUrl: workbook.grammarUrl, workbookUrl: workbook.workbookUrl,
+        items: workbook.parts.map(part => ({ label: part.label, detail: part.detailEn })),
+        activityKind: "tutor-marked",
+        activityInstruction: "Bearbeite die Übersetzung, den Lesetext und Annas Hörübung im Workbook. Sende deine Antworten zur Tutor-Bewertung." },
     ];
   }
   if (String(slide?.assignmentId || "").trim().toUpperCase() === "A1-8") return A1_DAY12_STAGES;
@@ -910,6 +935,8 @@ export default function A1GrammarPresenter({
           ) : stage.type === "a1-day7" ? (
             <A1Day7TeachingStage key={stage.id} step={stage.step}
               question={stage.id === "grammar-check" ? activeCheck : null} />
+          ) : stage.type === "a1-day8" ? (
+            <A1Day8TeachingStage step={stage.step} dialogue={slide.presenterDialogue} />
           ) : stage.type === "a1-day12" ? (
             <A1Day12ClassroomStage key={stage.id} step={stage.step} />
           ) : stage.type === "a1-day13" ? (
@@ -1116,7 +1143,7 @@ export default function A1GrammarPresenter({
               </ul>
             </section>
           ) : stage.type === "reading" ? (
-            <section className="presenter-knowledge" aria-label="A1 reading practice">
+            <section className={slide.assignmentId === "A1-4" && slide.dayNumber === 8 ? "a1-day6-page" : "presenter-knowledge"} aria-label="A1 reading practice">
               <h1>{stage.title}</h1>
               <p>{stage.reading.readingPurpose}</p>
               <div className="presenter-model-support" lang="de">

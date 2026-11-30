@@ -8,7 +8,7 @@ import "./A1Day7TeachingStage.css";
 // no invented track ID, URL, lyrics timing or second discovery request.
 // Lesen uses the existing verified passage, glossary and three answer checks.
 export default function A1Day7MusicReadingStage({ reading, assignmentKey, courseDay, hasMusic }) {
-  const [tab,setTab]=useState("reading");
+  const [tab,setTab]=useState("music");
   const active=hasMusic?tab:"reading";
   return <section className="a1-day7-media" aria-label="A1 Day 7 Musik und Lesen">
     <div role="tablist" className="a1-day7-media-tabs" aria-label="Musik und Lesen">
