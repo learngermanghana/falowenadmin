@@ -3,6 +3,7 @@ import { C1_CANONICAL_TITLES } from "./c1CanonicalCurriculum.js";
 
 // Canonical learner-side curriculum identity used by Falowen Admin Presenter.
 // Learner source snapshot: falowenexamtrainer@3cf869444ad03e88cc7a1dcfac10413ca11517aa
+// A2 Day 22 mirrors the graded CourseSpeakingMockAssignment (A2-8.22) in Campus.
 // B1 Days 17/23 synchronized with learner curriculum PR #3856 and follow-up commit 06408347849a18b5a00c22bf394588141e046d4b.
 // A2/B1/B2 titles come from the learner topic/situation/alignment data.
 // C1 comes from the shared canonical learner-aligned C1 manifest.
@@ -30,7 +31,7 @@ const A2_TITLES = [
   "Einkaufen – wo und wie?",
   "Eine Reklamation machen",
   "Ein Wochenende planen",
-  "Die Woche planen",
+  "Goethe A2 Speaking Mock",
   "Schul- oder Arbeitsweg",
   "Einen Urlaub planen",
   "Tagesablauf",

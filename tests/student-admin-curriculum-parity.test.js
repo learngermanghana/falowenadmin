@@ -116,3 +116,11 @@ test("C1 intro now reports Student/Admin aligned", () => {
   assert.equal(reference.status, "aligned");
   assert.equal(reference.statusLabel, "Student/Admin aligned");
 });
+
+
+test("A2 Day 22 canonical learner identity matches the graded speaking mock", () => {
+  const contract = getStudentLessonContract("A2", 22);
+  const slide = getSlidesByCourse("A2").find(item => item.assignmentId === "A2-8.22");
+  assert.equal(contract.title, "Goethe A2 Speaking Mock");
+  assert.equal(getCurriculumParityReference(slide).status, "aligned");
+});
