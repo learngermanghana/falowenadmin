@@ -97,19 +97,19 @@ test("A1-2.3 Day 6 keeps all five workbook sections and no invented grammar rout
 test("A1-3 Day 7 does not invent Hören for the current in-app workbook", () => {
   const slide = getA1WorkbookAlignedSlideDay6To10("A1-3");
   assert.ok(part(slide, "Teil 1 · Preise und Kosten"));
-  assert.ok(part(slide, "Teil 2 · Writing About Family"));
+  assert.ok(part(slide, "Teil 2 · Sprechen über die Familie"));
   assert.ok(part(slide, "Teil 3 · Hobbys"));
   assert.equal(slide.workbookConnection.parts.some((entry) => /Hören/i.test(entry.label)), false);
   assert.match(slide.teacherNotesEn.join(" "), /not a listening workbook/i);
 });
 
-test("A1-4 Day 8 distinguishes the neighbor reading from the Anna travel Hören", () => {
+test("A1-4 Day 8 aligns the recorded self-introduction and origin/language Hören", () => {
   const slide = getA1WorkbookAlignedSlideDay6To10("A1-4");
   assert.ok(part(slide, "Teil 1 · Translation"));
-  assert.ok(part(slide, "Teil 2 · Germany's Neighbors"));
+  assert.ok(part(slide, "Teil 2 · Sprechen: Sich vorstellen"));
   assert.ok(part(slide, "Teil 3 · Hören"));
-  assert.match(part(slide, "Teil 2 · Germany's Neighbors").detailEn, /nine neighbors/i);
-  assert.match(part(slide, "Teil 3 · Hören").detailEn, /Anna's travel story/i);
+  assert.match(part(slide, "Teil 2 · Sprechen: Sich vorstellen").detailEn, /record/i);
+  assert.match(part(slide, "Teil 3 · Hören").detailEn, /origins and languages/i);
 });
 
 test("A1-5 Day 9 contains vocabulary, nominative and accusative only", () => {
@@ -124,11 +124,11 @@ test("A1-5 Day 9 contains vocabulary, nominative and accusative only", () => {
 test("A1-6 Day 10 keeps colors in grammar support and apartment tasks in the workbook", () => {
   const slide = getA1WorkbookAlignedSlideDay6To10("A1-6");
   assert.ok(part(slide, "Grammar"));
-  assert.ok(part(slide, "Teil 1 · Reading / Writing"));
-  assert.ok(part(slide, "Teil 2 · Questions"));
-  assert.ok(part(slide, "Teil 3 · Hören"));
+  assert.ok(part(slide, "Teil 1 · Lesen: Gegenstände und Farben"));
+  assert.ok(part(slide, "Teil 2 · Hören: Aria und Marcus"));
+  assert.equal(slide.workbookConnection.parts.filter(entry => /^Teil /.test(entry.label)).length, 2);
   assert.match(part(slide, "Grammar").detailEn, /colors/i);
-  assert.match(part(slide, "Teil 2 · Questions").detailEn, /Die Wohnung/i);
+  assert.match(part(slide, "Teil 1 · Lesen: Gegenstände und Farben").detailEn, /five reading answers/i);
   assert.equal(slide.workbookConnection.parts.some((entry) => /Teil .*Color/i.test(entry.label)), false);
 });
 

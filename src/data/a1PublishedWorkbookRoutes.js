@@ -2,6 +2,7 @@
 // a1CanonicalLessonCatalog. Used only if the Admin slide lacks its workbook URL.
 // A1 numeric chapter IDs (e.g. A1-9) are NOT learner day numbers.
 export const A1_PUBLISHED_WORKBOOK_BY_ASSIGNMENT = Object.freeze({
+  "A1-0.2_1.1": "/campus/course/a1-day-2-foundations-workbook",
   "A1-0.1": "/campus/course/a1-day-1-greetings-workbook",
   "A1-0.2": "/campus/course/a1-day-2-german-alphabet-reviewing-workbook",
   "A1-1.1": "/campus/course/a1-day-2-kapitel-1-1-workbook",

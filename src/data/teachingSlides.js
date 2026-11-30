@@ -355,6 +355,17 @@ const combinedA1Day2TeachingSlide = {
     { phase: "Individual understanding checks", detailEn: "10 min: use the ten distinct lesson-specific alphabet and verb questions." },
   ],
   wrapUpTaskDe: "Buchstabiere Bus und ergänze: ich lerne, du lernst, wir lernen.",
+  workbookConnection: {
+    workbookUrl: "/campus/course/a1-day-2-foundations-workbook",
+    subtitle: "One combined assignment · Five sections · 100 marks. Historical chapter submissions stay separate.",
+    parts: [
+      { label: "Teil 1 · Alphabet und Buchstabieren", detailEn: "Identify spelled words and special German letters." },
+      { label: "Teil 2 · du, ihr oder Sie?", detailEn: "Choose the correct form of address for the situation." },
+      { label: "Teil 3 · Personalpronomen", detailEn: "Choose the correct subject pronoun." },
+      { label: "Teil 4 · Verbkonjugation", detailEn: "Complete the present-tense verb forms." },
+      { label: "Teil 5 · Erste Sätze", detailEn: "Write four short personal-information sentences and spell a name." },
+    ],
+  },
   teacherSupport: {
     lessonOverviewEn: "Day 2 combines the first German spelling system with recognising subject pronouns and conjugating the regular verb lernen.",
     grammarFocusEn: [

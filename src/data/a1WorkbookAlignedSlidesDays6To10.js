@@ -140,26 +140,26 @@ export const a1WorkbookAlignedSlidesDays6To10 = [
       "Teach singular versus plural first: one item → kostet; plural items → kosten.",
       "Use noun gender to support the workbook's pronoun answers: der → er, die → sie, das → es, plural die → sie.",
       "Distinguish mögen + noun from gern + action, then add lieber as a preference comparison.",
-      "The workbook is not a listening workbook despite the lesson catalog's broad type label. Its visible sections are price answers, family writing and hobby questions.",
-      "Teil 2 asks for a short family text including family members, names/ages, jobs, hobbies and residence.",
+      "The workbook is not a listening workbook despite the lesson catalog's broad type label. Its visible sections are price answers, recorded family speaking and gern/mögen practice.",
+      "Teil 2 requires a recorded family answer about family members, names/ages, jobs, hobbies and residence. Notes are preparation only.",
     ],
     interactionFlow: [
       { phase: "Price rule check", detailEn: "10 min: distinguish one item (kostet) from plural items (kosten) using short fill-in-the-blank answers." },
       { phase: "Pronoun understanding", detailEn: "8 min: match der/die/das to er/sie/es and correct a wrong price sentence." },
       { phase: "Preference comprehension", detailEn: "10 min: choose mag, gern or lieber in lesson-authored example sentences and explain the difference briefly." },
-      { phase: "Family writing requirements", detailEn: "10 min: identify the five information categories requested for the actual family-writing assignment." },
-      { phase: "Tutor-marked assignment preview", detailEn: "7 min: inspect Preise und Kosten, family writing and hobby questions. Do not invent a Hören section." },
+      { phase: "Family speaking requirements", detailEn: "10 min: identify the five information categories requested for the actual family-speaking assignment." },
+      { phase: "Tutor-marked assignment preview", detailEn: "7 min: inspect Preise und Kosten, family speaking and gern/mögen questions. Do not invent a Hören section." },
     ],
     wrapUpTaskDe: "Ergänze kostet/kosten in zwei Sätzen, ersetze Buch/Lampe/Auto durch das passende Pronomen und wähle gern oder lieber.",
     workbookConnection: connection({
       grammarUrl: "/campus/course/a1-day-7-asking-about-prices-and-preferences",
       workbookUrl: "/campus/course/a1-chapter-3-asking-about-prices-workbook",
-      subtitle: "Tutor-marked workbook with three visible sections: prices, family writing and hobbies.",
+      subtitle: "Tutor-marked workbook with three visible sections: prices, family speaking and hobbies.",
       parts: [
         { label: "Grammar", detailEn: "Wie viel kostet/kosten ...?, noun-pronoun replacement er/sie/es, mögen + noun, gern + action and lieber for preference." },
         { label: "Teil 1 · Preise und Kosten", detailEn: "Answer four price questions by choosing the correct pronoun for Buch, Lampe, Auto and Stuhl." },
-        { label: "Teil 2 · Writing About Family", detailEn: "Write a short family text using family members, names/ages, professions, hobbies and residence as prompts." },
-        { label: "Teil 3 · Hobbys", detailEn: "Answer ten hobby questions with gern/mögen, then use the supplied hobby vocabulary and examples." },
+        { label: "Teil 2 · Sprechen über die Familie", detailEn: "Record and save a short oral family description using family members, names/ages, professions, hobbies and residence as prompts." },
+        { label: "Teil 3 · Hobbys", detailEn: "Complete six blanks using gern or mögen, then practise preferences orally." },
       ],
     }),
     teacherSupport: {
@@ -220,7 +220,7 @@ export const a1WorkbookAlignedSlidesDays6To10 = [
       "Teach the linked grammar in order: woher/wo/wohin, nach/in for destinations, sprechen and man spricht. Do not reintroduce old Präteritum or liegen sections.",
       "Use the dedicated travel-dialogue slide after guided practice, not the student grammar notes. Model the first exchange, let students swap roles, then change the country, city or languages.",
       "Workbook Teil 1 is the same five translation sentences using kommen aus and sprechen; keep the assessed workbook separate.",
-      "Workbook Teil 2 reads about Germany's nine neighboring countries and languages; Teil 3 is a separate travel listening text about Anna.",
+      "Workbook Teil 2 is a recorded self-introduction. Teil 3 is listening to friends speaking about origin and languages.",
       "Use nach for Berlin/Deutschland, but in die for destination die Schweiz; for location say in der Schweiz.",
     ],
     interactionFlow: [
@@ -228,7 +228,7 @@ export const a1WorkbookAlignedSlidesDays6To10 = [
       { phase: "Country prepositions", detailEn: "7 min: sort nach Berlin/Deutschland and in die Schweiz; distinguish location in der Schweiz." },
       { phase: "Languages", detailEn: "8 min: practise ich spreche, du sprichst, er/sie spricht and man spricht." },
       { phase: "Travel dialogue", detailEn: "8 min: in pairs, perform the dedicated Reise nach Deutschland dialogue. Swap roles and replace countries and languages." },
-      { phase: "Workbook handoff", detailEn: "8 min: preview five translation answers, the Germany-neighbors reading and Anna's travel Hören without treating them as one text." },
+      { phase: "Workbook handoff", detailEn: "8 min: preview five translation answers, the self-introduction recording and origin/language listening." },
     ],
     presenterDialogue: {
       title: "Eine Reise nach Deutschland",
@@ -244,12 +244,12 @@ export const a1WorkbookAlignedSlidesDays6To10 = [
     workbookConnection: connection({
       grammarUrl: "/campus/course/forming-basic-statements-german-a1-day-8",
       workbookUrl: "/campus/course/a1-day-8-countries-and-languages-workbook",
-      subtitle: "Tutor-marked three-part workbook: origin/language translation, Germany-neighbors reading and Anna's travel Hören.",
+      subtitle: "Tutor-marked three-part workbook: origin/language translation, recorded self-introduction and origin/language Hören.",
       parts: [
         { label: "Grammar", detailEn: "Woher/Wo/Wohin, aus/in/nach and the irregular verb sprechen with man spricht. Travel role-play belongs to the Admin slide." },
         { label: "Teil 1 · Translation", detailEn: "Translate five origin/language sentences into German using kommen aus and sprechen." },
-        { label: "Teil 2 · Germany's Neighbors", detailEn: "Read about Germany's nine neighbors, languages, Paris, Amsterdam and the Alps; answer seven multiple-choice questions." },
-        { label: "Teil 3 · Hören", detailEn: "Listen to Anna's travel story and answer questions about visited countries/cities, what she liked and where she wants to go next." },
+        { label: "Teil 2 · Sprechen: Sich vorstellen", detailEn: "Record a brief personal introduction with name, origin and languages." },
+        { label: "Teil 3 · Hören", detailEn: "Listen to friends speaking about their origins and languages, then answer the workbook questions." },
       ],
     }),
     teacherSupport: {
@@ -272,7 +272,7 @@ export const a1WorkbookAlignedSlidesDays6To10 = [
         "Using woher to ask about a destination or wohin to ask about origin.",
         "Saying nach die Schweiz instead of in die Schweiz; location is in der Schweiz.",
         "Saying du sprechst or man sprechen instead of du sprichst or man spricht.",
-        "Confusing the workbook's Germany-neighbors reading with Anna's separate travel listening.",
+        "Confusing the classroom travel role-play with the assessed personal introduction and listening.",
       ],
     },
   },
@@ -395,7 +395,7 @@ export const a1WorkbookAlignedSlidesDays6To10 = [
       "Test ihr/Ihr through contextual sentences: Anna hat eine Tasche → ihre Tasche; Frau Weber, ist das Ihr Buch?; Wo wohnt ihr? means you all.",
       "For colours distinguish attributive meine rote Tasche from predicate Die Tasche ist rot; never add -e after ist.",
       "Use the two separate Wrong → Correct prompts and the unaided exit question to decide Correct or Needs review. This class practice does not change assignment scores.",
-      "The actual tutor-marked apartment reading/Hören activities remain in the Course Book; do not invent a separate scored colours workbook.",
+      "The actual tutor-marked Gegenstände und Farben reading and Aria und Marcus Hören remain in the Course Book; do not invent a third graded section.",
     ],
     interactionFlow: [
       { phase: "Warm-up: Gegenstände", detailEn: "3 min: show a Tisch, Tasche or Buch; choose der/die/das and name its colour." },
@@ -410,12 +410,11 @@ export const a1WorkbookAlignedSlidesDays6To10 = [
     workbookConnection: connection({
       grammarUrl: "/campus/course/objects-and-colors-chapter-6",
       workbookUrl: "/campus/course/a1-day-10-objects-colors-possessive-articles-workbook",
-      subtitle: "Tutor-marked three-part apartment workbook supported by broader objects/colors/possessive-article grammar.",
+      subtitle: "Tutor-marked two-part Lesen and Hören workbook supported by objects/colors/possessive-article grammar.",
       parts: [
         { label: "Grammar", detailEn: "Possessive articles mein/dein/sein/ihr/unser/euer/Ihr, nominative/accusative ein-pattern endings, colors, room and furniture vocabulary, and the distinction ihr vs formal Ihr." },
-        { label: "Teil 1 · Reading / Writing", detailEn: "Match ten apartment/room/furniture words to full English meanings and submit the words/meanings, not only letters." },
-        { label: "Teil 2 · Questions", detailEn: "Read Die Wohnung and answer seven multiple-choice questions about room count, furniture, kitchen, bedroom, bathroom and balcony." },
-        { label: "Teil 3 · Hören", detailEn: "Listen to six apartment passages and answer the same seven information categories, including the extra balcony question." },
+        { label: "Teil 1 · Lesen: Gegenstände und Farben", detailEn: "Complete five reading answers about objects and colors." },
+        { label: "Teil 2 · Hören: Aria und Marcus", detailEn: "Listen to the protected recording and complete five listening answers." },
       ],
     }),
     teacherSupport: {
