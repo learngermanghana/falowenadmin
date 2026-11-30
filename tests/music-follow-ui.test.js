@@ -251,7 +251,7 @@ for (const level of ['A1','A2','B1']) {
   const dom = new JSDOM('<div id="root"></div>');
   const w = dom.window;
   Object.assign(globalThis, {window:w, document:w.document, IS_REACT_ACT_ENVIRONMENT:true});
-  const track = {level, day:1, id:'test-'+level, objectKey:level+'/song.mp3', audioUrl:'/song.mp3', title:'Wimbo'};
+  const track = {level, day:level === 'A1' ? 12 : 1, id:level === 'A1' ? 'swahili-a1-day-12' : 'test-'+level, objectKey:level+'/song.mp3', audioUrl:'/song.mp3', title:'Wimbo'};
   const words = ['Karibu nyumbani.', 'Habari yako?', 'Nzuri, asante.', 'Karibu tena.'];
   const pack = {objectKey:track.objectKey, lyrics:words.join('\n'),
     cues:words.map((text,i)=>({text,start:10+5*i,end:14+5*i})),
@@ -260,6 +260,8 @@ for (const level of ['A1','A2','B1']) {
   const root = createRoot(w.document.getElementById('root'));
   try {
     await act(async () => root.render(React.createElement(Swahili,{track})));
+    assert.equal(w.document.querySelector('button[aria-pressed=true]').textContent, '1 · Sikiliza');
+    assert.ok(w.document.querySelector('.teaching-song-animation canvas'));
     await act(async () => [...w.document.querySelectorAll('button')].find(b=>b.textContent.includes('2 · Maneno')).click());
     await exerciseExplanation(w, {explain:'Eleza mstari huu', replay:'Rudia mstari', resume:'Endelea na wimbo'}, words[2], 'Fine, thank you.');
   } finally { await act(async () => root.unmount()); w.close(); }
