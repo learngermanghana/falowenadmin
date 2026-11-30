@@ -259,3 +259,32 @@ test("common German vocabulary selects specific scenes and props at lyric bounda
   assert.equal(chooseStoryScene({line: "Strandbad", override: "home"}), "home");
   assert.deepEqual(buildStoryPlan([{start: 0, lines: ["Apfelbaum"]}])[0].beats[0].props, []);
 });
+
+test("Day 7 stays at the market through the apple, price and euro beats", async () => {
+  const { vocabularyHighlight } = await import("../src/utils/musicVocabularyProps.js");
+  const objectKey = "music/a1/day-07/Was kostet das_.mp3";
+  const lines = ["Heute gehe ich auf den Markt, ich sehe", "Äpfel, Rot und Grün",
+    "Ich frage freundlich, was kostet das?", "Der Verkäufer sagt zwei Euro Ich nenne mir"];
+  const lineCues = [{start:0,end:3.22},{start:3.22,end:5.12},{start:6.12,end:9.08},{start:9.2,end:12.88}];
+  const plan = buildStoryPlan([{lines:lines.slice(0,3),start:0,lineCues:lineCues.slice(0,3)},
+    {lines:lines.slice(3),start:9.2,lineCues:lineCues.slice(3)}], {objectKey});
+  assert.deepEqual(plan.flatMap(entry=>entry.beats.map(beat=>[beat.key,beat.shopping])),
+    [["market",""],["market","basket"],["market","price"],["market","coins"]]);
+  const input = {objectKey,line:lines[1],cue:lineCues[1]};
+  assert.deepEqual(vocabularyHighlight({...input,time:3.5}),["apple"]);
+  assert.deepEqual(vocabularyHighlight({...input,time:4.1}),[]);
+  assert.deepEqual(vocabularyHighlight({...input,objectKey:"another recording",time:4.1}),["apple"]);
+  assert.deepEqual(vocabularyHighlight({...input,time:5.12}),[]);
+});
+
+test("manual word timings highlight produce in order and named places override a shop", async () => {
+  const { vocabularyHighlight } = await import("../src/utils/musicVocabularyProps.js");
+  const input = {line:"Apfel und Gemüse",cue:{start:10,end:13},marked:[10,11,12]};
+  assert.deepEqual(vocabularyHighlight({...input,time:10.5}),["apple"]);
+  assert.deepEqual(vocabularyHighlight({...input,time:12.5}),["vegetables"]);
+  const lines = ["Ich gehe in die Bäckerei", "Was kostet das Brot?", "Ich kaufe ein.",
+    "Am Bahnhof kaufe ich eine Fahrkarte", "Im Supermarkt brauche ich einen Korb", "In der Apotheke gibt es Medikamente"];
+  const [plan] = buildStoryPlan([{start:0,lines,lineCues:lines.map((_,i)=>({start:i}))}]);
+  assert.deepEqual(plan.beats.map(beat=>beat.key),["bakery","bakery","bakery","station","supermarket","pharmacy"]);
+  assert.deepEqual(plan.beats.slice(3).map(beat=>beat.props),[["ticket"],["basket"],["medicine"]]);
+});

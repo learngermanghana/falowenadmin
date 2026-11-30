@@ -129,7 +129,7 @@ export default function PublishedSongLessonStage({ assignmentKey, courseDay, onE
         <button type="button" aria-pressed={view==='questions'} className={view==='questions'?'is-active':''} onClick={()=>openView('questions')}>3 · Fragen</button>
       </div>
       {view==='listen' && <div className="published-song-lesson__section">
-        {recording.audioUrl && <TeachingSongAnimation audioRef={audio} title={recording.title} lyrics={recordedLyrics} cues={cues} timingStatus={recordingMetadata?.timingStatus} />}
+        {recording.audioUrl && <TeachingSongAnimation audioRef={audio} title={recording.title} objectKey={recording.objectKey} lyrics={recordedLyrics} cues={cues} timingStatus={recordingMetadata?.timingStatus} />}
         <h3>Höre zuerst zu.</h3>
         <p>{listenPrompt}</p>
         <p>Beim ersten Hören brauchst du den Text nicht. Beim zweiten Hören kannst du mitlesen.</p>
