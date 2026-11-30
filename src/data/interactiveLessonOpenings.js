@@ -1,3 +1,4 @@
+import { A2_DAY12_TRAUMBERUF_LISTENING } from './a2Day12TraumberufListening.js';
 import { A2_DAY11_VERKEHRSMITTEL_LISTENING } from './a2Day11VerkehrsmittelListening.js';
 import { A2_DAY27_CLASSROOM_LISTENING } from './a2Day27ClassroomListening.js';
 import { A2_DAY28_CLASSROOM_LISTENING } from './a2Day28ClassroomListening.js';
@@ -182,6 +183,12 @@ const ENTRIES = {
     title: "Verkehrsmittel vergleichen",
     warmup: [],
     listening: A2_DAY11_VERKEHRSMITTEL_LISTENING,
+  },
+  "A2-5.12": {
+    assignmentId: "A2-5.12",
+    title: "Mein Traumberuf",
+    warmup: [],
+    listening: A2_DAY12_TRAUMBERUF_LISTENING,
   },
   "A2-6.17":   {
     "assignmentId": "A2-6.17",
