@@ -106,3 +106,12 @@ test('prefers similar lyrics outside the clip over earlier unrelated lines', () 
  assert.ok(question);
  assert.deepEqual(new Set(question.options),new Set(lines.slice(2)));
 });
+
+test('Admin can use complete synced reference lyrics for the matching recording', () => {
+ const pack = {...classroomSongTiming['A1-0.2'], referenceOnly: true, timingStatus: 'estimated', transcriptionStatus: 'automatic'};
+ const recording = getCuratedMusicByAssignment('A1-0.2');
+ const options = {useSyncedLyrics: true};
+ assert.equal(threeVerifiedHeardLyricQuestions(pack, recording, options).length, 3);
+ assert.deepEqual(threeVerifiedHeardLyricQuestions({...pack, objectKey:'different.mp3'}, recording, options), []);
+ assert.deepEqual(threeVerifiedHeardLyricQuestions({...pack, cues:[]}, recording, options), []);
+});

@@ -268,7 +268,7 @@ for (const level of ['A1','A2','B1']) {
   Object.assign(globalThis, {window:w, document:w.document, IS_REACT_ACT_ENVIRONMENT:true});
   const track = {level, day:level === 'A1' ? 12 : 1, id:level === 'A1' ? 'swahili-a1-day-12' : 'test-'+level, objectKey:level+'/song.mp3', audioUrl:'/song.mp3', title:'Wimbo'};
   const words = ['Karibu nyumbani.', 'Habari yako?', 'Nzuri, asante.', 'Karibu tena.'];
-  const pack = {objectKey:track.objectKey, lyrics:words.join('\n'),
+  const pack = {objectKey:track.objectKey, referenceOnly:true, timingStatus:'estimated', lyrics:words.join('\n'),
     cues:words.map((text,i)=>({text,start:10+5*i,end:14+5*i})),
     englishTranslation:{lines:words.map((de,i)=>({de,en:['Welcome home.','How are you?','Fine, thank you.','Come again.'][i]}))}};
   globalThis.fetch = async () => ({ok:true,json:async()=>pack});
@@ -309,7 +309,7 @@ for (const level of ['A1','A2','B1']) {
  });
 }
 
-test('reference lyrics trigger automatic oral clips without invented answer choices', async () => {
+test('reference lyrics without complete timing trigger oral clips without invented answer choices', async () => {
   const dom = new JSDOM('<div id="root"></div>', { url: 'https://admin.falowen.app' });
   const w = dom.window;
   Object.assign(globalThis, { window: w, document: w.document, IS_REACT_ACT_ENVIRONMENT: true });
@@ -319,7 +319,7 @@ test('reference lyrics trigger automatic oral clips without invented answer choi
     ok: true,
     json: async () => ({
       objectKey: track.objectKey, referenceOnly: true, lyrics: words.join('\n'),
-      cues: words.map((text, index) => ({ text, start: (index + 1) * 6, end: (index + 1) * 6 + 4 })),
+      cues: words.slice(0, 2).map((text, index) => ({ text, start: (index + 1) * 6, end: (index + 1) * 6 + 4 })),
     }),
   });
   const root = createRoot(w.document.getElementById('root'));
