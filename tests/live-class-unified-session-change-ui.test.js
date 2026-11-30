@@ -13,13 +13,14 @@ async function source(path) {
 
 test("Live Classes exposes one Change session workflow for move and cancel", async () => {
   const text = await source(liveClassesPath);
-  assert.match(text, /Change session/);
-  assert.match(text, /Move to another date or time/);
-  assert.match(text, /Cancel without a new date/);
-  assert.match(text, /<option value="following">Recalculate from this lesson onward<\/option>/);
-  assert.match(text, /Move only this session/);
-  assert.match(text, /cancelSession\(/);
-  assert.match(text, /rescheduleSession\(/);
+  assert.match(text, /<LiveClassSessionEditor/);
+  const editor = await source(new URL("../src/components/LiveClassSessionEditor.jsx", import.meta.url));
+  assert.match(editor, /New Ghana date and time/);
+  assert.match(editor, /Confirm cancellation/);
+  assert.match(editor, /<option value="following">Recalculate from this lesson onward<\/option>/);
+  assert.match(editor, /Move only this session/);
+  assert.match(editor, /cancelSession\(/);
+  assert.match(editor, /rescheduleSession\(/);
 });
 
 test("legacy compatibility page delegates to the safe unified workflow", async () => {

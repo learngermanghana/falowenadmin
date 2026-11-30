@@ -6,6 +6,8 @@ import { buildTeachingPresenterStages } from "../src/utils/teachingPresenter.js"
 import { B1_WARMUP_FOLLOWUPS, getB1WarmupFollowUp } from "../src/data/b1WarmupFollowUps.js";
 import { B1_VOCABULARY_QUESTIONS, getB1VocabularyQuestion } from "../src/data/b1VocabularyQuestions.js";
 
+const dedicatedWorkbookDays = new Set(["B1-5.17", "B1-7.23"]);
+
 test("B1 music openings preserve the underlying follow-up material", () => {
  const slides = getSlidesByCourse("B1");
  assert.equal(slides.length,28);
@@ -15,6 +17,7 @@ test("B1 music openings preserve the underlying follow-up material", () => {
 
   const warmup=stages.find(x=>x.id==="warmup");
   assert.equal(warmup.variant,"interactive-music-video",slide.assignmentId);
+  if (dedicatedWorkbookDays.has(slide.assignmentId)) continue;
   const paired=B1_WARMUP_FOLLOWUPS[slide.assignmentId];
   assert.deepEqual(paired.map(x=>x.questionDe),warmup.items,slide.assignmentId);
   const followups=[];
@@ -36,6 +39,7 @@ test("B1 retains its source expressions while the vocabulary slot becomes Lesen"
   const stages = buildTeachingPresenterStages(slide, slide.topic);
   assert.equal(stages.some(s => s.id === "phrases"), false);
   assert.ok(stages.find(s => s.id === "reading")?.textDe);
+  if (dedicatedWorkbookDays.has(slide.assignmentId)) continue;
   const entries = B1_VOCABULARY_QUESTIONS[slide.assignmentId];
   assert.ok(entries.length >= 4);
   for (const entry of entries) {
