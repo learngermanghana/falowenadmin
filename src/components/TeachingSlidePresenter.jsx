@@ -583,7 +583,8 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     setShowSpeakingFeedback(false);
     setWarmupSupportOpen({});
     setWarmupAnswered({});
-    setTimerRunning(false);
+    const preserveActivityTimer = Boolean(stage?.id && stage.id === preserveTimerForStageRef.current);
+    if (!preserveActivityTimer) setTimerRunning(false);
     setFitMode("normal");
     setContentPage(0);
     setContentPageSize(0);
@@ -600,6 +601,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     if (stage?.id === "warmup" && stage?.timingMode === "per-student") {
       setWarmupQuestionCount(4);
     }
+    if (preserveActivityTimer) return;
     if (a2B1ActivityTimer) {
       setTimerMode("activity");
       if (stage?.variant === "interactive-warmup" || stage?.variant === "interactive-listening" || stage?.variant === "interactive-music") {
