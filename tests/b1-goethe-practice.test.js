@@ -13,8 +13,9 @@ test("all 28 B1 lessons expose practice on the presenter entry point", () => {
     const stages = applyB1GoethePractice(slide, source);
     assert.equal(stages.filter(stage => stage.type === "b1-goethe-practice").length, 1);
     if ([17, 23].includes(slide.dayNumber)) {
-      assert.equal(stages.length, 2);
-      assert.equal(stages[1].workbookUrl, slide.workbookConnection.workbookUrl);
+      assert.equal(stages.length, 3);
+      assert.equal(stages[0].id, "intro");
+      assert.equal(stages[2].workbookUrl, slide.workbookConnection.workbookUrl);
     } else {
       assert.equal(stages.at(-1), source.at(-1));
     }
@@ -29,4 +30,13 @@ test("practice labels use Goethe formats and the speaking mock contains all thre
   assert.deepEqual(getB1GoethePractice(23).tasks.map(task=>task.label.match(/Teil (\d)/)[1]), ["1","2","3"]);
   assert.equal(getB1WritingTaskSpec("B1-3.9").assignmentKey, "B1-3.9");
   assert.equal(getB1WritingTaskSpec("B1-4.9"), getB1WritingTaskSpec("B1-3.9"));
+});
+
+
+test("Day 17 offers an actual reading, vocabulary, grammar and partner listening exercise without a graded audio claim", () => {
+  const tasks = getB1GoethePractice(17).tasks;
+  for (const prefix of ["Wortschatz", "Grammatik", "Lesen", "Hören", "Selbstkontrolle"]) {
+    assert.ok(tasks.some(task => task.label.startsWith(prefix)), prefix);
+  }
+  assert.match(tasks.find(task => task.label.startsWith("Hören")).label, /keine Aufnahme/);
 });
