@@ -777,11 +777,11 @@ export const SWAHILI_SONG_DRAFTS = Object.freeze([
     "level": "B1",
     "day": 26,
     "topic": "Matatizo ya safari na suluhisho zake",
-    "title": "Matatizo ya safari na suluhisho zake",
-    "lyrics": "[Verse 1]\nTreni yetu ilichelewa kwa saa mbili\nTulipiga simu kwa mahali pa kulala\nMfanyakazi alitupendekezea njia nyingine\nHatimaye tulifika jioni\n\n[Chorus]\nTatizo linaweza kuwa na suluhisho\nTunasikiliza na kufikiria\nTatizo linaweza kuwa na suluhisho\nHatua zetu zina maana\n\n[Verse 2]\nTulipiga simu kwa mahali pa kulala\nMfanyakazi alitupendekezea njia nyingine\nHatimaye tulifika jioni\nTreni yetu ilichelewa kwa saa mbili\n\n[Final Chorus]\nTatizo linaweza kuwa na suluhisho\nTunasikiliza na kufikiria\nTatizo linaweza kuwa na suluhisho\nHatua zetu zina maana\n\n[Outro]\nTatizo linaweza kuwa na suluhisho\nTutaonana tena",
+    "title": "Tulia, Tafuta Suluhisho",
+    "lyrics": "[Utangulizi]\nUko tayari? Uko tayari?\nSafari ina changamoto,\nTulia, usikate tamaa,\nTafuta msaada!\n\n[Ubeti wa 1]\nAsubuhi na mapema, nilijiandaa,\nTiketi na pasipoti, vyote nilibeba.\nNilifika kituoni, basi halikuja,\nNikaenda kuuliza, “Kuna tatizo gani?”\n\n“Safari imefutwa,” mhudumu akasema,\nNikavuta pumzi, nikatulia.\n“Naweza kupata basi jingine?\nAu kurudishiwa fedha zangu?”\n\n[Kiitikio]\nTulia, tulia,\nTafuta suluhisho.\nUliza, uliza,\nUtapata msaada.\n\nUsikate tamaa,\nChukua hatua.\nKwanza pata taarifa,\nKisha panga safari.\n\n[Ubeti wa 2]\nTreni imechelewa, muda unapita,\nAngalia taarifa, usibaki na maswali.\n“Itakuja saa ngapi? Nisubiri hapa?\nKuna njia nyingine ya kufika ninakoenda?”\n\nNdege ikifutwa, nenda kaunta,\nOnyesha tiketi, omba msaada.\nPiga simu kwa anayekusubiri,\nMwambie, “Nimechelewa, nitakujulisha.”\n\n[Kiitikio]\nTulia, tulia,\nTafuta suluhisho.\nUliza, uliza,\nUtapata msaada.\n\nUsikate tamaa,\nChukua hatua.\nKwanza pata taarifa,\nKisha panga safari.\n\n[Daraja]\nTiketi yangu imepotea,\nNifanye nini sasa?\nNatafuta nakala kwenye simu,\nNinamwomba mhudumu msaada.\n\nSijaelewa maelekezo,\n“Naomba urudie tena.”\nBaada ya kupata taarifa,\nNinajua hatua inayofuata.\n\n[Kiitikio cha mwisho]\nTulia, tulia,\nTafuta suluhisho.\nUliza, uliza,\nUtapata msaada.\n\nHatua moja, kisha nyingine,\nUsikate tamaa.\nPanga upya, endelea,\nSafari njema!",
     "musicStyle": "Reflective East African Afro-soul, expressive clear Kiswahili lead, warm bass, gentle percussion, mature storytelling",
     "status": "draft",
-    "existingAudio": false
+    "existingAudio": true
   },
   {
     "id": "swahili-b1-day-27",
