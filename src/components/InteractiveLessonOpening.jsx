@@ -105,8 +105,9 @@ export default function InteractiveLessonOpening({ stage, slide }) {
         return { response, data };
       };
       // Use a fixed server-owned path for Kiswahili; preserve German legacy routes for compatibility.
-      let { response, data } = await requestSignedAudio(swahili && stablePath ? stablePath : audioEndpoint, Boolean(swahili && stablePath));
-      if (!swahili && stablePath && [400,404].includes(response.status)) {
+      const useStablePath = Boolean(stablePath && (swahili || (lesson.listening.level === "A2" && lesson.listening.day === 13)));
+      let { response, data } = await requestSignedAudio(useStablePath ? stablePath : audioEndpoint, useStablePath);
+      if (!useStablePath && !swahili && stablePath && [400,404].includes(response.status)) {
         const fixed = await requestSignedAudio(stablePath, true);
         if (fixed.response.ok && fixed.data.url) ({response,data}=fixed);
       }
