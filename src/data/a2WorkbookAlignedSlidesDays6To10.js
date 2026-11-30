@@ -118,7 +118,7 @@ export const a2WorkbookAlignedSlidesDays6To10 = [
     assignmentId: "A2-3.7",
     title: "A2 Day 7 · Eine Wohnung suchen",
     topic: "3.7 Eine Wohnung suchen",
-    objective: "Students explain what kind of apartment they need, connect descriptions with nominative relative clauses, and handle the workbook’s formal rental inquiry and housing vocabulary.",
+    objective: "Students explain what kind of apartment they need, recognize nominative relative clauses in housing descriptions, and handle the workbook’s formal rental inquiry and housing vocabulary.",
     estimatedDuration: "45–60 minutes",
     warmupQuestionsDe: [
       "Wie groß soll deine ideale Wohnung sein?",
@@ -138,7 +138,7 @@ export const a2WorkbookAlignedSlidesDays6To10 = [
     studentQuestionsDe: [
       "Welche Wohnung suchst du: Größe, Zimmer und Lage?",
       "Welche Kosten und welche Ausstattung sind dir wichtig?",
-      "Beschreibe eine passende Wohnung mit einem Relativsatz.",
+      "Welche Information gibt der Relativsatz in: Ich suche eine Wohnung, die einen Balkon hat?",
       "Welche Fragen würdest du einem Vermieter stellen?",
       "Wann könntest du die Wohnung besichtigen?",
     ],
@@ -152,8 +152,8 @@ export const a2WorkbookAlignedSlidesDays6To10 = [
         "modelAnswerDe": "Die Miete soll zu meinem Budget passen, und die Nebenkosten dürfen nicht zu hoch sein. Eine Küche und ein Bad mit Dusche sind mir wichtig."
       },
       {
-        "questionDe": "Beschreibe eine passende Wohnung mit einem Relativsatz.",
-        "modelAnswerDe": "Ich suche eine Wohnung, die einen Balkon hat. Außerdem möchte ich ein Zimmer, das hell und ruhig ist."
+        "questionDe": "Welche Information gibt der Relativsatz in: Ich suche eine Wohnung, die einen Balkon hat?",
+        "modelAnswerDe": "Ich suche eine Wohnung, die einen Balkon hat. Der Relativsatz sagt, dass die Wohnung einen Balkon hat."
       },
       {
         "questionDe": "Welche Fragen würdest du einem Vermieter stellen?",
@@ -173,12 +173,12 @@ export const a2WorkbookAlignedSlidesDays6To10 = [
     ],
     interactionFlow: [
       { phase: "Housing criteria", detailEn: "7 min: students rank size, location, price and Ausstattung and explain one priority." },
-      { phase: "Relative-clause build", detailEn: "10 min: combine pairs of short apartment sentences with der/die/das/die and verb-final order." },
+      { phase: "Relative clauses in ads", detailEn: "10 min: match each relative clause to the noun it describes and underline the verb at the end." },
       { phase: "Workbook speaking route", detailEn: "10 min: students present the apartment they seek using all five speaking branches." },
       { phase: "Landlord role-play", detailEn: "10 min: tenant asks about availability, conditions and a Besichtigung; landlord answers with basic details." },
       { phase: "Workbook bridge", detailEn: "6 min: outline the formal email and review Kaltmiete/Warmmiete/Nebenkosten/Kaution before Lesen." },
     ],
-    wrapUpTaskDe: "Beschreibe deine ideale Wohnung in 4–5 Sätzen und benutze mindestens einen Relativsatz mit der, die oder das. Stelle danach eine höfliche Frage zur Besichtigung.",
+    wrapUpTaskDe: "Lies: Ich suche eine Wohnung, die nicht zu teuer ist. Was beschreibt die? Wo steht das Verb? Beschreibe dann deine ideale Wohnung in kurzen Sätzen und frage nach einer Besichtigung.",
     workbookConnection: {
       grammarUrl: "/campus/course/relativsaetze-die-der-das-wohnung-suchen-3-7-notes",
       workbookUrl: "/campus/course/a2-day-7-eine-wohnung-suchen-workbook",
@@ -524,6 +524,7 @@ export const a2WorkbookAlignedSlidesDays6To10 = [
       }
     ],
     teacherNotesEn: [
+      "After reviewing Perfekt and Präteritum, revisit nominative relative clauses from Day 7. Combine: Wir haben ein Museum besucht. Das Museum liegt am Fluss. → Wir haben ein Museum besucht, das am Fluss liegt. Ask each learner to add a similar detail to their city-trip story.",
       "Keep the lesson friendly and everyday: city exploring with a friend, not a formal tourism presentation.",
       "Teach Präteritum as one conjugated past form and contrast it with Perfekt. At A2, prioritize war and hatte, then recognition/use of common forms such as ging, kam, fuhr, sah and fand.",
       "Use city-exploring examples: Letztes Jahr war ich in München. Wir hatten viel Zeit. Am Samstag besuchte ich die Altstadt. Danach ging ich in ein Café.",

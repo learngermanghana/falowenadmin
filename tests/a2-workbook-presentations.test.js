@@ -64,3 +64,14 @@ test('every individual presentation has a clear personal question and four match
  assert.equal(A2_WORKBOOK_PRESENTATIONS[1].prompt,'Wer bist du?');
  assert.deepEqual(A2_WORKBOOK_PRESENTATIONS[1].keywords,['Name und Herkunft','Familie und Wohnort','Sprachen und Beruf','Freizeit']);
 });
+
+test('Day 22 classroom presenter delivers three paired speaking parts', () => {
+ const slide = getSlidesByCourse('A2').find(item => item.assignmentId === 'A2-8.22');
+ const stage = buildTeachingPresenterStages(slide).find(item => item.id === 'workbook-presentation');
+ assert.equal(stage.suggestedMinutes, 15);
+ assert.deepEqual(stage.speakingMock.map(part => part.title), [
+  'Teil 1 · Fragen zur Person', 'Teil 2 · Über sich erzählen', 'Teil 3 · Gemeinsam etwas planen',
+ ]);
+ assert.ok(stage.speakingMock.every(part => part.instruction && part.cards.length === 2));
+ assert.deepEqual(stage.speakingMock[0].cards.map(card => card.length), [4, 4]);
+});

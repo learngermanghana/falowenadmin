@@ -28,7 +28,7 @@ export const a2WorkbookAlignedSlidesDays16To20 = [
       "Was machst du für dein körperliches und mentales Wohlbefinden?",
       "Welche zwei reflexiven Verben kannst du für deinen Alltag benutzen?",
       "Was machst du, wenn du krank oder gestresst bist?",
-      "Welche Symptome würdest du einem Arzt beschreiben?",
+      "Rollenspiel: Rufe in der Arztpraxis an. Beschreibe deine Symptome, sage seit wann du sie hast und vereinbare einen Termin.",
       "Wie würdest du Markus zu einer Entspannungsaktivität einladen?",
     ],
     speakingModels: [
@@ -45,8 +45,8 @@ export const a2WorkbookAlignedSlidesDays16To20 = [
         "modelAnswerDe": "Wenn ich krank bin, ruhe ich mich aus und frage bei Bedarf einen Arzt. Wenn ich gestresst bin, mache ich eine Pause."
       },
       {
-        "questionDe": "Welche Symptome würdest du einem Arzt beschreiben?",
-        "modelAnswerDe": "Ich habe seit gestern Halsschmerzen und Husten. Außerdem fühle ich mich müde und habe schlecht geschlafen."
+        "questionDe": "Rollenspiel: Rufe in der Arztpraxis an. Beschreibe deine Symptome, sage seit wann du sie hast und vereinbare einen Termin.",
+        "modelAnswerDe": "Guten Tag, ich habe seit gestern Halsschmerzen und Husten. Ich fühle mich müde. Haben Sie heute Nachmittag einen Termin frei?"
       },
       {
         "questionDe": "Wie würdest du Markus zu einer Entspannungsaktivität einladen?",
@@ -64,7 +64,7 @@ export const a2WorkbookAlignedSlidesDays16To20 = [
       { phase: "How do you feel?", detailEn: "6 min: students describe current well-being with simple adjectives and one reflexive verb." },
       { phase: "Reflexive map", detailEn: "9 min: build ich→mich, du→dich, er/sie/es→sich, wir→uns, ihr→euch, sie/Sie→sich with health examples." },
       { phase: "Well-being speaking", detailEn: "12 min: students connect relaxation, sleep, exercise, food, friends and digital breaks in a short answer." },
-      { phase: "Doctor role-play", detailEn: "10 min: patient describes symptoms; doctor asks follow-up questions and suggests an examination or treatment." },
+      { phase: "Doctor role-play", detailEn: "10 min: one learner calls the practice, describes symptoms and gives their duration. The receptionist offers two appointments. The caller chooses one and repeats the time. Swap roles." },
       { phase: "Workbook bridge", detailEn: "6 min: plan the informal Markus relaxation invitation, then preview the service advertisements and Lena–Max listening details." },
     ],
     wrapUpTaskDe: "Sprich oder schreibe 5 Sätze über dein Wohlbefinden. Benutze mindestens zwei reflexive Verben und nenne eine gesunde Gewohnheit.",
