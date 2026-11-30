@@ -94,8 +94,9 @@ function registerClassPresentationRoutes({app,db,admin}) {
   }));
   app.get("/class-presentation/student/:id",wrap(async(req,u)=>{
     const {ref,s}=await load(req.params.id);const record=await student(u,s);
+    const timedSession=await startTimer(ref);
     const snap=await ref.collection("responses").doc(hash(record.id)).get();
-    return {session:sessionView(s),answer:snap.exists?clean(snap.data().answer):""};
+    return {session:sessionView(timedSession),answer:snap.exists?clean(snap.data().answer):""};
   }));
   app.post("/class-presentation/student/:id",wrap(async(req,u)=>{
     const {ref,s}=await load(req.params.id);const record=await student(u,s);
