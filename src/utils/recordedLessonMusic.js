@@ -18,7 +18,10 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
   // A2 Day 21 already has a teacher-approved uploaded song. If several MP3s
   // exist for the day, select the exact known R2 recording rather than leaving
   // the presenter without music or playing another song.
-  const knownObjectKey = normalized === 'A2' && Number(day) === 1
+  const isB1Day1 = normalized === 'B1' && Number(day) === 1;
+  const knownObjectKey = isB1Day1
+    ? 'music/b1/day-01/Ein Traum geht nicht verloren.mp3'
+    : normalized === 'A2' && Number(day) === 1
     ? 'music/a2/day-01/Ein nettes Gespräch.mp3'
     : normalized === 'A2' && Number(day) === 3
       ? 'music/a2/day-03/Zwei Städte.mp3'
@@ -41,7 +44,7 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
     // different Day-3 MP3 just because it is the only catalog match.
     if (normalized === 'A2' && [3, 15].includes(Number(day))) return null;
   }
-  if (normalized === 'B1' && Number(day) === 27) return null;
+  if (isB1Day1 || (normalized === 'B1' && Number(day) === 27)) return null;
   const matches=rows.filter(row=>titles.includes(String(row.title||'').trim().toLocaleLowerCase('de')));
   if(matches.length===1) {
     const track=waitingRoomDiscoveredMusicTrack({tracks:matches},{level:normalized,day,assignmentKey:''});

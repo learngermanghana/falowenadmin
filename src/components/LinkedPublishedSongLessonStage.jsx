@@ -62,13 +62,21 @@ function LinkedRecordedSongLessonStage({ music }) {
         // Music lyrics/timings only for this EXACT recording, never the
         // unrelated songbook draft or another Day 19/20 MP3.
         let pack=null;
+        let reference=null;
         try {
           const lyricsResponse=await fetch(
             'https://www.falowen.app/api/music-lyrics?key='+encodeURIComponent(track.objectKey),
             {signal:controller.signal});
-          if (lyricsResponse.ok) pack=verifiedRecordedLyrics(await lyricsResponse.json(),track);
+          if (lyricsResponse.ok) {
+            const publishedLyrics=await lyricsResponse.json();
+            pack=verifiedRecordedLyrics(publishedLyrics,track);
+            if (!pack && level==='B1' && day===1 && publishedLyrics?.objectKey===track.objectKey &&
+                publishedLyrics.referenceOnly===true && typeof publishedLyrics.lyrics==='string' &&
+                publishedLyrics.lyrics.trim() && publishedLyrics.lyrics.length<=60000) {
+              reference={lyrics:publishedLyrics.lyrics,objectKey:track.objectKey,draftOnly:true};
+            }
+          }
         } catch (error) { if (controller.signal.aborted) return; }
-        let reference=null;
         if (!pack) {
           try {
             const response=await fetch('https://music.falowen.app/music/timings.json',
@@ -106,9 +114,10 @@ function LinkedRecordedSongLessonStage({ music }) {
         }
         // Keep draft text available in the lyrics tab while timing is unavailable.
         if (!pack && !reference && (
+            (level==='B1' && day===1 && track.objectKey==='music/b1/day-01/Ein Traum geht nicht verloren.mp3') ||
             (assignmentKey==='A2-10.27' && track.objectKey==='music/a2/day-27/Handy weg.mp3') ||
             (assignmentKey==='A1-14.1' && track.objectKey==='music/a1/day-22/Ich brauche einen Termin.mp3'))) {
-          const draft=getReusableSongDraft(assignmentKey);
+          const draft=getReusableSongDraft(level==='B1' && day===1 ? 'B1-1.1' : assignmentKey);
           if (draft?.lyrics) reference={lyrics:draft.lyrics,objectKey:track.objectKey,draftOnly:true};
         }
         if (!controller.signal.aborted) setLoaded({loading:false,track,pack,reference,error:''});
