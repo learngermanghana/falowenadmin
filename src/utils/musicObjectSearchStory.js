@@ -49,7 +49,7 @@ export function objectSearchStep(line,previous={}){
   if(instruction.kind==="pocket"&&["held","revealed"].includes(before.key))after.key="pocketed";
   if(instruction.kind==="leave"&&before.key==="pocketed")after.outside=true;
   const target=instruction.focuses.at(-1)?.target;
-  if(target&&!before.outside)after.x=actors[target];
+  if(target&&!before.outside&&(before.key==="hidden"||instruction.kind==="pocket"))after.x=instruction.kind==="pocket"?before.x:actors[target];
   if(instruction.kind==="book"||instruction.kind==="reveal")after.x=565;
   if(instruction.kind==="leave")after.x=825;
   return {instruction,before,after};
@@ -63,8 +63,9 @@ export function objectSearchFrame(step,progress){
   const index=Math.min(focuses.length-1,Math.floor(p*focuses.length));
   const focus=focuses[index]||null;
   const local=focuses.length?p*focuses.length-index:p;
-  const from=index>0?actors[focuses[index-1].target]:before.x;
-  const to=focus&&!before.outside?actors[focus.target]:after.x;
+  const searching=before.key==="hidden"&&!before.outside;
+  const from=index>0&&searching?actors[focuses[index-1].target]:before.x;
+  const to=focus&&searching?actors[focus.target]:after.x;
   const moving=clamp(local/.38);
   const x=from+(to-from)*moving;
   return {kind:instruction.kind,focus,key:p>=.52?after.key:before.key,x,mia:before.mia||after.mia,outside:before.outside||(after.outside&&p>=.6),p:local,progress:p};
@@ -101,7 +102,7 @@ export function drawObjectSearchRoom(ctx,step,time,start,end,drawActor){
     rect(620,510,235,30,"#8c694c");rect(630,470,215,48,"#d4e3e7");rect(630,474,75,38,"#fff9eb");rect(620,540,18,109,"#8c694c");rect(837,540,18,109,"#8c694c");text("Bett",745,673,23);
     rect(655,155,185,132,"#9b724e");rect(665,165,165,110,"#e9d4b6");for(let i=0;i<6;i++)rect(675+i*24,190+(i%2)*10,19,69,["#517f90","#bb745b","#839765"][i%3]);rect(665,259,165,12,"#9b724e");text("Regal",745,310,23);
     rect(867,265,106,264,"#765845");rect(876,275,88,244,"#a37a55");
-    if(focus?.target==="door"){const open=Math.sin(Math.PI*clamp(p))*54;rect(878,277,84,240,"#4c5860");rect(878,277,Math.max(18,84-open),240,"#a37a55");oval(951-open,397,5,8,"#e3bf64");}else oval(951,397,5,8,"#e3bf64");
+    if(focus?.target==="door"&&key==="hidden"){const open=Math.sin(Math.PI*clamp(p))*54;rect(878,277,84,240,"#4c5860");rect(878,277,Math.max(18,84-open),240,"#a37a55");oval(951-open,397,5,8,"#e3bf64");}else oval(951,397,5,8,"#e3bf64");
     text("Tür",921,557,23);
     // Small table, the actual hidden key, and a book that slides aside at the reveal.
     rect(458,422,116,18,"#8e664b");rect(470,440,10,62,"#80593e");rect(552,440,10,62,"#80593e");
@@ -109,16 +110,18 @@ export function drawObjectSearchRoom(ctx,step,time,start,end,drawActor){
     if(key==="revealed")drawKey(497,410,.7);
     rect(483+opening*48,398-opening*45,68,22,"#506d8d");rect(487+opening*48,412-opening*45,61,5,"#f4e6c9");
     // Bag flap opens when searched; a pocket is not confused with the bag's contents.
-    rect(117,615,77,52,"#5b8179");oval(155,618,34,15,"#42685f");if(focus?.target==="bag")rect(125,605-14*Math.sin(Math.PI*p),61,17,"#78a99a");
+    rect(117,615,77,52,"#5b8179");oval(155,618,34,15,"#42685f");if(focus?.target==="bag"&&key==="hidden")rect(125,605-14*Math.sin(Math.PI*p),61,17,"#78a99a");
     if(focus&&points[focus.target]){
-      const [fx,fy]=points[focus.target];ctx.save();ctx.strokeStyle="#d49a29";ctx.lineWidth=7;ctx.setLineDash([10,7]);ctx.beginPath();ctx.ellipse(fx,fy,57,40,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+      const [baseX,baseY]=points[focus.target];
+      const fx=focus.target==="bed"&&/^neben/i.test(focus.label)?860:baseX;
+      const fy=focus.target==="bed"&&/^unter/i.test(focus.label)?602:baseY;ctx.save();ctx.strokeStyle="#d49a29";ctx.lineWidth=7;ctx.setLineDash([10,7]);ctx.beginPath();ctx.ellipse(fx,fy,57,40,0,0,Math.PI*2);ctx.stroke();ctx.restore();
     }
-    const kneel=focus&&["bed","chair"].includes(focus.target)&&/^(unter)/i.test(focus.label);
-    const action=kind==="pocket"?"put-pocket":kind==="pickup"?"pickup":kind==="jacket"?"dress":kind==="celebrate"?"greet":kind==="reveal"?"idle":focus&&p<.38?"walk":kneel?"kneel":focus?.target==="door"?"open-door":focus?.target==="bag"?"bag-search":focus?"search":"idle";
+    const kneel=key==="hidden"&&focus&&["bed","chair"].includes(focus.target)&&/^(unter)/i.test(focus.label);
+    const action=kind==="pocket"?"put-pocket":kind==="pickup"?"pickup":kind==="jacket"?"dress":kind==="celebrate"?"greet":kind==="reveal"?"idle":key!=="hidden"?"idle":focus&&p<.38?"walk":kneel?"kneel":focus?.target==="door"?"open-door":focus?.target==="bag"?"bag-search":focus?"search":"idle";
     drawActor(x,kneel?675:635,action,false);
     if(mia)drawActor(kind==="reveal"?445:Math.max(95,x-145),635,kind==="reveal"?"reveal":"idle",true);
-    if(key==="held")drawKey(x+27,660,.55);
-    if(key==="pocketed"&&kind==="pocket")drawKey(x+18,665,.4);
+    if(key==="held"&&kind!=="pocket")drawKey(x+27,660,.55);
+    if(kind==="pocket"&&key==="held")drawKey(x+27-9*progress,660+14*progress,.55);
   }
   // Only the phrase currently illustrated gets a case label. Recaps do not reset the key.
   if(focus){
