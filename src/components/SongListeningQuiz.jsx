@@ -11,8 +11,6 @@ const labels = {
     back: '← Vorherige', next: 'Nächste Frage →', restart: 'Von vorn beginnen',
     show: 'Musterlösung für Lehrkraft zeigen', hide: 'Musterlösung verbergen',
     correct: 'Richtig!', answer: 'Richtige Antwort',
-    review: 'Die Zeile gemeinsam anhand der Aufnahme prüfen.',
-    estimate: 'Zeitmarken oder Liedtext sind automatisch ermittelt.',
     unavailable: 'Für diese Aufnahme fehlen passende Liedzeilen mit Zeitmarken für drei eindeutige Antwortmöglichkeiten.',
     oral: 'Hört den Ausschnitt und sagt, welche Wörter ihr erkannt habt.',
     nextClip: 'Nächster Ausschnitt →',
@@ -27,8 +25,6 @@ const labels = {
     back: '← Swali lililotangulia', next: 'Swali linalofuata →', restart: 'Anza tena',
     show: 'Onyesha jibu', hide: 'Ficha jibu',
     correct: 'Sahihi!', answer: 'Jibu sahihi',
-    review: 'Hakikisheni mstari kwa kusikiliza rekodi.',
-    estimate: 'Muda au maneno yametolewa kiotomatiki.',
     unavailable: 'Rekodi hii inahitaji mistari yenye muda unaolingana ili kuonyesha machaguo matatu.',
     oral: 'Sikiliza kipande cha wimbo, kisha taja maneno uliyosikia.',
     nextClip: 'Kipande kinachofuata →',
@@ -38,11 +34,10 @@ const labels = {
 
 export default function SongListeningQuiz({ audioRef, recording, pack, language = 'de', loading = false, hasAudio, duration }) {
   const copy = labels[language];
-  const suggested = pack?.timingStatus === 'estimated' || pack?.transcriptionStatus === 'automatic';
-  const source = suggested ? { ...pack, timingStatus: undefined, transcriptionStatus: undefined } : pack;
-  const questions = threeVerifiedHeardLyricQuestions(source, recording, duration);
-  const available = questions.length ? questions : threeVerifiedHeardLyricQuestions(source, recording, {
-    ...duration, allowFewer: true, ignoreLegacyEndings: true,
+  const quizOptions = { ...duration, useSyncedLyrics: true };
+  const questions = threeVerifiedHeardLyricQuestions(pack, recording, quizOptions);
+  const available = questions.length ? questions : threeVerifiedHeardLyricQuestions(pack, recording, {
+    ...quizOptions, allowFewer: true, ignoreLegacyEndings: true,
   });
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState(-1);
@@ -128,7 +123,6 @@ export default function SongListeningQuiz({ audioRef, recording, pack, language 
     <h3>{copy.title}</h3>
     {question ? <>
       <p>{copy.instructions}</p>
-      {suggested && <small>{copy.estimate} {copy.review}</small>}
       <button type="button" className="published-song-lesson__line-preview" onClick={play}>
         {started ? copy.replay : copy.play}
       </button>
@@ -144,7 +138,7 @@ export default function SongListeningQuiz({ audioRef, recording, pack, language 
           {revealed ? copy.hide : copy.show}
         </button>
         {revealed && <div role="status" className="published-song-lesson__answer">
-          <strong>{suggested ? copy.review : selected === question.correctIndex ? copy.correct : copy.answer}</strong>
+          <strong>{selected === question.correctIndex ? copy.correct : copy.answer}</strong>
           <p>{question.answer}</p>
           <button type="button" onClick={() => playback.current?.(question.answerRange)}>{copy.playAnswer}</button>
         </div>}

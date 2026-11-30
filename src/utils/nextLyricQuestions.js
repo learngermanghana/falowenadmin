@@ -74,10 +74,10 @@ export function threeVerifiedNextLyricQuestions(pack, recording) {
 
 // Listening comprehension: the correct option MUST be audible in the excerpt.
 // This is intentionally different from guessing the next, unheard lyric.
-export function threeVerifiedHeardLyricQuestions(pack, recording, {minSeconds = 4.5, maxSeconds = 11, targetSeconds = 10, allowFewer = false, ignoreLegacyEndings = false} = {}) {
+export function threeVerifiedHeardLyricQuestions(pack, recording, {minSeconds = 4.5, maxSeconds = 11, targetSeconds = 10, allowFewer = false, ignoreLegacyEndings = false, useSyncedLyrics = false} = {}) {
   if (!pack || !recording || pack.objectKey !== recording.objectKey ||
-      typeof pack.lyrics !== 'string' || pack.referenceOnly === true ||
-      pack.transcriptionStatus === 'automatic' || pack.timingStatus === 'estimated') return [];
+      typeof pack.lyrics !== 'string' || (!useSyncedLyrics && (pack.referenceOnly === true ||
+        pack.transcriptionStatus === 'automatic' || pack.timingStatus === 'estimated'))) return [];
   if (![minSeconds,maxSeconds,targetSeconds].every(Number.isFinite) || minSeconds < 4.5 || maxSeconds > 15 || minSeconds > targetSeconds || targetSeconds > maxSeconds) return [];
   const lines = lyricLines(pack.lyrics);
   const cues = validateLyricCues(pack.cues, lines);
