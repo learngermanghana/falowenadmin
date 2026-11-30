@@ -1,9 +1,10 @@
+import { directionRouteStep, drawDirectionsTown, isDirectionsSong } from "./musicDirectionsStory.js";
 import { drawIllustratedActor } from "./musicCharacterRig.js";
 import { drawVocabularyProps, shoppingBeat, vocabularyProps } from "./musicVocabularyProps.js";
 import { backgroundId } from "./musicAnimationBackgrounds.js";
 // Local, deterministic scene matching. No network, generated images or paid services.
 export const STORY_SCENES = {
-  football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport", station:"Station / waiting",
+  directions:"City directions / public signs", football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport", station:"Station / waiting",
   home:"Home / furniture", family:"Family / relationships", school:"School / learning",
   work:"Work / office", restaurant:"Restaurant", market:"Market / shopping", bakery:"Bakery", supermarket:"Supermarket", pharmacy:"Pharmacy",
   beach:"Beach / seaside", holiday:"Holiday / hotel", museum:"Museum / gallery",
@@ -40,7 +41,7 @@ function match(text){
 }
 export function chooseStoryScene({line="",screen="",title="",topic="",override="auto"}={}){
   if(override!=="auto" && Object.hasOwn(STORY_SCENES,override))return override;
-  return match(line)||match(screen)||match(title)||match(topic)||"abstract";
+  return isDirectionsSong({title,topic})?"directions":match(line)||match(screen)||match(title)||match(topic)||"abstract";
 }
 export function storyTempo(genre=""){
   const g=String(genre).toLowerCase();
@@ -104,6 +105,8 @@ function explicitLocation(line,appointment,travelDream){
 export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={},objectKey=""}={}){
   const repeated=new Map();
   let lastLocation="";
+  let routePosition;
+  const directions=isDirectionsSong({title,topic,objectKey});
   const appointment=/ich brauche einen termin/i.test(title);
   const travelDream=objectKey==="music/b1/day-01/Ein Traum geht nicht verloren.mp3";
   return scenes.map((scene,index)=>{
@@ -112,18 +115,21 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
     const override=overrides[index];
     const manual=override&&override!=="auto"&&Object.hasOwn(STORY_SCENES,override);
     const firstExplicit=scene.lines.map(line=>explicitLocation(line,appointment,travelDream)).find(Boolean);
-    const automatic=repeated.get(signature)||firstExplicit||lastLocation||chooseStoryScene({screen,title,topic});
+    const automatic=directions?"directions":repeated.get(signature)||firstExplicit||lastLocation||chooseStoryScene({screen,title,topic});
     repeated.set(signature,automatic);
     let location=manual?override:(lastLocation||automatic);
     const beats=scene.lines.map((line,i)=>{
       const next=explicitLocation(line,appointment,travelDream);
       const contextualMarket = next === "market" && !/\b(?:wochen)?markt\b/iu.test(line);
       if (manual) location=override;
+      else if (directions) location="directions";
       else if (next && !(retailScenes.has(location) && contextualMarket)) location=next;
       const shopping = retailScenes.has(location) ? shoppingBeat(line) : "";
       const cue=scene.lineCues?.[i];
       const selected=Object.hasOwn(STORY_ACTIONS,actions[index])?actions[index]:storyAction(line);
-      return {key:location,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),action:selected,mood:storyMood(line),props:vocabularyProps(line),shopping};
+      const route=location==="directions"?directionRouteStep(line,routePosition):undefined;
+      if(route)routePosition=route.to;
+      return {key:location,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props:vocabularyProps(line),shopping,route};
     });
     lastLocation=location;
     return {key:manual?override:automatic,start:scene.start,beats,objectKey};
@@ -152,6 +158,14 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   // Keep the camera fixed within a shot. Character and environmental animation
   // still use t, but mouth cues must never cause visible reframing or drift.
   const zoom=1.02;ctx.translate(500,500);ctx.scale(zoom,zoom);ctx.translate(-500,-500);
+  if(key==="directions"){
+    const aspect=w/h, character=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber;
+    drawDirectionsTown(ctx,options.route,time,options.beatStart,options.beatEnd,action=>{
+      ctx.save();ctx.translate(760,805);ctx.scale(1.05/aspect,1.05);
+      drawIllustratedActor(ctx,character,{time:t,action,mood:options.mood||"neutral",mouthShape:options.mouthShape||"X"});
+      ctx.restore();
+    });ctx.restore();return;
+  }
   const palette={
     football:["#193e48","#59945f","#f4d989"],
     transport:["#143b52","#5686a0","#eac16b"],station:["#233e52","#557d8b","#ffc56b"],
