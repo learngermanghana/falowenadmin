@@ -28,7 +28,7 @@ export default function TeachingSongAnimation({audioRef, title='', lyrics='', cu
       const i=timed ? activeLyricIndex(cues,time) : -1;
       const line=i>=0?lines[i]:'';
       const beat=resolveStoryBeat(plan[0],time);
-      drawStoryScene(ctx,beat.key,time,'',{backgrounds,action:beat.action,mood:beat.mood,...storyAtmosphere(line)});
+      drawStoryScene(ctx,beat.key,time,'',{backgrounds,action:beat.action,mood:beat.mood,props:beat.props,...storyAtmosphere(line)});
       ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,ctx.canvas.width,52);
       ctx.font='bold 24px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(title,ctx.canvas.width/2,34,ctx.canvas.width-30);
       if(showLyrics && line){
