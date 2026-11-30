@@ -12,14 +12,16 @@ export default function A2LivePresentation({task,choice,assignmentId,children}){
 }
 function LiveSession({context,prompt,task,children}){
  const [session,setSession]=useState(null),[canEmail,setCanEmail]=useState(false),[rows,setRows]=useState([]),[selected,setSelected]=useState(""),[busy,setBusy]=useState(""),[notice,setNotice]=useState(""),[error,setError]=useState(""),[showQr,setShowQr]=useState(true),[showTask,setShowTask]=useState(false);
- const answer=rows.find(row=>row.id===selected);\n const qrRef=useRef(null);
+ const answer=rows.find(row=>row.id===selected);
+ const qrRef=useRef(null);
  const link=session?window.location.origin+"/class-presentation/"+session.id:"";
  async function action(name,fn){if(busy)return;setBusy(name);setError("");setNotice(name==="email"?"Sending the presentation link to the class…":"");try{await fn();}catch(e){setError(e.message||"Please try again.");}finally{setBusy("");}}
  const api=async(path,body)=>(await import("../services/classPresentationService.js")).presentationRequest(path,body);
  async function open(){await action("open",async()=>{const result=await api("open",{...context,...prompt});setSession(result.session);setCanEmail(result.canEmail===true);setShowQr(true);const data=await api("teacher/"+result.session.id);setRows(data.responses||[]);setNotice("Link ready. Share it with your class.");});}
  async function refresh(){await action("refresh",async()=>{const data=await api("teacher/"+session.id);setRows(data.responses||[]);setNotice("Responses refreshed.");});}
  async function copy(){await action("copy",async()=>{await navigator.clipboard.writeText(link);setNotice("Link copied. Paste into Zoom chat.");});}
- async function email(){if(!window.confirm("Send the presentation link to the students in "+session.className+"?"))return;await action("email",async()=>{const {emailPresentationLink}=await import("../services/classPresentationService.js");await emailPresentationLink(session,link);setNotice("Email request accepted by the communication service.");});}\n function backToWriting(){setSelected("");setShowQr(true);window.requestAnimationFrame(()=>qrRef.current?.scrollIntoView({behavior:"smooth",block:"nearest"}));}
+ async function email(){if(!window.confirm("Send the presentation link to the students in "+session.className+"?"))return;await action("email",async()=>{const {emailPresentationLink}=await import("../services/classPresentationService.js");await emailPresentationLink(session,link);setNotice("Email request accepted by the communication service.");});}
+ function backToWriting(){setSelected("");setShowQr(true);window.requestAnimationFrame(()=>qrRef.current?.scrollIntoView({behavior:"smooth",block:"nearest"}));}
  if(!context)return <>{children}<small>Open this lesson from the class schedule to collect saved presentations.</small></>;
  return <section className="a2-live-presentation">
   {!session?<><div className="a2-live-toolbar"><strong>Live-Schreibaufgabe · Schreiben → Speichern → Präsentieren</strong><button type="button" onClick={open} disabled={!!busy}>{busy==="open"?"Opening…":"Schreibaufgabe starten · QR & Link erstellen"}</button></div>{children}</>:
