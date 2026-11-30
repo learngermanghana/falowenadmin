@@ -1,3 +1,5 @@
+import SongListeningQuiz from './SongListeningQuiz.jsx';
+import './PublishedSongLessonStage.css';
 import TeachingSongAnimation from './TeachingSongAnimation.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { prepareLessonSong } from '../services/lessonSongService.js';
@@ -14,10 +16,9 @@ export default function LessonSongStage({ song, mode = 'listen' }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [time, setTime] = useState(0);
-  const [cues, persistCues, recordedLyrics, recordingMetadata] = useSongTiming(song);
+  const [cues, persistCues, recordedLyrics, recordingMetadata, loadingLyrics] = useSongTiming(song);
   const displaySong = {...song, lyrics:recordedLyrics, englishTranslation:recordingMetadata?.englishTranslation};
   const [question, setQuestion] = useState(0);
-  const [selected, setSelected] = useState(-1);
   const [reveal, setReveal] = useState(false);
   const [follow, setFollow] = useState(true);
   // "all" keeps the 3 activities on ONE projector slide with no navigation
@@ -26,7 +27,7 @@ export default function LessonSongStage({ song, mode = 'listen' }) {
   const activeMode = mode === 'all' ? step : mode;
   const lines = lyricLines(recordedLyrics);
   const synchronized=hasCompleteSongTiming(cues,recordedLyrics);
-  const item = (activeMode === 'speak' ? song.speaking : song.questions)[question];
+  const item = song.speaking?.[question];
   useEffect(() => () => { request.current?.abort(); }, []);
   async function load() {
     request.current?.abort();
@@ -36,8 +37,8 @@ export default function LessonSongStage({ song, mode = 'listen' }) {
     catch (e) { if (!controller.signal.aborted) setError(e.message); }
     finally { if (!controller.signal.aborted) setBusy(false); }
   }
-  function changeQuestion(next) { setQuestion(next); setReveal(false); setSelected(-1); }
-  function chooseStep(next) { setStep(next); changeQuestion(0); }
+  function changeQuestion(next) { setQuestion(next); setReveal(false); }
+  function chooseStep(next) { if (next === 'questions') audio.current?.pause(); setStep(next); changeQuestion(0); }
   const evidenceIndex = item?.evidence ? lines.findIndex(line => lyricLines(item.evidence.replaceAll(' / ', '\n')).includes(line)) : -1;
   function seek(seconds) { if (audio.current) { audio.current.currentTime = seconds; setTime(seconds); } }
   return <section className="lesson-song-stage">
@@ -50,27 +51,30 @@ export default function LessonSongStage({ song, mode = 'listen' }) {
     </div>}
     <div className="lesson-song-controls">
       {!url ? <button type="button" onClick={load} disabled={busy}>{busy ? 'Lied wird geladen…' : '▶ Lied laden'}</button> : <>
-        <audio ref={audio} src={url} controls preload="metadata" aria-label={song.title} onTimeUpdate={e => setTime(e.currentTarget.currentTime)} onSeeked={e => setTime(e.currentTarget.currentTime)} onError={() => setError('Die Aufnahme konnte nicht geladen werden. Bitte den Audiolink erneuern.')} />
+        <audio ref={audio} src={url} controls={activeMode !== "questions"} preload="metadata" aria-label={song.title} onTimeUpdate={e => setTime(e.currentTarget.currentTime)} onSeeked={e => setTime(e.currentTarget.currentTime)} onError={() => setError('Die Aufnahme konnte nicht geladen werden. Bitte den Audiolink erneuern.')} />
         <button type="button" disabled={busy} onClick={load}>Audiolink erneuern</button>
       </>}
       {error && <p role="alert">{error}</p>}
     </div>
     {activeMode === 'listen' && url && <TeachingSongAnimation audioRef={audio} title={song.title} lyrics={recordedLyrics} cues={cues} timingStatus={recordingMetadata?.timingStatus} />}
-    <div className={`lesson-song-columns ${activeMode === 'listen' ? 'is-listen' : ''}`}>
+    {activeMode === 'questions' && <SongListeningQuiz key={url} audioRef={audio}
+      recording={{objectKey: song.objectKey || song.audioKey}}
+      pack={url && synchronized ? {...recordingMetadata, objectKey: song.objectKey || song.audioKey, lyrics: recordedLyrics, cues} : null}
+      loading={busy || loadingLyrics} hasAudio={Boolean(url)} />}
+    {activeMode !== 'questions' && <div className={`lesson-song-columns ${activeMode === 'listen' ? 'is-listen' : ''}`}>
       <div><div className="lesson-song-panel-heading"><strong>Liedtext</strong><label><input type="checkbox" disabled={!synchronized} checked={synchronized && follow} onChange={e => setFollow(e.target.checked)} /> Mitlesen folgen</label></div>
         <LessonSongLyrics key={song.objectKey || song.audioKey} audioRef={audio} song={displaySong} cues={cues} time={time} onSeek={url ? seek : undefined} follow={follow} />
         <p className="lesson-song-note">{cues.length === lines.length ? 'Zeilen mit Zeitmarken springen zur passenden Stelle im Lied.' : cues.length ? `${cues.length}/${lines.length} Zeilen synchronisiert. Weitere Zeitmarken können unten ergänzt werden.` : 'Der vollständige gespeicherte Liedtext ist sichtbar. Für die genaue Hervorhebung zuerst Zeitmarken zur Aufnahme setzen oder importieren.'}</p>
       </div>
       <div className="lesson-song-question">
-        {activeMode === 'listen' ? <><span>HÖRAUFTRAG</span><h2>Wie geht es der Person?</h2><p>Hört zuerst die ganze Geschichte. Achtet auf Kopf, Bauch und Mias Hilfe.</p><div className="lesson-song-word-list"><b>der Kopf</b><b>der Bauch</b><b>das Fieber</b><b>die Hilfe</b></div><p>Danach: die Fragen zum Lied. Diese Übung wird nicht benotet.</p></> : <>
-          <span>{activeMode === 'speak' ? 'SPRECHIMPULS' : 'FRAGE'} {question + 1} / {activeMode === 'speak' ? song.speaking.length : song.questions.length}</span><h2>{item.prompt}</h2>
-          {item.options?.map((option, i) => <button type="button" key={option} className={`lesson-song-option ${selected === i ? 'is-selected' : ''}`} aria-pressed={selected === i} onClick={() => { setSelected(i); setReveal(false); }}>{String.fromCharCode(65 + i)} · {option}</button>)}
-          <button type="button" disabled={activeMode === 'questions' && item.options?.length > 0 && selected < 0} onClick={() => setReveal(!reveal)}>{reveal ? 'Lösung verbergen' : activeMode === 'speak' ? 'Beispiel zeigen' : 'Lösung zeigen'}</button>
-          {reveal && <aside className="lesson-song-answer"><strong>{activeMode === 'speak' ? item.model : `${item.options && selected === item.correctIndex ? 'Richtig! ' : ''}${item.answer}`}</strong>{item.evidence && <blockquote>{item.evidence}</blockquote>}<p>{item.explanation || item.teacherNote}</p>{evidenceIndex >= 0 && cues[evidenceIndex] && url && <button type="button" onClick={() => { seek(cues[evidenceIndex].start); audio.current?.play().catch(() => {}); }}>Textstelle ab {songTime(cues[evidenceIndex].start)} anhören</button>}</aside>}
-          <nav aria-label="Fragen im Lied"><button type="button" disabled={question === 0} onClick={() => changeQuestion(question - 1)}>← Zurück</button><button type="button" disabled={question === (activeMode === 'speak' ? song.speaking : song.questions).length - 1} onClick={() => changeQuestion(question + 1)}>Weiter →</button></nav>
+        {activeMode === 'listen' ? <><span>HÖRAUFTRAG</span><h2>Wie geht es der Person?</h2><p>Hört zuerst die ganze Geschichte. Achtet auf Kopf, Bauch und Mias Hilfe.</p><div className="lesson-song-word-list"><b>der Kopf</b><b>der Bauch</b><b>das Fieber</b><b>die Hilfe</b></div><p>Danach: die Fragen zum Lied. Diese Übung wird nicht benotet.</p></> : item && <>
+          <span>SPRECHIMPULS {question + 1} / {song.speaking.length}</span><h2>{item.prompt}</h2>
+          <button type="button" onClick={() => setReveal(!reveal)}>{reveal ? 'Beispiel verbergen' : 'Beispiel zeigen'}</button>
+          {reveal && <aside className="lesson-song-answer"><strong>{item.model}</strong>{item.evidence && <blockquote>{item.evidence}</blockquote>}<p>{item.explanation || item.teacherNote}</p>{evidenceIndex >= 0 && cues[evidenceIndex] && url && <button type="button" onClick={() => { seek(cues[evidenceIndex].start); audio.current?.play().catch(() => {}); }}>Textstelle ab {songTime(cues[evidenceIndex].start)} anhören</button>}</aside>}
+          <nav aria-label="Sprechimpulse"><button type="button" disabled={question === 0} onClick={() => changeQuestion(question - 1)}>← Zurück</button><button type="button" disabled={question === song.speaking.length - 1} onClick={() => changeQuestion(question + 1)}>Weiter →</button></nav>
         </>}
       </div>
-    </div>
+    </div>}
     {activeMode === 'listen' && <SongTimingEditor song={displaySong} audio={audio} cues={cues} onSave={persistCues}/>}
   </section>;
 }

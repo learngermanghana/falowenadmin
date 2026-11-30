@@ -1,46 +1,23 @@
+import SongListeningQuiz from "./SongListeningQuiz.jsx";
 import TeachingSongAnimation from "./TeachingSongAnimation.jsx";
 import { useEffect, useRef, useState } from "react";
 import LessonSongLyrics from "./LessonSongLyrics.jsx";
-import { hasCompleteSongTiming, lyricLines } from "../utils/songLyrics.js";
+import { hasCompleteSongTiming } from "../utils/songLyrics.js";
 import "./PublishedSongLessonStage.css";
 import "./LessonSongStage.css";
 
-const B1_DAY_28_QUESTIONS = [
-  {
-    prompt: "Taja njia mbili za kutunza mazingira zilizotajwa katika wimbo.",
-    answer: "Tunaweza kupanda miti na kuweka taka kwenye pipa.",
-  },
-  {
-    prompt: "Kwa nini tunapaswa kupunguza matumizi ya plastiki?",
-    answer: "Tunapaswa kupunguza plastiki kwa sababu inachafua mazingira na inaweza kuwadhuru wanyama.",
-  },
-  {
-    prompt: "Wewe unafanya nini katika maisha yako ya kila siku ili kutunza mazingira?",
-    answer: "Katika maisha yangu ya kila siku, ninaweka taka kwenye pipa na ninatumia mfuko unaoweza kutumiwa tena. Pia ninazima taa wakati sizitumii.",
-  },
-  {
-    prompt: "Ni tatizo gani kubwa la mazingira katika eneo lako? Linaweza kutatuliwa kwa njia gani?",
-    answer: "Katika eneo langu, taka za plastiki ni tatizo kubwa. Tunaweza kuongeza mapipa, kupunguza plastiki na kutoa elimu kuhusu mazingira.",
-  },
-];
-
-export default function SwahiliSlideMusic({ track, questions }) {
+export default function SwahiliSlideMusic({ track }) {
   if (!track?.objectKey) return <p role="status">Hakuna rekodi iliyochapishwa kwa somo hili.</p>;
-  return <RecordingLyrics key={track.objectKey} track={track} lessonQuestions={questions} />;
+  return <RecordingLyrics key={track.objectKey} track={track} />;
 }
 
-function RecordingLyrics({ track, lessonQuestions }) {
+function RecordingLyrics({ track }) {
   const audioRef = useRef(null);
-  const excerptEnd = useRef(null);
   const [pack, setPack] = useState(null);
   const [loading, setLoading] = useState(true);
   const [time, setTime] = useState(0);
   const [view, setView] = useState("listen");
   const [follow, setFollow] = useState(true);
-  const [questionIndex, setQuestionIndex] = useState(0);
-  const [showAnswer, setShowAnswer] = useState(false);
-  const [excerptStart, setExcerptStart] = useState(0);
-  const [selectedLine, setSelectedLine] = useState(-1);
   const [audioError, setAudioError] = useState("");
 
   useEffect(() => {
@@ -58,34 +35,13 @@ function RecordingLyrics({ track, lessonQuestions }) {
     return () => controller.abort();
   }, [track.objectKey]);
 
-  const lines = lyricLines(pack?.lyrics);
   const matched = hasCompleteSongTiming(pack?.cues, pack?.lyrics);
   const isB1Day28 = track.id === "swahili-b1-day-28";
-  const questions = pack?.practiceQuestions ??
-    (Array.isArray(lessonQuestions) ? lessonQuestions : isB1Day28 ? B1_DAY_28_QUESTIONS : []);
-  const question = questions[questionIndex];
   const openView = next => {
-    excerptEnd.current = null;
-    if (view === "questions" || next === "questions") audioRef.current?.pause();
+    if (next === "questions") audioRef.current?.pause();
     setView(next);
-    setShowAnswer(false);
   };
-  const playExcerpt = () => {
-    const player = audioRef.current;
-    if (!player || !Number.isFinite(player.duration)) return;
-    const start = Math.min(Math.max(0, excerptStart), Math.max(0, player.duration - 7));
-    excerptEnd.current = Math.min(player.duration, start + 7);
-    player.currentTime = start;
-    player.play()?.catch(() => { excerptEnd.current = null; });
-  };
-  const updateTime = event => {
-    const player = event.currentTarget;
-    setTime(player.ended ? -1 : player.currentTime);
-    if (excerptEnd.current !== null && player.currentTime >= excerptEnd.current) {
-      player.pause();
-      excerptEnd.current = null;
-    }
-  };
+  const updateTime = event => setTime(event.currentTarget.currentTime);
 
   return <section className="published-song-lesson" lang="sw"
     aria-label={`Falowen Music · Kiswahili ${track.level} · Day ${track.day}`}>
@@ -99,10 +55,9 @@ function RecordingLyrics({ track, lessonQuestions }) {
       <div><strong>♫ Sikiliza wimbo</strong>
         <small>Wimbo uliochapishwa katika Falowen Music · Si zoezi la Kusikiliza la mtihani</small>
       </div>
-      <audio ref={audioRef} controls preload="metadata" src={track.audioUrl}
+      <audio ref={audioRef} controls={view !== "questions"} preload="metadata" src={track.audioUrl}
         aria-label={track.title} onTimeUpdate={updateTime} onSeeked={updateTime}
-        onSeeking={() => { excerptEnd.current = null; }}
-        onEnded={() => { excerptEnd.current = null; setTime(-1); }}
+        onEnded={() => setTime(-1)}
         onError={() => setAudioError("Rekodi haipatikani. Angalia kiungo cha MP3 katika Falowen Music.")}/>
       {audioError && <p role="alert">{audioError}</p>}
       <a href={`https://music.falowen.app/song/${encodeURIComponent(track.id)}`}
@@ -158,49 +113,7 @@ function RecordingLyrics({ track, lessonQuestions }) {
       <button type="button" onClick={() => openView("questions")}>Endelea · Maswali</button>
     </div>}
 
-    {view === "questions" && <div className="published-song-lesson__section published-song-lesson__quiz">
-      {question ? <>
-        <div className="published-song-lesson__quizmeta">
-          <strong>SWALI {questionIndex + 1} / {questions.length}</strong>
-          <span>{question.section || (questionIndex < 2 ? "UFAHAMU WA WIMBO" : "KUZUNGUMZA")}</span>
-        </div>
-        <h3>{question.prompt}</h3>
-        {question.english && <p lang="en"><em>{question.english}</em></p>}
-        {Array.isArray(question.instructions) && question.instructions.length > 0 &&
-          <ul>{question.instructions.map((step, index) => <li key={index}>{step}</li>)}</ul>}
-        <p>Jibu kwa Kiswahili. Mwalimu anaweza kuonyesha mfano wa jibu baada ya majadiliano.</p>
-        <button type="button" onClick={() => setShowAnswer(value => !value)}>
-          {showAnswer ? "Ficha mfano wa jibu" : "Onyesha mfano wa jibu"}
-        </button>
-        {showAnswer && <div className="published-song-lesson__answer" role="status">
-          <strong>Mfano wa jibu</strong><p style={{ whiteSpace: "pre-line" }}>{question.answer}</p>
-        </div>}
-        <div className="published-song-lesson__quiznav">
-          <button type="button" disabled={questionIndex === 0}
-            onClick={() => { setQuestionIndex(i => i - 1); setShowAnswer(false); }}>← Swali lililotangulia</button>
-          <button type="button" disabled={questionIndex === questions.length - 1}
-            onClick={() => { setQuestionIndex(i => i + 1); setShowAnswer(false); }}>Swali linalofuata →</button>
-        </div>
-      </> : <p>Maswali ya somo hili yanaonyeshwa kwenye slaidi inayofuata.</p>}
-      <div className="published-song-lesson__section">
-        <h3>Jaribio la kusikiliza · Sekunde 7</h3>
-        <p>Chagua sehemu ya rekodi, sikiliza sekunde saba, kisha waulize wanafunzi ni maneno gani wamesikia.</p>
-        <label>Mwanzo (sekunde) <input type="number" min="0" step="1" value={excerptStart}
-          onChange={event => { setExcerptStart(Math.max(0, Number(event.target.value) || 0)); setSelectedLine(-1); }}/></label>
-        <button type="button" onClick={playExcerpt}>▶ Sikiliza sekunde 7</button>
-        {lines.length > 0 && <>
-          <p>Ni mstari gani umesikika? Mwalimu ahakikishe jibu kwa kusikiliza rekodi.</p>
-          <div className="published-song-lesson__options" role="group" aria-label="Mistari ya wimbo">
-            {lines.slice(0,3).map((line,index) => <button type="button" key={index}
-              aria-pressed={selectedLine === index}
-              className={selectedLine === index ? "is-selected" : ""}
-              onClick={() => setSelectedLine(index)}>
-              <strong>{String.fromCharCode(65+index)}.</strong> {line}
-            </button>)}
-          </div>
-          <small>Chaguo hizi ni kwa mazoezi ya mwalimu tu; hazipimwi kiotomatiki bila muda uliothibitishwa.</small>
-        </>}
-      </div>
-    </div>}
+    {view === "questions" && <SongListeningQuiz audioRef={audioRef}
+      recording={track} pack={track.audioUrl ? pack : null} language="sw" loading={loading} hasAudio={Boolean(track.audioUrl)} />}
   </section>;
 }

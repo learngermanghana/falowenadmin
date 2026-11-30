@@ -1,6 +1,6 @@
 import { SWAHILI_DAY_TWELVE_ADMIN_LESSON, SWAHILI_DAY_THIRTEEN_ADMIN_LESSON } from "../data/swahiliDayTwelveThirteenTeachingSlides.js";
 import { SWAHILI_DAY_ELEVEN_ADMIN_LESSON } from "../data/swahiliDayElevenTeachingSlides.js";
-import SwahiliRestaurantSong from "./SwahiliRestaurantSong.jsx";
+import { SWAHILI_MUSIC_TRACKS } from "../data/swahiliMusicTracks.js";
 import { SWAHILI_DAY_FIVE_ADMIN_LESSON } from "../data/swahiliDayFiveTeachingSlides.js";
 import SwahiliSlideMusic from "./SwahiliSlideMusic.jsx";
 import { useEffect, useState } from "react";
@@ -310,8 +310,8 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
             </div>
           </div>
         )}
-        {stage.type === "classroom-reading" ? <SwahiliClassroomReading key={`${lesson.id}-${stage.id}`} stage={stage} readingPhase={readingPhase} onReadingPhase={setReadingPhase} assignment={readingAssignment}>{isDaySix ? <SwahiliA2LessonStage stage={{...stage,type:"reading"}} isDaySix={true} /> : null}</SwahiliClassroomReading> : stage.type === "classroom-roleplay" ? <SwahiliClassroomRoleplay key={`${lesson.id}-${stage.id}`} stage={stage} /> : stage.type === "classroom-presentation" ? <SwahiliClassroomPresentation key={`${lesson.id}-${stage.id}`} stage={stage}>{isDaySix && stage.scenarios ? <SwahiliA2LessonStage stage={{...stage,type:"scenario"}} isDaySix={true} /> : null}</SwahiliClassroomPresentation> : stage.type === "classroom-listening" ? <InteractiveLessonOpening key={`${lesson.id}-${stage.id}`} stage={stage} slide={lesson} /> : isDaySix && stage.type === "music" ? <SwahiliRestaurantSong /> : (stage.audio || (isDayFive && stage.type === "day-five")) ? <section className="swahili-a2-presenter__media-stage">
-          {stage.audio ? <SwahiliSlideMusic track={stage.audio} questions={stage.questions} /> : <p style={{ whiteSpace: "pre-line" }}>{stage.content}</p>}
+        {stage.type === "classroom-reading" ? <SwahiliClassroomReading key={`${lesson.id}-${stage.id}`} stage={stage} readingPhase={readingPhase} onReadingPhase={setReadingPhase} assignment={readingAssignment}>{isDaySix ? <SwahiliA2LessonStage stage={{...stage,type:"reading"}} isDaySix={true} /> : null}</SwahiliClassroomReading> : stage.type === "classroom-roleplay" ? <SwahiliClassroomRoleplay key={`${lesson.id}-${stage.id}`} stage={stage} /> : stage.type === "classroom-presentation" ? <SwahiliClassroomPresentation key={`${lesson.id}-${stage.id}`} stage={stage}>{isDaySix && stage.scenarios ? <SwahiliA2LessonStage stage={{...stage,type:"scenario"}} isDaySix={true} /> : null}</SwahiliClassroomPresentation> : stage.type === "classroom-listening" ? <InteractiveLessonOpening key={`${lesson.id}-${stage.id}`} stage={stage} slide={lesson} /> : isDaySix && stage.type === "music" ? <SwahiliSlideMusic track={SWAHILI_MUSIC_TRACKS.find(track => track.id === "swahili-a1-day-06")} /> : (stage.audio || (isDayFive && stage.type === "day-five")) ? <section className="swahili-a2-presenter__media-stage">
+          {stage.audio ? <SwahiliSlideMusic track={stage.audio} /> : <p style={{ whiteSpace: "pre-line" }}>{stage.content}</p>}
         </section> : <SwahiliA2LessonStage stage={stage} grammar={grammar} isDaySix={isDaySix} level={isB1Day26 || isB1Day27 || isB1Day28 ? "B1" : "A1"} />}
 
         {stage.listeningWorkbookUrl && <a href={stage.listeningWorkbookUrl} target="_blank" rel="noreferrer">Open the related exercise in Campus</a>}

@@ -323,6 +323,10 @@ the lyrics readable. Seeking while paused redraws the selected frame.
 
 The published German and Kiswahili teaching-song players open on the animated listening step, including Kiswahili A1 Day 12. This step draws the existing adaptive story scenes against the same audio element. Teachers can turn on the lyric overlay when a complete matching cue pack is available; estimated cues are identified as such. Without complete matching timing the animation still plays and the lyric overlay is disabled. Scene selection is automatic; Music Studio browser-local edits and exported videos are not shared with slides. No new service, storage, or playback request is added.
 
+## Teaching-slide listening questions
+
+Fragen and Maswali use the same listening quiz for published German and Kiswahili recordings. Opening the quiz and moving to another question start the selected excerpt automatically. The replay button also starts playback if the browser blocks autoplay. Playback stops at the end of the excerpt. Each question offers three distinct lyric lines: one is heard in full and the other two fall outside the excerpt. The teacher can reveal the answer after a choice. Estimated timings and automatic transcriptions are labelled for classroom review. Recordings need matching timed lyrics and enough distinct lines before the quiz can show choices. Otherwise the quiz plays automatically selected clips as an oral listening exercise. Teachers do not need to enter timestamps or answer choices.
+
 ## Animation sidecar read
 
 Animation Studio checks a browser-cached mouth-cue pack against the selected MP3 SHA-256. If none exists, it requests the matching `.lipsync.json` through the existing language-authorized music metadata endpoint. That endpoint must be deployed from the learner repository before the Admin UI; absent files are not generated. Packs remain draft until reviewed, and the browser rejects a recording mismatch or out-of-range cues. Selecting a new recording may download it once to compute its hash; subsequent imports in that selection reuse the hash. No finished video is uploaded or rendered on a server.
