@@ -43,7 +43,7 @@ test("authenticated classroom responses are scoped to the session, editable and 
  const snap=p=>({id:p.split("/").at(-1),exists:data.has(p),data:()=>data.get(p)});
  const collection=p=>({doc:id=>ref(p+"/"+id),limit:()=>({get:async()=>({docs:[...data.keys()].filter(k=>k.startsWith(p+"/")&&k.split("/").length===p.split("/").length+1).map(snap)})})});
  const ref=p=>({path:p,get:async()=>snap(p),collection:name=>collection(p+"/"+name),set:async value=>{data.set(p,value);}});
- const db={collection,runTransaction:async cb=>cb({get:r=>r.get(),create:(r,v)=>data.set(r.path,v)})};
+ const db={collection,runTransaction:async cb=>cb({get:r=>r.get(),create:(r,v)=>data.set(r.path,v),update:(r,v)=>data.set(r.path,{...data.get(r.path),...v})})};
  const routes=new Map(),app={get:(p,h)=>routes.set("GET "+p,h),post:(p,h)=>routes.set("POST "+p,h)};
  const admin={auth:()=>({verifyIdToken:async token=>{if(!users[token])throw Error("invalid");return users[token];}})};
  registerClassPresentationRoutes({app,db,admin});
@@ -66,6 +66,9 @@ test("authenticated classroom responses are scoped to the session, editable and 
  await call("POST","/class-presentation/student/:id","one",{answer:"Ich möchte Hamburg besuchen."},id);
  await call("POST","/class-presentation/student/:id","two",{answer:"Ich möchte Köln besuchen."},id);
  const own=await call("GET","/class-presentation/student/:id","one",null,id);
+ assert.equal(own.status,200);assert.equal(own.session.timerEndsAt-own.session.timerStartedAt,300000);
+ const second=await call("GET","/class-presentation/student/:id","two",null,id);
+ assert.equal(second.session.timerEndsAt,own.session.timerEndsAt);
  assert.equal(own.answer,"Ich möchte Hamburg besuchen.");assert.equal(own.responses,undefined);
  assert.equal((await call("GET","/class-presentation/teacher/:id","one",null,id)).status,403);
  assert.equal((await call("GET","/class-presentation/teacher/:id","otherTeacher",null,id)).status,403);
