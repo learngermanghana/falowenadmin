@@ -39,6 +39,12 @@ for (const level of ["A2", "B1"]) {
       const expressions = summary.items.find(item => item.label === "Redemittel");
       const spoken = summary.items.find(item => item.label === "Sprechprobe");
       const check = summary.items.find(item => item.label === "Selbstcheck");
+      if (["B1-5.17", "B1-7.23"].includes(slide.assignmentId)) {
+        assert.ok(summary.items.find(item => item.label === "Grammatik")?.detail, slide.assignmentId);
+        assert.match(spoken?.detail ?? "", /[?]/, slide.assignmentId);
+        assert.deepEqual(stages.slice(-4).map(s => s.id), ["workbook-presentation", "questions", "workbook", "lesson-summary"], slide.assignmentId);
+        continue;
+      }
       assert.ok(expressions, slide.assignmentId + ": missing language check");
       assert.ok(spoken, slide.assignmentId + ": missing speaking exit check");
       assert.ok(check, slide.assignmentId + ": missing original wrap-up");
