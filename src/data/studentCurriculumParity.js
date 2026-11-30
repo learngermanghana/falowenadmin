@@ -2,6 +2,7 @@ import { C1_CANONICAL_TITLES } from "./c1CanonicalCurriculum.js";
 
 // Canonical learner-side curriculum identity used by Falowen Admin Presenter.
 // Learner source snapshot: falowenexamtrainer@3cf869444ad03e88cc7a1dcfac10413ca11517aa
+// B1 Days 17/23 synchronized with learner curriculum PR #3856 and follow-up commit 06408347849a18b5a00c22bf394588141e046d4b.
 // A2/B1/B2 titles come from the learner topic/situation/alignment data.
 // C1 comes from the shared canonical learner-aligned C1 manifest.
 // C2 mirrors the current learner C2 curriculum.
@@ -54,13 +55,13 @@ const B1_TITLES = [
   "Traditionelles und digitales Lernen",
   "Medien und Arbeiten im Homeoffice",
   "Prüfungsangst und Stressbewältigung",
-  "Wie lernt man am besten?",
+  "Behörden und Formulare",
   "Wege zum Wunschberuf",
   "Vorstellungsgespräch",
   "Berufe kennenlernen und beschreiben",
   "Lebensformen heute",
   "Was ist in einer Beziehung wichtig?",
-  "Erstes Date – Typische Situationen",
+  "Goethe B1 Speaking Mock",
   "Konsum und Nachhaltigkeit",
   "Online einkaufen – Rechte und Risiken",
   "Reiseprobleme und Lösungen",
