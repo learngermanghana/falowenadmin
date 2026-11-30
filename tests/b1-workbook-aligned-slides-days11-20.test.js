@@ -15,7 +15,7 @@ const EXPECTED = {
   "B1-5.14": { day: 14, grammar: true, terms: ["während", "hingegen", "einerseits", "Dativ"] },
   "B1-5.15": { day: 15, grammar: true, terms: ["Passiv", "Modalpassiv", "Partizip", "werden"] },
   "B1-5.16": { day: 16, grammar: true, terms: ["weil", "sollte", "Infinitiv", "damit", "um ... zu"] },
-  "B1-5.17": { day: 17, grammar: false, terms: ["wenn", "weil", "dass", "um ... zu", "damit"] },
+  "B1-5.17": { day: 17, grammar: false, terms: ["wegen", "trotz", "genitiv"] },
   "B1-6.18": { day: 18, grammar: true, terms: ["um ... zu", "Infinitiv", "purpose"] },
   "B1-6.19": { day: 19, grammar: true, terms: ["Sie", "würde", "könnte", "wäre", "deshalb"] },
   "B1-6.20": { day: 20, grammar: false, terms: ["Relative", "muss", "können", "weil"] },
@@ -38,7 +38,7 @@ test("B1 days 11-20 expose the real workbook and grammar-link structure", () => 
       expected.grammar ? `/campus/course/lesson/B1/${expected.day}?view=grammar` : null,
       `${assignmentId} should not invent a grammar route that the current student lesson does not expose`,
     );
-    assert.deepEqual(slide.workbookConnection.parts.map((entry) => entry.label), STANDARD_PARTS);
+    assert.deepEqual(slide.workbookConnection.parts.map((entry) => entry.label), expected.day === 17 ? ["Existing workbook · Lernstrategien"] : STANDARD_PARTS);
   }
 });
 
@@ -85,11 +85,11 @@ test("Day 14 keeps the formal Weiterbildung refusal separate from the learning-m
   assert.match(writing, /decline/i);
 });
 
-test("Day 17 does not invent a direct grammar route and points teachers to the workbook Grammar tab", () => {
+test("Day 17 teaches public-office language and keeps the earlier workbook available", () => {
   const slide = getB1WorkbookAlignedSlideDay11To20("B1-5.17");
   assert.equal(slide.workbookConnection.grammarUrl, null);
-  assert.match(slide.workbookConnection.subtitle, /workbook's Grammar tab/i);
-  assert.match(part(slide, "Grammar").detailEn, /inside the workbook Grammar tab/i);
+  assert.match(slide.title, /Behörden und Formulare/);
+  assert.ok(part(slide, "Existing workbook · Lernstrategien"));
 });
 
 test("Day 18 admin slide teaches only um ... zu while preserving assessed workbook parts", () => {

@@ -113,7 +113,7 @@ const rows = [
     ]
   ],
   [
-    "B1-4.9",
+    "B1-3.9",
     "Work-Life-Balance",
     "opinion_essay",
     "neutral",
@@ -416,7 +416,8 @@ const specs = rows.map(([assignmentKey, title, textType, register, recipient, ta
 const byKey = new Map(specs.map((spec) => [spec.assignmentKey, spec]));
 
 export function getB1WritingTaskSpec(assignmentKey = "") {
-  return byKey.get(String(assignmentKey || "").trim().toUpperCase()) || null;
+  const key = String(assignmentKey || "").trim().toUpperCase();
+  return byKey.get(key === "B1-4.9" ? "B1-3.9" : key) || null;
 }
 
 export function getB1WritingTaskSpecs() {
