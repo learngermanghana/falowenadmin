@@ -1,3 +1,4 @@
+import { isWeatherAppointmentSong, weatherAppointmentStep, drawWeatherAppointment } from "./musicWeatherAppointmentStory.js";
 import { isObjectSearchSong, objectSearchStep, drawObjectSearchRoom } from "./musicObjectSearchStory.js";
 import { directionRouteStep, drawDirectionsTown, isDirectionsSong } from "./musicDirectionsStory.js";
 import { drawIllustratedActor } from "./musicCharacterRig.js";
@@ -5,7 +6,7 @@ import { drawVocabularyProps, shoppingBeat, vocabularyProps } from "./musicVocab
 import { backgroundId } from "./musicAnimationBackgrounds.js";
 // Local, deterministic scene matching. No network, generated images or paid services.
 export const STORY_SCENES = {
-  homeSearch:"Home / object search", directions:"City directions / public signs", football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport", station:"Station / waiting",
+  weatherAppointment:"Weather / appointments", homeSearch:"Home / object search", directions:"City directions / public signs", football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport", station:"Station / waiting",
   home:"Home / furniture", family:"Family / relationships", school:"School / learning",
   work:"Work / office", restaurant:"Restaurant", market:"Market / shopping", bakery:"Bakery", supermarket:"Supermarket", pharmacy:"Pharmacy",
   beach:"Beach / seaside", holiday:"Holiday / hotel", museum:"Museum / gallery",
@@ -42,7 +43,7 @@ function match(text){
 }
 export function chooseStoryScene({line="",screen="",title="",topic="",override="auto"}={}){
   if(override!=="auto" && Object.hasOwn(STORY_SCENES,override))return override;
-  return isObjectSearchSong({title,topic})?"homeSearch":isDirectionsSong({title,topic})?"directions":match(line)||match(screen)||match(title)||match(topic)||"abstract";
+  return isWeatherAppointmentSong({title,topic})?"weatherAppointment":isObjectSearchSong({title,topic})?"homeSearch":isDirectionsSong({title,topic})?"directions":match(line)||match(screen)||match(title)||match(topic)||"abstract";
 }
 export function storyTempo(genre=""){
   const g=String(genre).toLowerCase();
@@ -106,7 +107,8 @@ function explicitLocation(line,appointment,travelDream){
 export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={},objectKey=""}={}){
   const repeated=new Map();
   let lastLocation="";
-  let routePosition, searchState;
+  let routePosition, searchState, weatherState;
+  const weatherAppointment=isWeatherAppointmentSong({title,topic,objectKey});
   const objectSearch=isObjectSearchSong({title,topic,objectKey});
   const directions=isDirectionsSong({title,topic,objectKey});
   const appointment=/ich brauche einen termin/i.test(title);
@@ -117,13 +119,14 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
     const override=overrides[index];
     const manual=override&&override!=="auto"&&Object.hasOwn(STORY_SCENES,override);
     const firstExplicit=scene.lines.map(line=>explicitLocation(line,appointment,travelDream)).find(Boolean);
-    const automatic=objectSearch?"homeSearch":directions?"directions":repeated.get(signature)||firstExplicit||lastLocation||chooseStoryScene({screen,title,topic});
+    const automatic=weatherAppointment?"weatherAppointment":objectSearch?"homeSearch":directions?"directions":repeated.get(signature)||firstExplicit||lastLocation||chooseStoryScene({screen,title,topic});
     repeated.set(signature,automatic);
     let location=manual?override:(lastLocation||automatic);
     const beats=scene.lines.map((line,i)=>{
       const next=explicitLocation(line,appointment,travelDream);
       const contextualMarket = next === "market" && !/\b(?:wochen)?markt\b/iu.test(line);
       if (manual) location=override;
+      else if (weatherAppointment) location="weatherAppointment";
       else if (objectSearch) location="homeSearch";
       else if (directions) location="directions";
       else if (next && !(retailScenes.has(location) && contextualMarket)) location=next;
@@ -134,7 +137,9 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
       if(route)routePosition=route.to;
       const search=location==="homeSearch"?objectSearchStep(line,searchState):undefined;
       if(search)searchState=search.after;
-      return {key:location,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props:vocabularyProps(line),shopping,route,search};
+      const weather=location==="weatherAppointment"?weatherAppointmentStep(line,weatherState):undefined;
+      if(weather)weatherState=weather.after;
+      return {key:location,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props:vocabularyProps(line),shopping,route,search,weather};
     });
     lastLocation=location;
     return {key:manual?override:automatic,start:scene.start,beats,objectKey};
@@ -163,6 +168,16 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   // Keep the camera fixed within a shot. Character and environmental animation
   // still use t, but mouth cues must never cause visible reframing or drift.
   const zoom=1.02;ctx.translate(500,500);ctx.scale(zoom,zoom);ctx.translate(-500,-500);
+  if(key==="weatherAppointment"){
+    const aspect=w/h, character=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber;
+    const partner=STORY_CHARACTERS[options.character==="ama"?"amina":"ama"];
+    drawWeatherAppointment(ctx,options.weather,time,options.beatStart,options.beatEnd,(x,y,action,mood,isPartner)=>{
+      const fit=Math.min(1.38,aspect*2.3);
+      ctx.save();ctx.translate(x,y);ctx.scale(fit/aspect,fit);
+      drawIllustratedActor(ctx,isPartner?partner:character,{time:t,action,mood,mouthShape:isPartner?"X":options.mouthShape||"X"});
+      ctx.restore();
+    });ctx.restore();return;
+  }
   if(key==="homeSearch"){
     const aspect=w/h, character=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber;
     const helper=STORY_CHARACTERS[options.character==="ama"?"amina":"ama"];
