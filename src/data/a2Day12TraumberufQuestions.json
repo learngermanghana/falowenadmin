@@ -1,0 +1,59 @@
+{
+  "mode": "course",
+  "level": "A2",
+  "examPart": "",
+  "title": "Mein Traumberuf",
+  "kind": "multiple-choice",
+  "questions": [
+    {
+      "question": "Was möchte Leon beruflich werden?",
+      "evidence": "Ich möchte unbedingt Tierarzt werden.",
+      "options": [
+        "Tierarzt",
+        "Lehrer",
+        "Arzt"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "question": "Warum möchte Leon diesen Beruf machen?",
+      "evidence": "Weil ich kranken Tieren helfen will.",
+      "options": [
+        "Weil er viel Geld verdienen möchte",
+        "Weil er kranken Tieren helfen will",
+        "Weil er nicht im Büro arbeiten will"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "question": "Was hatte Leon als Kind?",
+      "evidence": "Als Kind hatte ich schon viele Haustiere, zum Beispiel Hunde und Katzen.",
+      "options": [
+        "Einen eigenen Bauernhof",
+        "Viele Haustiere",
+        "Nur eine Katze"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "question": "Wo möchte Leon später am liebsten arbeiten?",
+      "evidence": "Ich möchte lieber auf dem Land arbeiten, wo es viele Bauernhöfe gibt.",
+      "options": [
+        "In einer großen Klinik in der Stadt",
+        "Im Ausland",
+        "Auf dem Land"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "question": "Was muss man für diesen Beruf machen?",
+      "evidence": "Man muss an der Universität Veterinärmedizin studieren",
+      "options": [
+        "Veterinärmedizin studieren",
+        "Eine Ausbildung im Zoo machen",
+        "Biologie in der Schule lernen"
+      ],
+      "correctIndex": 0
+    }
+  ]
+}
