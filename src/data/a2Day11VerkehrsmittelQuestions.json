@@ -1,0 +1,59 @@
+{
+  "mode": "course",
+  "level": "A2",
+  "examPart": "",
+  "title": "Verkehrsmittel vergleichen",
+  "kind": "multiple-choice",
+  "questions": [
+    {
+      "question": "Womit fährt Lukas jetzt fast nur noch nach Berlin?",
+      "evidence": "jetzt fahre ich fast nur noch mit dem Zug.",
+      "options": [
+        "Mit dem Bus",
+        "Mit dem Zug",
+        "Mit dem Auto"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "question": "Was macht Lukas laut eigener Aussage oft auf der Autobahn?",
+      "evidence": "auf der Autobahn steht man oft im Stau.",
+      "options": [
+        "Er tankt Benzin",
+        "Er hört Musik",
+        "Er steht im Stau"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "question": "Was kann Lukas im Zug machen?",
+      "evidence": "Im Zug kann ich arbeiten oder lesen.",
+      "options": [
+        "Arbeiten oder lesen",
+        "Schlafen und essen",
+        "Telefonieren und spielen"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "question": "Wann ist der Zug laut Lukas oft billiger?",
+      "evidence": "Wenn man früh bucht, ist der Zug oft billiger.",
+      "options": [
+        "Am Wochenende",
+        "Wenn man früh bucht",
+        "In der Nacht"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "question": "Wie findet Lukas den Zug im Vergleich zum Auto?",
+      "evidence": "Für mich ist der Zug stressfreier.",
+      "options": [
+        "Stressfreier",
+        "Viel teurer",
+        "Sehr gefährlich"
+      ],
+      "correctIndex": 0
+    }
+  ]
+}
