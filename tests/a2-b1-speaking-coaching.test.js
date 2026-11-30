@@ -4,12 +4,15 @@ import fs from "node:fs";
 import { getSlidesByCourse } from "../src/data/teachingSlides.js";
 import { buildA2B1SpeakingCoaching, speakingTaskChecks } from "../src/data/a2B1SpeakingCoaching.js";
 
-test("all 56 A2/B1 lessons use their own verified speaking answers for coaching", () => {
+const dedicatedSpeakingDays = new Set(["B1-5.17", "B1-7.23"]);
+
+test("A2/B1 model-based lessons use their own verified speaking answers for coaching", () => {
   for (const level of ["A2", "B1"]) {
     const slides = getSlidesByCourse(level);
     assert.equal(slides.length, 28, `${level}: expected 28 lessons`);
 
     for (const slide of slides) {
+      if (dedicatedSpeakingDays.has(slide.assignmentId)) continue;
       const questions = slide.studentQuestionsDe || [];
       const models = slide.speakingModels || [];
       const items = buildA2B1SpeakingCoaching(slide, questions);
@@ -74,6 +77,7 @@ test("speaking feedback is teacher-controlled and does not replace participation
 test("each A2/B1 spoken answer has question-grounded content checks and a targeted second try", () => {
   for (const level of ["A2", "B1"]) {
     for (const slide of getSlidesByCourse(level)) {
+      if (dedicatedSpeakingDays.has(slide.assignmentId)) continue;
       const questions = slide.studentQuestionsDe || [];
       const coaching = buildA2B1SpeakingCoaching(slide, questions);
       const retries = new Set();

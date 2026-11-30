@@ -14,6 +14,8 @@ Example:
 
 A later Firestore result for this pair must update the Google Sheet result. It must not append a second row merely because the score, feedback, or date changed.
 
+For B1 Day 23, graded speaking mock results use the explicit dedupe suffix `__speaking` while retaining the course assignment ID `B1-7.23`. Historical workbook rows keep their original dedupe identities and are not candidates for a mock score upsert.
+
 ## Why the previous override created a new row
 
 The old Apps Script example used `sheet.appendRow(...)` for every request. Although Falowen sent a `dedupe_id`, that handler never searched for it, so the button labelled **Override sheet** still appended.

@@ -213,6 +213,7 @@ export const b1WorkbookAlignedSlidesDays21To28 = [
     topic: "Goethe B1 Speaking Mock",
     objective: "Students complete a three-part mock with partner planning, a structured presentation and follow-up questions.",
     estimatedDuration: "45–60 minutes",
+    studentQuestionsDe: ["Wie machen Sie Ihrem Partner einen Vorschlag?", "Wie begründen Sie Ihre Wahl?", "Wie beginnen Sie die Präsentation?", "Wie geben Sie eine konkrete Rückmeldung?", "Welche Frage stellen Sie nach der Präsentation?"],
     teacherSupport: {
       lessonOverviewEn: "Run the three-part speaking rehearsal before sending students to the digital mock.",
       grammarFocusEn: ["Use könnten and würde for suggestions, wenn for conditions, and weil to justify a choice."],

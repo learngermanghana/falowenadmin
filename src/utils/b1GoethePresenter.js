@@ -1,3 +1,4 @@
+import { b1Day17PublicOffice as day17 } from "../data/b1Day17PublicOffice.js";
 import { getB1GoethePractice } from "../data/b1GoethePractice.js";
 
 export function applyB1GoethePractice(slide, stages) {
@@ -14,40 +15,45 @@ export function applyB1GoethePractice(slide, stages) {
     focus: practice.focus,
   };
 
-  if (day === 17 || day === 23) {
-    const intro = stages.find(stage => stage.id === "intro");
-    const summary = stages.find(stage => stage.id === "lesson-summary");
-    const closing = summary ? {
-      ...summary,
-      items: day === 23 ? [
-        {label: "Gemeinsam planen", detail: "You can negotiate a plan and agree on responsibilities."},
-        {label: "Präsentation und Rückfragen", detail: "You can present a topic, give feedback and respond to questions."},
-      ] : [
-        {label: "Behörden", detail: "You can arrange an appointment, ask politely about documents and understand an official notice."},
-        {label: "Formulare", detail: "You can complete a sample form and write a short formal inquiry."},
-      ],
-      nextSteps: [{label: "Workbook", detail: day === 23 ? "Start the digital speaking mock." : "Open the new ungraded study workbook; historical assignments remain accessible.", url: `/campus/course/lesson/B1/${day}?view=workbook`}],
-    } : null;
-    return [...(intro ? [intro] : []), practiceStage, {
-      id: "b1-goethe-workbook",
-      type: "workbook",
-      kicker: "Falowen",
-      title: day === 23 ? "Digitalen Sprechmock öffnen" : "Workbook · Behörden und Formulare",
-      items: [{label: day === 23 ? "Goethe B1 Speaking Mock" : "Kapitel 5.17", detail: day === 23
-        ? "Starten Sie den digitalen Sprechmock im Course Book."
-        : "Neues unbewertetes Workbook. Frühere Aufgaben zu Lernstrategien sind über den gekennzeichneten Link im Course Book verfügbar."}],
-      workbookUrl: `/campus/course/lesson/B1/${day}?view=workbook`,
-    }, ...(closing ? [closing] : [])];
+  const opening = stages.filter(stage => stage.id === "intro");
+  if (day === 17) {
+    const page = (id, title, items, options = {}) => ({...practiceStage, id, title, items, focus:null, ...options});
+    const questions = source => source.questions.map(({id, stem, options}) => ({
+      label: id.toUpperCase(), prompt: [stem, ...options.map((option,index) => `${"ABC"[index]}. ${option}`)].join("\n"),
+    }));
+    return [
+      ...opening,
+      page("b1-day17-grammar", "Grammatik und Wortschatz", [
+        ...day17.grammar.examples.map((prompt,index)=>({label:`Beispiel ${index+1}`,prompt})),
+        ...day17.vocabulary.map(word=>({label:word.expression,prompt:word.example})),
+      ]),
+      page("b1-day17-reading", day17.reading.title, [
+        ...questions(day17.reading), {label:"Formular",prompt:day17.form.scenario},
+      ], {focus:day17.reading.paragraphs.join("\n\n")}),
+      page("b1-day17-listening", day17.listening.title, questions(day17.listening),
+        {audioUrl:"https://www.falowen.app"+day17.listening.audioUrl}),
+      page("b1-goethe-practice", practice.title, [
+        {label:day17.speaking.type,prompt:day17.speaking.prompt},
+        {label:day17.writing.type,prompt:day17.writing.prompt},
+      ]),
+      {id:"b1-goethe-workbook",type:"workbook",kicker:"Falowen",title:day17.title,
+        items:[{label:"Kapitel 5.17",detail:"Öffnen Sie die aktuelle Selbstübung. Der Link zum früheren Workbook befindet sich dort."}],
+        workbookUrl:day17.workbookUrl},
+    ];
+  }
+  if (day === 23) {
+    return [...opening, practiceStage, {
+      id: "b1-goethe-workbook", type: "workbook", kicker: "Falowen",
+      title: "Digitalen Sprechmock öffnen",
+      items: [{label:"Goethe B1 Speaking Mock",detail:"Starten Sie den digitalen Sprechmock im Course Book."}],
+      workbookUrl: "/campus/course/lesson/B1/23?view=workbook",
+    }];
   }
 
   // Replace the main grammar teaching on these days. Keep existing
   // assessment materials reachable through their original workbook links.
-  if ([7, 15].includes(day) && stages.some(stage => stage.id === "grammar" || stage.id.startsWith("workbook-grammar"))) {
-    const first = stages.findIndex(stage => stage.id === "grammar" || stage.id.startsWith("workbook-grammar"));
-    return stages.flatMap((stage, index) => {
-      if (index === first) return [{ ...practiceStage, id: stage.id }];
-      return stage.id === "grammar" || stage.id.startsWith("workbook-grammar") ? [] : [stage];
-    });
+  if ([7, 15].includes(day) && stages.some(stage => stage.id === "grammar")) {
+    return stages.map(stage => stage.id === "grammar" ? { ...practiceStage, id: stage.id } : stage);
   }
   const destination = stages.findIndex(stage => ["lesson-summary", "workbook"].includes(stage.id));
   const index = destination < 0 ? stages.length : destination;

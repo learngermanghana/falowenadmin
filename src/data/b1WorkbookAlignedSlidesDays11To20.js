@@ -601,6 +601,7 @@ export const b1WorkbookAlignedSlidesDays11To20 = [
     topic: "Behörden und Formulare",
     objective: "Students read an official notice, fill in a sample registration form, ask for an appointment and write a short formal email.",
     estimatedDuration: "45–60 minutes",
+    studentQuestionsDe: ["Welche Unterlagen muss ich mitbringen?", "Wann kann ich den Antrag einreichen?", "Wie frage ich höflich nach einem Termin?", "Warum ist das Büro geschlossen?", "Was mache ich, wenn ich Angaben vergessen habe?"],
     teacherNotesEn: [
       "Use fictional personal details for the registration form.",
       "Ask students to cite the notice before deciding how to apply.",
