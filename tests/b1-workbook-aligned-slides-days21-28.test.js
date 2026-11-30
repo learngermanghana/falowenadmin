@@ -111,15 +111,13 @@ test("Day 22 follows three Online-Dating answers and seven relationship-expert s
   assert.match(secondReading, /Teil 4/i);
 });
 
-test("Day 23 keeps the planned listening placeholder out of scoring", () => {
+test("Day 23 directs teachers to the speaking mock while preserving the legacy scoring contract", () => {
   const slide = getB1WorkbookAlignedSlideDay21To28("B1-7.23");
   const contract = contractByAssignmentId["B1-7.23"];
   assert.deepEqual(contract.expectedParts, ["teil2", "teil3"]);
   assert.ok(contract.excludedParts.includes("teil4"));
-  const listening = part(slide, "Teil 4 · Hören").detailEn;
-  assert.match(listening, /NO SCORED TEIL 4/i);
-  assert.match(listening, /planned listening placeholder/i);
-  assert.match(listening, /excludes?/i);
+  assert.match(slide.title, /Speaking Mock/);
+  assert.deepEqual(slide.workbookConnection.parts.map(entry => entry.label), ["Goethe B1 Speaking Mock"]);
 });
 
 test("Day 24 scores all seven current reading statements", () => {

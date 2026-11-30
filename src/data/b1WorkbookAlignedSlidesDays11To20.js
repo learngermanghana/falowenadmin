@@ -597,99 +597,31 @@ export const b1WorkbookAlignedSlidesDays11To20 = [
     day: "Day 17",
     dayNumber: 17,
     assignmentId: "B1-5.17",
-    title: "B1 Day 17 · Wie lernt man am besten?",
-    topic: "5.17 Wie lernt man am besten?",
-    objective: "Students explain effective learning methods by linking conditions, reasons, opinions and goals with wenn, weil, dass, damit and um ... zu.",
+    title: "B1 Day 17 · Behörden und Formulare",
+    topic: "Behörden und Formulare",
+    objective: "Students read an official notice, fill in a sample registration form, ask for an appointment and write a short formal email.",
     estimatedDuration: "45–60 minutes",
-    warmupQuestionsDe: [
-      "Wann kannst du dich am besten konzentrieren?",
-      "Welche Lernmethode funktioniert für dich?",
-      "Lernst du lieber allein oder in einer Gruppe?",
-      "Wie oft wiederholst du neuen Lernstoff?",
-    ],
-    keyPhrasesDe: [
-      "Ich lerne am besten, wenn ...",
-      "Ich mache mir Notizen, weil ...",
-      "Ich finde, dass ...",
-      "Es hilft, einen Lernplan zu erstellen.",
-      "Ich wiederhole den Stoff, um ihn besser zu behalten.",
-      "Der Lehrer erklärt Beispiele, damit ...",
-    ],
-    studentQuestionsDe: [
-      "Welche Lernmethode hilft dir am meisten?",
-      "Welche Lernumgebung brauchst du?",
-      "Wie planst du Lernzeiten und Pausen?",
-      "Was hilft dir bei Motivation und Konzentration?",
-      "Welche Methode würdest du anderen empfehlen und warum?",
-    ],
-    speakingModels: [
-      {
-        "questionDe": "Welche Lernmethode hilft dir am meisten?",
-        "modelAnswerDe": "Mir hilft es am meisten, neue Wörter in eigenen Sätzen zu benutzen. So lerne ich nicht nur die Bedeutung, sondern auch die Verwendung. Zusätzlich wiederhole ich die Wörter regelmäßig."
-      },
-      {
-        "questionDe": "Welche Lernumgebung brauchst du?",
-        "modelAnswerDe": "Ich brauche einen ruhigen Platz mit einem aufgeräumten Tisch. Mein Handy lege ich außer Reichweite, damit ich nicht ständig abgelenkt werde. Außerdem sollte der Raum hell und angenehm sein."
-      },
-      {
-        "questionDe": "Wie planst du Lernzeiten und Pausen?",
-        "modelAnswerDe": "Ich lerne meistens eine halbe Stunde und mache danach eine kurze Pause. Schwierige Aufgaben erledige ich zuerst, wenn ich noch konzentriert bin. Am Ende wiederhole ich kurz, was ich gelernt habe."
-      },
-      {
-        "questionDe": "Was hilft dir bei Motivation und Konzentration?",
-        "modelAnswerDe": "Kleine, erreichbare Ziele motivieren mich. Wenn ich sehe, dass ich Fortschritte mache, lerne ich gern weiter. Für meine Konzentration helfen mir Ruhe, Pausen und ein klarer Plan."
-      },
-      {
-        "questionDe": "Welche Methode würdest du anderen empfehlen und warum?",
-        "modelAnswerDe": "Ich würde empfehlen, regelmäßig kurze Einheiten zu lernen und das Gelernte aktiv anzuwenden. Zum Beispiel kann man neue Wörter in einem Gespräch benutzen. Das ist für mich wirksamer, als nur lange Listen zu lesen."
-      }
-    ],
     teacherNotesEn: [
-      "Choose the function before the connector: condition → wenn, reason → weil, opinion/content → dass, purpose → um ... zu / damit.",
-      "Reinforce verb-final order after wenn/weil/dass/damit.",
-      "Use Infinitiv mit zu for strategy language such as Es hilft, einen Lernplan zu erstellen.",
-      "The deep Day 17 grammar exists inside the workbook Grammar tab; there is no separate lesson-route grammar page, so do not create a broken teacher link.",
-      "Lesen focuses active learning, sleep, planning and spaced repetition; Hören adds chunking, environment and reflection and is submitted.",
+      "Use fictional personal details for the registration form.",
+      "Ask students to cite the notice before deciding how to apply.",
+      "Teach wegen and trotz with the genitive using the notice.",
+      "Rehearse a formal request for an appointment and required documents.",
     ],
     interactionFlow: [
-      { phase: "Learning problem", detailEn: "6 min: each student chooses memory, concentration, motivation, speaking or time management as one concrete problem." },
-      { phase: "Connector match", detailEn: "10 min: match condition/reason/opinion/purpose to wenn/weil/dass/um...zu/damit." },
-      { phase: "Strategy sentences", detailEn: "10 min: produce strategy + reason + goal chains." },
-      { phase: "Method presentation", detailEn: "11 min: explain best method, environment, time management and one disadvantage." },
-      { phase: "Workbook bridge", detailEn: "8 min: plan the Tim opinion response and preview active-learning/spaced-repetition vocabulary." },
+      {phase: "Hinweis lesen", detailEn: "Find the closure and alternative application channel."},
+      {phase: "Formular ausfüllen", detailEn: "Enter fictional registration details."},
+      {phase: "Rollenspiel", detailEn: "Ask about documents and arrange an appointment."},
+      {phase: "Formelle E-Mail", detailEn: "Write a short formal request to the public office."},
     ],
-    wrapUpTaskDe: "Erkläre deine beste Lernmethode mit vier Funktionen: wenn, weil, dass und um ... zu oder damit.",
-    workbookConnection: standardConnection(17, [
-      { label: "Grammar", detailEn: "Grammar lives inside the workbook Grammar tab: wenn for conditions, weil for reasons, dass for opinions/content, um ... zu / damit for purpose, plus Infinitiv mit zu for learning strategies." },
-      { label: "Teil 1 · Sprechen", detailEn: "Explain what helps you learn effectively: methods, environment, time management, motivation, personal experience and advantages/disadvantages of different approaches. Practice only." },
-      { label: "Teil 2 · Schreiben", detailEn: "Respond to Tim about how people learn best; name two methods that work for you, explain the value of goals/pauses/repetition and give a clear conclusion." },
-      { label: "Teil 3 · Lesen", detailEn: "Read ‘Effektiver lernen – Tipps und Tricks’: active learning, summaries/mindmaps, planning, pauses, sleep and spaced repetition." },
-      { label: "Teil 4 · Hören", detailEn: "Submitted learning-techniques listening on chunking, repetition, a quiet environment, self-questioning/reflection and what to do after reaching a learning goal." },
-    ], {
-      grammarUrl: null,
-      subtitle: "Teach toward the same Grammar, Sprechen, Schreiben, Lesen and Hören tasks students see in Falowen. Day 17 grammar is opened from the workbook's Grammar tab.",
-    }),
     teacherSupport: {
-      lessonOverviewEn: "Day 17 turns learning advice into a logical B1 explanation. Students identify a learning problem, choose a method, explain why it works and state the condition or purpose with the correct connector.",
-      grammarFocusEn: [
-        "wenn introduces the condition under which a method works.",
-        "weil gives a reason; dass introduces the content of an opinion or belief.",
-        "um ... zu expresses purpose with the same subject; damit uses a finite subordinate clause and can handle different subjects.",
-        "Infinitiv mit zu appears in strategy frames such as Es hilft, ... zu ... and Ich versuche, ... zu ... .",
-      ],
-      modelExamplesDe: [
-        "Ich lerne besser, wenn ich mein Handy ausschalte.",
-        "Ich mache mir Notizen, weil ich Informationen dann besser behalte.",
-        "Ich finde, dass regelmäßige Wiederholung wichtig ist.",
-        "Ich wiederhole die Wörter, um sie langfristig zu behalten.",
-      ],
-      commonMistakesEn: [
-        "wenn es ist ruhig instead of wenn es ruhig ist.",
-        "dass Pausen sind wichtig instead of dass Pausen wichtig sind.",
-        "um ich sie zu behalten instead of um sie zu behalten.",
-        "Naming many methods without linking each method to a concrete learning problem or goal.",
-      ],
+      lessonOverviewEn: "Use a public-office notice and a sample registration form to practise formal requests.",
+      grammarFocusEn: ["Use wegen and trotz with the Genitiv. Compare des Umbaus with der Schließung."],
+      modelExamplesDe: ["Wegen des Umbaus ist das Bürgerbüro geschlossen.", "Trotz der Schließung können Sie den Antrag online stellen."],
+      commonMistakesEn: ["Keep Sie and Ihr capitalized when addressing the office directly."],
     },
+    workbookConnection: standardConnection(17, [
+      { label: "Existing workbook · Lernstrategien", detailEn: "Keep earlier tutor-marked learning-strategy work available." },
+    ], { grammarUrl: null }),
   },
   {
     id: "b1-day-18-wege-zum-wunschberuf",

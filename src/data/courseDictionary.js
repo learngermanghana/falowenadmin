@@ -77,7 +77,7 @@ export const courseDictionary = {
     "B1-5.14": { assignment_id: "B1-5.14", chapter: "5.14", de: "Traditionelles vs digitales Lernen", en: "Traditional vs Digital Learning" },
     "B1-5.15": { assignment_id: "B1-5.15", chapter: "5.15", de: "Medien und Arbeiten im Homeoffice", en: "Media and Working from Home" },
     "B1-5.16": { assignment_id: "B1-5.16", chapter: "5.16", de: "Prüfungsangst und Stressbewältigung", en: "Exam Anxiety and Stress Management" },
-    "B1-5.17": { assignment_id: "B1-5.17", chapter: "5.17", de: "Wie lernt man am besten?", en: "How Do We Learn Best?" },
+    "B1-5.17": { assignment_id: "B1-5.17", chapter: "5.17", de: "Behörden und Formulare", en: "Public Offices and Forms" },
     "B1-6.18": { assignment_id: "B1-6.18", chapter: "6.18", de: "Wege zum Wunschberuf", en: "Paths to Your Dream Job" },
     "B1-6.19": { assignment_id: "B1-6.19", chapter: "6.19", de: "Das Vorstellungsgespräch", en: "The Job Interview" },
     "B1-6.20": { assignment_id: "B1-6.20", chapter: "6.20", de: "Wie wird man …? (Ausbildung und Qualifikation)", en: "How Do You Become …? (Training and Qualification)" },

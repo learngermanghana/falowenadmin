@@ -144,7 +144,7 @@ const RULES = {
     sportHabit,
     conclusion,
   ],
-  "B1-4.9": [
+  "B1-3.9": [
     makeCountRule([/\b(?:vorteil|positiv|hilfreich|flexibel)\b/i, /\b(?:nachteil|problem|stress|schwierig)\b/i], 2),
     makeRule(/\b(?:homeoffice|flexible\s+arbeit|arbeitszeit|von\s+zu\s+hause)\b/i),
     example,
@@ -287,10 +287,11 @@ const RULES = {
 };
 
 export function evaluateB1WritingTaskEvidence(task = {}, source = "") {
+  const key = String(task.assignmentKey || "").toUpperCase();
   const taskPoints = Array.isArray(task.taskPoints) ? task.taskPoints : [];
   const rules = task.semanticEvidenceRuleSet === "B1-3.8-published"
     ? PUBLISHED_B1_SPORT_RULES
-    : (RULES[String(task.assignmentKey || "").toUpperCase()] || []);
+    : (RULES[key === "B1-4.9" ? "B1-3.9" : key] || []);
   return taskPoints.map((label, index) => {
     const rule = rules[index];
     if (!rule) {

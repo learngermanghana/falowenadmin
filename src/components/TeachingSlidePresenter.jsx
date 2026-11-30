@@ -1,3 +1,4 @@
+import { applyB1GoethePractice } from "../utils/b1GoethePresenter.js";
 import A1ClassroomCards from "./A1ClassroomCards.jsx";
 import A2GrammarTools from "./A2GrammarTools.jsx";
 import B1WorkbookPresentation from "./B1WorkbookPresentation.jsx";
@@ -145,9 +146,9 @@ function buildB1CorrectionTeacherGuide(questionDe = "", modelAnswerDe = "") {
 
 export default function TeachingSlidePresenter({ slide, topicLabel, onExit, nextLessonHref = "", nextLessonLabel = "" }) {
   const stages = useMemo(() => {
-    if (slide.classroomStages?.length) return slide.classroomStages;
+    if (slide.classroomStages?.length) return applyB1GoethePractice(slide, slide.classroomStages);
     if (slide.id === A1_DAY2_LESSON_ID) return A1_DAY2_CLASSROOM_STAGES;
-    const curriculumStages = buildTeachingPresenterStages(slide, topicLabel);
+    const curriculumStages = applyB1GoethePractice(slide, buildTeachingPresenterStages(slide, topicLabel));
     // Keep every original A1 curriculum stage in the source contract for
     // teacher audits, but project the three music stages and the redundant
     // trailing summary as ONE interactive stage in the actual presentation.
@@ -907,6 +908,16 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
           ) : null}
           {stage.type === "a1-day2" ? (
             <A1Day2TeachingStage key={stage.id} step={stage.step} />
+          ) : stage.type === "b1-goethe-practice" ? (
+            <section className="presenter-knowledge" lang="de">
+              <h1>{stage.title}</h1>
+              {stage.focus && <p>{stage.focus}</p>}
+              <div className="presenter-workbook-list">
+                {stage.items.map(task => <article key={task.label}>
+                  <strong>{task.label}</strong><p>{task.prompt}</p>
+                </article>)}
+              </div>
+            </section>
           ) : stage.type === "teacher-lecture" ? (
             <section aria-label="Teacher lecture video" style={{width:"min(100%,1000px)",margin:"auto",display:"grid",gap:"16px"}}>
               <h1>{stage.title}</h1>
