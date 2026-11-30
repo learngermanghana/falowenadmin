@@ -13,12 +13,22 @@ export default function WaitingRoomTransportAnimation({title,cues=[],time=0,time
   const ctx=canvas.current?.getContext("2d");
   if(!ctx)return;
   const {width,height}=ctx.canvas;
-  ctx.save();ctx.scale(width/1000,height/1000);
-  drawRadZug(ctx,mode,time,(x,y,action,partner)=>{
-   ctx.save();ctx.translate(x,y);ctx.scale(1.05/(width/height),1.05);
-   drawIllustratedActor(ctx,partner?STORY_CHARACTERS.ama:STORY_CHARACTERS.kwame,{time,action,mood:"happy",mouthShape:"X"});
-   ctx.restore();
-  });ctx.restore();
+  let frame=0;
+  const origin=performance.now();
+  const paint=(now)=>{
+   // Smooth only the short interval between media timeupdate events. Never
+   // advance a whole lyric or infer audio timing from the animation.
+   const visualTime=time+Math.min(.25,Math.max(0,(now-origin)/1000));
+   ctx.save();ctx.scale(width/1000,height/1000);
+   drawRadZug(ctx,mode,visualTime,(x,y,action,partner)=>{
+    ctx.save();ctx.translate(x,y);ctx.scale(1.05/(width/height),1.05);
+    drawIllustratedActor(ctx,partner?STORY_CHARACTERS.ama:STORY_CHARACTERS.kwame,{time:visualTime,action,mood:"happy",mouthShape:"X"});
+    ctx.restore();
+   });ctx.restore();
+   if(now-origin<250)frame=requestAnimationFrame(paint);
+  };
+  paint(origin);
+  return ()=>cancelAnimationFrame(frame);
  },[mode,time]);
  return <div className="checkin-display-lobby-content checkin-display-transport-animation" lang="de">
   <span className="checkin-display-lobby-eyebrow">Falowen Music · Verkehrsmittel</span>
