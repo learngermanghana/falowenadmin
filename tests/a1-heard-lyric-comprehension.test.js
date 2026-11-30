@@ -43,16 +43,15 @@ test('unverified or changed recordings do not produce fabricated heard-lyric ans
  ]) assert.deepEqual(threeVerifiedHeardLyricQuestions(bad,recording),[]);
 });
 test('presenter asks which lyric was heard, not which one comes later',()=>{
- const ui=readFileSync(new URL('../src/components/PublishedSongLessonStage.jsx',import.meta.url),'utf8');
- assert.match(ui,/threeVerifiedHeardLyricQuestions\(quizPack, recording, heardLyricDuration\)/);
+ const ui=readFileSync(new URL('../src/components/SongListeningQuiz.jsx',import.meta.url),'utf8');
+ assert.match(ui,/threeVerifiedHeardLyricQuestions/);
  assert.match(ui,/Welche Liedzeile hast du gehört\?/);
- assert.match(ui,/Which lyric did you hear\?/);
- assert.doesNotMatch(ui,/Which lyric comes next\?/);
+ assert.match(ui,/Umesikia mstari gani\?/);
 });
 
 test('Day 22 uses longer verified clips without weakening recording safeguards',()=>{
  const ui=readFileSync(new URL('../src/components/PublishedSongLessonStage.jsx',import.meta.url),'utf8');
- assert.match(ui,/assignmentKey === 'A1-14.1' \? \{minSeconds: 10, maxSeconds: 15, targetSeconds: 12\}/);
+ assert.match(ui,/\['A1-14.1', 'A1-2.3'\].*minSeconds: 10, maxSeconds: 15/);
  const pack=classroomSongTiming['A1-0.2'];
  const recording=getCuratedMusicByAssignment('A1-0.2');
  const examples=threeVerifiedHeardLyricQuestions(pack,recording,{minSeconds:10,maxSeconds:15,targetSeconds:12});
@@ -84,18 +83,14 @@ test('short repeated A1 lines and fewer than three safe excerpts do not disable 
 });
 test('all A1 question entry points use current lyric cues and no typed seconds',()=>{
  const ui=readFileSync(new URL('../src/components/PublishedSongLessonStage.jsx',import.meta.url),'utf8');
- assert.match(ui,/nextLyricOnly = \/\^A1-\/i/);
  assert.match(ui,/const synchronized=hasCompleteSongTiming\(cues,recordedLyrics\)/);
  assert.match(ui,/lyrics: recordedLyrics,\s*cues,/);
- assert.match(ui,/allowFewer:true, ignoreLegacyEndings:true/);
+ assert.match(ui,/<SongListeningQuiz/);
  assert.doesNotMatch(ui,/Startzeit in Sekunden|teacherClipStart|type="number"/);
- assert.match(ui,/12 Sekunden abspielen/);
- assert.match(ui,/Ausschnitt wiederholen/);
- assert.match(ui,/Nächster Ausschnitt/);
  const day5=readFileSync(new URL('../src/components/A1Day5MusicReadingStage.jsx',import.meta.url),'utf8');
  const presenter=readFileSync(new URL('../src/components/A1GrammarPresenter.jsx',import.meta.url),'utf8');
  const linked=readFileSync(new URL('../src/components/LinkedPublishedSongLessonStage.jsx',import.meta.url),'utf8');
- assert.match(day5,/PublishedSongLessonStage.*nextLyricOnly/);
- assert.match(presenter,/PublishedSongLessonStage.*nextLyricOnly/);
- assert.match(linked,/PublishedSongLessonStage.*nextLyricOnly/);
+ assert.match(day5,/<PublishedSongLessonStage/);
+ assert.match(presenter,/<PublishedSongLessonStage/);
+ assert.match(linked,/<PublishedSongLessonStage/);
 });

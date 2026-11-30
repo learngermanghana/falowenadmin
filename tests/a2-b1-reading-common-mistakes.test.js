@@ -98,14 +98,13 @@ test('A2 Day 19 and Day 20 use the real Day 18 player design, lyrics and MCQs', 
   const day18 = readFileSync(new URL('../src/components/PublishedSongLessonStage.jsx', import.meta.url), 'utf8');
   assert.match(musicStages, /<LinkedPublishedSongLessonStage music=\{music\}/);
   for (const selector of ['published-song-lesson__head','published-song-lesson__player',
-    'published-song-lesson__tabs','published-song-lesson__section','published-song-lesson__options',
-    'published-song-lesson__quiz']) {
+    'published-song-lesson__tabs','published-song-lesson__section','SongListeningQuiz']) {
     assert.ok(player.includes(selector), selector);
     assert.ok(day18.includes(selector), selector);
   }
   assert.match(player, /<audio key=\{track\.objectKey\}/);
   assert.match(player, /<LessonSongLyrics key=\{track\?\.objectKey\} audioRef=\{audio\} song=\{song\} cues=\{synchronized \? pack\.cues : \[\]\}/);
-  assert.match(player, /recordedSongQuestions\(displayText,day,level\)/);
+  assert.match(player, /recording=\{track\} pack=\{pack\}/);
   assert.match(player, /music-lyrics\?key=/);
   assert.match(player, /Referenztext · noch nicht mit dieser MP3 abgeglichen/);
   // A local songbook fallback is shown as an *unverified* text, never timed to audio.

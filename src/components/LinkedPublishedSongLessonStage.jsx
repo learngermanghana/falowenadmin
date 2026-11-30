@@ -1,10 +1,11 @@
+import SongListeningQuiz from './SongListeningQuiz.jsx';
 import TeachingSongAnimation from './TeachingSongAnimation.jsx';
 import { useEffect, useRef, useState } from 'react';
 import LessonSongLyrics from './LessonSongLyrics.jsx';
 import PublishedSongLessonStage from './PublishedSongLessonStage.jsx';
 import { getCuratedMusicByAssignment } from '../data/curatedLessonMusic.js';
 import { getReusableSongDraft } from '../data/reusableMusicSongbook.js';
-import { recordedEvidenceRange, recordedSongQuestions, selectRecordedLessonTrack, verifiedRecordedLyrics } from '../utils/recordedLessonMusic.js';
+import { selectRecordedLessonTrack, verifiedRecordedLyrics } from '../utils/recordedLessonMusic.js';
 import './PublishedSongLessonStage.css';
 import './LessonSongStage.css';
 
@@ -12,8 +13,7 @@ import './LessonSongStage.css';
 // The real public MP3 and its recorded lyrics are resolved by objectKey;
 // never embed the music website inside the slide or use draft lyrics.
 export default function LinkedPublishedSongLessonStage({ music }) {
-  // A1 Day 22 previously bypassed the standard A1 listening question player.
-  // Route it through the same no-typing flow while preserving its pinned MP3.
+  // A1 Day 22 uses the curated player to preserve its pinned MP3 and timing.
   if (String(music?.level || '').toUpperCase() === 'A1' && music?.assignmentKey === 'A1-14.1') {
     return <PublishedSongLessonStage assignmentKey={music.assignmentKey} courseDay={music.day} compact nextLyricOnly />;
   }
@@ -28,14 +28,8 @@ function LinkedRecordedSongLessonStage({ music }) {
   const [view,setView] = useState('listen');
   const [time,setTime] = useState(0);
   const [follow,setFollow] = useState(true);
-  const [questionIndex,setQuestionIndex] = useState(0);
-  const [selectedOption,setSelectedOption] = useState(-1);
-  const [showAnswer,setShowAnswer] = useState(false);
   const [audioError,setAudioError] = useState('');
   const audio = useRef(null);
-  const previewStart = useRef(null);
-  const previewEnd = useRef(null);
-  const previewPlayPending = useRef(false);
   const assignmentKey = music?.assignmentKey || (level === 'A1' && day === 22 ? 'A1-14.1' : level === 'B1'
     ? ({24:'B1-8.24',25:'B1-8.25',26:'B1-9.26',27:'B1-10.27'}[day] || '')
     : day === 23 ? 'A2-9.23' : day === 1 ? 'A2-1.1' : day === 2 ? 'A2-1.2' : day === 21 ? 'A2-8.21' : 'A2-7.'+day);
@@ -44,7 +38,7 @@ function LinkedRecordedSongLessonStage({ music }) {
     if (!supported) return undefined;
     const controller=new AbortController();
     setLoaded({loading:true,track:null,pack:null,reference:null,error:''});
-    setView('listen');setQuestionIndex(0);setSelectedOption(-1);setShowAnswer(false);setAudioError('');setTime(0);
+    setView('listen');setAudioError('');setTime(0);
     (async ()=>{
       try {
         // Existing read-only, same-origin Vercel rewrite. No new function,
@@ -64,7 +58,7 @@ function LinkedRecordedSongLessonStage({ music }) {
               src:pinnedRecording.audioUrl,title:pinnedRecording.title,level,day}
           : selectRecordedLessonTrack(data,{level,day,assignmentKey});
         if (!track) throw Error('Keine eindeutige veröffentlichte Aufnahme für '+level+' Tag '+day+' gefunden.');
-        if (!controller.signal.aborted) setLoaded({loading:false,track,pack:null,reference:null,error:''});
+        if (!controller.signal.aborted) setLoaded({loading:false,track,pack:null,reference:null,resolvingLyrics:true,error:''});
         // Music lyrics/timings only for this EXACT recording, never the
         // unrelated songbook draft or another Day 19/20 MP3.
         let pack=null;
@@ -110,8 +104,7 @@ function LinkedRecordedSongLessonStage({ music }) {
             }
           } catch(error) { if (controller.signal.aborted) return; }
         }
-        // No recording-matched lyric cues yet? Keep the Day 26 classroom
-        // selection layout as an explicitly unverified text practice only.
+        // Keep draft text available in the lyrics tab while timing is unavailable.
         if (!pack && !reference && (
             (assignmentKey==='A2-10.27' && track.objectKey==='music/a2/day-27/Handy weg.mp3') ||
             (assignmentKey==='A1-14.1' && track.objectKey==='music/a1/day-22/Ich brauche einen Termin.mp3'))) {
@@ -130,27 +123,14 @@ function LinkedRecordedSongLessonStage({ music }) {
   if (!supported) return null;
   const {track,pack,reference,loading,error}=loaded;
   const displayText=pack || reference;
-  const questions=recordedSongQuestions(displayText,day,level);
-  const question=questions[questionIndex];
-  const evidenceRange=pack && question?.evidence
-    ? recordedEvidenceRange(pack.lyrics,pack.cues,question.evidence) : null;
-  const cancelPreview=()=>{previewStart.current=null;previewEnd.current=null;previewPlayPending.current=false;};
-  const playLinePreview=range=>{
-    if (!audio.current) return;
-    previewStart.current=range.start;
-    previewEnd.current=range.end;
-    previewPlayPending.current=true;
-    audio.current.currentTime=range.start;
-    setTime(range.start);
-    const playback=audio.current.play();
-    if (playback?.then) playback.then(()=>{previewPlayPending.current=false;},cancelPreview);
-    else previewPlayPending.current=false;
-  };
   const musicLink=track ? 'https://music.falowen.app/?track='+encodeURIComponent(track.id) : music.musicLibraryUrl;
   const song=displayText && track ? {id:track.id,objectKey:track.objectKey,lyrics:displayText.lyrics, englishTranslation:pack?.englishTranslation} : null;
   const verified=Boolean(pack && !pack.referenceOnly);
   const synchronized=Boolean(pack);
-  const changeTab=next=>{setView(next);setQuestionIndex(0);setShowAnswer(false);setSelectedOption(-1);};
+  const changeTab = next => {
+    if (next === 'questions') audio.current?.pause();
+    setView(next);
+  };
   return (
     <section className="published-song-lesson published-song-lesson--linked" data-published-song={assignmentKey}
       aria-label={'Falowen Music '+level+' Day '+day}>
@@ -162,26 +142,11 @@ function LinkedRecordedSongLessonStage({ music }) {
         <div><strong>♫ Lied anhören</strong>
           <small>Das veröffentlichte Lernlied aus Cloudflare R2 · Keine Goethe-Hörprüfung</small></div>
         {loading && <p role="status">Veröffentlichte Aufnahme wird geladen…</p>}
-        {track && <audio key={track.objectKey} ref={audio} controls preload="none"
+        {track && <audio key={track.objectKey} ref={audio} controls={view !== "questions"} preload="none"
           src={track.src} aria-label={track.title}
-          onTimeUpdate={e=>{
-            const player=e.currentTarget;
-            setTime(player.currentTime);
-            if (previewEnd.current!==null && player.currentTime>=previewEnd.current) {
-              const end=previewEnd.current;
-              player.pause(); player.currentTime=end; cancelPreview();
-            }
-          }}
-          onSeeking={e=>{
-            const position=e.currentTarget.currentTime;
-            if (previewEnd.current!==null && (position<previewStart.current || position>=previewEnd.current)) cancelPreview();
-          }}
-          onPlay={()=>{
-            if (previewPlayPending.current) previewPlayPending.current=false;
-            else cancelPreview();
-          }}
+          onTimeUpdate={e=>setTime(e.currentTarget.currentTime)}
           onSeeked={e=>setTime(e.currentTarget.currentTime)}
-          onEnded={()=>{cancelPreview();setTime(-1);}}
+          onEnded={()=>setTime(-1)}
           onError={()=>setAudioError('Die veröffentlichte MP3-Datei konnte nicht abgespielt werden.')} />}
         <a href={musicLink} target="_blank" rel="noopener noreferrer">In Falowen Music öffnen</a>
         {error && <p className="published-song-lesson__error" role="alert">{error}</p>}
@@ -221,53 +186,18 @@ function LinkedRecordedSongLessonStage({ music }) {
             : <p role="status"><strong>Referenztext · noch nicht mit dieser MP3 abgeglichen.</strong> Dieser originale Day-{day}-Liedtext ist bereits veröffentlicht, aber die aktuelle Aufnahme hat einen anderen Dateinamen. Deshalb sind die Zeilen hier nicht zeitgesteuert. Bitte den Text beim Hören mit der Aufnahme vergleichen.</p>}
           {synchronized && <label><input type="checkbox" checked={follow} onChange={e=>setFollow(e.target.checked)}/> Mitlesen folgen</label>}
           <LessonSongLyrics key={track?.objectKey} audioRef={audio} song={song} cues={synchronized ? pack.cues : []} time={time}
-            onSeek={synchronized ? (seconds=>{if(audio.current){cancelPreview();audio.current.currentTime=seconds;setTime(seconds);}}) : undefined}
+            onSeek={synchronized ? (seconds=>{if(audio.current){audio.current.currentTime=seconds;setTime(seconds);}}) : undefined}
             follow={synchronized && follow}/>
         </> : <p role="status">{loading ? 'Der Liedtext wird geladen…' :
           'Für genau diese veröffentlichte MP3 ist noch kein geprüfter Liedtext mit Zeitmarken hinterlegt. Bitte die passende .lyrics.json neben dem MP3 in R2 veröffentlichen; ein anderer Liedtext wird nicht eingeblendet.'}</p>}
-        <button type="button" disabled={!song} onClick={()=>changeTab('questions')}>Weiter · Fragen beantworten</button>
+        <button type="button" onClick={()=>changeTab('questions')}>Weiter · Fragen beantworten</button>
       </div>}
 
-      {view==='questions' && <div className="published-song-lesson__section published-song-lesson__quiz">
-        {question ? <>
-          {!verified && <p role="status"><strong>Fragen zum Liedtextentwurf:</strong> Die Antworten sind nicht gegen die MP3 überprüft. Nutzt sie als Lese-/Sprechübung, bis passende Aufnahme-Zeitmarken veröffentlicht sind.</p>}
-          <div className="published-song-lesson__quizmeta">
-            <strong>FRAGE {questionIndex+1} / {questions.length}</strong>
-            <span>{question.type==='speaking'?'SPRECHEN':verified?'HÖRVERSTEHEN':'LESETEXT-ÜBUNG'}</span>
-          </div>
-          <h3 lang="de">{question.prompt}</h3>
-          {evidenceRange && <button type="button" className="published-song-lesson__line-preview"
-            onClick={()=>playLinePreview(evidenceRange)}>▶ Zeile anhören</button>}
-          {question.type==='speaking' ? <p>Sprich mit deinem Partner. Antworte in ganzen Sätzen.</p>
-            : <p>{verified ? 'Antworte mit Informationen aus der veröffentlichten Aufnahme. Die Lösung wird erst nach der Auswahl gezeigt.' : 'Wähle die passende Liedzeile im Textentwurf. Die Lehrkraft zeigt die Musterlösung danach.'}</p>}
-          {Array.isArray(question.options) && <div className="published-song-lesson__options" role="group" aria-label="Antwortmöglichkeiten">
-            {question.options.map((option,i)=><button key={i} type="button"
-              aria-pressed={selectedOption===i} className={selectedOption===i?'is-selected':''}
-              onClick={()=>{setSelectedOption(i);setShowAnswer(false);}}>
-              <strong>{String.fromCharCode(65+i)}.</strong> {option}
-            </button>)}
-          </div>}
-          <button type="button" disabled={Array.isArray(question.options)&&selectedOption<0}
-            aria-pressed={showAnswer} onClick={()=>setShowAnswer(v=>!v)}>
-            {showAnswer?'Musterlösung verbergen':'Musterlösung für Lehrkraft zeigen'}
-          </button>
-          {showAnswer && <div role="status" className="published-song-lesson__answer">
-            <strong>{question.type==='speaking'?'Lehrerhinweis':!verified?'Musterlösung zum Textentwurf':selectedOption===question.correctIndex?'Richtig!':'Noch einmal hören · Richtige Antwort'}</strong>
-            <p>{question.answer}</p>
-            {question.evidence && <details><summary>Textbeleg</summary><blockquote>{question.evidence}</blockquote></details>}
-          </div>}
-          <div className="published-song-lesson__quiznav">
-            <button type="button" disabled={questionIndex===0}
-              onClick={()=>{setQuestionIndex(i=>Math.max(0,i-1));setSelectedOption(-1);setShowAnswer(false);}}>← Vorherige</button>
-            <button type="button" onClick={()=>{
-              if(questionIndex===questions.length-1) changeTab('listen');
-              else {setQuestionIndex(i=>i+1);setSelectedOption(-1);setShowAnswer(false);}
-            }}>{questionIndex===questions.length-1?'Wiederholen':'Nächste Frage →'}</button>
-          </div>
-        </> : <p role="status">{loading ? 'Fragen werden geladen…' :
-          'Die Multiple-Choice-Fragen werden aus dem geprüften Liedtext dieser Aufnahme geladen. Bitte die passenden Zeitmarken zur veröffentlichten MP3 hinterlegen.'}</p>}
-      </div>}
-      <p className="published-song-lesson__note">Musikfragen sind unbewertete Unterrichtsübungen. MP3, Liedtext und Zeitmarken werden nicht verändert. Das separate Hören-Gespräch bleibt auf der nächsten Folie.</p>
+      {view==='questions' && <SongListeningQuiz key={track?.objectKey} audioRef={audio}
+        recording={track} pack={pack} loading={loading || loaded.resolvingLyrics} hasAudio={Boolean(track?.src)} />}
+      {level === 'A2' && [19, 20].includes(day) && <p className="published-song-lesson__note">
+        Das separate Hören-Gespräch bleibt auf der nächsten Folie.
+      </p>}
     </section>
   );
 }

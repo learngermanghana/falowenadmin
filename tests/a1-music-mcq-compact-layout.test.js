@@ -31,12 +31,12 @@ test('song projectors and music studio reuse selectable answer options but conce
   const p=readFileSync(new URL('../src/components/PublishedSongLessonStage.jsx',import.meta.url),'utf8');
   const s=readFileSync(new URL('../src/components/LessonSongStage.jsx',import.meta.url),'utf8');
   const studio=readFileSync(new URL('../src/components/ReusableMusicQuestions.jsx',import.meta.url),'utf8');
-  assert.match(p,/question\.options\.map/);
-  assert.match(p,/selectedOption/);
-  assert.match(p,/showAnswer &&/);
-  assert.match(p,/question\.type === 'speaking'/);
-  assert.match(s,/item\.options\?\.map/);
-  assert.match(s,/selected === item\.correctIndex/);
+  const quiz=readFileSync(new URL('../src/components/SongListeningQuiz.jsx',import.meta.url),'utf8');
+  assert.match(p,/<SongListeningQuiz/);
+  assert.match(s,/<SongListeningQuiz/);
+  assert.match(quiz,/question\.options\.map/);
+  assert.match(quiz,/disabled=\{selected < 0\}/);
+  assert.match(quiz,/revealed &&/);
   assert.match(studio,/question\.options\.map/);
 });
 

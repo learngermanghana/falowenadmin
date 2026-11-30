@@ -68,13 +68,11 @@ test("Sokoni song questions match the approved six-item A1 listening and speakin
   assert.equal("prompt" in music, false, "Obsolete music question must not remain in the presenter");
 });
 
-test("The shared song player uses authored questions with click-to-reveal model answers", () => {
+test("The shared song player uses recording-backed questions for Kiswahili lessons", () => {
   const player = readFileSync(new URL("../src/components/SwahiliSlideMusic.jsx", import.meta.url), "utf8");
   const presenter = readFileSync(new URL("../src/components/SwahiliTeachingSlides.jsx", import.meta.url), "utf8");
-  assert.match(presenter, /<SwahiliSlideMusic track=\{stage\.audio\} questions=\{stage\.questions\}/);
-  assert.match(player, /Array\.isArray\(lessonQuestions\)/);
-  assert.match(player, /showAnswer &&/);
-  assert.match(player, /question\.english/);
-  assert.match(player, /question\.instructions/);
-  assert.match(player, /whiteSpace: "pre-line"/);
+  assert.match(presenter, /<SwahiliSlideMusic track=\{stage\.audio\}/);
+  assert.match(player, /<SongListeningQuiz audioRef=\{audioRef\}/);
+  assert.match(player, /recording=\{track\} pack=\{track\.audioUrl \? pack : null\} language="sw"/);
+  assert.doesNotMatch(player, /type="number"/);
 });

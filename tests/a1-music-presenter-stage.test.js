@@ -48,6 +48,8 @@ test('shared song player uses A1-specific listening prompts and keeps answers te
   assert.match(src, /view==='listen'/);
   assert.match(src, /view==='lyrics'/);
   assert.match(src, /view==='questions'/);
-  assert.match(src, /Musterlösung für Lehrkraft zeigen/);
+  assert.match(src, /<SongListeningQuiz/);
+  const quiz = readFileSync(new URL("../src/components/SongListeningQuiz.jsx", import.meta.url), "utf8");
+  assert.match(quiz, /Musterlösung für Lehrkraft zeigen/);
   assert.match(src, /Keine Goethe-Hörprüfung/);
 });

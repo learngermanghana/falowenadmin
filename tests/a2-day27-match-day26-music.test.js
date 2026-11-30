@@ -10,9 +10,7 @@ const linked=readFileSync(new URL('../src/components/LinkedPublishedSongLessonSt
 test('A2 Day 27 uses the exact Day 26 music Fragen component',()=>{
  assert.match(musicStage,/music\?\.assignmentKey === 'A2-10.27'\)\s*\{\s*return <LinkedPublishedSongLessonStage music=\{music\}/);
  assert.match(linked,/3 · Fragen/);
- assert.match(linked,/published-song-lesson__options/);
- assert.match(linked,/Musterlösung für Lehrkraft zeigen/);
- assert.match(linked,/Fragen zum Liedtextentwurf/);
+ assert.match(linked,/<SongListeningQuiz/);
 });
 test('Day 27 retains the approved Handy weg R2 audio and has three-choice lyric exercises',()=>{
  const rec=getCuratedMusicByAssignment('A2-10.27');
@@ -29,7 +27,6 @@ test('Day 27 retains the approved Handy weg R2 audio and has three-choice lyric 
  }
 });
 test('unverified Day 27 song draft never receives automatic heard-lyric marking',()=>{
- assert.match(linked,/LESETEXT-ÜBUNG/);
- assert.match(linked,/Musterlösung zum Textentwurf/);
+ assert.match(linked,/recording=\{track\} pack=\{pack\}/);
  assert.match(linked,/nicht als bestätigtes Hörtranskript/);
 });

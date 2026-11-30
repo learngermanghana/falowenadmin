@@ -54,7 +54,7 @@ test('A1 presenter adds exactly a selected-day music stage and A2 uses approved 
  assert.match(music,/Hören · Liedtext verstehen · Sprechen/);
  assert.match(music,/view==='lyrics'/);
  assert.match(music,/view==='questions'/);
- assert.match(music,/getReusableMusicQuestions\(assignmentKey\)/);
+ assert.match(music,/<SongListeningQuiz/);
  assert.match(music,/onError/);
 });
 

@@ -14,12 +14,10 @@ test('Day 27 uses the Day 26 linked music player and keeps approved Handy weg re
  assert.equal(song.title,'Handy weg');
  assert.ok(rec.audioUrl.startsWith('https://'));
 });
-test('Shared A1 teacher fallback plays a short clip without typed timestamps or invented answers',()=>{
- const ui=readFileSync(new URL('../src/components/PublishedSongLessonStage.jsx',import.meta.url),'utf8');
- assert.match(ui,/Math\.min\(duration, start \+ 12\)/);
- assert.match(ui,/Welche Liedzeile hast du gehört\?/);
- assert.doesNotMatch(ui,/Startzeit in Sekunden/);
- assert.match(ui,/Keine automatische Bewertung/);
+test('Shared quiz omits options when recording-matched timing is unavailable',()=>{
+ const ui=readFileSync(new URL('../src/components/SongListeningQuiz.jsx',import.meta.url),'utf8');
+ assert.match(ui,/fehlen passende Liedzeilen mit Zeitmarken/);
+ assert.doesNotMatch(ui,/type="number"/);
  const wrongPack={objectKey:'wrong-recording.mp3',lyrics:'some lyrics',cues:[]};
  assert.deepEqual(threeVerifiedHeardLyricQuestions(wrongPack,getCuratedMusicByAssignment('A2-10.27')),[]);
 });

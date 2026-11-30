@@ -14,6 +14,7 @@ export default function useSongTiming(song, { alignedTiming } = {}) {
   const [cues, setCues] = useState([]);
   const edits = useRef(0);
   const [recordedPack, setRecordedPack] = useState(null);
+  const [loadingKey, setLoadingKey] = useState('');
   const displayLyrics = recordedPack?.objectKey === objectKey ? recordedPack.lyrics : lyrics;
   useEffect(() => {
     let cancelled = false;
@@ -24,12 +25,15 @@ export default function useSongTiming(song, { alignedTiming } = {}) {
     const bundled = validatePublishedTiming(alignedTiming, record);
     setCues(local.length ? local : bundled);
     setRecordedPack(bundled.length ? { ...alignedTiming, lyrics: record.lyrics, timingStatus: 'audio-aligned' } : null);
+    setLoadingKey(objectKey);
     if (!objectKey) return () => { cancelled = true; };
     if (!published.has(objectKey)) published.set(objectKey,
       fetch('https://www.falowen.app/api/music-lyrics?key=' + encodeURIComponent(objectKey), {cache:'no-cache'})
         .then(response => response.ok ? response.json() : null).then(data=>{if(!data)published.delete(objectKey);return data;}).catch(() => {published.delete(objectKey);return null;}));
     published.get(objectKey).then(data => {
-      if (cancelled || edits.current !== revision) return;
+      if (cancelled) return;
+      setLoadingKey('');
+      if (edits.current !== revision) return;
       const recordedLyrics = typeof data?.lyrics === 'string' ? data.lyrics : lyrics;
       const recording = {...record, lyrics:recordedLyrics};
       const sameRecording = !data?.recordingSha256 || data.recordingSha256 === alignedTiming?.recordingSha256;
@@ -73,5 +77,5 @@ export default function useSongTiming(song, { alignedTiming } = {}) {
       return true;
     } catch { return false; }
   }, [objectKey, displayLyrics]);
-  return [cues, save, displayLyrics,recordedPack?.objectKey===objectKey?recordedPack:null];
+  return [cues, save, displayLyrics,recordedPack?.objectKey===objectKey?recordedPack:null, !!objectKey && loadingKey === objectKey];
 }

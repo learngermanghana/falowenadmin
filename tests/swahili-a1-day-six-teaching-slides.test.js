@@ -39,7 +39,7 @@ test("All Day 6 food and grammar content is source-aligned and no song is invent
   const music=stages.find(s=>s.id==="music");
   const radio=stages.find(s=>s.id==="listening");
   assert.equal(music.title, "Falowen Music");
-  assert.match(presenter, /<SwahiliRestaurantSong/);
+  assert.match(presenter, /<SwahiliSlideMusic track=\{SWAHILI_MUSIC_TRACKS\.find/);
   assert.equal(radio.radioUrl,"https://youtu.be/ZesonfipX4I");
   assert.match(stages.find(s=>s.id==="speaking").content,/Mimi ninapenda kula wali na kuku/);
   assert.match(stages.find(s=>s.id==="reading").content,/ugali samaki/);

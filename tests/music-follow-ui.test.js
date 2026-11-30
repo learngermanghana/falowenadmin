@@ -162,7 +162,8 @@ for (const [assignmentKey, courseDay, firstAnswer, cutoff] of [
     Object.assign(globalThis, {window: w, document: w.document, localStorage: w.localStorage, IS_REACT_ACT_ENVIRONMENT: true});
     w.matchMedia = () => ({matches: true});
     w.HTMLElement.prototype.scrollTo = () => {};
-    w.HTMLMediaElement.prototype.play = async () => {};
+    let clipPlays = 0;
+    w.HTMLMediaElement.prototype.play = async () => { clipPlays++; };
     w.HTMLMediaElement.prototype.pause = () => {};
     const {default: packs} = await import('../src/data/a1ClassroomSongTiming.js');
     const pack = packs[assignmentKey];
@@ -189,8 +190,10 @@ for (const [assignmentKey, courseDay, firstAnswer, cutoff] of [
       assert.equal(document.querySelector('[aria-current="true"]')?.dataset.line, '0');
       await click('3 · Fragen');
       assert.equal(document.querySelector('.published-song-lesson__answer'), null);
-      await click('Ausschnitt abspielen');
+      assert.equal(clipPlays, 1, 'opening Fragen starts the current clip');
       assert.ok(audio.currentTime > 0);
+      await click('Ausschnitt erneut abspielen');
+      assert.equal(clipPlays, 2);
       await act(async () => audio.dispatchEvent(new w.Event('play')));
       await act(async () => {
         audio.currentTime = pack.cues.at(-1).end;
@@ -264,6 +267,60 @@ for (const level of ['A1','A2','B1']) {
     assert.ok(w.document.querySelector('.teaching-song-animation canvas'));
     await act(async () => [...w.document.querySelectorAll('button')].find(b=>b.textContent.includes('2 · Maneno')).click());
     await exerciseExplanation(w, {explain:'Eleza mstari huu', replay:'Rudia mstari', resume:'Endelea na wimbo'}, words[2], 'Fine, thank you.');
+    const audio = w.document.querySelector('audio');
+    const attempts = [];
+    audio.play = async () => {
+      attempts.push(audio.currentTime);
+      if (attempts.length === 1) throw new Error('Autoplay blocked');
+    };
+    const click = async text => {
+      const button = [...w.document.querySelectorAll('button')].find(item => item.textContent.includes(text));
+      assert.ok(button, text);
+      await act(async () => button.click());
+    };
+    await click('3 · Maswali');
+    assert.equal(attempts.length, 1);
+    assert.equal(w.document.querySelector('[type="number"]'), null);
+    assert.equal(w.document.querySelectorAll('.published-song-lesson__options button').length, 3);
+    await click('Sikiliza kipande');
+    assert.equal(attempts[0], attempts[1], 'manual playback repeats the clip after autoplay is blocked');
+    await click('Swali linalofuata');
+    assert.equal(attempts.length, 3);
+    assert.notEqual(attempts[2], attempts[1], 'the next question plays a new clip automatically');
   } finally { await act(async () => root.unmount()); w.close(); }
  });
 }
+
+test('reference lyrics trigger automatic oral clips without invented answer choices', async () => {
+  const dom = new JSDOM('<div id="root"></div>', { url: 'https://admin.falowen.app' });
+  const w = dom.window;
+  Object.assign(globalThis, { window: w, document: w.document, IS_REACT_ACT_ENVIRONMENT: true });
+  const track = { level: 'A1', day: 6, id: 'test', objectKey: 'test.mp3', audioUrl: '/test.mp3', title: 'Wimbo' };
+  const words = ['Mstari wa kwanza', 'Mstari wa pili', 'Mstari wa tatu', 'Mstari wa nne'];
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({
+      objectKey: track.objectKey, referenceOnly: true, lyrics: words.join('\n'),
+      cues: words.map((text, index) => ({ text, start: (index + 1) * 6, end: (index + 1) * 6 + 4 })),
+    }),
+  });
+  const root = createRoot(w.document.getElementById('root'));
+  const click = text => act(async () => [...w.document.querySelectorAll('button')].find(button => button.textContent.includes(text)).click());
+  try {
+    await act(async () => root.render(React.createElement(Swahili, { track })));
+    const audio = w.document.querySelector('audio');
+    const starts = [];
+    audio.play = async () => { starts.push(audio.currentTime); };
+    audio.pause = () => {};
+    await click('3 · Maswali');
+    assert.deepEqual(starts, [0]);
+    assert.equal(w.document.querySelector('.published-song-lesson__options'), null);
+    await click('Kipande kinachofuata');
+    assert.deepEqual(starts, [0, 12]);
+    await click('1 · Sikiliza');
+    assert.equal(w.document.querySelector('.published-song-lesson__quiz'), null);
+  } finally {
+    await act(async () => root.unmount());
+    w.close();
+  }
+});
