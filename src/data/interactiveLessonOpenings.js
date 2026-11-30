@@ -1,3 +1,4 @@
+import { A2_DAY11_VERKEHRSMITTEL_LISTENING } from './a2Day11VerkehrsmittelListening.js';
 import { A2_DAY27_CLASSROOM_LISTENING } from './a2Day27ClassroomListening.js';
 import { A2_DAY28_CLASSROOM_LISTENING } from './a2Day28ClassroomListening.js';
 import { A2_DAY25_CLASSROOM_LISTENING } from './a2Day25ClassroomListening.js';
@@ -175,6 +176,12 @@ const ENTRIES = {
     title: "Eine Stadt entdecken und etwas erleben",
     warmup: [],
     listening: A2_DAY10_STADT_LISTENING,
+  },
+  "A2-4.11": {
+    assignmentId: "A2-4.11",
+    title: "Verkehrsmittel vergleichen",
+    warmup: [],
+    listening: A2_DAY11_VERKEHRSMITTEL_LISTENING,
   },
   "A2-6.17":   {
     "assignmentId": "A2-6.17",
