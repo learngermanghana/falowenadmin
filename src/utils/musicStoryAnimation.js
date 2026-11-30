@@ -82,7 +82,7 @@ export function storyMood(text=""){
   return /krank|fieber|kopf tut weh|mgonjwa|homa/u.test(v)?"sick":/sorge|angst|wasiwasi/u.test(v)?"worried":/traurig|huzuni|weinen|kulia/u.test(v)?"sad":/glücklich|fröhlich|furaha|tabasamu/u.test(v)?"happy":/ruhe|pumzik/u.test(v)?"relaxed":"neutral";
 }
 // Location changes are tied to explicit lyric content, never to individual visemes.
-function explicitLocation(line,appointment){
+function explicitLocation(line,appointment,travelDream){
   const text=String(line||"").normalize("NFC").toLowerCase();
   if(appointment){
     if(/untersuch|arzt.*(frag|sag|hör|nimmt)|praxis|sprechstunde|daktari.*chunguz/u.test(text))return "health";
@@ -91,23 +91,32 @@ function explicitLocation(line,appointment){
     // Asking for an appointment is not evidence that the patient is already at the clinic.
     return "";
   }
+  if (travelDream) {
+    if (/im keller|mein reisebuch|geld zurück|reisen kostet|plan auf dem tisch|auf meiner liste/u.test(text)) return "home";
+    if (/\btickets\b/u.test(text)) return "station";
+    if (/reise noch weit entfernt/u.test(text)) return "";
+    if (/ans meer/u.test(text)) return "beach";
+    if (/nach wien reisen|nach spanien|alte[n]? straßen|neue länder/u.test(text)) return "holiday";
+    if (/andere kulturen/u.test(text)) return "world";
+  }
   return match(text);
 }
 export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={},objectKey=""}={}){
   const repeated=new Map();
   let lastLocation="";
   const appointment=/ich brauche einen termin/i.test(title);
+  const travelDream=objectKey==="music/b1/day-01/Ein Traum geht nicht verloren.mp3";
   return scenes.map((scene,index)=>{
     const screen=scene.lines.join(" ");
     const signature=screen.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
     const override=overrides[index];
     const manual=override&&override!=="auto"&&Object.hasOwn(STORY_SCENES,override);
-    const firstExplicit=scene.lines.map(line=>explicitLocation(line,appointment)).find(Boolean);
+    const firstExplicit=scene.lines.map(line=>explicitLocation(line,appointment,travelDream)).find(Boolean);
     const automatic=repeated.get(signature)||firstExplicit||lastLocation||chooseStoryScene({screen,title,topic});
     repeated.set(signature,automatic);
     let location=manual?override:(lastLocation||automatic);
     const beats=scene.lines.map((line,i)=>{
-      const next=explicitLocation(line,appointment);
+      const next=explicitLocation(line,appointment,travelDream);
       const contextualMarket = next === "market" && !/\b(?:wochen)?markt\b/iu.test(line);
       if (manual) location=override;
       else if (next && !(retailScenes.has(location) && contextualMarket)) location=next;

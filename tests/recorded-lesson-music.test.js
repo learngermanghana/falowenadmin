@@ -100,3 +100,16 @@ test('B1 Day 27 selects only the teacher-confirmed Vor unserer Tür recording',(
  assert.equal(selectRecordedLessonTrack({tracks:[other,row]},{level:'B1',day:27,assignmentKey:'B1-10.27'}).objectKey,row.objectKey);
  assert.equal(selectRecordedLessonTrack({tracks:[other]},{level:'B1',day:27,assignmentKey:'B1-10.27'}),null);
 });
+
+test('B1 Day 1 selects the replacement even if the catalog still lists the old recording', () => {
+ const current = 'music/b1/day-01/Ein Traum geht nicht verloren.mp3';
+ const old = current.replace('.mp3','(1).mp3');
+ const row = objectKey => {
+   const id = 'r2-b1-day-01-b64_' + Buffer.from(objectKey.split('/').at(-1)).toString('base64url');
+   return {level:'B1',day:1,id,objectKey,title:'Ein Traum geht nicht verloren',
+     autoDiscovered:true,coursebook:true,audioUrl:'https://www.falowen.app/api/music?track='+id};
+ };
+ const options={level:'B1',day:1,assignmentKey:'B1-1.1'};
+ assert.equal(selectRecordedLessonTrack({tracks:[row(old),row(current)]},options)?.objectKey,current);
+ assert.equal(selectRecordedLessonTrack({tracks:[row(old)]},options),null);
+});

@@ -288,3 +288,16 @@ test("manual word timings highlight produce in order and named places override a
   assert.deepEqual(plan.beats.map(beat=>beat.key),["bakery","bakery","bakery","station","supermarket","pharmacy"]);
   assert.deepEqual(plan.beats.slice(3).map(beat=>beat.props),[["ticket"],["basket"],["medicine"]]);
 });
+
+test("new B1 Day 1 recording follows its travel story at the lyric cues", () => {
+  const lines = ["Im Keller finde ich einen alten Koffer.", "Darin liegt mein Reisebuch von damals.",
+    "Wir suchen gemeinsam nach günstigen Tickets,", "Ich lege jeden Monat Geld zurück,",
+    "Ich würde gern nach Wien reisen,", "vielleicht auch irgendwann ans Meer.",
+    "Am Abend liegt ein Plan auf dem Tisch."];
+  const plan = buildStoryPlan([{start:0,lines,lineCues:lines.map((_,i)=>({start:i*4}))}],
+    {objectKey:"music/b1/day-01/Ein Traum geht nicht verloren.mp3"});
+  assert.deepEqual(plan[0].beats.map(beat=>beat.key),["home","home","station","home","holiday","beach","home"]);
+  assert.equal(resolveStoryBeat(plan[0],7.99).key,"home");
+  assert.equal(resolveStoryBeat(plan[0],8).key,"station");
+  assert.deepEqual(plan[0].beats[0].props,["suitcase"]);
+});
