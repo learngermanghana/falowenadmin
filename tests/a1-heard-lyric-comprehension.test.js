@@ -14,9 +14,11 @@ for(const [key,recording] of [
   const pack=classroomSongTiming[key];
   const questions=threeVerifiedHeardLyricQuestions(pack,recording);
   assert.equal(questions.length,3);
+  assert.equal(new Set(questions.map(question => question.correctIndex)).size,3);
   for(const question of questions){
    const i=pack.cues.findIndex(cue=>cue.text===question.answer);
    assert.ok(i>=0);
+   assert.deepEqual(question.answerRange, {start:pack.cues[i].start,end:pack.cues[i].end});
    assert.equal(question.options.length,3);
    assert.equal(question.options[question.correctIndex],question.answer);
    assert.ok(question.previewRange.start<=pack.cues[i].start);
@@ -93,4 +95,14 @@ test('all A1 question entry points use current lyric cues and no typed seconds',
  assert.match(day5,/<PublishedSongLessonStage/);
  assert.match(presenter,/<PublishedSongLessonStage/);
  assert.match(linked,/<PublishedSongLessonStage/);
+});
+
+test('prefers similar lyrics outside the clip over earlier unrelated lines', () => {
+ const lines = ['Zwei Katzen schlafen.', 'Ein Auto kommt.', 'Ich fahre heute nach Berlin.', 'Ich fahre morgen nach Köln.', 'Wir fahren heute nach Bonn.'];
+ const pack = {objectKey:'test.mp3', lyrics:lines.join('\n'),
+   cues:lines.map((text,i)=>({text,start:i*12,end:i*12+5}))};
+ const questions = threeVerifiedHeardLyricQuestions(pack,pack,{allowFewer:true,ignoreLegacyEndings:true});
+ const question = questions.find(item=>item.answer===lines[2]);
+ assert.ok(question);
+ assert.deepEqual(new Set(question.options),new Set(lines.slice(2)));
 });

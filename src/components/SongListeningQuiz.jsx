@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { threeVerifiedHeardLyricQuestions } from '../utils/nextLyricQuestions.js';
 
 const labels = {
   de: {
     title: 'Welche Liedzeile hast du gehört?',
-    instructions: 'Hört den Ausschnitt und wählt eine der drei Zeilen.',
+    instructions: 'Hört zuerst zu. Danach erscheinen drei Liedzeilen.',
+    playAnswer: '▶ Richtige Zeile anhören',
     options: 'Antwortmöglichkeiten', question: 'Frage',
     play: '▶ Ausschnitt abspielen', replay: '▶ Ausschnitt erneut abspielen',
     back: '← Vorherige', next: 'Nächste Frage →', restart: 'Von vorn beginnen',
@@ -19,7 +20,8 @@ const labels = {
   },
   sw: {
     title: 'Umesikia mstari gani?',
-    instructions: 'Sikiliza kipande cha wimbo, kisha chagua mstari mmoja kati ya mitatu.',
+    instructions: 'Sikiliza kwanza. Kisha utaona mistari mitatu.',
+    playAnswer: '▶ Sikiliza mstari sahihi',
     options: 'Mistari ya kuchagua', question: 'Swali',
     play: '▶ Sikiliza kipande', replay: '▶ Sikiliza kipande tena',
     back: '← Swali lililotangulia', next: 'Swali linalofuata →', restart: 'Anza tena',
@@ -46,6 +48,8 @@ export default function SongListeningQuiz({ audioRef, recording, pack, language 
   const [selected, setSelected] = useState(-1);
   const [revealed, setRevealed] = useState(false);
   const [started, setStarted] = useState(false);
+  const [completed, setCompleted] = useState(false);
+  const playback = useRef(null);
   const question = available[index % available.length];
   const oral = hasAudio && !loading && !question;
   const start = question?.previewRange.start ?? (oral ? index * 12 : undefined);
@@ -56,47 +60,64 @@ export default function SongListeningQuiz({ audioRef, recording, pack, language 
     if (!player || start === undefined) return;
     let active = true;
     let frame;
+    let range;
+    let request = 0;
     const stopAtEnd = () => {
-      if (player.currentTime < end) return;
+      if (!range || player.currentTime < range.end) return;
+      const boundary = range.end;
+      const isExcerpt = range.isExcerpt;
+      range = null;
       player.pause();
-      if (player.currentTime > end) player.currentTime = end;
+      if (player.currentTime > boundary) player.currentTime = boundary;
+      if (isExcerpt) setCompleted(true);
     };
     const tick = () => {
       stopAtEnd();
-      if (!player.paused) frame = window.requestAnimationFrame?.(tick);
+      if (range && !player.paused) frame = window.requestAnimationFrame?.(tick);
     };
     const monitor = () => {
       window.cancelAnimationFrame?.(frame);
       frame = window.requestAnimationFrame?.(tick);
     };
+    const playRange = (answerRange) => {
+      const attempt = ++request;
+      const duration = player.duration;
+      const clipStart = oral && Number.isFinite(duration) ? Math.min(start, Math.max(0, duration - 3)) : start;
+      const clipEnd = Number.isFinite(duration) ? Math.min(end, duration) : end;
+      range = answerRange || {start: clipStart, end: clipEnd, isExcerpt: true};
+      player.currentTime = range.start;
+      Promise.resolve(player.play()).then(() => {
+        if (active && attempt === request && !answerRange) setStarted(true);
+      }, () => {
+        if (!active || attempt !== request) return;
+        range = null;
+        if (!answerRange) setStarted(false);
+      });
+    };
     player.addEventListener('timeupdate', stopAtEnd);
+    player.addEventListener('ended', stopAtEnd);
     player.addEventListener('playing', monitor);
-    player.currentTime = oral && Number.isFinite(player.duration) ? Math.min(start, Math.max(0, player.duration - 3)) : start;
-    Promise.resolve(player.play()).then(() => {
-      if (active) setStarted(true);
-    }, () => {
-      if (active) setStarted(false);
-    });
+    playback.current = playRange;
+    setCompleted(false);
+    playRange();
     return () => {
       active = false;
+      playback.current = null;
       window.cancelAnimationFrame?.(frame);
       player.removeEventListener('timeupdate', stopAtEnd);
+      player.removeEventListener('ended', stopAtEnd);
       player.removeEventListener('playing', monitor);
       player.pause();
     };
   }, [audioRef, recording?.objectKey, question?.id, start, end, oral]);
 
-  const play = () => {
-    const player = audioRef.current;
-    if (!player) return;
-    player.currentTime = oral && Number.isFinite(player.duration) ? Math.min(start, Math.max(0, player.duration - 3)) : start;
-    Promise.resolve(player.play()).then(() => setStarted(true), () => setStarted(false));
-  };
+  const play = () => playback.current?.();
   const move = next => {
     setIndex(next);
     setSelected(-1);
     setRevealed(false);
     setStarted(false);
+    setCompleted(false);
     if (next === index) play();
   };
 
@@ -111,20 +132,23 @@ export default function SongListeningQuiz({ audioRef, recording, pack, language 
       <button type="button" className="published-song-lesson__line-preview" onClick={play}>
         {started ? copy.replay : copy.play}
       </button>
-      <div className="published-song-lesson__options" role="group" aria-label={copy.options}>
-        {question.options.map((option, i) => <button key={option} type="button"
-          aria-pressed={selected === i} className={selected === i ? 'is-selected' : ''}
-          onClick={() => { setSelected(i); setRevealed(false); }}>
-          <strong>{String.fromCharCode(65 + i)}.</strong> {option}
-        </button>)}
-      </div>
-      <button type="button" disabled={selected < 0} aria-pressed={revealed} onClick={() => setRevealed(value => !value)}>
-        {revealed ? copy.hide : copy.show}
-      </button>
-      {revealed && <div role="status" className="published-song-lesson__answer">
-        <strong>{suggested ? copy.review : selected === question.correctIndex ? copy.correct : copy.answer}</strong>
-        <p>{question.answer}</p>
-      </div>}
+      {completed && <>
+        <div className="published-song-lesson__options" role="group" aria-label={copy.options}>
+          {question.options.map((option, i) => <button key={option} type="button"
+            aria-pressed={selected === i} className={revealed && i === question.correctIndex ? 'is-correct' : selected === i ? 'is-selected' : ''}
+            onClick={() => { setSelected(i); setRevealed(false); }}>
+            <strong>{String.fromCharCode(65 + i)}.</strong> {option}
+          </button>)}
+        </div>
+        <button type="button" disabled={selected < 0} aria-pressed={revealed} onClick={() => setRevealed(value => !value)}>
+          {revealed ? copy.hide : copy.show}
+        </button>
+        {revealed && <div role="status" className="published-song-lesson__answer">
+          <strong>{suggested ? copy.review : selected === question.correctIndex ? copy.correct : copy.answer}</strong>
+          <p>{question.answer}</p>
+          <button type="button" onClick={() => playback.current?.(question.answerRange)}>{copy.playAnswer}</button>
+        </div>}
+      </>}
       <div className="published-song-lesson__quiznav">
         <button type="button" disabled={index === 0} onClick={() => move(index - 1)}>{copy.back}</button>
         {index + 1 < available.length

@@ -49,7 +49,10 @@ for(const [level,day,assignmentKey] of [['A1',14,'A1-3.6'],['A1',13,'A1-3.5'],['
   await act(async()=>w.document.querySelector('[data-line="2"]').click());assert.equal(audio.currentTime,20);
   await at(0);assert.equal(w.document.querySelector('[aria-current="true"]'),null);
   await exerciseExplanation(w, {explain:'Diese Zeile erklären', replay:'Zeile wiederholen', resume:'Lied fortsetzen'}, lyrics[2], 'English line 2');
-  await click('3 · Fragen');const reveal=buttons().find(b=>b.textContent.includes('Musterlösung für Lehrkraft'));assert.equal(reveal.disabled,true);
+  await click('3 · Fragen');
+  assert.equal(w.document.querySelector('.published-song-lesson__options'), null);
+  await at(100);
+  const reveal=buttons().find(b=>b.textContent.includes('Musterlösung für Lehrkraft'));assert.equal(reveal.disabled,true);
   const option=w.document.querySelector('.published-song-lesson__options button');assert.ok(option);
   await act(async()=>option.click());assert.equal(reveal.disabled,false);await act(async()=>reveal.click());assert.ok(w.document.querySelector('.published-song-lesson__answer'));
   await act(async()=>root.unmount());dom.window.close();
@@ -191,6 +194,7 @@ for (const [assignmentKey, courseDay, firstAnswer, cutoff] of [
       await click('3 · Fragen');
       assert.equal(document.querySelector('.published-song-lesson__answer'), null);
       assert.equal(clipPlays, 1, 'opening Fragen starts the current clip');
+      assert.equal(document.querySelector('.published-song-lesson__options'), null);
       assert.ok(audio.currentTime > 0);
       await click('Ausschnitt erneut abspielen');
       assert.equal(clipPlays, 2);
@@ -207,6 +211,14 @@ for (const [assignmentKey, courseDay, firstAnswer, cutoff] of [
       assert.match(document.querySelector('.published-song-lesson__answer').textContent, /Richtig!/);
       const answerCue = pack.cues.find(cue => cue.text === firstAnswer);
       assert.ok(answerCue && answerCue.end === previewEnd,'The excerpt includes the complete correct lyric.');
+      assert.match(document.querySelector('.published-song-lesson__options .is-correct').textContent, new RegExp(firstAnswer));
+      await click('Richtige Zeile anhören');
+      assert.equal(audio.currentTime, answerCue.start);
+      await act(async () => {
+        audio.currentTime = pack.cues.at(-1).end;
+        audio.dispatchEvent(new w.Event('timeupdate'));
+      });
+      assert.equal(audio.currentTime, answerCue.end);
       assert.ok(![...document.querySelectorAll('button')].some(button=>button.textContent.includes('Weiterhören')),'Heard-lyric activity must not offer an unheard-answer continuation.');
     } finally {
       await act(async () => root.unmount());
@@ -281,12 +293,18 @@ for (const level of ['A1','A2','B1']) {
     await click('3 · Maswali');
     assert.equal(attempts.length, 1);
     assert.equal(w.document.querySelector('[type="number"]'), null);
-    assert.equal(w.document.querySelectorAll('.published-song-lesson__options button').length, 3);
+    assert.equal(w.document.querySelector('.published-song-lesson__options'), null);
     await click('Sikiliza kipande');
     assert.equal(attempts[0], attempts[1], 'manual playback repeats the clip after autoplay is blocked');
+    await act(async () => {
+      audio.currentTime = 60;
+      audio.dispatchEvent(new w.Event('timeupdate', {bubbles:true}));
+    });
+    assert.equal(w.document.querySelectorAll('.published-song-lesson__options button').length, 3);
     await click('Swali linalofuata');
     assert.equal(attempts.length, 3);
     assert.notEqual(attempts[2], attempts[1], 'the next question plays a new clip automatically');
+    assert.equal(w.document.querySelector('.published-song-lesson__options'), null);
   } finally { await act(async () => root.unmount()); w.close(); }
  });
 }
