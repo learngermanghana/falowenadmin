@@ -69,7 +69,8 @@ function registerClassPresentationRoutes({app,db,admin}) {
   };
   const wrap=fn=>async(req,res)=>{res.set("Cache-Control","no-store");try{const user=await auth(req);res.json({ok:true,...await fn(req,user)});}catch(e){res.status(e.status||500).json({ok:false,error:e.status?e.message:"Presentation request failed. Please retry."});}};
   const load=async id=>{if(!/^[a-f0-9]{64}$/.test(clean(id)))fail(404,"Presentation not found.");const ref=sessions.doc(id),snap=await ref.get();if(!snap.exists)fail(404,"Presentation not found.");return {ref,s:{id:snap.id,...snap.data()}};};
-  const teacher= (u,s)=> {const role=teacherRole(u);if(!role || (s && role!=="admin" && s.teacherUid!==u.uid))fail(403,"Teacher access required.");};\n  const startTimer=async ref=>db.runTransaction(async tx=>{const snap=await tx.get(ref);if(!snap.exists)fail(404,"Presentation not found.");const current={id:snap.id,...snap.data()};if(current.timerEndsAt)return current;const timerStartedAt=Date.now();const timerEndsAt=timerStartedAt+5*60*1000;tx.update(ref,{timerStartedAt,timerEndsAt});return {...current,timerStartedAt,timerEndsAt};});
+  const teacher= (u,s)=> {const role=teacherRole(u);if(!role || (s && role!=="admin" && s.teacherUid!==u.uid))fail(403,"Teacher access required.");};
+  const startTimer=async ref=>db.runTransaction(async tx=>{const snap=await tx.get(ref);if(!snap.exists)fail(404,"Presentation not found.");const current={id:snap.id,...snap.data()};if(current.timerEndsAt)return current;const timerStartedAt=Date.now();const timerEndsAt=timerStartedAt+5*60*1000;tx.update(ref,{timerStartedAt,timerEndsAt});return {...current,timerStartedAt,timerEndsAt};});
   const student=async (u,s)=>{
     if(Date.now()>s.expiresAt)fail(410,"This presentation link has expired.");
     const [record,klass]=await Promise.all([findStudent(db,u),getClass(db,s.classId)]);
