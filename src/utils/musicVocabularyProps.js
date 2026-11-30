@@ -1,4 +1,31 @@
+import { day7VocabularyWordStarts } from "../data/a1Day7VocabularyWordStarts.js";
+import { performanceWords, validWordStarts, wordAtTime } from "./musicPerformance.js";
+
+const day7Words = new Map(day7VocabularyWordStarts.map(([text, start, end, starts]) => [start, {text, end, starts}]));
+
+export function vocabularyHighlight({line, cue, nextStart, duration, time, objectKey, marked}) {
+  const end = Math.min(cue?.end ?? Infinity, nextStart ?? Infinity, duration || Infinity);
+  if (!cue || time < cue.start || time >= end) return [];
+  const exact = objectKey === "music/a1/day-07/Was kostet das_.mp3" && day7Words.get(cue.start);
+  const starts = validWordStarts(line, marked, cue, nextStart, duration) ? marked :
+    exact && exact.text === line && exact.end === cue.end &&
+    validWordStarts(line, exact.starts, cue, nextStart, duration) ? exact.starts : null;
+  if (!starts) return vocabularyProps(line);
+  const word = performanceWords(line)[wordAtTime(starts, time)];
+  return vocabularyProps(word);
+}
+
+export function shoppingBeat(line) {
+  if (/\b(?:bezahl\p{L}*|zahl(?:e|en|st|t)|euro)\b/iu.test(line)) return "coins";
+  if (/\b(?:kostet|kosten|preis)\b/iu.test(line)) return "price";
+  if (vocabulary.apple.test(line.toLowerCase()) || /\b(?:nehme|kaufe|möchte|korb)\b/iu.test(line)) return "basket";
+  return "";
+}
+
 const vocabulary = {
+  ticket: /\b(?:fahrkarte[n]?|zugticket[s]?)\b/u,
+  basket: /\b(?:korb|körbe[n]?|einkaufskorb)\b/u,
+  medicine: /\b(?:medikament[e]?[n]?|tablette[n]?|arznei)\b/u,
   apple: /(?:^|[^\p{L}])(?:apfel|äpfel[n]?)(?![\p{L}])/u,
   vegetables: /(?:^|[^\p{L}])(?:gemüse|karotte[n]?|möhr[e]n?|tomate[n]?|kartoffel[n]?)(?![\p{L}])/u,
   bread: /\b(?:brot|brote|brötchen)\b/u,
@@ -11,7 +38,7 @@ export function vocabularyProps(line) {
   return Object.keys(vocabulary).filter(key => vocabulary[key].test(text)).slice(0, 2);
 }
 
-export function drawVocabularyProps(ctx, props, time, aspect) {
+export function drawVocabularyProps(ctx, props, time, aspect, highlights = [], shopping = "", elapsed = 0) {
   const ellipse = (x, y, rx, ry, color, angle = 0) => {
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -23,11 +50,13 @@ export function drawVocabularyProps(ctx, props, time, aspect) {
     ctx.fillRect(x, y, w, h);
   };
 
-  props.forEach((prop, index) => {
+  const visible = [...new Set([...props, ...(shopping ? [shopping] : [])])];
+  visible.forEach((prop, index) => {
     ctx.save();
-    ctx.translate(aspect < 1 ? 185 : 235, 265 + index * 205 + Math.sin(time * 2 + index) * 5);
+    ctx.translate(aspect < 1 ? 185 : 235, 210 + index * 175 + Math.sin(time * 2 + index) * 5);
     ctx.scale(1 / aspect, 1);
-    ellipse(0, 0, 83, 83, "#fff9e9");
+    if (highlights.includes(prop)) ellipse(0, 0, 86, 86, "#eda943");
+    ellipse(0, 0, 78, 78, "#fff9e9");
     if (prop === "apple") {
       rect(-4, -58, 8, 29, "#624434");
       ellipse(18, -46, 22, 9, "#408441", -.45);
@@ -53,6 +82,38 @@ export function drawVocabularyProps(ctx, props, time, aspect) {
       rect(-37, -17, 70, 41, "#407b79");
       ellipse(-2, 24, 35, 15, "#407b79");
       ellipse(-2, -18, 35, 12, "#503127");
+    } else if (prop === "ticket") {
+      rect(-52, -29, 104, 58, "#5e8baa");
+      rect(-40, -18, 62, 8, "#fff9e9");
+      rect(-40, -1, 42, 7, "#fff9e9");
+      for (const x of [25, 32, 39]) rect(x, -15, 3, 35, "#244455");
+    } else if (prop === "basket") {
+      if (shopping === "basket" && props.includes("apple")) {
+        const drop = Math.min(1, elapsed * 2);
+        ellipse(-15, -54 + drop * 34, 18, 19, "#c7333f");
+        ellipse(18, -62 + drop * 40, 16, 18, "#729443");
+      }
+      rect(-47, -12, 94, 15, "#a96f3d");
+      rect(-38, 3, 76, 35, "#cd995f");
+      for (const x of [-23, -8, 7, 22]) rect(x, 5, 6, 29, "#a96f3d");
+    } else if (prop === "medicine") {
+      rect(-38, -34, 76, 66, "#dce8e4");
+      rect(-38, -34, 76, 12, "#44837a");
+      rect(-5, -15, 10, 35, "#44837a");
+      rect(-17, -3, 34, 10, "#44837a");
+    } else if (prop === "price") {
+      rect(-50, -32, 100, 64, "#e8b968");
+      ctx.fillStyle = "#553725";
+      ctx.font = "bold 42px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("€?", 0, 15);
+    } else if (prop === "coins") {
+      ellipse(-18, 8, 27, 26, "#ae742e");
+      ellipse(17, -12, 29, 28, "#e7b85e");
+      ctx.fillStyle = "#70491f";
+      ctx.font = "bold 32px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("€", 17, 0);
     } else if (prop === "suitcase") {
       rect(-14, -50, 28, 21, "#304854");
       rect(-8, -44, 16, 15, "#fff9e9");

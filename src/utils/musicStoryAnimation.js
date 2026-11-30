@@ -1,25 +1,29 @@
 import { drawIllustratedActor } from "./musicCharacterRig.js";
-import { drawVocabularyProps, vocabularyProps } from "./musicVocabularyProps.js";
+import { drawVocabularyProps, shoppingBeat, vocabularyProps } from "./musicVocabularyProps.js";
 import { backgroundId } from "./musicAnimationBackgrounds.js";
 // Local, deterministic scene matching. No network, generated images or paid services.
 export const STORY_SCENES = {
   football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport", station:"Station / waiting",
   home:"Home / furniture", family:"Family / relationships", school:"School / learning",
-  work:"Work / office", restaurant:"Restaurant", market:"Market / shopping",
+  work:"Work / office", restaurant:"Restaurant", market:"Market / shopping", bakery:"Bakery", supermarket:"Supermarket", pharmacy:"Pharmacy",
   beach:"Beach / seaside", holiday:"Holiday / hotel", museum:"Museum / gallery",
   health:"Health / hospital", nature:"Nature / environment", world:"Culture / world"
 };
 export const STORY_ACTIONS = {idle:"Stand",walk:"Walk",dance:"Dance",call:"Phone call",eat:"Eat",drink:"Drink",work:"Work / study",talk:"Talk",wait:"Wait",sit:"Sit",rest:"Rest",ride:"Ride",headache:"Feel unwell",examine:"Examination",read:"Read",write:"Write",greet:"Greet / wave"};
+const retailScenes = new Set(["market", "bakery", "supermarket", "pharmacy"]);
 const terms = {
+  bakery: /(?:^|[^\p{L}])(?:bäckerei(?:en)?|baeckerei(?:en)?)(?![\p{L}])/u,
+  supermarket: /\b(?:supermarkt|supermärkte[n]?)\b/u,
+  pharmacy: /\bapotheke[n]?\b/u,
   museum: /\b(?:museum|museen|kunstgalerie[n]?|kunstausstellung(?:en)?)\b/u,
   beach: /\b(?:strand(?:bad|urlaub|korb|spaziergang)?|strände[n]?|am meer|sandstrand|sonnenschirm[e]?)\b/u,
   holiday: /\b(?:urlaub(?:sreise|sort|stag[e]?)?|ferien(?:wohnung)?|hotel[s]?|sommerferien)\b/u,
   football:/\b(fußball|fussball|football|chelsea|manchester|lieblingssport|tor(?:e|en)?)\b/u,
-  station:/\b(bahnhof\w*|haltestelle\w*|verspät\w*|warten|station|kituoni|kituo|kusubiri|ninasubiri|inasubiri)\b/u,
+  station:/\b(bahnhof\w*|bahnhöfe[n]?|fahrkarte[n]?|haltestelle\w*|verspät\w*|warten|station|kituoni|kituo|kusubiri|ninasubiri|inasubiri)\b/u,
   transport:/\b(zug|züge|bahn|bus\w*|fahr\w*|auto\w*|reise\w*|verkehr|train|treni|gari|magari|safari|barabara|basi)\b/u,
   produce: /(?:^|[^\p{L}])(?:apfel|äpfel[n]?|gemüse|obst|karotte[n]?|möhr[e]n?|tomate[n]?|kartoffel[n]?)(?![\p{L}])/u,
-  home:/\b(zimmer|wohnung\w*|haus|häuser|möbel|bett\w*|schrank\w*|sofa|tisch\w*|nyumba|chumba|kitanda|meza|samani)\b/u,
-  family:/\b(familie\w*|mutter|vater|freund\w*|liebe|kind\w*|familia|rafiki|marafiki|mama|baba|watoto|upendo)\b/u,
+  home:/\b(zimmer|wohnung\w*|haus|hause|heim|häuser|möbel|bett\w*|schrank\w*|sofa|tisch\w*|nyumba|chumba|kitanda|meza|samani)\b/u,
+  family:/\b(familie\w*|mutter|vater|freund(?:e|en|es|s|in|innen)?|liebe|kind\w*|familia|rafiki|marafiki|mama|baba|watoto|upendo)\b/u,
   school:/\b(schule\w*|lernen|lerne|unterricht|stud\w*|prüfung\w*|buch|bücher|shule|kusoma|nasoma|wanafunzi|mwalimu|kitabu|vitabu)\b/u,
   work:/\b(arbeit\w*|beruf\w*|büro|kolleg\w*|vorstellungsgespräch|job\w*|kazi|ofisi|mfanyakazi|wafanyakazi|mahojiano)\b/u,
   restaurant:/\b(restaurant\w*|kellner\w*|speisekarte|essen|küche|mgahawa\w*|chakula|kupika|mpishi)\b/u,
@@ -89,7 +93,7 @@ function explicitLocation(line,appointment){
   }
   return match(text);
 }
-export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}}={}){
+export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={},objectKey=""}={}){
   const repeated=new Map();
   let lastLocation="";
   const appointment=/ich brauche einen termin/i.test(title);
@@ -104,14 +108,16 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
     let location=manual?override:(lastLocation||automatic);
     const beats=scene.lines.map((line,i)=>{
       const next=explicitLocation(line,appointment);
-      if(manual)location=override;
-      else if(next)location=next;
+      const contextualMarket = next === "market" && !/\b(?:wochen)?markt\b/iu.test(line);
+      if (manual) location=override;
+      else if (next && !(retailScenes.has(location) && contextualMarket)) location=next;
+      const shopping = retailScenes.has(location) ? shoppingBeat(line) : "";
       const cue=scene.lineCues?.[i];
       const selected=Object.hasOwn(STORY_ACTIONS,actions[index])?actions[index]:storyAction(line);
-      return {key:location,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),action:selected,mood:storyMood(line),props:vocabularyProps(line)};
+      return {key:location,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),action:selected,mood:storyMood(line),props:vocabularyProps(line),shopping};
     });
     lastLocation=location;
-    return {key:manual?override:automatic,start:scene.start,beats};
+    return {key:manual?override:automatic,start:scene.start,beats,objectKey};
   });
 }
 // Hold a beat across silent gaps; change scenery only at a recorded line start.
@@ -188,7 +194,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     else if(!["home","transport","nature"].includes(key))person(key==="performance"?500:650,570);
   }else{
   // Existing fallback is available before decoding or when images fail.
-  const indoor=["home","family","school","work","restaurant","market","health"].includes(key);
+  const indoor=["home","family","school","work","restaurant","market","bakery","supermarket","pharmacy","health"].includes(key);
   const wall=ctx.createLinearGradient(0,0,0,1000);
   wall.addColorStop(0,options.night?"#465978":indoor?"#f8edda":"#a7d6df");
   wall.addColorStop(1,options.night?"#2c3f56":indoor?light:mid);
@@ -257,7 +263,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
       circle(x+65,336,30,"#fff0ac");
       rect(x+12,407,196,116,key==="museum"?"#849074":"#76b8a6");
     }
-  }else if(key==="restaurant"||key==="market"){
+  }else if(["restaurant","market","bakery","supermarket","pharmacy"].includes(key)){
     for(let i=0;i<3;i++){const x=65+i*320;rect(x,415,260,48,light);rect(x,465,22,260,mid);rect(x+238,465,22,260,mid);rect(x,675,260,65,light);for(let j=0;j<4;j++)circle(x+35+j*60,650-7*Math.sin(t+j),22,mid);}
     person(500+60*Math.sin(t*.6),765);
   }else if(key==="health"){
@@ -294,7 +300,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   }
   if(!actorCount)person(800,670);
   const props=options.props?.length ? options.props : key==="holiday" ? ["suitcase"] : [];
-  if(props.length)drawVocabularyProps(ctx,props,t,w/h);
+  if(props.length || options.shopping)drawVocabularyProps(ctx,props,t,w/h,options.highlights,options.shopping,Math.max(0,time-(options.beatStart ?? time)));
   if(options.rain)for(let i=0;i<32;i++){const x=(i*83+t*60)%1000,y=(i*137+t*340)%1000;line(x,y,x-10,y+30,"rgba(185,220,240,.45)",3);}
   if(!image)for(let i=0;i<5;i++)circle(80+i*215+12*Math.sin(t*.35+i),950,48,mid);
 

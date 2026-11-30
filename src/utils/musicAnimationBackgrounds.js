@@ -10,6 +10,9 @@ const definitions={
  school:{label:"Classroom",wall:"#f5e8cc",floor:"#b69b77",accent:"#477e72"},
  work:{label:"Office",wall:"#e3eaf0",floor:"#aeb7b8",accent:"#678eae"},
  restaurant:{label:"Restaurant",wall:"#f6e1c5",floor:"#bc9173",accent:"#ad6c54"},
+ bakery:{label:"Bakery",wall:"#f5e4c9",floor:"#bc9675",accent:"#ad6e41"},
+ supermarket:{label:"Supermarket",wall:"#ebeee0",floor:"#b7bca9",accent:"#638f71"},
+ pharmacy:{label:"Pharmacy",wall:"#e0f1e8",floor:"#a9c6bd",accent:"#4f8d7f"},
  market:{label:"Market",wall:"#f4e1bf",floor:"#b49d75",accent:"#5d966b"},
  family:{label:"Family room",wall:"#fae7d4",floor:"#c49c81",accent:"#bd7d86"},
  football:{label:"Football park",wall:"#b5dce7",floor:"#91b779",accent:"#4d875d"},
@@ -50,7 +53,7 @@ export function illustratedBackgroundSvg(id){
  case "bus":art+=R(40,90,920,430,"#b8dbe4",22)+R(55,105,890,405,"#a3c7d4",10);for(let i=0;i<6;i++)art+=R(65+i*150,250+(i%3)*40,110,240-(i%3)*40,"#91aab5",4);for(let i=0;i<4;i++)art+=R(48+i*300,90,14,440,"#557683");art+=R(390,465,550,285,d.accent,24)+R(420,480,490,50,"#619eaa",20)+L(90,90,910,90,"#e8b95e",14)+L(90,90,90,790,"#e8b95e",14)+L(910,90,910,790,"#e8b95e",14);break;
  case "transport":case "station":for(let i=0;i<7;i++){const x=i*154;art+=R(x,305+(i%3)*60,135,385-(i%3)*60,"#93afbc",5);for(let j=0;j<3;j++)art+=R(x+14+j*35,425,20,32,"#d9e8e9",3);}art+=R(0,715,1000,285,"#8796a1")+L(0,790,1000,790,"#f4ebc3",8)+R(90,480,410,210,d.accent,35)+R(112,501,365,88,"#d3e8ef",8)+E(170,700,38,38,"#465363")+E(420,700,38,38,"#465363");if(id==="station")art+=R(650,240,230,110,"#f8f2dd",8)+E(765,295,34,34,"#e6bb65")+L(765,295,765,272,"#536b72",4)+L(765,295,783,300,"#536b72",4);break;
  case "school":case "work":art+=R(360,150,530,285,"#f7f4e8",10)+R(378,168,494,249,d.accent,4);for(let i=0;i<4;i++)art+=R(410,205+i*42,210+i*30,10,"#ffffff88",4);art+=desk(105,650,310)+desk(510,650,350);if(id==="work")art+=R(555,555,170,100,"#51677a",7)+R(567,566,146,77,"#b9d8df",3);else art+=R(565,620,120,24,"#d69675",3)+R(575,599,110,20,"#6c9e96",3);break;
- case "restaurant":case "market":for(let i=0;i<3;i++){const x=75+i*310;art+=R(x,325,260,45,d.accent,8)+R(x+15,370,230,220,"#f6e8cd",8)+desk(x+12,625,230);for(let j=0;j<4;j++)art+=E(x+48+j*52,604,19,17,["#d89167","#e6bc62","#79a76e","#bc7e82"][j]);}break;
+ case "restaurant":case "market":case "bakery":case "supermarket":case "pharmacy":for(let i=0;i<3;i++){const x=75+i*310;art+=R(x,325,260,45,d.accent,8)+R(x+15,370,230,220,"#f6e8cd",8)+desk(x+12,625,230);for(let j=0;j<4;j++)art+=E(x+48+j*52,604,19,17,["#d89167","#e6bc62","#79a76e","#bc7e82"][j]);}break;
  case "football":case "nature":art+=P("M0 610 Q180 420 390 590 T1000 550V1000H0Z","#b5cfa1")+P("M0 730 Q300 590 580 710 T1000 680V1000H0Z",d.floor);for(let i=0;i<5;i++)art+=tree(85+i*205,670+(i%2)*38,.8+(i%3)*.15);if(id==="football")art+=R(340,320,320,200,"#425b5e",10)+R(352,332,296,176,"#8aba78",4)+L(500,332,500,508,"#e5f1de",4)+E(500,420,46,42,"#b7cf9f")+R(488,520,24,130,"#425b5e",3);break;
  case "beach":art+=E(160,195,73,73,"#fff1ba")+R(0,454,1000,276,"#54b7c4")+P("M0 690 Q240 630 490 700 T1000 690 V1000H0Z","#f4d69e")+L(180,586,180,777,"#65494c",10)+P("M65 586 Q180 410 295 586Z","#e58160");break;
  case "holiday":art+=windowArt(75,150,450,430)+desk(635,635,300)+plant(880,627);break;
@@ -64,6 +67,10 @@ export function illustratedBackgroundSvg(id){
 // Cache decoded images; never fetch every frame. Remote R2 artwork is optional,
 // public/CORS-enabled, versioned, and falls back to bundled original artwork.
 const photoBackgrounds = {
+ bakery: "/animation/backgrounds/bakery.webp",
+ station: "/animation/backgrounds/station.webp",
+ supermarket: "/animation/backgrounds/supermarket.webp",
+ pharmacy: "/animation/backgrounds/pharmacy.webp",
  market: "/animation/backgrounds/market.webp",
  beach: "/animation/backgrounds/beach.webp",
  holiday: "/animation/backgrounds/holiday.webp",

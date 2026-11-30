@@ -374,7 +374,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     completeCues ? cues.filter((_,i)=>i%3===0).map(c=>c.start) : starts,
     completeCues ? cues : [], showEnglish ? englishLines : []),
     [lyricText,duration,starts,cues,completeCues,showEnglish,englishLines]);
-  const storyPlan=useMemo(()=>buildStoryPlan(scenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides,actions:actionOverrides}),[scenes,videoTitle,storyTopic,storyEdits,storyIdentity,learningWords,clipStart,clipLength,quality,branding,lipSync]);
+  const storyPlan=useMemo(()=>buildStoryPlan(scenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides,actions:actionOverrides,objectKey}),[scenes,videoTitle,storyTopic,objectKey,storyEdits,storyIdentity,learningWords,clipStart,clipLength,quality,branding,lipSync]);
   const storyAssetIds=animationBackgroundIds(storyPlan).join(",");
   const storyMode=["story","singer","story-singing","story-only"].includes(motion);
   const [backgrounds,setBackgrounds]=useState({});
@@ -666,7 +666,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       const exportScenes=lyricScenes(lyricText,buffer.duration,
         cues.filter((_,i)=>i%3===0).map(c=>c.start),
         cues, showEnglish ? englishLines : []);
-      const exportStoryPlan=buildStoryPlan(exportScenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides,actions:actionOverrides});
+      const exportStoryPlan=buildStoryPlan(exportScenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides,actions:actionOverrides,objectKey});
       const exportBackgrounds=storyMode?await loadAnimationBackgrounds(animationBackgroundIds(exportStoryPlan),configuredAnimationAssetBase):{};
       if(cancelled||document.hidden)throw Error("Export cancelled or tab hidden.");
       drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:exportClip.start,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,backgrounds:exportBackgrounds,cameraOverrides,subtitleMode,performance:performanceSettings,lipSyncCues,learningWords,clipStart:exportClip.start,clipLength:exportClip.length,branding});

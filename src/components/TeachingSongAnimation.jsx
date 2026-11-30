@@ -1,3 +1,4 @@
+import { vocabularyHighlight } from "../utils/musicVocabularyProps.js";
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { activeLyricIndex, hasCompleteSongTiming, lyricLines } from '../utils/songLyrics.js';
 import { buildStoryPlan, chooseStoryScene, drawStoryScene, resolveStoryBeat, storyAtmosphere } from '../utils/musicStoryAnimation.js';
@@ -5,12 +6,12 @@ import { animationBackgroundIds, configuredAnimationAssetBase, loadAnimationBack
 import './TeachingSongAnimation.css';
 
 // The visual follows the existing audio element; it never starts another player.
-export default function TeachingSongAnimation({audioRef, title='', lyrics='', cues=[], timingStatus='', language='de'}) {
+export default function TeachingSongAnimation({audioRef, title='', objectKey='', lyrics='', cues=[], timingStatus='', language='de'}) {
   const canvas=useRef(null);
   const [showLyrics,setShowLyrics]=useState(false);
   const lines=useMemo(()=>lyricLines(lyrics),[lyrics]);
   const timed=hasCompleteSongTiming(cues,lyrics);
-  const plan=useMemo(()=>timed?buildStoryPlan([{lines,start:cues[0]?.start||0,lineCues:cues}],{title}):[{key:chooseStoryScene({title}),start:0}], [timed,cues,lines,title]);
+  const plan=useMemo(()=>timed?buildStoryPlan([{lines,start:cues[0]?.start||0,lineCues:cues}],{title,objectKey}):[{key:chooseStoryScene({title}),start:0}], [timed,cues,lines,title,objectKey]);
   const ids=animationBackgroundIds(plan).join(",");
   const [backgrounds,setBackgrounds]=useState({});
   useEffect(()=>{
@@ -28,7 +29,9 @@ export default function TeachingSongAnimation({audioRef, title='', lyrics='', cu
       const i=timed ? activeLyricIndex(cues,time) : -1;
       const line=i>=0?lines[i]:'';
       const beat=resolveStoryBeat(plan[0],time);
-      drawStoryScene(ctx,beat.key,time,'',{backgrounds,action:beat.action,mood:beat.mood,props:beat.props,...storyAtmosphere(line)});
+      const highlights=vocabularyHighlight({line,cue:cues[i],nextStart:cues[i+1]?.start,time,objectKey});
+      drawStoryScene(ctx,beat.key,time,'',{backgrounds,action:beat.action,mood:beat.mood,props:beat.props,
+        shopping:beat.shopping,beatStart:beat.start,highlights,...storyAtmosphere(line)});
       ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,ctx.canvas.width,52);
       ctx.font='bold 24px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(title,ctx.canvas.width/2,34,ctx.canvas.width-30);
       if(showLyrics && line){
