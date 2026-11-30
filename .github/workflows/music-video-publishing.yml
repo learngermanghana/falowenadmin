@@ -7,6 +7,7 @@ on:
       - 'src/components/MusicLyricsVideoStudio.jsx'
       - 'src/utils/musicStoryAnimation.js'
       - 'src/utils/musicObjectSearchStory.js'
+      - 'src/utils/musicWeatherAppointmentStory.js'
       - 'src/utils/musicVideoProduction.js'
       - 'tests/music-story*.test.js'
       - 'tests/music-video-production.test.js'
@@ -20,6 +21,7 @@ on:
       - 'src/components/MusicLyricsVideoStudio.jsx'
       - 'src/utils/musicStoryAnimation.js'
       - 'src/utils/musicObjectSearchStory.js'
+      - 'src/utils/musicWeatherAppointmentStory.js'
       - 'src/utils/musicVideoProduction.js'
       - 'tests/music-story*.test.js'
       - 'tests/music-video-production.test.js'
@@ -47,4 +49,4 @@ jobs:
         run: node --test --test-name-pattern='export metadata follows|publishing copy keeps|song title and genre' tests/music-lyrics-video.test.js
 
       - name: Verify local animation and production helpers
-        run: node --test tests/music-story-animation.test.js tests/music-story-continuity.test.js tests/music-story-object-search.test.js tests/music-video-production.test.js
+        run: node --test tests/music-story-animation.test.js tests/music-story-continuity.test.js tests/music-story-object-search.test.js tests/music-story-weather-appointment.test.js tests/music-video-production.test.js
