@@ -37,3 +37,9 @@
   flex: 0 0 1rem;
   margin: 0;
 }
+
+.published-song-lesson__options button.is-correct {
+  background: #d9f2bb;
+  border: 3px solid #35724c;
+  color: #153f37;
+}

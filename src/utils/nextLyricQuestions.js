@@ -102,16 +102,21 @@ export function threeVerifiedHeardLyricQuestions(pack, recording, {minSeconds = 
       const cueEnd = cues[j].end ?? cues[j + 1]?.start ?? Infinity;
       if (cues[j].start < end && cueEnd > start) heard.add(normalize(lines[j]));
     }
-    const wrong = [];
-    const used = new Set([normalize(lines[i])]);
+    const answerWords = new Set(normalize(lines[i]).split(' '));
+    const alternatives = new Map();
     for (const line of lines) {
       const key = normalize(line);
-      if (line.length >= (allowFewer ? 3 : 8) && key && !heard.has(key) && !used.has(key)) {
-        wrong.push(line);
-        used.add(key);
-      }
-      if (wrong.length === 2) break;
+      if (line.length < (allowFewer ? 3 : 8) || !key || heard.has(key) || alternatives.has(key)) continue;
+      const words = key.split(' ');
+      const overlap = new Set(words.filter(word => answerWords.has(word))).size;
+      alternatives.set(key, {
+        line, overlap,
+        lengthDifference: Math.abs(lines[i].length - line.length),
+      });
     }
+    const wrong = [...alternatives.values()]
+      .sort((a, b) => b.overlap - a.overlap || a.lengthDifference - b.lengthDifference)
+      .slice(0, 2).map(option => option.line);
     if (wrong.length !== 2) continue;
     const answer = lines[i];
     candidates.push({
@@ -120,6 +125,7 @@ export function threeVerifiedHeardLyricQuestions(pack, recording, {minSeconds = 
       prompt: 'Welche Liedzeile hast du gehört?',
       answer, options: wrong,
       previewRange: {start, end},
+      answerRange: {start: cues[i].start, end},
       heardLyric: true,
     });
   }
@@ -129,8 +135,10 @@ export function threeVerifiedHeardLyricQuestions(pack, recording, {minSeconds = 
         candidate.id === 'heard-lyric-' + (lines.indexOf(line) + 1)))
     : candidates.length <= 3 ? candidates : [candidates[0], candidates[Math.floor((candidates.length - 1) / 2)], candidates.at(-1)];
   if (selected.some(candidate => !candidate)) return [];
-  return selected.map((candidate, correctIndex) => {
+  const offset = [...String(recording.objectKey)].reduce((sum, character) => sum + character.codePointAt(0), 0) % 3;
+  return selected.map((candidate, index) => {
     const options = [...candidate.options];
+    const correctIndex = (index + offset) % 3;
     options.splice(correctIndex, 0, candidate.answer);
     return {...candidate, options, correctIndex};
   });

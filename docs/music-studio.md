@@ -325,7 +325,19 @@ The published German and Kiswahili teaching-song players open on the animated li
 
 ## Teaching-slide listening questions
 
-Fragen and Maswali use the same listening quiz for published German and Kiswahili recordings. Opening the quiz and moving to another question start the selected excerpt automatically. The replay button also starts playback if the browser blocks autoplay. Playback stops at the end of the excerpt. Each question offers three distinct lyric lines: one is heard in full and the other two fall outside the excerpt. The teacher can reveal the answer after a choice. Estimated timings and automatic transcriptions are labelled for classroom review. Recordings need matching timed lyrics and enough distinct lines before the quiz can show choices. Otherwise the quiz plays automatically selected clips as an oral listening exercise. Teachers do not need to enter timestamps or answer choices.
+Fragen and Maswali use the same listening quiz for published German and Kiswahili recordings. Opening the quiz and moving to another question start the selected excerpt automatically. The replay button also starts playback if the browser blocks autoplay. The three choices appear when the excerpt finishes. The other two lines fall outside the excerpt and are chosen for similar vocabulary and length. The correct choice changes position across questions. After a choice, the teacher can highlight the correct line and replay just that line. Estimated timings and automatic transcriptions are labelled for classroom review. Recordings need matching timed lyrics and enough distinct lines before the quiz can show choices. Otherwise the quiz plays automatically selected clips as an oral listening exercise. Teachers do not need to enter timestamps or answer choices.
+
+### Recording coverage review · 30 November 2026
+
+A catalogue check of 77 German A1–B1 course and Kiswahili recordings found 26 with metadata that could generate a question, 49 with reference-only lyrics awaiting review, and two with no pack at the lyrics endpoint. The missing packs are German A1 Day 8 (Von Land zu Land) and Kiswahili B1 Day 26 (Safari Bila Stress). This checks recording identity, cue validity and quiz eligibility. It does not certify the audio or indicate which songs are selected in every class.
+
+Start review with the first unavailable songs in each German course, since classroom usage data was unavailable. Match the lyrics and cue boundaries to the exact recording before publishing reviewed metadata.
+
+| Course | First recordings to review |
+| --- | --- |
+| German A1 | Day 1 · Guten Morgen, guten Tag · Day 3 · Wer bist du? Sag es mir! |
+| German A2 | Day 2 · Maria ist wunderbar · Day 4 · Der neue Treffpunkt |
+| German B1 | Day 1 · Ein Traum geht nicht verloren(1) · Day 2 · Freundschaft am Fluss |
 
 ## Animation sidecar read
 
