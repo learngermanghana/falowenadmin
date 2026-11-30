@@ -117,7 +117,10 @@ function LinkedRecordedSongLessonStage({ music }) {
             (level==='B1' && day===1 && track.objectKey==='music/b1/day-01/Ein Traum geht nicht verloren.mp3') ||
             (assignmentKey==='A2-10.27' && track.objectKey==='music/a2/day-27/Handy weg.mp3') ||
             (assignmentKey==='A1-14.1' && track.objectKey==='music/a1/day-22/Ich brauche einen Termin.mp3'))) {
-          const draft=getReusableSongDraft(level==='B1' && day===1 ? 'B1-1.1' : assignmentKey);
+          // B1 Day 1 has a fixed canonical fallback; other pinned recordings use their own assignment.
+          const draft=level==='B1' && day===1
+            ? getReusableSongDraft('B1-1.1')
+            : getReusableSongDraft(assignmentKey);
           if (draft?.lyrics) reference={lyrics:draft.lyrics,objectKey:track.objectKey,draftOnly:true};
         }
         if (!controller.signal.aborted) setLoaded({loading:false,track,pack,reference,error:''});

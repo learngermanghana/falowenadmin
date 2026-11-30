@@ -109,6 +109,10 @@ test('A2 Day 19 and Day 20 use the real Day 18 player design, lyrics and MCQs', 
   assert.match(player, /Referenztext · noch nicht mit dieser MP3 abgeglichen/);
   // A local songbook fallback is shown as an *unverified* text, never timed to audio.
   assert.match(player, /getReusableSongDraft\(assignmentKey\)/);
+  assert.match(player, /getReusableSongDraft\('B1-1\.1'\)/);
+  assert.match(player, /!pack && !reference && \(/);
+  assert.match(player, /assignmentKey==='A2-10\.27' && track\.objectKey==='music\/a2\/day-27\/Handy weg\.mp3'/);
+  assert.match(player, /assignmentKey==='A1-14\.1' && track\.objectKey==='music\/a1\/day-22\/Ich brauche einen Termin\.mp3'/);
   assert.match(player, /reference=\{lyrics:draft\.lyrics,objectKey:track\.objectKey,draftOnly:true\}/);
   assert.match(player, /Liedtextentwurf · Noch nicht mit der veröffentlichten MP3 geprüft/);
   assert.match(player, /referenceKey=referenceKeys\[level\+'-'\+day\]/);
