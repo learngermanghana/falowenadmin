@@ -35,7 +35,7 @@ function RecordingLyrics({ track, lessonQuestions }) {
   const [pack, setPack] = useState(null);
   const [loading, setLoading] = useState(true);
   const [time, setTime] = useState(0);
-  const [view, setView] = useState(track.id === "swahili-a1-day-12" ? "lyrics" : "listen");
+  const [view, setView] = useState("listen");
   const [follow, setFollow] = useState(true);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
