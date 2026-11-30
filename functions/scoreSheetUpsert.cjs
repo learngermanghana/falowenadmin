@@ -47,6 +47,12 @@ function verifiedScoreReceipt(body = {}) {
 }
 
 async function upsertScoreRows(config, { rows, eventId, requestedBy }, post) {
+  const safeRows = rows.map(row => {
+    const assignmentId = String(row.assignment_id || row.assignmentId || "").trim().toUpperCase();
+    if (assignmentId !== "B1-7.23" || row.source !== "course_speaking_mock") return row;
+    const studentCode = String(row.studentcode || row.studentCode || "").trim().toLowerCase();
+    return {...row, dedupe_id: `${studentCode}__B1-7.23__speaking`};
+  });
   const upstream = await postAppsScript(config.url, {
     ...(config.token ? { token: config.token } : {}),
     ...(config.sheetName ? { sheet_name: config.sheetName } : {}),
@@ -59,7 +65,7 @@ async function upsertScoreRows(config, { rows, eventId, requestedBy }, post) {
     dedupe_columns: ["studentcode", "assignment_id"],
     remove_duplicate_rows: true,
     create_missing_columns: true,
-    rows,
+    rows: safeRows,
   }, post);
   if (!verifiedScoreReceipt(upstream.body)) {
     throw Object.assign(

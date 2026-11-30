@@ -40,7 +40,11 @@ export function studentResultKey(row = {}) {
   const studentCode = normalizeStudentCode(row.studentCode || row.studentcode || row.student_code || row.uid);
   const assignmentId = canonicalAssignmentId(row);
   if (!studentCode || !assignmentId) return "";
-  return `${studentCode}__${assignmentId}`;
+  const speakingMock = assignmentId === "B1-7.23" && (row.source === "course_speaking_mock" ||
+    row.resultType === "course_speaking_mock" ||
+    /__speaking$/i.test(clean(row.dedupe_id || row.dedupeId)) ||
+    /^Goethe B1 Speaking Mock$/i.test(clean(row.assignment)));
+  return `${studentCode}__${assignmentId}${speakingMock ? "__speaking" : ""}`;
 }
 
 export function resultTimestamp(row = {}) {

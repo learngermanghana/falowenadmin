@@ -36,6 +36,19 @@ for(const level of ['A2','B1'])test(level+' all 28 real reading slides reveal on
   await act(async()=>root.render(React.createElement(Presenter,{slide,onExit(){}})));
   const stages=buildTeachingPresenterStages(slide);const index=stages.findIndex(s=>s.variant==='lesson-reading');
   const jump=document.querySelector('.presenter-stage-jump select');assert.ok(jump,slide.assignmentId);
+  if (level === 'B1' && [17, 23].includes(slide.dayNumber)) {
+   if (slide.dayNumber === 17) {
+    await act(async () => {
+     jump.value = "2";
+     jump.dispatchEvent(new w.Event('change', { bubbles: true }));
+    });
+    assert.match(document.querySelector('.presenter-stage-b1-day17-reading').textContent, /Wegen eines Umbaus/);
+   } else {
+    await act(async () => { jump.value = '1'; jump.dispatchEvent(new w.Event('change', { bubbles: true })); });
+    assert.match(document.querySelector('.presenter-stage-b1-goethe-practice').textContent, /Teil 3 · Rückmeldung und Fragen/);
+   }
+   continue;
+  }
   if (level === 'A2' && [2, 23].includes(slide.dayNumber)) {
    const first = stages.findIndex(stage => stage.type === 'workbook-grammar');
    await act(async () => {

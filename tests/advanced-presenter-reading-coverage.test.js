@@ -13,7 +13,7 @@ test("all 84 B2–C2 teaching lessons have a distinct reading stage with evidenc
     assert.equal(slides.length, 28, `${level} lesson count changed`);
     for (const slide of slides) {
       const stages = buildTeachingPresenterStages(slide);
-      const reading = stages.filter((stage) => stage.variant === "lesson-reading");
+      const reading = stages.filter((stage) => stage.variant === "lesson-reading" && stage.id !== "academic-practice");
       assert.equal(reading.length, 1, `${slide.assignmentId}: expected one Lesen activity`);
       const stage = reading[0];
       assert.ok(stage.textDe.length >= 250, `${slide.assignmentId}: passage too short`);

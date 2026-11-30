@@ -911,10 +911,11 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
           ) : ["b1-goethe-practice", "a2-curriculum-practice"].includes(stage.type) ? (
             <section className="presenter-knowledge" lang="de">
               <h1>{stage.title}</h1>
-              {stage.focus && <p>{stage.focus}</p>}
+              {stage.focus && <p style={{whiteSpace:"pre-line"}}>{stage.focus}</p>}
+              {stage.audioUrl && <audio controls preload="none" src={stage.audioUrl} aria-label={stage.title} />}
               <div className="presenter-workbook-list">
                 {stage.items.map(task => <article key={task.label}>
-                  <strong>{task.label}</strong><p>{task.prompt}</p>
+                  <strong>{task.label}</strong><p style={{whiteSpace:"pre-line"}}>{task.prompt}</p>
                 </article>)}
               </div>
               {stage.listening && !focusMode && (

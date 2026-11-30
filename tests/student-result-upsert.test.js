@@ -165,3 +165,10 @@ test("score exports keep course language for a learner in both programs", () => 
   assert.equal(buildScoreUpsertRow({ ...common, assignmentId: "swahili-day-2", program: "swahili" }).language, "swahili");
   assert.equal(buildScoreUpsertRow({ ...common, assignmentId: "external-task" }).language, "");
 });
+
+test("Day 23 mock and historical workbook use separate stable result keys", () => {
+  const historical = {studentCode:"ex123",assignmentId:"B1-7.23",assignment:"Erstes Date"};
+  const mock = {...historical,assignment:"Goethe B1 Speaking Mock",source:"course_speaking_mock"};
+  assert.equal(studentResultKey(mock), studentResultKey(historical) + "__speaking");
+  assert.equal(buildScoreUpsertPayload([historical,mock]).rows.length, 2);
+});
