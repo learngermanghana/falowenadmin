@@ -3,7 +3,33 @@ import PresentationFollowUpQuestions from './PresentationFollowUpQuestions.jsx';
 import './A2WorkbookPresentation.css';
 import A2LivePresentation from './A2LivePresentation.jsx';
 
-export default function A2WorkbookPresentation({stage,assignmentId}) {
+function SpeakingMock({ stage }) {
+ const [partIndex, setPartIndex] = useState(0);
+ const part = stage.speakingMock[partIndex];
+ return <section className="presenter-workbook-presentation" lang="de" aria-label="Goethe A2 Sprechprüfung">
+  <header><span>{stage.kicker}</span><h1>{stage.title}</h1></header>
+  <label className="presenter-presentation-choice">Prüfungsteil
+   <select value={partIndex} onChange={event => setPartIndex(Number(event.target.value))}>
+    {stage.speakingMock.map((item, index) => <option key={item.title} value={index}>{item.title}</option>)}
+   </select>
+  </label>
+  <h2>{part.title}</h2>
+  <p>{part.instruction}</p>
+  {part.cards.map((card, index) => (
+   <details key={part.title + index}>
+    <summary>Karte {index === 0 ? "A" : "B"}</summary>
+    <ul>{card.map(point => <li key={point}>{point}</li>)}</ul>
+   </details>
+  ))}
+  <small>Unbewertete Unterrichtsübung</small>
+ </section>;
+}
+
+export default function A2WorkbookPresentation(props) {
+ return props.stage.speakingMock ? <SpeakingMock stage={props.stage} /> : <WorkbookTask {...props} />;
+}
+
+function WorkbookTask({stage,assignmentId}) {
  const task=stage.presentation;
  const [choice,setChoice]=useState(0);
  const selected=task.choices?.[choice]||task.choices?.[0];

@@ -36,3 +36,12 @@ test("A2 uses the 18-day required Schreiben cadence", () => {
     assert.equal(entry.partGrading?.teil2, undefined, assignmentId);
   }
 });
+
+test("all A2 presenter summaries reflect the workbook writing requirement", async () => {
+  const { getSlidesByCourse } = await import("../src/data/teachingSlides.js");
+  const { buildCourseBookBridgeItems } = await import("../src/data/studentCurriculumParity.js");
+  for (const slide of getSlidesByCourse("A2")) {
+    const writing = buildCourseBookBridgeItems(slide).find(item => item.label === "3. Write");
+    assert.match(writing.detail, REQUIRED_WRITING.has(slide.assignmentId) ? /^Required submission/ : /^Optional practice/, slide.assignmentId);
+  }
+});

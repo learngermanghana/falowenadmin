@@ -1,3 +1,4 @@
+import { A2_DAY_22_SPEAKING_MOCK } from "../data/a2Day22SpeakingMock.js";
 import { C1_REVISION_SECTIONS, C1_REVISION_GRAMMAR, C1_SIMULATION_MODULES, C1_SIMULATION_WRITING, C1_SIMULATION_SPEAKING, C1_SIMULATION_RUBRIC, C1_PREPARATION_PATH } from "../data/c1ExamPreparation.js";
 import { B1_WORKBOOK_PRESENTATIONS } from '../data/b1WorkbookPresentations.js';
 import { A2_WORKBOOK_PRESENTATIONS } from '../data/a2WorkbookPresentations.js';
@@ -2292,11 +2293,17 @@ export function buildTeachingPresenterStages(slide = {}, topicLabel = "") {
   if (presenterV2 && level === "A2") {
     const presentation = A2_WORKBOOK_PRESENTATIONS[day];
     if (!presentation) throw new Error(`Missing A2 workbook presentation: ${slide.id}`);
+    const speakingMock = assignmentId === "A2-8.22" ? A2_DAY_22_SPEAKING_MOCK : null;
     insertWorkbookPresentation({
       id: "workbook-presentation", type: "workbook-presentation",
-      kicker: "Workbook · Sprechen", title: presentation.mode === "speaking-mock" ? "Sprechprüfung üben · Von sich erzählen" : "Präsentation · Von sich erzählen",
-      presentation, items: presentation.branches || presentation.choices, suggestedMinutes: 5,
-      teacherPurpose: {student: "Beantworte die vorhandene Workbook-Aufgabe mündlich.", teacher: "Die Aufgabe direkt auf der Folie zeigen. Dies ist Unterrichtspraxis, keine neue Abgabe oder Bewertung."},
+      kicker: speakingMock ? "Goethe A2 · Sprechen" : "Workbook · Sprechen",
+      title: speakingMock ? "Sprechprüfung · Drei Teile" : "Präsentation · Von sich erzählen",
+      presentation, speakingMock, items: speakingMock || presentation.branches || presentation.choices,
+      suggestedMinutes: speakingMock ? 15 : 5,
+      teacherPurpose: speakingMock ? {
+        student: "Stelle Fragen, erzähle von dir und plane gemeinsam einen Ausflug.",
+        teacher: "Allow about 15 minutes per pair. Give each learner only their card. Afterwards, give each learner one strength and one specific retry. In Teil 3, check that both learners contribute and agree on a plan.",
+      } : {student: "Beantworte die vorhandene Workbook-Aufgabe mündlich.", teacher: "Die Aufgabe direkt auf der Folie zeigen. Dies ist Unterrichtspraxis, keine neue Abgabe oder Bewertung."},
     });
   }
   if (presenterV2 && level === "B1") {

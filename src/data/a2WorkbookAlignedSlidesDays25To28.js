@@ -7,7 +7,7 @@ export const a2WorkbookAlignedSlidesDays25To28 = [
     assignmentId: "A2-9.25",
     title: "A2 Day 25 · Tagesablauf",
     topic: "9.25 Tagesablauf",
-    objective: "Students describe daily routines with Präsens, time expressions, separable verbs and sequencing words, then complete the Hamburg Tagesablauf reading as the only submitted workbook assessment.",
+    objective: "Students compare a workday and a day off with Präsens, time expressions, separable verbs and sequencing words, then complete the Hamburg Tagesablauf reading as the only submitted workbook assessment.",
     estimatedDuration: "45–60 minutes",
     warmupQuestionsDe: [
       "Wann stehst du normalerweise auf?",
@@ -29,7 +29,7 @@ export const a2WorkbookAlignedSlidesDays25To28 = [
       "Was machst du bei der Arbeit oder in der Schule?",
       "Was machst du in der Mittagspause und am Nachmittag?",
       "Wie sieht deine Abendroutine aus?",
-      "Was ist am Wochenende anders?",
+      "Wie unterscheidet sich dein Arbeitstag von einem freien Tag?",
     ],
     speakingModels: [
       {
@@ -49,14 +49,14 @@ export const a2WorkbookAlignedSlidesDays25To28 = [
         "modelAnswerDe": "Am Abend koche ich und mache meine Deutschaufgaben. Danach lese ich ein bisschen und gehe ins Bett."
       },
       {
-        "questionDe": "Was ist am Wochenende anders?",
-        "modelAnswerDe": "Am Wochenende stehe ich später auf. Ich habe mehr Zeit für meine Familie und treffe meine Freunde."
+        "questionDe": "Wie unterscheidet sich dein Arbeitstag von einem freien Tag?",
+        "modelAnswerDe": "An einem Arbeitstag stehe ich um sechs Uhr auf und esse mittags im Büro. An einem freien Tag stehe ich später auf und esse zu Hause. Abends treffe ich oft Freunde."
       }
     ],
     teacherNotesEn: [
       "Day 25 has no separate grammar-notes route. The grammar is taught inside the workbook: Präsens for routines, time expressions, separable verbs such as aufstehen and fernsehen, and sequence words such as dann, danach and später.",
       "Keep the separable-verb frame visible: Ich stehe um 7 Uhr auf. / Abends sehe ich fern.",
-      "Build the speaking answer chronologically: Morgenroutine → Arbeit/Schule → Mittag/Nachmittag → Abend → Freizeit/Hobbys.",
+      "Compare a workday and a day off using the same cues: morning, afternoon and evening. Include at least two differences.",
       "Bridge to the Hamburg Tagesablauf reading: learners scan the two-day itinerary for sequence, price, place and time details.",
       "Lesen is the only submitted Day 25 assessment. Use the separate classroom Hören for ungraded practice.",
     ],
@@ -64,10 +64,10 @@ export const a2WorkbookAlignedSlidesDays25To28 = [
       { phase: "Timeline warm-up", detailEn: "6 min: students place five routine actions from waking up to bedtime on a simple timeline." },
       { phase: "Separable verbs", detailEn: "8 min: build and correct routine sentences with aufstehen and fernsehen, keeping the prefix at the end." },
       { phase: "Sequence practice", detailEn: "8 min: connect four actions with morgens, dann, danach, später and abends." },
-      { phase: "Routine presentation", detailEn: "10 min: learners give a 30–45 second daily-routine mini-presentation in chronological order." },
+      { phase: "Routine presentation", detailEn: "10 min: learners give a 30–45 second Goethe-style Teil 2 talk comparing a workday and a day off, then answer one follow-up question." },
       { phase: "Workbook bridge", detailEn: "7 min: preview Mein Tagesablauf in Hamburg and practise locating sequence, price, place and time details; confirm Lesen is the only submitted assessment." },
     ],
-    wrapUpTaskDe: "Beschreibe deinen Tagesablauf in 6 Sätzen. Benutze mindestens ein trennbares Verb und die Wörter dann, danach oder später.",
+    wrapUpTaskDe: "Wie unterscheidet sich dein Arbeitstag von einem freien Tag? Vergleiche Morgen, Nachmittag und Abend. Benutze mindestens ein trennbares Verb.",
     workbookConnection: {
       subtitle: "Teach toward the Day 25 Hamburg Tagesablauf reading. Lesen is the only submitted assessment. The classroom Hören on working hours is ungraded.",
       grammarUrl: null,

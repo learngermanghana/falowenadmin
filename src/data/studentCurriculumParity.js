@@ -1,3 +1,4 @@
+import { getA2B1AdminLessonProfile } from "./a2B1LessonProfile.js";
 import { C1_CANONICAL_TITLES } from "./c1CanonicalCurriculum.js";
 
 // Canonical learner-side curriculum identity used by Falowen Admin Presenter.
@@ -231,6 +232,7 @@ export function buildCourseBookBridgeItems(slide = {}) {
   const day = reference.day;
   const grammarUrl = String(slide.workbookConnection?.grammarUrl || "");
   const workbookUrl = String(slide.workbookConnection?.workbookUrl || "");
+  const a2Writing = level === "A2" ? getA2B1AdminLessonProfile(level, day)?.sections.writing : null;
 
   return [
     {
@@ -245,7 +247,11 @@ export function buildCourseBookBridgeItems(slide = {}) {
     },
     {
       label: "3. Write",
-      detail: "Students complete the lesson writing task and use Falowen feedback before marking it finished.",
+      detail: a2Writing
+        ? a2Writing.submitRequired
+          ? "Required submission · Submit the workbook Schreiben task in Falowen."
+          : "Optional practice · This lesson has no required Schreiben submission."
+        : "Students complete the lesson writing task and use Falowen feedback before marking it finished.",
       url: "",
     },
     {
