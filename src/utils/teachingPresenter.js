@@ -1,3 +1,4 @@
+import { A2_CURRICULUM_PRACTICE } from "../data/a2CurriculumPractice.js";
 import { A2_DAY_22_SPEAKING_MOCK } from "../data/a2Day22SpeakingMock.js";
 import { C1_REVISION_SECTIONS, C1_REVISION_GRAMMAR, C1_SIMULATION_MODULES, C1_SIMULATION_WRITING, C1_SIMULATION_SPEAKING, C1_SIMULATION_RUBRIC, C1_PREPARATION_PATH } from "../data/c1ExamPreparation.js";
 import { B1_WORKBOOK_PRESENTATIONS } from '../data/b1WorkbookPresentations.js';
@@ -2291,6 +2292,31 @@ export function buildTeachingPresenterStages(slide = {}, topicLabel = "") {
     filtered.splice(closingIndex < 0 ? filtered.length : closingIndex, 0, stage);
   };
   if (presenterV2 && level === "A2") {
+    const practice = A2_CURRICULUM_PRACTICE[day];
+    if (practice) {
+      const items = [...(practice.tasks || [])];
+      if (practice.fields) items.push({ label: "Formularfelder", prompt: practice.fields.join(" · ") });
+      if (practice.listening) {
+        items.push(...practice.listening.questions.map((prompt, index) => ({
+          label: `Hören · Frage ${index + 1}`, prompt,
+        })));
+      }
+      insertWorkbookPresentation({
+        id: "a2-curriculum-practice",
+        type: "a2-curriculum-practice",
+        kicker: "A2 · Zusatzübung",
+        title: practice.title,
+        items,
+        url: practice.url,
+        teacherPurpose: {
+          student: "Bearbeite die Aufgabe als freiwillige Übung.",
+          teacher: practice.listening
+            ? "Fragen zuerst zeigen. Den Hörtext zweimal vorlesen. Danach Lösungen besprechen."
+            : "Unbewertete Übung. Besprechen Sie die Ergebnisse nach dem Versuch.",
+        },
+        listening: practice.listening,
+      });
+    }
     const presentation = A2_WORKBOOK_PRESENTATIONS[day];
     if (!presentation) throw new Error(`Missing A2 workbook presentation: ${slide.id}`);
     const speakingMock = assignmentId === "A2-8.22" ? A2_DAY_22_SPEAKING_MOCK : null;

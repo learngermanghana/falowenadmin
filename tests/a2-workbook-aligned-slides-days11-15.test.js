@@ -83,12 +83,12 @@ test("Day 12 identifies qualification recognition and job search as the reading 
   assert.match(reading.detailEn, /BIZ|Jobcenter/i);
 });
 
-test("Day 13 keeps childcare reading separate from the interview grammar target", () => {
+test("Day 13 aligns the reading with the job interview", () => {
   const slide = getA2WorkbookAlignedSlideDay11To15("A2-5.13");
   const reading = slide.workbookConnection.parts.find((part) => part.label === "Teil 3 · Lesen");
-  assert.match(reading.detailEn, /Separate comprehension topic/i);
-  assert.match(reading.detailEn, /childcare|Kinderkrippe|Kita/i);
-  assert.match(slide.teacherNotesEn.join(" "), /topic split|childcare/i);
+  assert.match(reading.detailEn, /interview date, venue, contact and documents/i);
+  assert.match(reading.detailEn, /Termin bei der Firma Novak/i);
+  assert.match(slide.teacherNotesEn.join(" "), /Termin bei der Firma Novak/i);
 });
 
 test("Day 14 explicitly records that there is no Teil 4 Hören assignment", () => {

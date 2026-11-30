@@ -468,14 +468,14 @@ export const a2WorkbookAlignedSlides = [
       "Teach the full verb first (fernsehen, aufstehen, ausgehen, einkaufen, anrufen, mitkommen), then conjugate the stem and move the prefix to the end in a normal main clause.",
       "Contrast the modal-verb pattern explicitly: Ich stehe früh auf. vs Ich muss früh aufstehen. With a modal verb, the infinitive stays together at the end.",
       "Bridge to the workbook email to Alex: availability, doing something together, question, and own activity suggestion.",
-      "The Day 5 reading text is a restaurant dialogue rather than a Freizeit text. Treat it as a separate reading-comprehension task; do not force separable-verb grammar into it.",
+      "Use Was passt am Samstag? to match learners to leisure advertisements by time, price and requirements.",
     ],
     interactionFlow: [
       { phase: "Find the two pieces", detailEn: "8 min: take full verbs such as aufstehen and fernsehen, conjugate the stem, then move the prefix to the sentence end." },
       { phase: "Modal contrast", detailEn: "6 min: compare Ich stehe ... auf with Ich muss ... aufstehen and build two or three class examples." },
       { phase: "Teacher model", detailEn: "6 min: give a 4–6 sentence Freizeit answer following Hobby → Wann/wie oft → Wo → Mit wem → Warum/Gefühl." },
       { phase: "Pair speaking", detailEn: "12 min: students build their own answer using at least two separable verbs and one reason with weil." },
-      { phase: "Workbook bridge", detailEn: "7 min: plan the informal Alex email and preview the restaurant-reading task as a separate comprehension exercise." },
+      { phase: "Workbook bridge", detailEn: "6 min: preview Was passt am Samstag? and match learners to leisure advertisements by time, price and requirements." },
     ],
     wrapUpTaskDe: "Erzähle in 4–6 Sätzen über deine Freizeit. Benutze mindestens zwei trennbare Verben korrekt und einen Satz mit weil.",
     workbookConnection: {
@@ -485,12 +485,12 @@ export const a2WorkbookAlignedSlides = [
         { label: "Grammar", detailEn: "Trennbare Verben: conjugated stem in position 2 and prefix at the end; with modal verbs, the full infinitive stays together at the end." },
         { label: "Teil 1 · Sprechen", detailEn: "4–6 sentences about one real hobby: what → when/how often → where → with whom → reason/feeling." },
         { label: "Teil 2 · Schreiben", detailEn: "Informal email to Alex: say you are free, suggest doing something together, ask if Alex is free, ask for his idea and propose an activity." },
-        { label: "Teil 3 · Lesen", detailEn: "Restaurant dialogue about ordering, a cold soup, a forgotten salad, dessert and paying. This is a separate comprehension text from the Freizeit theme." },
+        { label: "Teil 3 · Lesen", detailEn: "Was passt am Samstag?: Match learners to leisure advertisements by time, price and requirements." },
         { label: "Teil 4 · Hören", detailEn: "Anna’s leisure routine: evening activities, board game, morning activity, last weekend and music for concentration." },
       ],
     },
     teacherSupport: {
-      lessonOverviewEn: "Day 5 should make separable verbs useful inside the workbook’s Freizeit speaking task. Students learn the split pattern, contrast it with modal verbs, produce a connected hobby answer and then transfer the same planning language to the Alex email. The restaurant reading remains a separate comprehension exercise.",
+      lessonOverviewEn: "Practise separable verbs in a short conversation about leisure plans. In Was passt am Samstag?, learners match learners to leisure advertisements by time, price and requirements.",
       grammarFocusEn: [
         "Normal main clause: conjugate the verb stem in position 2 and move the separable prefix to the end: Ich stehe um 7 Uhr auf.",
         "High-frequency lesson verbs: fernsehen, aufstehen, ausgehen, einkaufen, anrufen and mitkommen.",
