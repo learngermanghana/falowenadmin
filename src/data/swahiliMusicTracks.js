@@ -3,8 +3,8 @@ export const SWAHILI_MUSIC_TRACKS = [
     "id": "swahili-b1-day-26",
     "level": "B1",
     "day": 26,
-    "title": "Safari Bila Stress",
-    "objectKey": "swahili/music/B1/day-26/Safari Bila Stress.mp3",
+    "title": "Tulia, Tafuta Suluhisho",
+    "objectKey": "swahili/music/B1/day-26/6Tulia, Tafuta Suluhisho.mp3",
     "audioUrl": "https://www.falowen.app/api/music?track=swahili-b1-day-26"
   },
   {

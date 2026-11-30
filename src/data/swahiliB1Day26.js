@@ -102,31 +102,31 @@ export const swahiliB1Day26 = Object.freeze({
   objective: "Eleza tatizo la safari, sababu zake na suluhisho linalowezekana.",
   stages: [
     { id:"intro", type:"intro", kicker:"Utangulizi · B1", title:"Matatizo ya safari", heading:"Matatizo ya safari na suluhisho zake", content:"Eleza safari ambayo haikuenda kama ulivyopanga." },
-    { id:"music", type:"music", kicker:"Muziki · B1", title:"Safari Bila Stress", audio:SWAHILI_MUSIC_TRACKS.find(track => track.id === "swahili-b1-day-26"), questions:[
+    { id:"music", type:"music", kicker:"Muziki · B1", title:"Tulia, Tafuta Suluhisho", audio:SWAHILI_MUSIC_TRACKS.find(track => track.id === "swahili-b1-day-26"), questions:[
   {
-    "prompt": "Kwa nini treni ilichelewa?",
-    "answer": "Kwa sababu ya matatizo ya kiufundi.",
-    "english": "Why was the train delayed?"
+    "prompt": "Mhudumu alisema nini kuhusu safari ya basi?",
+    "answer": "Alisema safari imefutwa.",
+    "english": "What did the attendant say about the bus trip?"
   },
   {
-    "prompt": "Wasafiri walichelewa kwa muda gani?",
-    "answer": "Walichelewa kwa saa moja.",
-    "english": "How long were the travellers delayed?"
+    "prompt": "Msafiri aliomba chaguo gani mbili?",
+    "answer": "Aliomba basi jingine au kurudishiwa fedha zake.",
+    "english": "Which two options did the traveller ask for?"
   },
   {
-    "prompt": "Ni kitu gani kilipotea, na ni vitu gani vilibaki salama?",
-    "answer": "Begi lilipotea; tiketi haikupotea na pasipoti ilikuwa salama.",
-    "english": "What was lost, and what remained safe?"
+    "prompt": "Ndege ikifutwa, wimbo unapendekeza ufanye nini?",
+    "answer": "Nenda kaunta, onyesha tiketi na omba msaada.",
+    "english": "What does the song suggest you do if your flight is cancelled?"
   },
   {
-    "prompt": "Kwa nini msafiri alitengeneza nakala za nyaraka?",
-    "answer": "Ili asipate shida ugenini.",
-    "english": "Why did the traveller make copies of the documents?"
+    "prompt": "Tiketi ikipotea, msafiri anatafuta nakala wapi?",
+    "answer": "Anatafuta nakala kwenye simu.",
+    "english": "Where does the traveller look for a copy after losing the ticket?"
   },
   {
-    "prompt": "Wimbo unatoa ushauri gani kuhusu matatizo ya safari?",
-    "answer": "Jiandae mapema, kuwa na subira, tafuta suluhisho na usikate tamaa.",
-    "english": "What advice does the song give about travel problems?"
+    "prompt": "Kwa mujibu wa kiitikio, ufanye nini kabla ya kupanga safari?",
+    "answer": "Kwanza pata taarifa, kisha panga safari.",
+    "english": "According to the chorus, what should you do before planning the journey?"
   }
 ] },
     { id:"knowledge", type:"classroom-listening", kicker:"Kusikiliza · B1", title:"Matatizo ya safari · Amina na Juma", listening:SWAHILI_B1_DAY26_LISTENING },
