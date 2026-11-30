@@ -255,14 +255,14 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     const key=motion==="singer"?"performance":beat.key;
     // Camera is tied to the lyric screen, not individual words or silent gaps.
     const hasVocal=Boolean(current?.lineCues?.length);
-    const camera=chooseStoryCamera({override:cameraOverrides[index]&&cameraOverrides[index]!=="auto"?cameraOverrides[index]:(motion==="singer"?"close":motion==="story-singing"?"medium":"auto"),hasVocal:motion!=="story-only"&&hasVocal,hasMouthCue:motion!=="story-only"&&lipSyncCues.length>0});
+    const camera=chooseStoryCamera({override:cameraOverrides[index]&&cameraOverrides[index]!=="auto"?cameraOverrides[index]:(motion==="singer"?"close":key==="directions"?"wide":motion==="story-singing"?"medium":"auto"),hasVocal:motion!=="story-only"&&hasVocal,hasMouthCue:motion!=="story-only"&&lipSyncCues.length>0});
     const highlights=motion==="singer"?[]:vocabularyHighlight({line,cue,nextStart:nextCue?.start,duration,time,objectKey:plan[index]?.objectKey,marked});
-    const options={highlights,shopping:motion==="singer"?"":beat.shopping,beatStart:beat.start,backgrounds,energy,performance:pose,character:storyCharacter,camera,mouthShape:motion!=="story-only"&&lipSyncCues.length?mouthShapeAt(lipSyncCues,time):"X",action:motion==="singer"?"talk":beat.action,mood:beat.mood,props:motion==="singer"?[]:beat.props,...storyAtmosphere(current?.lines?.join(" "))};
+    const options={highlights,shopping:motion==="singer"?"":beat.shopping,beatStart:beat.start,beatEnd:beat.end,route:motion==="singer"?undefined:beat.route,backgrounds,energy,performance:pose,character:storyCharacter,camera,mouthShape:motion!=="story-only"&&lipSyncCues.length?mouthShapeAt(lipSyncCues,time):"X",action:motion==="singer"?"talk":beat.action,mood:beat.mood,props:motion==="singer"?[]:beat.props,...storyAtmosphere(current?.lines?.join(" "))};
     const beatStart=Number.isFinite(beat.start)?beat.start:current?.start||0;
     const previousBeat=beatStart>(current?.start||0)?resolveStoryBeat(plan[index],beatStart-.001):resolveStoryBeat(plan[index-1],beatStart-.001);
     const fade=Math.max(0,Math.min(1,(time-beatStart)/.35));
     if(!skipStoryTransition && index>=0 && (index>0||beatStart>(current?.start||0)) && motion!=="singer" && previousBeat.key!==key && fade<1){
-      drawStoryScene(ctx,previousBeat.key,time,storyGenre,{...options,action:previousBeat.action,mood:previousBeat.mood,props:previousBeat.props,shopping:previousBeat.shopping,beatStart:previousBeat.start,highlights:[]});
+      drawStoryScene(ctx,previousBeat.key,time,storyGenre,{...options,action:previousBeat.action,mood:previousBeat.mood,props:previousBeat.props,shopping:previousBeat.shopping,beatStart:previousBeat.start,beatEnd:previousBeat.end,route:previousBeat.route,highlights:[]});
       ctx.save();ctx.globalAlpha=fade;
       drawStoryScene(ctx,key,time,storyGenre,options);ctx.restore();
     }else drawStoryScene(ctx,key,time,storyGenre,options);
