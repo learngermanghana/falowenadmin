@@ -25,7 +25,10 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
   const isB1Day1 = normalized === 'B1' && Number(day) === 1;
   const isB1Day13 = normalized === 'B1' && Number(day) === 13;
   const isA1Day8 = normalized === 'A1' && Number(day) === 8;
-  const knownObjectKey = isA1Day8
+  const isB1Day14 = normalized === 'B1' && Number(day) === 14;
+  const knownObjectKey = isB1Day14
+    ? 'music/b1/day-14/Lernen an jedem Ort.mp3'
+    : isA1Day8
     ? 'music/a1/day-08/Von Land zu Land.mp3'
     : isB1Day13
     ? 'music/b1/day-13/Hand in Hand am Rhein.mp3'
@@ -54,7 +57,7 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
     // different Day-3 MP3 just because it is the only catalog match.
     if (normalized === 'A2' && [3, 15].includes(Number(day))) return null;
   }
-  if (isA1Day8 || isB1Day13 || isB1Day1 || (normalized === 'B1' && Number(day) === 27)) return null;
+  if (isB1Day14 || isA1Day8 || isB1Day13 || isB1Day1 || (normalized === 'B1' && Number(day) === 27)) return null;
   const matches=rows.filter(row=>titles.includes(String(row.title||'').trim().toLocaleLowerCase('de')));
   if(matches.length===1) {
     const track=waitingRoomDiscoveredMusicTrack({tracks:matches},{level:normalized,day,assignmentKey:''});
@@ -101,6 +104,10 @@ export function recordedEvidenceRange(lyrics, cues, evidence) {
 }
 
 const LESSON_CHECKS = {
+  'B1-14': [
+    {prompt:"Warum kommt die Person eines Tages zu spät?", options:['Sie muss länger arbeiten.','Ihr Fahrrad ist kaputt.','Sie hat den Kurs vergessen.'], correctIndex:0, answer:"Sie muss länger arbeiten.", evidence:'denn ich musste länger arbeiten.'},
+    {prompt:"Was fehlt der Person beim Online-Lernen ohne Klassenfreunde?", options:['Das Fahrrad.','Die Motivation.','Der Bildschirm.'], correctIndex:1, answer:"Die Motivation.", evidence:'fehlte mir die Motivation.'},
+  ],
   'A1-14': [
     {prompt:'Wo müssen Mia und Ben umsteigen?',options:['In Hannover.','In Berlin.','In Accra.'],correctIndex:0,answer:'In Hannover.',evidence:'Wir müssen in Hannover umsteigen,'},
     {prompt:'Wo möchten sie ankommen?',options:['In Hamburg.','In Berlin.','In München.'],correctIndex:1,answer:'In Berlin.',evidence:'wir möchten in Berlin ankommen.'},
@@ -157,6 +164,7 @@ const LESSON_CHECKS = {
   ],
 };
 const SPEAKING = {
+  'B1-14': {prompt:"Welche Vorteile und Nachteile haben digitales und traditionelles Lernen für dich?",answer:'Online kann ich flexibel lernen, aber im Unterricht kann ich mich mit anderen austauschen.'},
   'A1-14':{prompt:'Wohin möchtest du mit dem Zug fahren? Wo musst du umsteigen?',answer:'Ich möchte nach Berlin fahren. Ich muss in Hannover umsteigen.'},
   'A2-3':{prompt:'Welche Stadt ist im Lied lebhafter? Welche würdest du lieber besuchen? Vergleiche die Städte mit als.',
       answer:'Berlin ist lebhafter als Hamburg. Ich würde lieber Hamburg besuchen, weil es dort ruhiger ist.'},
