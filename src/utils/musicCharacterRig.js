@@ -44,6 +44,8 @@ export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X"){
   else if(action==="search"){pose.left=[-44,4,-18,26];pose.right=[44,-8,62,-12];pose.headTilt=.08;pose.lean=.035;}
   else if(action==="kneel"){pose.seated=true;pose.legs=[[-30,70,-45,118],[26,70,48,120]];pose.left=[-42,10,-18,32];pose.right=[40,8,52,35];pose.headTilt=.12;pose.lean=.08;}
   else if(action==="open-door"){pose.right=[42,0,78,-10];pose.headTilt=.05;}
+  else if(action==="reach-pocket"){pose.right=[48,-13,76,-28];pose.left=[-42,6,-19,27];pose.headTilt=.12;pose.lean=.10;}
+  else if(action==="check-watch"){pose.left=[-43,0,-11,-26];pose.right=[43,6,4,-20];pose.headTilt=.17;}
   else if(action==="bag-search"){pose.left=[-40,4,-18,24];pose.right=[40,4,24,30];pose.headTilt=.1;}
   else if(action==="reveal"){pose.left=[-42,-10,-22,-40];pose.right=[42,8,20,24];pose.headTilt=-.04;}
   else if(action==="pickup"){pose.left=[-40,8,-18,24];pose.right=[44,10,10,48];}

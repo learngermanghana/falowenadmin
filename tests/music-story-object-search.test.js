@@ -22,27 +22,42 @@ test("preposition phrases retain correct case and multiple locations in lyric or
   assert.deepEqual(focus("Ich schaue neben die Lampe,"),[["lamp","neben die Lampe","Akkusativ"]]);
   assert.deepEqual(focus("Nicht auf dem Sofa, nicht hinter der Tür,"),[["sofa","auf dem Sofa","Dativ"],["door","hinter der Tür","Dativ"]]);
 });
-test("real published draft lyrics keep the key hidden until the reveal and preserve pocket state",()=>{
+test("replacement Day 18 story keeps the key hidden until the jacket reveal",()=>{
   const data=JSON.parse(readFileSync(new URL("../src/data/musicEnglishDrafts.json",import.meta.url),"utf8"));
-  const entries=Array.isArray(data)?data:Object.values(data).find(Array.isArray);
-  const song=entries.find(s=>s.assignmentKey==="A1-12.1");
-  const lines=song.de;
+  const song=data.entries.find(s=>s.assignmentKey==="A1-12.1"),lines=song.de;
   const scenes=[];
   for(let i=0;i<lines.length;i+=3)scenes.push({start:i*3,lines:lines.slice(i,i+3),lineCues:lines.slice(i,i+3).map((_,n)=>({start:(i+n)*3,end:(i+n+1)*3}))});
-  const plan=buildStoryPlan(scenes,{title:song.title});
-  const beats=plan.flatMap(s=>s.beats);
+  const plan=buildStoryPlan(scenes,{title:song.title}),beats=plan.flatMap(s=>s.beats);
+  const reach=lines.findIndex(s=>s.includes("greife ich in meine Jacke"));
+  const reveal=lines.findIndex(s=>s.includes("da ist er die ganze Zeit"));
+  const pocket=lines.findIndex(s=>s.includes("den Schlüssel in der Tasche"));
+  assert.ok(reach>0&&reveal>reach&&pocket>reveal);
   assert.ok(beats.every(b=>b.key==="homeSearch"));
-  const reveal=lines.findIndex(s=>s.includes("Unter dem Buch liegt mein Schlüssel"));
-  const pocket=lines.findIndex(s=>s.includes("stecke ihn in die Tasche"));
-  assert.ok(reveal>0&&pocket>reveal);
   assert.ok(beats.slice(0,reveal).every(b=>b.search.after.key==="hidden"));
-  assert.equal(objectSearchFrame(beats[reveal].search,.2).key,"hidden");
-  assert.equal(objectSearchFrame(beats[reveal].search,.8).key,"revealed");
+  assert.equal(beats[reach].search.after.reachedJacket,true);
+  assert.equal(beats[reveal].search.after.key,"held");
   assert.equal(beats[pocket].search.after.key,"pocketed");
   assert.ok(beats.slice(pocket).every(b=>b.search.after.key==="pocketed"));
+  assert.ok(beats.slice(0,pocket+1).every(b=>!b.search.after.outside));
   assert.equal(beats.at(-1).search.after.outside,true);
-  assert.equal(resolveStoryBeat(plan[Math.floor(reveal/3)],reveal*3).search.before.key,"hidden");
+  assert.ok(beats.every(b=>!b.search.after.mia));
   assert.deepEqual(beats[reveal].search.before,beats[reveal-1].search.after);
+});
+test("new room labels case correctly, and never reveals a key under the book",()=>{
+  let step=objectSearchStep("Es ist sieben Uhr am Morgen,");
+  const next=line=>{step=objectSearchStep(line,step.after);return step;};
+  assert.equal(next("Oder im Schrank?").instruction.focuses[0].case,"Dativ");
+  assert.equal(next("Neben der Tür?").instruction.focuses[0].target,"door");
+  assert.equal(next("unter dem Tisch liegt ein Buch.").instruction.focuses[0].target,"underTable");
+  assert.equal(step.after.key,"hidden");
+  assert.equal(next("da ist er die ganze Zeit!").after.key,"hidden");
+  assert.equal(next("Dann greife ich in meine Jacke,").instruction.focuses[0].case,"Akkusativ");
+  assert.equal(next("da ist er die ganze Zeit!").after.key,"held");
+  assert.equal(next("Unter dem Bett? (Oh, oh …)").instruction.kind,"recap");
+  assert.equal(step.after.key,"held");
+  assert.equal(next("Jetzt kann ich endlich gehen,").after.outside,false);
+  next("den Schlüssel in der Tasche.");
+  assert.equal(next("Jetzt kann ich endlich gehen,").after.outside,true);
 });
 test("hypothetical and recap phrases cannot reveal or resurrect the key",()=>{
   let s=objectSearchStep("Vielleicht liegt er unter dem Bett.");

@@ -40,6 +40,7 @@ export function objectSearchInstruction(line=""){
   return {kind,focuses};
 }
 export function objectSearchStep(line,previous={}){
+  if(previous.version==="morning"||/sieben uhr am morgen|mein kaffee steht|heute muss ich früh zur arbeit|meine jacke hängt|greife ich in meine jacke/i.test(line))return morningSearchStep(line,previous);
   const instruction=objectSearchInstruction(line);
   const before={key:"hidden",mia:false,outside:false,x:500,...previous};
   const after={...before};
@@ -71,6 +72,7 @@ export function objectSearchFrame(step,progress){
   return {kind:instruction.kind,focus,key:p>=.52?after.key:before.key,x,mia:before.mia||after.mia,outside:before.outside||(after.outside&&p>=.6),p:local,progress:p};
 }
 export function drawObjectSearchRoom(ctx,step,time,start,end,drawActor){
+  if(step?.after?.version==="morning")return drawMorningSearchRoom(ctx,step,time,start,end,drawActor);
   const duration=Number.isFinite(end)&&end>start?end-start:2.5;
   const frame=objectSearchFrame(step,(time-(Number.isFinite(start)?start:time))/duration);
   const {kind,focus,key,x,mia,outside,p,progress}=frame;
@@ -131,4 +133,130 @@ export function drawObjectSearchRoom(ctx,step,time,start,end,drawActor){
   }else if(kind==="reveal"||kind==="celebrate"||kind==="pickup"||kind==="jacket"){
     rect(33,735,934,92,"#fffaf0");text(kind==="jacket"?"die Jacke anziehen":kind==="pickup"?"den Schlüssel nehmen":"Schlüssel gefunden!",500,795,36);
   }
+}
+
+// Replacement Day 18 story: the key is in the jacket, not under a book.
+// The earlier recording still works with the original room and state machine.
+const morningSpots=[
+  ["table",/auf (?:dem|den) tisch/gu],
+  ["underTable",/unter (?:dem|den) tisch/gu],
+  ["cupboard",/im schrank|am schrank|in den schrank/gu],
+  ["bed",/unter (?:dem|das) bett/gu],
+  ["door",/(?:neben|an) (?:der|die) tür/gu],
+  ["sofa",/auf (?:dem|das) sofa/gu],
+  ["jacket",/in (?:meiner|meine|der|die) jacke/gu],
+  ["bag",/in (?:der|die|meiner|meine) tasche/gu],
+  ["hand",/in der hand/gu]
+];
+const morningPoints={table:[226,507],underTable:[226,620],cupboard:[775,435],bed:[600,611],door:[915,426],sofa:[430,506],jacket:[869,391],bag:[771,628],hand:[null,null]};
+const morningActors={table:300,underTable:300,cupboard:720,bed:650,door:842,sofa:491,jacket:814,bag:720,hand:720};
+function morningSearchStep(line,previous){
+  const v=normalize(line);
+  const before={...previous,version:"morning",key:previous.key||"hidden",mia:false,outside:!!previous.outside,x:previous.version==="morning"?previous.x:300,clock:previous.clock||"07:00",reachedJacket:!!previous.reachedJacket,bagCarried:!!previous.bagCarried};
+  const after={...before};
+  const focuses=morningSpots.flatMap(([target,re])=>Array.from(v.matchAll(re),m=>({
+    target,label:line.slice(m.index,m.index+m[0].length),
+    case:/\b(?:den tisch|den schrank|das bett|die tür|das sofa|meine jacke|die jacke|meine tasche|die tasche)\b/u.test(m[0])?"Akkusativ":"Dativ",index:m.index
+  }))).sort((a,b)=>a.index-b.index);
+  let kind="idle";
+  if(/sieben uhr am morgen/.test(v))kind="morning";
+  else if(/kaffee steht/.test(v))kind="coffee";
+  else if(/früh zur arbeit|schlüssel fehlt/.test(v))kind="worried";
+  else if(/jacke hängt/.test(v))kind="jacket-on-hook";
+  else if(/tasche steht/.test(v))kind="bag";
+  else if(/sofa liegt mein handy/.test(v))kind="phone";
+  else if(/unter dem tisch liegt ein buch/.test(v))kind="book";
+  else if(/bus kommt in zehn minuten|noch nicht bereit/.test(v)){kind="clock";after.clock="07:00";}
+  else if(/greife ich in meine jacke/.test(v)&&before.key==="hidden"){kind="reach-jacket";after.reachedJacket=true;after.x=814;}
+  else if(/da ist er die ganze zeit/.test(v)&&before.reachedJacket&&before.key==="hidden"){kind="jacket-reveal";after.key="held";after.x=814;}
+  else if(/jetzt hab(?:e)? ich meinen schlüssel|jetzt ist er hier/.test(v)&&before.key!=="hidden")kind="celebrate";
+  else if(/tasche in der hand/.test(v)&&before.key!=="hidden"){kind="carry-bag";after.bagCarried=true;}
+  else if(/schlüssel in der tasche/.test(v)&&before.key==="held"){kind="store-key";after.key="pocketed";after.bagCarried=true;}
+  else if(/(?:endlich gehen|jetzt kann ich gehen)/.test(v)&&before.key==="pocketed"){kind="leave";after.outside=true;after.x=842;}
+  else if(/hoffentlich kommt der bus/.test(v))kind="wait-bus";
+  else if(focuses.length||/wo ist mein schlüssel|wo kann er sein|war doch hier/.test(v))kind=before.key==="hidden"?"search":"recap";
+  const target=focuses.at(-1)?.target;
+  if(target&&before.key==="hidden"&&!before.outside&&kind!=="reach-jacket"&&kind!=="jacket-reveal")after.x=morningActors[target]??before.x;
+  return {instruction:{kind,focuses},before,after};
+}
+export function morningSearchFrame(step,progress){
+  const p=clamp(Number(progress)||0),{instruction,before,after}=step;
+  const focuses=instruction.focuses;
+  const index=Math.min(focuses.length-1,Math.floor(p*focuses.length));
+  const focus=focuses[index]||null;
+  const local=focuses.length?p*focuses.length-index:p;
+  const moving=clamp(local/.55);
+  const ease=moving*moving*(3-2*moving);
+  const from=index>0&&before.key==="hidden"?morningActors[focuses[index-1].target]:before.x;
+  const to=focus&&before.key==="hidden"?morningActors[focus.target]:after.x;
+  return {kind:instruction.kind,focus,x:from+(to-from)*ease,progress:p,p:local,
+    key:p>=.58?after.key:before.key,
+    outside:before.outside||(after.outside&&p>=.75),
+    bagCarried:before.bagCarried||(after.bagCarried&&p>=.55),clock:after.clock};
+}
+function drawMorningSearchRoom(ctx,step,time,start,end,drawActor){
+  const duration=Number.isFinite(end)&&end>start?end-start:3;
+  const {kind,focus,key,x,progress,p,outside,bagCarried,clock}=morningSearchFrame(step,(time-(Number.isFinite(start)?start:time))/duration);
+  const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+  const oval=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();};
+  const line=(x,y,a,b,c,w=4)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();};
+  const text=(v,x,y,size=26,c="#f7e9cf")=>{ctx.fillStyle=c;ctx.font="600 "+size+"px sans-serif";ctx.textAlign="center";ctx.fillText(v,x,y,900);};
+  const label=(v,x,y)=>text(v,x,y,23,"#f2dfc0");
+  const bag=(x,y)=>{rect(x-26,y-20,52,42,"#8e7851");rect(x-20,y-17,40,10,"#bda371");ctx.strokeStyle="#cbb18a";ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y-20,14,Math.PI,0);ctx.stroke();rect(x-4,y-3,8,8,"#e7cb85");};
+  const drawKey=(x,y)=>{ctx.strokeStyle="#f2ce78";ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.stroke();line(x+9,y,x+35,y,"#f2ce78",6);line(x+29,y,x+29,y+9,"#f2ce78",5);};
+  if(outside){
+    // One location change, only after the key is secured. No fictional bus arrival.
+    rect(0,0,1000,1000,"#353e55");rect(0,610,1000,390,"#333940");
+    oval(830,175,66,66,"#f5c878");rect(0,330,260,280,"#686277");rect(15,350,225,250,"#877b78");rect(84,455,70,145,"#4a4854");
+    rect(550,355,10,260,"#a3a8ac");rect(535,315,40,52,"#e5c96a");text("H",555,350,27,"#303f3a");
+    rect(620,340,295,12,"#637f83");rect(630,352,9,243,"#94a4a6");rect(900,352,9,243,"#94a4a6");rect(639,356,261,170,"#526a76");rect(650,535,225,14,"#b09370");
+    line(0,665,1000,665,"#96909a",7);line(0,710,1000,710,"#e4c67a",3);
+    const px=kind==="leave"?350+140*clamp((progress-.75)/.25):490;
+    drawActor(px,624,kind==="leave"?"walk":"wait",false);
+    if(bagCarried)bag(px-30,663);
+    text("Bushaltestelle",765,300,32);
+  }else{
+    // Deep-soul visual palette, dawn light and a stable, readable room composition.
+    const wall=ctx.createLinearGradient(0,0,0,690);wall.addColorStop(0,"#25293c");wall.addColorStop(1,"#4b4251");rect(0,0,1000,690,wall);rect(0,690,1000,310,"#59483e");
+    for(let i=-300;i<1300;i+=140)line(i,690,i+160,1000,"#6c5849",3);
+    rect(0,675,1000,15,"#392f36");
+    // Dawn window and clock.
+    rect(320,95,295,190,"#bca18b");rect(331,106,273,168,"#89849a");oval(539,178,36,36,"#f7c985");
+    rect(331,223,273,51,"#615f75");line(468,106,468,274,"#bca18b",8);line(331,189,604,189,"#bca18b",8);
+    oval(184,215,52,52,"#d8c5a5");oval(184,215,44,44,"#363b4b");line(184,215,166,237,"#f3e2c4",4);line(184,215,184,178,"#f3e2c4",4);text(clock,184,290,26);
+    // Table, coffee, and book below it; the key is never drawn here.
+    rect(125,492,205,18,"#bc8e64");rect(139,510,13,153,"#956b52");rect(304,510,13,153,"#956b52");
+    rect(185,451,39,36,"#eee0c9");ctx.strokeStyle="#eee0c9";ctx.lineWidth=5;ctx.beginPath();ctx.arc(227,467,11,-Math.PI/2,Math.PI/2);ctx.stroke();oval(204,451,20,5,"#5d382e");
+    if(kind==="coffee"){for(let i=0;i<3;i++)line(193+i*10,439,190+i*10+Math.sin(time*2+i)*4,419,"#b9adb2",2);}
+    rect(200,625,56,13,"#82a4ab");rect(204,638,48,5,"#eee0c9");label("Tisch",226,684);
+    // Couch and phone.
+    rect(355,459,150,94,"#666784");rect(345,535,180,79,"#777991");rect(356,609,12,43,"#352f40");rect(500,609,12,43,"#352f40");
+    rect(408,520,36,19,"#232939");rect(412,523,28,13,"#b0bdcd");label("Sofa",433,675);
+    // Bed with clear floor underneath.
+    rect(545,501,145,30,"#a48670");rect(545,470,145,35,"#b4abb6");rect(548,472,43,30,"#e7dcd5");rect(545,530,11,113,"#937362");rect(680,530,11,113,"#937362");label("Bett",617,675);
+    // Wardrobe and bag, next to the door.
+    rect(713,285,112,310,"#80695e");rect(720,294,48,291,"#a48a76");rect(772,294,46,291,"#957a68");oval(760,436,4,9,"#e3c478");oval(780,436,4,9,"#e3c478");label("Schrank",769,615);
+    rect(897,287,81,303,"#8e756b");rect(903,296,69,287,"#695d61");oval(962,440,5,8,"#d5b682");label("Tür",938,617);
+    // A real jacket silhouette on the hook; pocket opens only at the reveal.
+    line(865,315,865,336,"#d2b394",5);
+    ctx.fillStyle="#526e7e";ctx.beginPath();ctx.moveTo(847,337);ctx.lineTo(827,358);ctx.lineTo(810,412);ctx.lineTo(833,420);ctx.lineTo(845,389);ctx.lineTo(845,451);ctx.lineTo(887,451);ctx.lineTo(887,389);ctx.lineTo(899,419);ctx.lineTo(917,412);ctx.lineTo(902,357);ctx.lineTo(882,337);ctx.closePath();ctx.fill();
+    line(865,346,865,451,"#aac0c6",2);rect(872,401,13,18,"#354d60");
+    if(kind==="reach-jacket"||kind==="jacket-reveal")rect(871,399-8*Math.sin(Math.PI*progress),15,5,"#c8d8d9");
+    if(!bagCarried)bag(771,649);
+    // Highlight the named location, not an imaginary key. Keep the camera fixed.
+    if(focus&&focus.target!=="hand"&&kind!=="recap"){
+      const [fx,fy]=morningPoints[focus.target];
+      ctx.save();ctx.strokeStyle="#eac77d";ctx.lineWidth=5;ctx.setLineDash([8,7]);ctx.beginPath();ctx.ellipse(fx,fy,44,35,0,Math.PI*2);ctx.stroke();ctx.restore();
+    }
+    const walking=key==="hidden"&&p<.42&&Math.abs(step.after.x-step.before.x)>10;
+    const action=kind==="reach-jacket"||kind==="jacket-reveal"?"reach-pocket":kind==="store-key"?"put-pocket":kind==="carry-bag"?"carry":kind==="celebrate"?"greet":kind==="clock"?"check-watch":kind==="coffee"?"drink":walking?"walk":key==="hidden"&&["bed","underTable"].includes(focus?.target)?"kneel":kind==="search"?"search":kind==="worried"?"look":"idle";
+    drawActor(x,635,action,false);
+    if(key==="held"&&kind==="jacket-reveal")drawKey(x+45,580);
+    else if(key==="held")drawKey(x+28,650);
+    if(bagCarried)bag(x-31,666);
+  }
+  // One short grammar phrase or narrative cue, with no false location on recap.
+  const narrative={morning:"07:00 · Am Morgen",worried:"Der Schlüssel fehlt!",clock:"Der Bus kommt in zehn Minuten", "jacket-reveal":"Schlüssel gefunden!", "store-key":"Der Schlüssel ist in der Tasche",leave:"Jetzt kann ich gehen", "wait-bus":"An der Bushaltestelle"};
+  const phrase=focus?.label||narrative[kind];
+  if(phrase){rect(35,735,930,93,"#292d3d");text(phrase,500,774,36);if(focus)text((focus.case==="Dativ"?"Wo? · ":"Wohin? · ")+focus.case,500,811,24,"#e5c77e");}
 }
