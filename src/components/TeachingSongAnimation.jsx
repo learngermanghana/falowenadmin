@@ -35,8 +35,9 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
       ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,ctx.canvas.width,52);
       ctx.font='bold 24px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(title,ctx.canvas.width/2,34,ctx.canvas.width-30);
       if(showLyrics && line){
-        ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,ctx.canvas.height-84,ctx.canvas.width,84);
-        ctx.fillStyle='#fff';ctx.font='bold 26px sans-serif';ctx.fillText(line,ctx.canvas.width/2,ctx.canvas.height-34,ctx.canvas.width-36);
+        const strip=beat.key==='homeSearch'?53:84;
+        ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,ctx.canvas.height-strip,ctx.canvas.width,strip);
+        ctx.fillStyle='#fff';ctx.font='bold 26px sans-serif';ctx.fillText(line,ctx.canvas.width/2,ctx.canvas.height-strip/2+9,ctx.canvas.width-36);
       }
     };
     const tick=()=>{draw();if(!player.paused&&!player.ended)frame=requestAnimationFrame(tick);};

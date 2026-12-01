@@ -32,12 +32,13 @@ test("real published draft lyrics keep the key hidden until the reveal and prese
   const plan=buildStoryPlan(scenes,{title:song.title});
   const beats=plan.flatMap(s=>s.beats);
   assert.ok(beats.every(b=>b.key==="homeSearch"));
-  const reveal=lines.findIndex(s=>s.includes("Unter dem Buch liegt mein Schlüssel"));
-  const pocket=lines.findIndex(s=>s.includes("stecke ihn in die Tasche"));
+  const reveal=lines.findIndex(s=>s.includes("da ist er die ganze Zeit"));
+  const pocket=lines.findIndex(s=>s.includes("den Schlüssel in der Tasche"));
   assert.ok(reveal>0&&pocket>reveal);
   assert.ok(beats.slice(0,reveal).every(b=>b.search.after.key==="hidden"));
   assert.equal(objectSearchFrame(beats[reveal].search,.2).key,"hidden");
   assert.equal(objectSearchFrame(beats[reveal].search,.8).key,"revealed");
+  assert.equal(beats[reveal].search.after.keyLocation,"jacket");
   assert.equal(beats[pocket].search.after.key,"pocketed");
   assert.ok(beats.slice(pocket).every(b=>b.search.after.key==="pocketed"));
   assert.equal(beats.at(-1).search.after.outside,true);
@@ -76,4 +77,19 @@ test("classroom and video renderer share case labels and fixed furniture in land
   }
   assert.equal(actorPose("kneel").seated,true);
   assert.notDeepEqual(actorPose("search").right,actorPose("idle").right);
+});
+
+test("adjacent vocabulary fades in at fixed positions with no intermediate travel",()=>{
+  const step=objectSearchStep("Auf dem Tisch oder im Schrank?");
+  const first=objectSearchFrame(step,.02), settled=objectSearchFrame(step,.45);
+  const next=objectSearchFrame(step,.51), later=objectSearchFrame(step,.9);
+  assert.equal(first.focus.target,"table");
+  assert.equal(next.focus.target,"wardrobe");
+  assert.equal(first.x,settled.x);
+  assert.equal(next.x,later.x);
+  assert.notEqual(settled.x,later.x);
+  assert.ok(first.alpha<settled.alpha);
+  assert.ok(next.alpha<later.alpha);
+  assert.deepEqual(objectSearchInstruction("Dann greife ich in meine Jacke,").focuses.map(x=>[x.target,x.case]),[["jacket","Akkusativ"]]);
+  assert.deepEqual(objectSearchInstruction("Auf dem Sofa liegt mein Handy,").focuses.map(x=>x.target),["sofa","phone"]);
 });
