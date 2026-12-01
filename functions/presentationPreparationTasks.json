@@ -1,0 +1,903 @@
+{
+  "A2": {
+    "1": [
+      {
+        "choice": "default",
+        "prompt": "Wer bist du?",
+        "points": [
+          "Name und Herkunft",
+          "Familie und Wohnort",
+          "Sprachen und Beruf",
+          "Freizeit"
+        ]
+      }
+    ],
+    "2": [
+      {
+        "choice": "default",
+        "prompt": "Welche Person ist dir wichtig?",
+        "points": [
+          "Beziehung",
+          "Aussehen",
+          "Charakter",
+          "Gemeinsame Zeit"
+        ]
+      }
+    ],
+    "3": [
+      {
+        "choice": "default",
+        "prompt": "Was gefällt dir besser: dein altes oder dein neues Handy?",
+        "points": [
+          "Gemeinsamkeiten",
+          "Unterschiede",
+          "Preis",
+          "Deine Wahl"
+        ]
+      }
+    ],
+    "4": [
+      {
+        "choice": "default",
+        "prompt": "Wo triffst du dich gern mit Freunden?",
+        "points": [
+          "Treffpunkt",
+          "Zeit",
+          "Aktivitäten",
+          "Anreise"
+        ]
+      }
+    ],
+    "5": [
+      {
+        "choice": "default",
+        "prompt": "Was machst du gern in deiner Freizeit?",
+        "points": [
+          "Hobbys",
+          "Wann und wie oft?",
+          "Wo und mit wem?",
+          "Warum?"
+        ]
+      }
+    ],
+    "6": [
+      {
+        "choice": "default",
+        "prompt": "Wie sieht dein Zimmer aus?",
+        "points": [
+          "Größe",
+          "Möbel",
+          "Position",
+          "Lieblingsplatz"
+        ]
+      }
+    ],
+    "7": [
+      {
+        "choice": "default",
+        "prompt": "Wie möchtest du wohnen?",
+        "points": [
+          "Größe und Zimmer",
+          "Lage",
+          "Miete",
+          "Ausstattung"
+        ]
+      }
+    ],
+    "8": [
+      {
+        "choice": "default",
+        "prompt": "Was machst du, wenn du ins Restaurant gehst?",
+        "points": [
+          "Wie oft und mit wem?",
+          "Essen und Getränke",
+          "Auswahl",
+          "Bezahlen"
+        ]
+      }
+    ],
+    "9": [
+      {
+        "choice": "default",
+        "prompt": "Wie war dein letzter Urlaub?",
+        "points": [
+          "Reiseziel und Zeit",
+          "Reise und Begleitung",
+          "Aktivitäten und Wetter",
+          "Deine Meinung"
+        ]
+      }
+    ],
+    "10": [
+      {
+        "choice": "default",
+        "prompt": "Welche Stadt möchtest du kennenlernen?",
+        "points": [
+          "Stadt und Grund",
+          "Sehenswürdigkeiten",
+          "Essen",
+          "Begleitung und Reise"
+        ]
+      }
+    ],
+    "11": [
+      {
+        "choice": "default",
+        "prompt": "Welches Verkehrsmittel benutzt du am liebsten?",
+        "points": [
+          "Alltag",
+          "Preis",
+          "Dauer und Komfort",
+          "Vergleich und Grund"
+        ]
+      }
+    ],
+    "12": [
+      {
+        "choice": "default",
+        "prompt": "Was ist dein Traumberuf?",
+        "points": [
+          "Beruf",
+          "Aufgaben und Arbeitsplatz",
+          "Stärken",
+          "Vorbereitung"
+        ]
+      }
+    ],
+    "13": [
+      {
+        "choice": "default",
+        "prompt": "Was erzählst du bei einer Bewerbung über dich?",
+        "points": [
+          "Ausbildung",
+          "Erfahrung",
+          "Fähigkeiten",
+          "Wunschstelle"
+        ]
+      }
+    ],
+    "14": [
+      {
+        "choice": "default",
+        "prompt": "Wie sieht dein Berufsleben aus?",
+        "points": [
+          "Beruf oder Studium",
+          "Aufgaben",
+          "Weg zum Beruf",
+          "Zukunft"
+        ]
+      }
+    ],
+    "15": [
+      {
+        "choice": "default",
+        "prompt": "Welchen Sport machst du gern?",
+        "points": [
+          "Sportart",
+          "Seit wann und wie oft?",
+          "Ort und Personen",
+          "Warum?"
+        ]
+      }
+    ],
+    "16": [
+      {
+        "choice": "default",
+        "prompt": "Wie entspannst du dich im Alltag?",
+        "points": [
+          "Stress",
+          "Entspannung",
+          "Schlaf und Bewegung",
+          "Wirkung"
+        ]
+      }
+    ],
+    "17": [
+      {
+        "choice": "default",
+        "prompt": "Was machst du, wenn du krank bist?",
+        "points": [
+          "Beschwerden",
+          "Hilfe",
+          "Fragen",
+          "Erholung"
+        ]
+      }
+    ],
+    "18": [
+      {
+        "choice": "default",
+        "prompt": "Wie erledigst du deine Bankgeschäfte?",
+        "points": [
+          "Konto",
+          "Bargeld",
+          "Online-Banking",
+          "Hilfe bei Problemen"
+        ]
+      }
+    ],
+    "19": [
+      {
+        "choice": "default",
+        "prompt": "Wo und wie kaufst du gern ein?",
+        "points": [
+          "Geschäfte",
+          "Produkte",
+          "Preis und Qualität",
+          "Online oder vor Ort?"
+        ]
+      }
+    ],
+    "20": [
+      {
+        "choice": "default",
+        "prompt": "Was machst du, wenn ein gekauftes Produkt kaputt ist?",
+        "points": [
+          "Produkt und Kauf",
+          "Problem",
+          "Reklamation und Beleg",
+          "Gewünschte Lösung"
+        ]
+      }
+    ],
+    "21": [
+      {
+        "choice": "default",
+        "prompt": "Was möchtest du am nächsten Wochenende machen?",
+        "points": [
+          "Aktivitäten",
+          "Mit wem und wohin?",
+          "Zeit und Anreise",
+          "Wetter und Plan B"
+        ]
+      }
+    ],
+    "22": [
+      {
+        "choice": "a2-teil-2-was-machen-sie-gern-in-ihrer-freizeit",
+        "prompt": "Was machen Sie gern in Ihrer Freizeit?",
+        "points": [
+          "Hobbys",
+          "Sport",
+          "Mit wem?",
+          "Wann?"
+        ]
+      },
+      {
+        "choice": "a2-teil-2-wofur-geben-sie-ihr-geld-aus",
+        "prompt": "Wofür geben Sie Ihr Geld aus?",
+        "points": [
+          "Kleidung",
+          "Lebensmittel / Miete",
+          "Sparen",
+          "Reisen"
+        ]
+      },
+      {
+        "choice": "a2-teil-2-welches-verkehrsmittel-benutzen-sie-meistens",
+        "prompt": "Welches Verkehrsmittel benutzen Sie meistens?",
+        "points": [
+          "Arbeit / Schule",
+          "Freizeit",
+          "Kosten",
+          "Vorteile"
+        ]
+      },
+      {
+        "choice": "a2-teil-2-was-bedeutet-das-internet-fur-sie",
+        "prompt": "Was bedeutet das Internet für Sie?",
+        "points": [
+          "Lernen",
+          "Kontakt",
+          "Einkaufen",
+          "Zeit im Internet"
+        ]
+      },
+      {
+        "choice": "a2-teil-2-wo-kaufen-sie-am-liebsten-ein",
+        "prompt": "Wo kaufen Sie am liebsten ein?",
+        "points": [
+          "Geschäfte",
+          "Lebensmittel",
+          "Kleidung",
+          "Preise"
+        ]
+      },
+      {
+        "choice": "a2-teil-2-was-machen-sie-oft-am-freitagabend",
+        "prompt": "Was machen Sie oft am Freitagabend?",
+        "points": [
+          "Mit wem?",
+          "Zu Hause",
+          "Ausgehen",
+          "Uhrzeit"
+        ]
+      },
+      {
+        "choice": "a2-teil-2-wie-und-wohin-machen-sie-gerne-urlaub",
+        "prompt": "Wie und wohin machen Sie gerne Urlaub?",
+        "points": [
+          "Reiseziel",
+          "Verkehrsmittel",
+          "Unterkunft",
+          "Aktivitäten"
+        ]
+      },
+      {
+        "choice": "a2-teil-2-was-sind-ihre-plane-fur-die-zukunft",
+        "prompt": "Was sind Ihre Pläne für die Zukunft?",
+        "points": [
+          "Beruf",
+          "Deutsch lernen",
+          "Wohnen",
+          "Familie"
+        ]
+      },
+      {
+        "choice": "a2-teil-2-wie-wohnen-sie-und-wie-gefallt-ihnen-ihre-wohnung",
+        "prompt": "Wie wohnen Sie und wie gefällt Ihnen Ihre Wohnung?",
+        "points": [
+          "Lage",
+          "Zimmer",
+          "Mit wem?",
+          "Lieblingsplatz"
+        ]
+      },
+      {
+        "choice": "a2-teil-2-was-ist-ihr-lieblingsessen-oder-was-kochen-sie-gerne",
+        "prompt": "Was ist Ihr Lieblingsessen oder was kochen Sie gerne?",
+        "points": [
+          "Gericht",
+          "Zutaten",
+          "Wie oft?",
+          "Mit wem?"
+        ]
+      }
+    ],
+    "23": [
+      {
+        "choice": "default",
+        "prompt": "Wie kommst du zur Schule oder zur Arbeit?",
+        "points": [
+          "Verkehrsmittel",
+          "Zeit und Dauer",
+          "Weg und Kosten",
+          "Probleme und Alternative"
+        ]
+      }
+    ],
+    "24": [
+      {
+        "choice": "default",
+        "prompt": "Wie stellst du dir deinen nächsten Urlaub vor?",
+        "points": [
+          "Reiseziel und Zeit",
+          "Transport und Unterkunft",
+          "Aktivitäten",
+          "Geld und Vorbereitung"
+        ]
+      }
+    ],
+    "25": [
+      {
+        "choice": "default",
+        "prompt": "Wie sieht dein normaler Tag aus?",
+        "points": [
+          "Morgen",
+          "Arbeit oder Schule",
+          "Freizeit",
+          "Abend"
+        ]
+      }
+    ],
+    "26": [
+      {
+        "choice": "default",
+        "prompt": "Wie fühlst du dich in verschiedenen Alltagssituationen?",
+        "points": [
+          "Freude",
+          "Nervosität",
+          "Stress",
+          "Unterstützung"
+        ]
+      }
+    ],
+    "27": [
+      {
+        "choice": "default",
+        "prompt": "Wie hältst du digital Kontakt zu anderen?",
+        "points": [
+          "Apps und Geräte",
+          "Mit wem?",
+          "Wann und wie oft?",
+          "Vorteile und Probleme"
+        ]
+      }
+    ],
+    "28": [
+      {
+        "choice": "default",
+        "prompt": "Was möchtest du in Zukunft machen?",
+        "points": [
+          "Deutsch und Ausbildung",
+          "Beruf",
+          "Persönliche Wünsche",
+          "Vorbereitung und Grund"
+        ]
+      }
+    ]
+  },
+  "B1": {
+    "1": [
+      {
+        "choice": "default",
+        "prompt": "Was ist dein Traumberuf und warum?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "2": [
+      {
+        "choice": "default",
+        "prompt": "Was macht eine Freundschaft für dich besonders?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "3": [
+      {
+        "choice": "default",
+        "prompt": "Was ist für dich eine Erfolgsgeschichte?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "4": [
+      {
+        "choice": "default",
+        "prompt": "Welche Methode ist bei der Wohnungssuche erfolgreicher: Online-Portale oder persönliche Kontakte?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "5": [
+      {
+        "choice": "default",
+        "prompt": "Welche Fragen würden Sie bei einer Wohnungsbesichtigung stellen?",
+        "points": [
+          "Begrüßung und Interesse an der Wohnung",
+          "Höfliche Frage nach einem Termin",
+          "Vier Fragen zur Wohnung",
+          "Bitte um Bestätigung",
+          "Höflicher Abschluss"
+        ]
+      }
+    ],
+    "6": [
+      {
+        "choice": "default",
+        "prompt": "Wo lebt man besser – in der Stadt oder auf dem Land?",
+        "points": [
+          "Einleitung",
+          "Vorteile und Nachteile der Stadt",
+          "Vorteile und Nachteile des Landes",
+          "Eigene Meinung mit Begründung",
+          "Schluss"
+        ]
+      }
+    ],
+    "7": [
+      {
+        "choice": "default",
+        "prompt": "Fast Food oder Hausmannskost – was ist besser?",
+        "points": [
+          "Einleitung",
+          "Vorteile von Fast Food",
+          "Vorteile von Hausmannskost",
+          "Eigene Meinung und Essgewohnheiten",
+          "Schluss"
+        ]
+      }
+    ],
+    "8": [
+      {
+        "choice": "default",
+        "prompt": "Wie wichtig ist eine gesunde Lebensweise für dich?",
+        "points": [
+          "Einleitung: Ein gesundes Leben bedeutet für mich ...",
+          "Ernährung und Bewegung: Ich sollte / man sollte ...",
+          "Mentale Gesundheit und Stress: Wenn ich Stress habe, ...",
+          "Gesundheitsvorsorge: Arztbesuche sind wichtig, weil ...",
+          "Schluss: In Zukunft möchte ich ... verbessern."
+        ]
+      }
+    ],
+    "9": [
+      {
+        "choice": "default",
+        "prompt": "Ist eine gute Work-Life-Balance in der modernen Welt möglich?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "10": [
+      {
+        "choice": "default",
+        "prompt": "Brauchen wir in der modernen Welt digitale Auszeiten für unsere Gesundheit?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "11": [
+      {
+        "choice": "default",
+        "prompt": "Sind Teamspiele und kooperative Aktivitäten für das Lernen und die persönliche Entwicklung wichtig?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "12": [
+      {
+        "choice": "default",
+        "prompt": "Welches Abenteuer in der Natur hat dich am meisten beeindruckt und welche Erfahrungen hast du dabei gemacht?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "13": [
+      {
+        "choice": "default",
+        "prompt": "Erzähle von einem Film, den du gesehen hast. Worum geht es, wie fandest du ihn und würdest du ihn empfehlen?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "14": [
+      {
+        "choice": "default",
+        "prompt": "Welche Lernmethode findest du besser: traditionelles oder digitales Lernen? Warum?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "15": [
+      {
+        "choice": "default",
+        "prompt": "Welche Vorteile und Nachteile hat die Arbeit im Homeoffice mit digitalen Medien?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "16": [
+      {
+        "choice": "default",
+        "prompt": "Wie gehst du mit Prüfungsangst und Stress um?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "17": [
+      {
+        "choice": "default",
+        "prompt": "Was hilft dir, effektiv zu lernen?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "18": [
+      {
+        "choice": "default",
+        "prompt": "Wie kannst du deinen Wunschberuf erreichen?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "19": [
+      {
+        "choice": "default",
+        "prompt": "Wie bereitest du dich auf ein Vorstellungsgespräch vor?",
+        "points": [
+          "Begrüßung und Vorstellung des Themas",
+          "Inhalt und Struktur Ihrer Vorbereitung",
+          "Persönliche Erfahrung",
+          "Situation in Ihrem Heimatland",
+          "Vor- und Nachteile von Vorstellungsgesprächen"
+        ]
+      }
+    ],
+    "20": [
+      {
+        "choice": "default",
+        "prompt": "Welche Ausbildung und Qualifikationen sind für deinen Beruf wichtig?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "21": [
+      {
+        "choice": "default",
+        "prompt": "Welche Lebensform findest du am besten – Familie, Wohngemeinschaft oder Singleleben? Warum?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "22": [
+      {
+        "choice": "default",
+        "prompt": "Was ist dir in einer Beziehung besonders wichtig und warum?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "23": [
+      {
+        "choice": "b1-teil-2-einkaufen-im-internet-oder-im-geschaft",
+        "prompt": "Einkaufen im Internet oder im Geschäft?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      },
+      {
+        "choice": "b1-teil-2-kinder-und-smartphones",
+        "prompt": "Kinder und Smartphones",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      },
+      {
+        "choice": "b1-teil-2-bio-lebensmittel-vs-fastfood",
+        "prompt": "Bio-Lebensmittel vs. Fastfood",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      },
+      {
+        "choice": "b1-teil-2-leben-auf-dem-land-oder-in-der-stadt",
+        "prompt": "Leben auf dem Land oder in der Stadt?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      },
+      {
+        "choice": "b1-teil-2-fremdsprachen-lernen",
+        "prompt": "Fremdsprachen lernen",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      },
+      {
+        "choice": "b1-teil-2-haustiere-in-der-wohnung",
+        "prompt": "Haustiere in der Wohnung",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      },
+      {
+        "choice": "b1-teil-2-offentliche-verkehrsmittel-vs-eigenes-auto",
+        "prompt": "Öffentliche Verkehrsmittel vs. eigenes Auto",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      },
+      {
+        "choice": "b1-teil-2-urlaub-am-meer-oder-in-den-bergen",
+        "prompt": "Urlaub am Meer oder in den Bergen?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "24": [
+      {
+        "choice": "default",
+        "prompt": "Wie wichtig ist dir Nachhaltigkeit beim Konsum, und welche Maßnahmen ergreifst du, um umweltbewusster zu leben?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "25": [
+      {
+        "choice": "default",
+        "prompt": "Welche Vorteile und Risiken hat Online-Shopping, und wie kann man sicher einkaufen?",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "26": [
+      {
+        "choice": "default",
+        "prompt": "Plant gemeinsam eine Reise und besprecht mögliche Probleme, die unterwegs passieren können, und wie ihr darauf reagieren würdet.",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "27": [
+      {
+        "choice": "default",
+        "prompt": "Plant zusammen, wie ihr euren Alltag umweltfreundlicher gestalten könnt.",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ],
+    "28": [
+      {
+        "choice": "default",
+        "prompt": "Wie kann man in deinem Land klimafreundlich leben? Sprich über Vorteile und Nachteile und beschreibe die Situation in deinem Land.",
+        "points": [
+          "Thema vorstellen",
+          "Vorteile",
+          "Nachteile",
+          "Situation in deinem Land",
+          "Eigene Meinung",
+          "Schluss"
+        ]
+      }
+    ]
+  }
+}
