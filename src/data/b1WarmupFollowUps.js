@@ -290,22 +290,10 @@ export const B1_WARMUP_FOLLOWUPS = Object.freeze({
     }
   ],
   "B1-5.17": [
-    {
-      "questionDe": "Wann kannst du dich am besten konzentrieren?",
-      "followUpDe": "Was hilft dir in dieser Tageszeit, Ablenkungen zu vermeiden?"
-    },
-    {
-      "questionDe": "Welche Lernmethode funktioniert für dich?",
-      "followUpDe": "Bei welchem Fach oder Thema funktioniert diese Lernmethode besonders gut?"
-    },
-    {
-      "questionDe": "Lernst du lieber allein oder in einer Gruppe?",
-      "followUpDe": "Welche Aufgabe lernst du lieber allein, und welche lieber mit anderen?"
-    },
-    {
-      "questionDe": "Wie oft wiederholst du neuen Lernstoff?",
-      "followUpDe": "Wie planst du Wiederholungen, damit du neue Wörter nicht schnell vergisst?"
-    }
+    {"questionDe":"Wann musstest du zuletzt zu einer Behörde gehen?","followUpDe":"Was musstest du vor diesem Besuch vorbereiten?"},
+    {"questionDe":"Welche Unterlagen braucht man für eine Anmeldung?","followUpDe":"Wie würdest du dich über die erforderlichen Dokumente informieren?"},
+    {"questionDe":"Welche Vorteile hat ein Online-Antrag?","followUpDe":"In welcher Situation würdest du einen persönlichen Besuch bevorzugen?"},
+    {"questionDe":"Wie vereinbarst du einen Termin beim Bürgerbüro?","followUpDe":"Was würdest du tun, wenn alle Termine ausgebucht sind?"}
   ],
   "B1-6.18": [
     {

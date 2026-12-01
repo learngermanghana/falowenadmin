@@ -287,7 +287,8 @@ test("A1 Day 7 Was kostet das uses the recorded market-shopping song and exact R
   assert.ok(cues.at(-1).start<A1_DAY7_FINAL_RECORDING.duration);
   const studio=readFileSync(new URL("../src/components/MusicLyricsVideoStudio.jsx",import.meta.url),"utf8");
   assert.match(studio,/hash===draftReference.sha256/);
-  assert.match(studio,/A1_DAY7_FINAL_RECORDING,A1_DAY8_FINAL_RECORDING/);
+  assert.match(studio,/recordingReferences=\[.*A1_DAY7_FINAL_RECORDING/);
+  assert.match(studio,/A1_DAY8_FINAL_RECORDING\.cueStarts\.length\s*\?\s*\[A1_DAY8_FINAL_RECORDING\]\s*:\s*\[\]/);
   assert.match(studio,/SHA-256/);
   assert.match(studio,/timingReview/);
   assert.match(studio,/!timingReview/);
