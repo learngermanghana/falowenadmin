@@ -1,10 +1,10 @@
-async function postAppsScript(url, payload, post = fetch) {
+async function postAppsScript(url, payload, post = fetch, timeoutMs = 15000) {
   if (!url) {
     throw Object.assign(new Error("The requested integration webhook is not configured on the server."), { statusCode: 503 });
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await post(url, {
       method: "POST",
