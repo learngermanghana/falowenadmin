@@ -1,5 +1,5 @@
 // Saved from the existing A2 workbook speaking tasks. No runtime requests.
-export const A2_PRESENTATION_SOURCE_SHA = "674fd734da0102789321d465b9c05dafa52fda42";
+export const A2_PRESENTATION_SOURCE_SHA = "e8c9ba3c3a1b674318ef4b1f3b936a4f3261910c";
 export const A2_WORKBOOK_PRESENTATIONS = {
   "1": {
     "day": 1,
@@ -18,28 +18,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Name und Herkunft",
-        "question": "Name und Herkunft?",
+        "question": "Wie heißt du und woher kommst du?",
         "starter": "Ich heiße ...",
         "modelSentence": "Ich heiße Ama und komme aus Ghana."
       },
       {
         "id": "point-2",
         "label": "Familie und Wohnort",
-        "question": "Familie und Wohnort?",
+        "question": "Wo und mit wem wohnst du?",
         "starter": "Ich wohne ...",
         "modelSentence": "Ich wohne mit meiner Familie in Accra."
       },
       {
         "id": "point-3",
         "label": "Sprachen und Beruf",
-        "question": "Sprachen und Beruf?",
+        "question": "Welche Sprachen sprichst du und was machst du beruflich?",
         "starter": "Ich spreche ...",
         "modelSentence": "Ich spreche Englisch und Twi und arbeite als Verkäuferin."
       },
       {
         "id": "point-4",
         "label": "Freizeit",
-        "question": "Freizeit?",
+        "question": "Was machst du gern in deiner Freizeit?",
         "starter": "In meiner Freizeit ...",
         "modelSentence": "In meiner Freizeit spiele ich gern Fußball, weil ich Sport mag."
       }
@@ -64,28 +64,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Beziehung",
-        "question": "Beziehung?",
+        "question": "Wer ist diese Person und warum ist sie dir wichtig?",
         "starter": "Ich möchte ... vorstellen.",
         "modelSentence": "Ich möchte meine Schwester vorstellen, weil sie mir sehr wichtig ist."
       },
       {
         "id": "point-2",
         "label": "Aussehen",
-        "question": "Aussehen?",
+        "question": "Wie sieht diese Person aus?",
         "starter": "Sie ist ... und hat ...",
         "modelSentence": "Sie ist groß und hat kurze schwarze Haare."
       },
       {
         "id": "point-3",
         "label": "Charakter",
-        "question": "Charakter?",
+        "question": "Wie ist ihr Charakter?",
         "starter": "Ich finde sie ...",
         "modelSentence": "Ich finde sie freundlich, denn sie hilft mir oft."
       },
       {
         "id": "point-4",
         "label": "Gemeinsame Zeit",
-        "question": "Gemeinsame Zeit?",
+        "question": "Was macht ihr gern zusammen?",
         "starter": "Wir ... gern zusammen.",
         "modelSentence": "Wir kochen am Wochenende gern zusammen."
       }
@@ -110,28 +110,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Gemeinsamkeiten",
-        "question": "Gemeinsamkeiten?",
+        "question": "Was können beide Handys?",
         "starter": "Beide Handys ...",
         "modelSentence": "Beide Handys haben eine Kamera und sind einfach zu benutzen."
       },
       {
         "id": "point-2",
         "label": "Unterschiede",
-        "question": "Unterschiede?",
+        "question": "Was ist beim neuen Handy anders?",
         "starter": "Das neue Handy ist ...",
         "modelSentence": "Das neue Handy ist schneller als das alte."
       },
       {
         "id": "point-3",
         "label": "Preis",
-        "question": "Preis?",
+        "question": "Wie viel kostet das neue Handy im Vergleich zum alten?",
         "starter": "Mein neues Handy kostet ...",
         "modelSentence": "Mein neues Handy kostet mehr, aber der Akku hält länger."
       },
       {
         "id": "point-4",
         "label": "Deine Wahl",
-        "question": "Deine Wahl?",
+        "question": "Welches Handy gefällt dir besser und warum?",
         "starter": "Ich finde ... besser, weil ...",
         "modelSentence": "Ich finde das neue Handy besser, weil ich damit gute Fotos machen kann."
       }
@@ -156,28 +156,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Treffpunkt",
-        "question": "Treffpunkt?",
+        "question": "Wo triffst du dich gern mit Freunden?",
         "starter": "Ich treffe mich gern ...",
         "modelSentence": "Ich treffe mich gern mit meinen Freunden im Café."
       },
       {
         "id": "point-2",
         "label": "Zeit",
-        "question": "Zeit?",
+        "question": "Wann trefft ihr euch meistens?",
         "starter": "Wir treffen uns ...",
         "modelSentence": "Wir treffen uns meistens am Samstag um drei Uhr."
       },
       {
         "id": "point-3",
         "label": "Aktivitäten",
-        "question": "Aktivitäten?",
+        "question": "Was macht ihr dort zusammen?",
         "starter": "Wir ... zusammen.",
         "modelSentence": "Wir trinken Kaffee und erzählen von unserer Woche."
       },
       {
         "id": "point-4",
         "label": "Anreise",
-        "question": "Anreise?",
+        "question": "Wie kommst du zum Treffpunkt?",
         "starter": "Ich komme ...",
         "modelSentence": "Ich komme mit dem Bus, weil das Café weit weg ist."
       }
@@ -202,28 +202,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Hobbys",
-        "question": "Hobbys?",
+        "question": "Welche Hobbys hast du?",
         "starter": "In meiner Freizeit ...",
         "modelSentence": "In meiner Freizeit spiele ich gern Fußball."
       },
       {
         "id": "point-2",
         "label": "Wann und wie oft?",
-        "question": "Wann und wie oft??",
+        "question": "Wann und wie oft machst du das?",
         "starter": "Ich ... zweimal pro Woche.",
         "modelSentence": "Ich trainiere zweimal pro Woche nach der Arbeit."
       },
       {
         "id": "point-3",
         "label": "Wo und mit wem?",
-        "question": "Wo und mit wem??",
+        "question": "Wo und mit wem machst du das?",
         "starter": "Ich ... mit ...",
         "modelSentence": "Ich spiele mit meinen Freunden auf dem Sportplatz."
       },
       {
         "id": "point-4",
         "label": "Warum?",
-        "question": "Warum??",
+        "question": "Warum magst du dieses Hobby?",
         "starter": "Ich mag ..., weil ...",
         "modelSentence": "Ich mag Fußball, weil ich mich dabei bewege und Freunde treffe."
       }
@@ -248,28 +248,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Größe",
-        "question": "Größe?",
+        "question": "Wie groß ist dein Zimmer?",
         "starter": "Mein Zimmer ist ...",
         "modelSentence": "Mein Zimmer ist klein, aber sehr hell."
       },
       {
         "id": "point-2",
         "label": "Möbel",
-        "question": "Möbel?",
+        "question": "Welche Möbel hast du in deinem Zimmer?",
         "starter": "In meinem Zimmer gibt es ...",
         "modelSentence": "In meinem Zimmer gibt es ein Bett, einen Schrank und einen Tisch."
       },
       {
         "id": "point-3",
         "label": "Position",
-        "question": "Position?",
+        "question": "Wo stehen deine Möbel?",
         "starter": "Der Tisch steht ...",
         "modelSentence": "Der Tisch steht neben dem Fenster, und das Bett steht an der Wand."
       },
       {
         "id": "point-4",
         "label": "Lieblingsplatz",
-        "question": "Lieblingsplatz?",
+        "question": "Wo bist du in deinem Zimmer am liebsten und warum?",
         "starter": "Am liebsten ...",
         "modelSentence": "Am liebsten sitze ich am Fenster, weil ich dort gut lesen kann."
       }
@@ -294,28 +294,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Größe und Zimmer",
-        "question": "Größe und Zimmer?",
+        "question": "Wie groß soll deine Wohnung sein und wie viele Zimmer brauchst du?",
         "starter": "Ich suche eine Wohnung mit ...",
         "modelSentence": "Ich suche eine Wohnung mit zwei Zimmern und einer Küche."
       },
       {
         "id": "point-2",
         "label": "Lage",
-        "question": "Lage?",
+        "question": "Wo möchtest du wohnen?",
         "starter": "Ich möchte ... wohnen.",
         "modelSentence": "Ich möchte in der Nähe meiner Arbeit wohnen."
       },
       {
         "id": "point-3",
         "label": "Miete",
-        "question": "Miete?",
+        "question": "Wie viel Miete möchtest du bezahlen?",
         "starter": "Die Miete darf ...",
         "modelSentence": "Die Miete darf höchstens 500 Euro pro Monat kosten."
       },
       {
         "id": "point-4",
         "label": "Ausstattung",
-        "question": "Ausstattung?",
+        "question": "Was muss deine Wohnung haben?",
         "starter": "Mir ist ... wichtig.",
         "modelSentence": "Mir ist ein Balkon wichtig, weil ich gern draußen sitze."
       }
@@ -344,28 +344,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         {
           "id": "point-1",
           "label": "Wie oft und mit wem?",
-          "question": "Wie oft und mit wem??",
+          "question": "Wie oft und mit wem gehst du ins Restaurant?",
           "starter": "Ich gehe ... ins Restaurant.",
           "modelSentence": "Ich gehe einmal im Monat mit meiner Familie ins Restaurant."
         },
         {
           "id": "point-2",
           "label": "Essen und Getränke",
-          "question": "Essen und Getränke?",
+          "question": "Was isst und trinkst du dort gern?",
           "starter": "Ich bestelle gern ...",
           "modelSentence": "Ich bestelle gern Reis mit Gemüse und ein Wasser."
         },
         {
           "id": "point-3",
           "label": "Auswahl",
-          "question": "Auswahl?",
+          "question": "Wie wählst du dein Essen aus?",
           "starter": "Ich wähle ein Restaurant, weil ...",
           "modelSentence": "Ich wähle ein kleines Restaurant, weil das Essen dort frisch ist."
         },
         {
           "id": "point-4",
           "label": "Bezahlen",
-          "question": "Bezahlen?",
+          "question": "Wie bezahlst du normalerweise?",
           "starter": "Wir bezahlen meistens ...",
           "modelSentence": "Wir bezahlen meistens mit Karte und teilen die Rechnung."
         }
@@ -419,28 +419,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Reiseziel und Zeit",
-        "question": "Reiseziel und Zeit?",
+        "question": "Wohin bist du im letzten Urlaub gereist und wann?",
         "starter": "Letztes Jahr bin ich ...",
         "modelSentence": "Letztes Jahr bin ich im August nach Cape Coast gefahren."
       },
       {
         "id": "point-2",
         "label": "Reise und Begleitung",
-        "question": "Reise und Begleitung?",
+        "question": "Wie bist du dorthin gereist und wer war dabei?",
         "starter": "Ich bin mit ... gereist.",
         "modelSentence": "Ich bin mit meiner Schwester mit dem Bus gereist."
       },
       {
         "id": "point-3",
         "label": "Aktivitäten und Wetter",
-        "question": "Aktivitäten und Wetter?",
+        "question": "Was hast du dort gemacht und wie war das Wetter?",
         "starter": "Wir haben ...",
         "modelSentence": "Wir haben die Stadt besucht und sind am Strand spazieren gegangen. Das Wetter war sonnig."
       },
       {
         "id": "point-4",
         "label": "Deine Meinung",
-        "question": "Deine Meinung?",
+        "question": "Wie hat dir der Urlaub gefallen?",
         "starter": "Mir hat ... gefallen, weil ...",
         "modelSentence": "Mir hat der Urlaub gefallen, weil ich mich gut erholt habe."
       }
@@ -465,28 +465,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Stadt und Grund",
-        "question": "Stadt und Grund?",
+        "question": "Welche Stadt möchtest du besuchen und warum?",
         "starter": "Ich möchte ... besuchen, weil ...",
         "modelSentence": "Ich möchte Köln besuchen, weil ich den Dom sehen möchte."
       },
       {
         "id": "point-2",
         "label": "Sehenswürdigkeiten",
-        "question": "Sehenswürdigkeiten?",
+        "question": "Welche Sehenswürdigkeiten möchtest du dort sehen?",
         "starter": "Zuerst möchte ich ...",
         "modelSentence": "Zuerst möchte ich den Dom besichtigen und danach am Rhein spazieren gehen."
       },
       {
         "id": "point-3",
         "label": "Essen",
-        "question": "Essen?",
+        "question": "Was möchtest du dort essen oder probieren?",
         "starter": "Mittags möchte ich ...",
         "modelSentence": "Mittags möchte ich in einem kleinen Café etwas essen."
       },
       {
         "id": "point-4",
         "label": "Begleitung und Reise",
-        "question": "Begleitung und Reise?",
+        "question": "Mit wem und wie möchtest du dorthin reisen?",
         "starter": "Ich möchte mit ... reisen.",
         "modelSentence": "Ich möchte mit meiner Freundin mit dem Zug reisen."
       }
@@ -511,28 +511,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Alltag",
-        "question": "Alltag?",
+        "question": "Welches Verkehrsmittel benutzt du im Alltag?",
         "starter": "Ich fahre meistens ...",
         "modelSentence": "Ich fahre meistens mit dem Bus zur Arbeit."
       },
       {
         "id": "point-2",
         "label": "Preis",
-        "question": "Preis?",
+        "question": "Wie viel kostet die Fahrt?",
         "starter": "Die Fahrt kostet ...",
         "modelSentence": "Die Fahrt kostet wenig und ist günstiger als ein Taxi."
       },
       {
         "id": "point-3",
         "label": "Dauer und Komfort",
-        "question": "Dauer und Komfort?",
+        "question": "Wie lange dauert die Fahrt und wie bequem ist sie?",
         "starter": "Mit dem Bus brauche ich ...",
         "modelSentence": "Mit dem Bus brauche ich dreißig Minuten, aber ich kann unterwegs lesen."
       },
       {
         "id": "point-4",
         "label": "Vergleich und Grund",
-        "question": "Vergleich und Grund?",
+        "question": "Warum gefällt dir dieses Verkehrsmittel besser als andere?",
         "starter": "Ich finde ... besser als ...",
         "modelSentence": "Ich finde den Bus besser als das Auto, weil ich keinen Parkplatz suchen muss."
       }
@@ -557,28 +557,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Beruf",
-        "question": "Beruf?",
+        "question": "Was ist dein Traumberuf?",
         "starter": "Ich möchte ... werden.",
         "modelSentence": "Ich möchte Koch werden."
       },
       {
         "id": "point-2",
         "label": "Aufgaben und Arbeitsplatz",
-        "question": "Aufgaben und Arbeitsplatz?",
+        "question": "Wo möchtest du arbeiten und was möchtest du dort machen?",
         "starter": "Ich möchte ... arbeiten.",
         "modelSentence": "Ich möchte in einem Restaurant arbeiten und Gerichte zubereiten."
       },
       {
         "id": "point-3",
         "label": "Stärken",
-        "question": "Stärken?",
+        "question": "Was kannst du gut?",
         "starter": "Ich kann gut ...",
         "modelSentence": "Ich kann gut kochen und arbeite gern mit anderen Menschen."
       },
       {
         "id": "point-4",
         "label": "Vorbereitung",
-        "question": "Vorbereitung?",
+        "question": "Wie bereitest du dich auf diesen Beruf vor?",
         "starter": "Ich lerne ..., weil ...",
         "modelSentence": "Ich lerne Deutsch, weil ich eine Ausbildung in Deutschland machen möchte."
       }
@@ -603,28 +603,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Ausbildung",
-        "question": "Ausbildung?",
+        "question": "Welche Ausbildung hast du gemacht?",
         "starter": "Ich habe ... gelernt.",
         "modelSentence": "Ich habe eine Ausbildung im Verkauf gemacht."
       },
       {
         "id": "point-2",
         "label": "Erfahrung",
-        "question": "Erfahrung?",
+        "question": "Welche Erfahrungen hast du schon gesammelt?",
         "starter": "Früher habe ich ...",
         "modelSentence": "Früher habe ich in einem Geschäft gearbeitet und Kunden beraten."
       },
       {
         "id": "point-3",
         "label": "Fähigkeiten",
-        "question": "Fähigkeiten?",
+        "question": "Was kannst du besonders gut?",
         "starter": "Ich kann gut ...",
         "modelSentence": "Ich kann gut mit Menschen sprechen und arbeite gern im Team."
       },
       {
         "id": "point-4",
         "label": "Wunschstelle",
-        "question": "Wunschstelle?",
+        "question": "Welche Stelle möchtest du bekommen und warum?",
         "starter": "Ich möchte ..., weil ...",
         "modelSentence": "Ich möchte im Kundenservice arbeiten, weil ich gern anderen helfe."
       }
@@ -649,28 +649,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Beruf oder Studium",
-        "question": "Beruf oder Studium?",
+        "question": "Was arbeitest oder studierst du zurzeit?",
         "starter": "Ich arbeite als ...",
         "modelSentence": "Ich arbeite als Verkäuferin in einem Geschäft."
       },
       {
         "id": "point-2",
         "label": "Aufgaben",
-        "question": "Aufgaben?",
+        "question": "Welche Aufgaben hast du im Alltag?",
         "starter": "Bei der Arbeit ...",
         "modelSentence": "Bei der Arbeit berate ich Kunden und räume die Waren ein."
       },
       {
         "id": "point-3",
         "label": "Weg zum Beruf",
-        "question": "Weg zum Beruf?",
+        "question": "Wie bist du zu diesem Beruf gekommen?",
         "starter": "Nach meiner Ausbildung ...",
         "modelSentence": "Nach meiner Ausbildung habe ich ein Praktikum gemacht und eine Stelle gefunden."
       },
       {
         "id": "point-4",
         "label": "Zukunft",
-        "question": "Zukunft?",
+        "question": "Was möchtest du beruflich in Zukunft machen?",
         "starter": "In Zukunft möchte ich ...",
         "modelSentence": "In Zukunft möchte ich einen Kurs besuchen, um mehr zu lernen."
       }
@@ -695,28 +695,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Sportart",
-        "question": "Sportart?",
+        "question": "Welchen Sport machst du gern?",
         "starter": "Mein Lieblingssport ist ...",
         "modelSentence": "Mein Lieblingssport ist Fußball."
       },
       {
         "id": "point-2",
         "label": "Seit wann und wie oft?",
-        "question": "Seit wann und wie oft??",
+        "question": "Seit wann und wie oft machst du diesen Sport?",
         "starter": "Ich spiele seit ...",
         "modelSentence": "Ich spiele seit zwei Jahren und trainiere zweimal pro Woche."
       },
       {
         "id": "point-3",
         "label": "Ort und Personen",
-        "question": "Ort und Personen?",
+        "question": "Wo und mit wem machst du Sport?",
         "starter": "Ich trainiere ...",
         "modelSentence": "Ich trainiere mit meinen Freunden auf einem Sportplatz."
       },
       {
         "id": "point-4",
         "label": "Warum?",
-        "question": "Warum??",
+        "question": "Warum magst du diesen Sport?",
         "starter": "Ich mag ..., weil ...",
         "modelSentence": "Ich mag Fußball, weil ich danach glücklich bin und mich fit fühle."
       }
@@ -741,28 +741,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Stress",
-        "question": "Stress?",
+        "question": "Was macht dir im Alltag Stress?",
         "starter": "Ich bin gestresst, wenn ...",
         "modelSentence": "Ich bin gestresst, wenn ich viel Arbeit habe."
       },
       {
         "id": "point-2",
         "label": "Entspannung",
-        "question": "Entspannung?",
+        "question": "Was machst du, um dich zu entspannen?",
         "starter": "Nach der Arbeit ...",
         "modelSentence": "Nach der Arbeit ruhe ich mich aus und höre Musik."
       },
       {
         "id": "point-3",
         "label": "Schlaf und Bewegung",
-        "question": "Schlaf und Bewegung?",
+        "question": "Wie viel schläfst du und wie bewegst du dich?",
         "starter": "Ich versuche ...",
         "modelSentence": "Ich versuche acht Stunden zu schlafen und gehe jeden Tag spazieren."
       },
       {
         "id": "point-4",
         "label": "Wirkung",
-        "question": "Wirkung?",
+        "question": "Wie fühlst du dich danach?",
         "starter": "Danach fühle ich mich ...",
         "modelSentence": "Danach fühle ich mich besser, weil ich Zeit für mich habe."
       }
@@ -787,28 +787,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Beschwerden",
-        "question": "Beschwerden?",
+        "question": "Welche Beschwerden hast du, wenn du krank bist?",
         "starter": "Wenn ich krank bin, ...",
         "modelSentence": "Wenn ich krank bin, habe ich oft Halsschmerzen und fühle mich müde."
       },
       {
         "id": "point-2",
         "label": "Hilfe",
-        "question": "Hilfe?",
+        "question": "Bei wem suchst du Hilfe?",
         "starter": "Ich gehe ...",
         "modelSentence": "Ich gehe in die Apotheke und beschreibe meine Beschwerden."
       },
       {
         "id": "point-3",
         "label": "Fragen",
-        "question": "Fragen?",
+        "question": "Was fragst du den Arzt oder die Ärztin?",
         "starter": "Ich frage, ...",
         "modelSentence": "Ich frage, wie oft ich das Medikament nehmen soll."
       },
       {
         "id": "point-4",
         "label": "Erholung",
-        "question": "Erholung?",
+        "question": "Was machst du, um wieder gesund zu werden?",
         "starter": "Zu Hause ...",
         "modelSentence": "Zu Hause ruhe ich mich aus und schlafe viel."
       }
@@ -833,28 +833,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Konto",
-        "question": "Konto?",
+        "question": "Bei welcher Bank hast du ein Konto und wofür nutzt du es?",
         "starter": "Ich benutze mein Konto für ...",
         "modelSentence": "Ich benutze mein Konto für mein Gehalt und die Miete."
       },
       {
         "id": "point-2",
         "label": "Bargeld",
-        "question": "Bargeld?",
+        "question": "Wann brauchst du Bargeld?",
         "starter": "Ich hebe ... ab.",
         "modelSentence": "Ich hebe einmal pro Woche Geld am Automaten ab."
       },
       {
         "id": "point-3",
         "label": "Online-Banking",
-        "question": "Online-Banking?",
+        "question": "Welche Bankgeschäfte erledigst du online?",
         "starter": "Mit Online-Banking ...",
         "modelSentence": "Mit Online-Banking bezahle ich Rechnungen und prüfe meinen Kontostand."
       },
       {
         "id": "point-4",
         "label": "Hilfe bei Problemen",
-        "question": "Hilfe bei Problemen?",
+        "question": "Wen fragst du, wenn du ein Problem mit deinem Konto hast?",
         "starter": "Wenn meine Karte nicht funktioniert, ...",
         "modelSentence": "Wenn meine Karte nicht funktioniert, rufe ich die Bank an und bitte um Hilfe."
       }
@@ -879,28 +879,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Geschäfte",
-        "question": "Geschäfte?",
+        "question": "In welchen Geschäften kaufst du gern ein?",
         "starter": "Ich kaufe meistens ...",
         "modelSentence": "Ich kaufe Lebensmittel meistens auf dem Markt."
       },
       {
         "id": "point-2",
         "label": "Produkte",
-        "question": "Produkte?",
+        "question": "Was kaufst du dort meistens?",
         "starter": "Dort kaufe ich ...",
         "modelSentence": "Dort kaufe ich Obst, Gemüse und Reis."
       },
       {
         "id": "point-3",
         "label": "Preis und Qualität",
-        "question": "Preis und Qualität?",
+        "question": "Was ist dir beim Preis und bei der Qualität wichtig?",
         "starter": "Mir ist ... wichtig.",
         "modelSentence": "Mir ist gute Qualität wichtig, aber ich vergleiche auch die Preise."
       },
       {
         "id": "point-4",
         "label": "Online oder vor Ort?",
-        "question": "Online oder vor Ort??",
+        "question": "Kaufst du lieber online oder im Geschäft ein und warum?",
         "starter": "Ich kaufe lieber ..., weil ...",
         "modelSentence": "Ich kaufe lieber im Geschäft, weil ich die Produkte sehen kann."
       }
@@ -925,28 +925,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Produkt und Kauf",
-        "question": "Produkt und Kauf?",
+        "question": "Was hast du gekauft und wann?",
         "starter": "Ich habe einmal ... gekauft.",
         "modelSentence": "Ich habe einmal einen Wasserkocher in einem Geschäft gekauft."
       },
       {
         "id": "point-2",
         "label": "Problem",
-        "question": "Problem?",
+        "question": "Was ist mit dem Produkt passiert?",
         "starter": "Leider ...",
         "modelSentence": "Leider hat er nach zwei Tagen nicht mehr funktioniert."
       },
       {
         "id": "point-3",
         "label": "Reklamation und Beleg",
-        "question": "Reklamation und Beleg?",
+        "question": "Wie reklamierst du das Produkt und welchen Beleg brauchst du?",
         "starter": "Ich bin ...",
         "modelSentence": "Ich bin mit dem Kassenbon ins Geschäft gegangen und habe das Problem erklärt."
       },
       {
         "id": "point-4",
         "label": "Gewünschte Lösung",
-        "question": "Gewünschte Lösung?",
+        "question": "Welche Lösung möchtest du vom Geschäft?",
         "starter": "Ich wollte ..., weil ...",
         "modelSentence": "Ich wollte einen neuen Wasserkocher, weil ich ihn jeden Tag brauche."
       }
@@ -971,28 +971,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Aktivitäten",
-        "question": "Aktivitäten?",
+        "question": "Was möchtest du am Wochenende machen?",
         "starter": "Am Wochenende möchte ich ...",
         "modelSentence": "Am Wochenende möchte ich einen Ausflug machen."
       },
       {
         "id": "point-2",
         "label": "Mit wem und wohin?",
-        "question": "Mit wem und wohin??",
+        "question": "Mit wem möchtest du wohin gehen?",
         "starter": "Ich möchte mit ...",
         "modelSentence": "Ich möchte mit meinen Freunden an den See fahren."
       },
       {
         "id": "point-3",
         "label": "Zeit und Anreise",
-        "question": "Zeit und Anreise?",
+        "question": "Wann möchtest du losfahren und wie kommst du dorthin?",
         "starter": "Wir fahren ...",
         "modelSentence": "Wir fahren am Samstag um neun Uhr mit dem Bus los."
       },
       {
         "id": "point-4",
         "label": "Wetter und Plan B",
-        "question": "Wetter und Plan B?",
+        "question": "Was machst du, wenn das Wetter schlecht ist?",
         "starter": "Falls es regnet, ...",
         "modelSentence": "Falls es regnet, gehen wir ins Museum. Ich weiß noch nicht, ob alle Zeit haben."
       }
@@ -1077,28 +1077,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Verkehrsmittel",
-        "question": "Verkehrsmittel?",
+        "question": "Mit welchem Verkehrsmittel fährst du zur Arbeit oder zur Schule?",
         "starter": "Ich fahre ...",
         "modelSentence": "Ich fahre mit dem Bus zur Arbeit."
       },
       {
         "id": "point-2",
         "label": "Zeit und Dauer",
-        "question": "Zeit und Dauer?",
+        "question": "Wann fährst du los und wie lange dauert die Fahrt?",
         "starter": "Ich fahre um ... los.",
         "modelSentence": "Ich fahre um sieben Uhr los und brauche dreißig Minuten."
       },
       {
         "id": "point-3",
         "label": "Weg und Kosten",
-        "question": "Weg und Kosten?",
+        "question": "Wie sieht dein Weg aus und was kostet die Fahrt?",
         "starter": "Die Fahrt ...",
         "modelSentence": "Die Fahrt kostet zwei Euro, und ich muss einmal umsteigen."
       },
       {
         "id": "point-4",
         "label": "Probleme und Alternative",
-        "question": "Probleme und Alternative?",
+        "question": "Welche Probleme gibt es auf dem Weg und wie könntest du anders fahren?",
         "starter": "Wenn ..., ...",
         "modelSentence": "Wenn der Bus zu spät kommt, nehme ich ein Taxi."
       }
@@ -1123,28 +1123,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Reiseziel und Zeit",
-        "question": "Reiseziel und Zeit?",
+        "question": "Wohin möchtest du im nächsten Urlaub reisen und wann?",
         "starter": "Ich möchte ...",
         "modelSentence": "Ich möchte im Sommer eine Woche nach Hamburg fahren."
       },
       {
         "id": "point-2",
         "label": "Transport und Unterkunft",
-        "question": "Transport und Unterkunft?",
+        "question": "Wie möchtest du reisen und wo möchtest du übernachten?",
         "starter": "Ich fahre ... und wohne ...",
         "modelSentence": "Ich fahre mit dem Zug und wohne in einem kleinen Hotel."
       },
       {
         "id": "point-3",
         "label": "Aktivitäten",
-        "question": "Aktivitäten?",
+        "question": "Was möchtest du dort machen?",
         "starter": "Ich möchte dort ...",
         "modelSentence": "Ich möchte dort den Hafen besuchen und Fotos machen."
       },
       {
         "id": "point-4",
         "label": "Geld und Vorbereitung",
-        "question": "Geld und Vorbereitung?",
+        "question": "Wie viel Geld brauchst du und was musst du vorbereiten?",
         "starter": "Ich spare ..., um ...",
         "modelSentence": "Ich spare Geld, um die Reise zu bezahlen, und buche das Hotel früh."
       }
@@ -1169,28 +1169,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Morgen",
-        "question": "Morgen?",
+        "question": "Was machst du morgens?",
         "starter": "Morgens stehe ich ...",
         "modelSentence": "Morgens stehe ich um sechs Uhr auf und frühstücke."
       },
       {
         "id": "point-2",
         "label": "Arbeit oder Schule",
-        "question": "Arbeit oder Schule?",
+        "question": "Was machst du bei der Arbeit oder in der Schule?",
         "starter": "Danach ...",
         "modelSentence": "Danach fahre ich zur Arbeit und arbeite bis fünf Uhr."
       },
       {
         "id": "point-3",
         "label": "Freizeit",
-        "question": "Freizeit?",
+        "question": "Was machst du in deiner Freizeit?",
         "starter": "Nach der Arbeit ...",
         "modelSentence": "Nach der Arbeit treffe ich Freunde oder kaufe ein."
       },
       {
         "id": "point-4",
         "label": "Abend",
-        "question": "Abend?",
+        "question": "Wie verbringst du deinen Abend?",
         "starter": "Abends ...",
         "modelSentence": "Abends koche ich, sehe kurz fern und gehe um zehn Uhr schlafen."
       }
@@ -1215,28 +1215,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Freude",
-        "question": "Freude?",
+        "question": "Wann freust du dich besonders?",
         "starter": "Ich freue mich, wenn ...",
         "modelSentence": "Ich freue mich, wenn ich meine Freunde sehe."
       },
       {
         "id": "point-2",
         "label": "Nervosität",
-        "question": "Nervosität?",
+        "question": "In welchen Situationen bist du nervös?",
         "starter": "Vor ... fühle ich mich ...",
         "modelSentence": "Vor einer Prüfung fühle ich mich nervös, weil ich gute Noten bekommen möchte."
       },
       {
         "id": "point-3",
         "label": "Stress",
-        "question": "Stress?",
+        "question": "Was macht dir Stress?",
         "starter": "Wenn ich Stress habe, ...",
         "modelSentence": "Wenn ich Stress habe, gehe ich spazieren und höre Musik."
       },
       {
         "id": "point-4",
         "label": "Unterstützung",
-        "question": "Unterstützung?",
+        "question": "Wer hilft dir, wenn es dir nicht gut geht?",
         "starter": "Mir hilft ...",
         "modelSentence": "Mir hilft ein Gespräch mit meiner Schwester. Danach fühle ich mich ruhiger."
       }
@@ -1261,28 +1261,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Apps und Geräte",
-        "question": "Apps und Geräte?",
+        "question": "Welche Apps und Geräte benutzt du?",
         "starter": "Ich benutze ...",
         "modelSentence": "Ich benutze mein Handy und WhatsApp."
       },
       {
         "id": "point-2",
         "label": "Mit wem?",
-        "question": "Mit wem??",
+        "question": "Mit wem hältst du digital Kontakt?",
         "starter": "Ich schreibe ...",
         "modelSentence": "Ich schreibe meinen Freunden und telefoniere mit meiner Familie."
       },
       {
         "id": "point-3",
         "label": "Wann und wie oft?",
-        "question": "Wann und wie oft??",
+        "question": "Wann und wie oft schreibst oder telefonierst du?",
         "starter": "Ich ... jeden Tag.",
         "modelSentence": "Ich schicke jeden Tag Nachrichten, aber bei der Arbeit bleibt mein Handy leise."
       },
       {
         "id": "point-4",
         "label": "Vorteile und Probleme",
-        "question": "Vorteile und Probleme?",
+        "question": "Welche Vorteile und Probleme gibt es dabei?",
         "starter": "Ich finde ..., weil ...",
         "modelSentence": "Ich finde Videoanrufe praktisch, weil meine Familie weit weg wohnt. Manchmal ist das Internet langsam."
       }
@@ -1307,28 +1307,28 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       {
         "id": "point-1",
         "label": "Deutsch und Ausbildung",
-        "question": "Deutsch und Ausbildung?",
+        "question": "Was möchtest du beim Deutschlernen und bei deiner Ausbildung erreichen?",
         "starter": "Nächstes Jahr möchte ich ...",
         "modelSentence": "Nächstes Jahr möchte ich meine Deutschkenntnisse verbessern und einen Kurs besuchen."
       },
       {
         "id": "point-2",
         "label": "Beruf",
-        "question": "Beruf?",
+        "question": "Welchen Beruf möchtest du später haben?",
         "starter": "Später möchte ich ...",
         "modelSentence": "Später möchte ich in einem Krankenhaus arbeiten."
       },
       {
         "id": "point-3",
         "label": "Persönliche Wünsche",
-        "question": "Persönliche Wünsche?",
+        "question": "Was wünschst du dir für dein Privatleben?",
         "starter": "Ich wünsche mir ...",
         "modelSentence": "Ich wünsche mir eine eigene Wohnung und möchte mehr reisen."
       },
       {
         "id": "point-4",
         "label": "Vorbereitung und Grund",
-        "question": "Vorbereitung und Grund?",
+        "question": "Wie bereitest du dich auf deine Zukunft vor und warum sind dir diese Ziele wichtig?",
         "starter": "Heute ..., weil ...",
         "modelSentence": "Heute lerne ich jeden Tag, weil ich meine Ziele erreichen möchte."
       }
