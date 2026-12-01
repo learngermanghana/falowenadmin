@@ -46,7 +46,7 @@ export const A1_DAYS6_TO10_UNDERSTANDING = Object.freeze({
     check("Change the subject to sie: ‘Ich spreche Französisch.’", "Sie spricht Französisch.", "The verb changes from ich spreche to sie spricht for one woman."),
     check("Correct the sentence: ‘Er sprechen Deutsch.’", "Er spricht Deutsch.", "The irregular sprechen form with er is spricht."),
     check("Was ist richtig: „Ich komme aus Deutschland“ oder „Ich fahre aus Deutschland“, wenn du dein Herkunftsland nennst?", "Ich komme aus Deutschland.", "Distinguish origin from destination: kommen aus versus fahren nach."),
-    check("Was bedeutet „Gestern war ich in Kumasi“?", "Yesterday I was in Kumasi.", "war is the simple past form of sein; this is recognition, not full Präteritum production."),
+    check("Ergänze: „In Frankreich ___ man Französisch.“ (sprechen)", "In Frankreich spricht man Französisch.", "man takes the same verb form as er/sie/es: spricht."),
     check("Exit-Check: Ergänze „Ich komme ___ Ghana; ich fahre ___ Berlin; ich fahre ___ Schweiz“.", "aus Ghana · nach Berlin · in die Schweiz.", "The student must distinguish origin from destination with article-free and article-using place names."),
   ],
 
