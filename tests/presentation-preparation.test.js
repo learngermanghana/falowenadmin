@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 const require=createRequire(import.meta.url);
-const {getTask,germanPlacement,classMatches,sessionTask,canReadSession,createPreparationHandlers}=require("../functions/presentationPreparation.js");
+const {responseFields,getTask,germanPlacement,classMatches,sessionTask,canReadSession,createPreparationHandlers}=require("../functions/presentationPreparation.js");
 const tasks=require("../functions/presentationPreparationTasks.json");
 
 test("both levels have 28 tasks; A2 regular lessons have four points and B1 retains its outline",()=>{
@@ -64,4 +64,20 @@ test("preparations can be loaded, saved, edited and read only by matching author
  assert.equal(rows[0].studentId,undefined);assert.equal(rows[0].preparedBeforeClass,true);
  data.set("students/one",{...row,classId:"class2"});
  assert.deepEqual(await handlers.teacherRows(tutor,session),[]);
+});
+
+test("A2 guiding questions match four canonical cues for every lesson and mock topic",()=>{
+ for(const [day,options] of Object.entries(tasks.A2)) for(const task of options){
+  assert.equal(task.questions.length,4,day);
+  assert.equal(task.points.length,4,day);
+  assert.equal(new Set(task.questions).size,4,day);
+  assert.ok(task.questions.every(q=>q.endsWith("?")&&!q.endsWith("??")&&q.split(" ").length>=4),day);
+ }
+ const validate=v=>{if(!v||v.length>3000)throw Error("invalid");return v;};
+ const qs=tasks.A2[1][0].questions;
+ assert.deepEqual(responseFields({answers:[" Ich heiße Ama. ","Ich wohne in Accra.","",""]},qs,validate),{answer:"Ich heiße Ama.\n\nIch wohne in Accra.",answers:["Ich heiße Ama.","Ich wohne in Accra.","",""]});
+ assert.deepEqual(responseFields({answer:"Existing text"},qs,validate),{answer:"Existing text"});
+ assert.throws(()=>responseFields({answers:["x"]},qs,validate));
+ assert.throws(()=>responseFields({answers:["x","","",""]},[],validate));
+ assert.throws(()=>responseFields({answers:["x".repeat(3001),"","",""]},qs,validate));
 });
