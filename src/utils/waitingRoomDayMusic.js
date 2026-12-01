@@ -55,10 +55,17 @@ export function waitingRoomPublishedCatalogTrack(catalog, { level, day } = {}) {
   try {
     const url = new URL(String(row.audioUrl || ""));
     if (url.protocol !== "https:" || url.username || url.password
-      || /(?:^|\\.)r2\\.cloudflarestorage\\.com$|(?:^|\\.)dash\\.cloudflare\\.com$/i.test(url.hostname)) return null;
-    return { id: `published-${String(row.id).slice(0, 80)}`,
+      || /(?:^|\.)r2\.cloudflarestorage\.com$|(?:^|\.)dash\.cloudflare\.com$/i.test(url.hostname)) return null;
+    const dayPrefix = `music/${key.replace(/zoom-01\.mp3$/, "")}`;
+    const exactKey = String(row.objectKey || "");
+    const trackId = String(row.id);
+    const isPublishedRecording = row.approved === true && exactKey.startsWith(dayPrefix)
+      && /^[^/]+\.mp3$/i.test(exactKey.slice(dayPrefix.length))
+      && /^[a-zA-Z0-9_-]{1,245}$/.test(trackId)
+      && url.href === `https://www.falowen.app/api/music?track=${trackId}`;
+    return { id: isPublishedRecording ? trackId : `published-${trackId.slice(0, 80)}`,
       title: String(row.title).slice(0, 120), src: url.href,
-      repeat: true, objectKey: key };
+      repeat: true, objectKey: isPublishedRecording ? exactKey : key };
   } catch { return null; }
 }
 

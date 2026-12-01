@@ -754,7 +754,7 @@ export default function CheckinDisplayPage() {
     const controller = new AbortController();
     setPublishedDayMusic(null);
     if (lessonSong || curatedDayMusic || !waitingClassLevel || !presenterCurriculumDay) return () => controller.abort();
-    fetch(WAITING_ROOM_MUSIC_CATALOG_URL, { signal: controller.signal })
+    fetch(WAITING_ROOM_MUSIC_CATALOG_URL, { signal: controller.signal, cache: "no-cache" })
       .then(response => {
         if (!response.ok) throw new Error("Music catalog unavailable");
         return response.json();
@@ -1315,9 +1315,8 @@ export default function CheckinDisplayPage() {
         return;
       }
 
-      // Use the existing approved song first. For unpinned uploads, ask the
-      // *existing* public music-library API only when the teacher presses
-      // Start, not on a scan timer or for every attendance page view.
+      // Resolve an uploaded song on Start when no catalog song is ready.
+      // A failed catalog choice is cleared so the next Start rediscovers it.
       let playlist = lessonSong && !curatedDayMusic
         ? [{ ...waitingSessionPlaylist[0], src: await prepareLessonSong(lessonSong) }]
         : waitingSessionPlaylist;
@@ -1365,7 +1364,8 @@ export default function CheckinDisplayPage() {
           setMusicError("");
         },
         onError: (message) => {
-          if (lessonSong || curatedDayMusic) stopWaitingMusic();
+          setPublishedDayMusic(null);
+          stopWaitingMusic();
           setMusicError(message || "Waiting room music could not continue.");
         },
       });
@@ -1380,6 +1380,7 @@ export default function CheckinDisplayPage() {
       setMusicStarting(false);
       setMusicPlaying(true);
     } catch (error) {
+      setPublishedDayMusic(null);
       stopWaitingMusic();
       setMusicError(error?.message || "Waiting room music could not start. Raise the device media volume and try again.");
     }
