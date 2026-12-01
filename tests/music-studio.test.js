@@ -83,11 +83,14 @@ test('Ghanaian highlife keeps German lyrics intact and adds instrumental frikyiw
   const palette = getMusicProductionProfile('ghana-highlife');
   assert.equal(palette.id, 'ghana-highlife');
   const song = getReusableSongDraft('A2-9.23');
-  const prompt = buildFalowenMusicPrompt({ brief: song.musicStyle, lyrics: song.lyrics,
+  // Use a bounded excerpt for the production palette test; the full long song must still be rejected.
+  assert.throws(() => buildFalowenMusicPrompt({ brief: song.musicStyle, lyrics: song.lyrics, productionProfile: 'ghana-highlife', durationSeconds: 150 }), /Lyrics contain/);
+  const lyrics = song.lyrics.split('\n').slice(0, 9).join('\n');
+  const prompt = buildFalowenMusicPrompt({ brief: song.musicStyle, lyrics,
     productionProfile: 'ghana-highlife', durationSeconds: 150 });
   assert.match(prompt, /three short crisp offbeat taps/);
   assert.match(prompt, /VOICE FIRST/);
-  assert.ok(prompt.includes(song.lyrics));
+  assert.ok(prompt.includes(lyrics));
 });
 
 test('short music prompt sends simple editable direction without an automatic composition essay', () => {
