@@ -16,6 +16,12 @@ function getTask(level, day, choice) {
   if (!selected) fail(400,"Select a valid presentation topic.");
   return selected;
 }
+function responseFields(body, questions, validateResponse) {
+  if (body.answers === undefined || body.answers === null) return {answer:validateResponse(body.answer)};
+  if (questions?.length !== 4 || !Array.isArray(body.answers) || body.answers.length !== 4 || body.answers.some(x=>typeof x!=="string")) fail(400,"Invalid guiding answers.");
+  const answers=body.answers.map(clean);
+  return {answer:validateResponse(answers.filter(Boolean).join("\n\n")),answers};
+}
 function germanPlacement(record, ledger, level) {
   if (!isActiveStudent(record) || inactive.has(lower(record.status)) || record.accountType === "exam_only") fail(403,"Your course access is inactive.");
   const primary = lower(record.program || record.language || "german");
@@ -94,13 +100,13 @@ function createPreparationHandlers({db,findStudent,teacherRole,validateResponse}
     const task=getTask(level,day,body.choice||options[0].choice);
     const ref=preparationRef(db,klass.id,level,day,task.choice).doc(hash(record.id));
     if(action==="save"){
-      const answer=validateResponse(body.answer);
+      const fields=responseFields(body,task.questions,validateResponse);
       const updatedAt=Date.now();
-      await ref.set({studentId:record.id,answer,updatedAt});
-      return {options,task,answer,updatedAt,saved:true};
+      await ref.set({studentId:record.id,...fields,updatedAt});
+      return {options,task,...fields,updatedAt,saved:true};
     }
     const snap=await ref.get();
-    return {options,task,answer:snap.exists?snap.data().answer:"",updatedAt:snap.exists?snap.data().updatedAt:null};
+    return {options,task,answer:snap.exists?snap.data().answer:"",answers:snap.exists?snap.data().answers||null:null,updatedAt:snap.exists?snap.data().updatedAt:null};
   }
   async function teacherRows(user,s) {
     const task=sessionTask(s);
@@ -113,10 +119,10 @@ function createPreparationHandlers({db,findStudent,teacherRole,validateResponse}
       if(!record.exists) return null;
       const student={...record.data(),id:record.id};
       try{const klass=await resolveStudentClass(db,student,task.level);if(klass.id!==s.classId)return null;}catch(e){if(e.status===403)return null;throw e;}
-      return {id:d.id,studentName:clean(student.name||student.fullName||student.displayName)||"Student",answer:value.answer,updatedAt:value.updatedAt,preparedBeforeClass:true};
+      return {id:d.id,studentName:clean(student.name||student.fullName||student.displayName)||"Student",answer:value.answer,answers:value.answers||null,updatedAt:value.updatedAt,preparedBeforeClass:true};
     }));
     return rows.filter(Boolean);
   }
   return {learner,teacherRows};
 }
-module.exports={getTask,germanPlacement,classMatches,sessionTask,canReadSession,createPreparationHandlers};
+module.exports={responseFields,getTask,germanPlacement,classMatches,sessionTask,canReadSession,createPreparationHandlers};
