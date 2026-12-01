@@ -6,6 +6,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { waitingMusicPlaylist } from "../src/data/pianoPlaylist.js";
+import { waitingRoomPublishedCatalogTrack } from "../src/utils/waitingRoomDayMusic.js";
 import { checkinSessionDateKey } from "../src/utils/checkinSessionDate.js";
 import { presenterSessionKey } from "../src/utils/presenterSessionIdentity.js";
 
@@ -870,4 +871,17 @@ test("A1 Attendance launches Presenter by curriculum day so multi-block days sta
 
   assert.match(presenter, /Day \$\{slide\.dayNumber\} · Block \$\{lessonBlockPosition\}\/\$\{lessonBlockTotal\}/);
   assert.match(presenter, /nextLessonHref=\{nextLessonHref\}/);
+});
+
+test("attendance keeps the replacement recording key for playback and synchronized lyrics", () => {
+  const id = "r2-a2-day-13-b64_QW0gTW9udGFnIGZhbmdlIGljaCBhbi5tcDM";
+  const objectKey = "music/a2/day-13/Am Montag fange ich an.mp3";
+  const audioUrl = `https://www.falowen.app/api/music?track=${id}`;
+  const row = { id, objectKey, audioUrl, title: "Am Montag fange ich an",
+    level: "A2", day: 13, attendance: true, approved: true };
+  const select = track => waitingRoomPublishedCatalogTrack({ tracks: [track] }, { level: "A2", day: 13 });
+  assert.deepEqual(select(row), { id, objectKey, src: audioUrl, title: row.title, repeat: true });
+  assert.equal(select({ ...row, approved: false }).objectKey, "a2/day-13/zoom-01.mp3");
+  assert.equal(select({ ...row, objectKey: "music/a2/day-14/Other.mp3" }).objectKey, "a2/day-13/zoom-01.mp3");
+  assert.equal(select({ ...row, audioUrl: "https://private.r2.cloudflarestorage.com/audio.mp3" }), null);
 });
