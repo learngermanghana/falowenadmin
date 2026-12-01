@@ -16,12 +16,12 @@ function shade(ctx,color,x,y,x2,y2,amount=.2){const g=ctx.createLinearGradient(x
 
 // Pure joint layout, shared by all seven existing character IDs.
 export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X"){
-  const sway=Math.sin(time*2), stride=Math.sin(time*5);
+  const sway=Math.sin(time*2), stride=Math.sin(time*(action==="run"?10:5));
   const pose={left:[-43,-5,-48,32],right:[43,-5,48,32],legs:[[-18,87,-21,145],[18,87,21,145]],lean:sway*.018,headTilt:Math.sin(time*.9)*.025,seated:false,prop:null};
-  if(action==="walk"||action==="dance"){
+  if(action==="walk"||action==="dance"||action==="run"){
     pose.left=[-42,0,-48+stride*15,30];pose.right=[42,0,48-stride*15,30];
     pose.legs=[[-18,87,-21+stride*22,141],[18,87,21-stride*22,141]];
-    pose.lean=stride*.045;
+    pose.lean=action==="run"?.12+stride*.035:stride*.045;
     if(action==="dance"){pose.left=[-45,-25,-57,-48];pose.right=[45,-25,55,-48];}
   }else if(action==="cycle"){
     pose.seated=true;pose.lean=.09;pose.left=[-36,-6,52,-23];pose.right=[43,-10,85,-24];
@@ -50,6 +50,10 @@ export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X"){
   else if(action==="put-pocket"){pose.left=[-42,6,-18,24];pose.right=[42,6,18,38];}
   else if(action==="dress"){pose.left=[-44,-18,-32,-66];pose.right=[44,-18,32,-66];}
   else if(action==="stop"){pose.right=[49,-18,62,-76];pose.headTilt=-.06;}
+  else if(action==="throw"){pose.right=[45,-20,65+20*sway,-55+35*sway];pose.lean=.10*sway;}
+  else if(action==="carry"){pose.left=[-40,2,-18,18];pose.right=[40,2,18,18];}
+  else if(action==="give"||action==="buy"){pose.right=[48,0,77,5+7*sway];pose.left=[-40,4,-19,22];}
+  else if(action==="look"){pose.headTilt=-.11;pose.right=[48,-24,37,-70];}
   else if(action==="wait"){pose.left=[-41,8,-13,28];pose.right=[41,8,13,28];}
   return pose;
 }
