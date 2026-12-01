@@ -114,6 +114,7 @@ function LinkedRecordedSongLessonStage({ music }) {
         }
         // Keep draft text available in the lyrics tab while timing is unavailable.
         if (!pack && !reference && (
+            (assignmentKey==='A1-4' && track.objectKey==='music/a1/day-08/Von Land zu Land.mp3') ||
             (level==='B1' && day===1 && track.objectKey==='music/b1/day-01/Ein Traum geht nicht verloren.mp3') ||
             (assignmentKey==='A2-10.27' && track.objectKey==='music/a2/day-27/Handy weg.mp3') ||
             (assignmentKey==='A1-14.1' && track.objectKey==='music/a1/day-22/Ich brauche einen Termin.mp3'))) {
