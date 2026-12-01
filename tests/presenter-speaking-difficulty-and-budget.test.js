@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
+import { isAppAssessment } from "../src/utils/appAssessment.js";
 import { getSlidesByCourse } from "../src/data/teachingSlides.js";
 import {
   A2_B1_SPEAKING_DIFFICULTY,
@@ -16,6 +17,7 @@ test("all 56 A2/B1 lessons have explicit Easy Neutral Difficult selections", () 
   assert.equal(Object.keys(A2_B1_SPEAKING_DIFFICULTY).length, 56);
 
   for (const slide of slides) {
+    if (isAppAssessment(slide)) continue; // App mock does not have live speaking difficulty choices.
     const selection = getSpeakingDifficultySelection(slide.assignmentId);
     assert.ok(selection, `${slide.assignmentId} difficulty mapping missing`);
     assert.deepEqual(selection.labels, SPEAKING_DIFFICULTY_LEVELS);
