@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
+import { saveAnnouncementRow } from "../services/communicationService";
 import { useSearchParams } from "react-router-dom";
 import {
-  getHolidayAppsScriptHealth,
-  getHolidayNoticeHistory,
   getUpcomingHolidays,
   importHolidays,
-  previewHolidayNotice,
-  sendHolidayNoticeNow,
   syncHolidaysToSheet,
   updateHoliday,
 } from "../services/holidayCalendarService";
@@ -33,41 +30,6 @@ function isAutoAdminNote(holiday) {
   return holiday.adminNoteAuto === true || !String(stored).trim();
 }
 
-function formatNoticeTimestamp(value) {
-  if (!value) return "";
-  if (typeof value === "string") return value;
-  if (typeof value.toDate === "function") return value.toDate().toLocaleString();
-  if (typeof value.seconds === "number") return new Date(value.seconds * 1000).toLocaleString();
-  return String(value);
-}
-
-function holidayPreviewSignature(holiday) {
-  return JSON.stringify({
-    holidayName: String(holiday.name || holiday.localName || "Holiday").trim() || "Holiday",
-    schoolClosed: Boolean(holiday.schoolClosed),
-    studentMessage: holiday.studentMessage || "",
-    noticeAudienceType: holiday.noticeAudienceType === "class" ? "class" : "all_active",
-    noticeClassName: holiday.noticeAudienceType === "class" ? (holiday.noticeClassName || "") : "",
-  });
-}
-
-function formatNoticeStatus(holiday) {
-  const status = holiday.noticeStatus || "not_scheduled";
-  if (status === "sent") {
-    const count = Number(holiday.noticeRecipientCount);
-    if (!Number.isFinite(count)) return "Sent";
-    if (typeof holiday.noticeAttemptedCount === "number") {
-      return `Sent to ${count} student${count === 1 ? "" : "s"}`;
-    }
-    return `Sent · ${count} recipient${count === 1 ? "" : "s"} recorded`;
-  }
-  if (status === "failed") return "Failed";
-  if (status === "no_recipients") return "No recipients";
-  if (status === "scheduled") return "Ready for manual review";
-  if (!holiday.schoolClosed) return "Not scheduled — school open";
-  return "Not scheduled";
-}
-
 export default function HolidayCalendarPage() {
   const [searchParams] = useSearchParams();
   const requestedYear = Number(searchParams.get("year"));
@@ -78,14 +40,9 @@ export default function HolidayCalendarPage() {
   const [syncing, setSyncing] = useState(false);
   const [updatingDate, setUpdatingDate] = useState("");
   const [sendingDate, setSendingDate] = useState("");
-  const [previewingDate, setPreviewingDate] = useState("");
   const [previewByDate, setPreviewByDate] = useState({});
   const [selectedPreviewDate, setSelectedPreviewDate] = useState("");
-  const [historyByDate, setHistoryByDate] = useState({});
-  const [historyLoadingDate, setHistoryLoadingDate] = useState("");
-  const [selectedHistoryDate, setSelectedHistoryDate] = useState("");
-  const [appsScriptHealth, setAppsScriptHealth] = useState(null);
-  const [healthChecking, setHealthChecking] = useState(false);
+  const [announcementAudience, setAnnouncementAudience] = useState({});
   const [classes, setClasses] = useState([]);
 
   const yearOptions = useMemo(() => [currentYear, currentYear + 1], []);
@@ -107,29 +64,6 @@ export default function HolidayCalendarPage() {
     loadHolidays(year);
   }, [year]);
 
-  useEffect(() => {
-    let cancelled = false;
-    setHealthChecking(true);
-    getHolidayAppsScriptHealth()
-      .then((health) => {
-        if (!cancelled) setAppsScriptHealth(health);
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          setAppsScriptHealth({
-            healthy: false,
-            error: error.message || "Holiday email service health check failed.",
-          });
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setHealthChecking(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -216,90 +150,35 @@ export default function HolidayCalendarPage() {
     }
   }
 
-  async function handlePreview(holiday) {
-    const payload = buildHolidayUpdate(holiday);
-    setPreviewingDate(holiday.date);
-    try {
-      const result = await previewHolidayNotice(holiday.date, {
-        countryCode: holiday.countryCode || "GH",
-        ...payload,
-      });
-      const preview = {
-        ...result,
-        signature: holidayPreviewSignature(holiday),
-      };
-      setPreviewByDate((prev) => ({ ...prev, [holiday.date]: preview }));
-      setSelectedPreviewDate(holiday.date);
-      setStatus(`Preview ready for ${holiday.date}. Recipients: ${result.recipientCount || 0}.`);
-    } catch (error) {
-      setStatus(error.message || "Holiday notice preview failed.");
-    } finally {
-      setPreviewingDate("");
-    }
+  function draft(holiday) {
+    const name = holiday.name || holiday.localName || "Holiday";
+    const message = holiday.studentMessage?.trim() || (holiday.schoolClosed
+      ? `There will be no classes on ${holiday.date} due to ${name}.`
+      : `School remains open on ${holiday.date} (${name}).`);
+    return { announcement: message, topic: "Holiday Notice", subject: `Holiday notice: ${name}`, date: holiday.date, className: announcementAudience[holiday.date] || "" };
   }
 
-  async function handleHistory(holiday) {
-    setHistoryLoadingDate(holiday.date);
-    try {
-      const rows = await getHolidayNoticeHistory(holiday.date, holiday.countryCode || "GH");
-      setHistoryByDate((prev) => ({ ...prev, [holiday.date]: rows }));
-      setSelectedHistoryDate(holiday.date);
-    } catch (error) {
-      setStatus(error.message || "Failed to load notice history.");
-    } finally {
-      setHistoryLoadingDate("");
-    }
+  function handlePreview(holiday) {
+    const row = draft(holiday);
+    if (!row.className) return setStatus("Select an announcement audience first.");
+    setPreviewByDate(prev => ({ ...prev, [holiday.date]: row }));
+    setSelectedPreviewDate(holiday.date);
   }
 
   async function handleSendNow(holiday) {
-    const payload = buildHolidayUpdate(holiday);
-    const preview = previewByDate[holiday.date];
-    const currentSignature = holidayPreviewSignature(holiday);
-    if (!preview || preview.signature !== currentSignature) {
-      setStatus("Preview this exact message and audience before sending.");
-      return;
-    }
-    if (!Number(preview.recipientCount)) {
-      setStatus("No active recipients are available for this notice.");
-      return;
+    const row = draft(holiday);
+    if (!row.className || JSON.stringify(row) !== JSON.stringify(previewByDate[holiday.date])) {
+      return setStatus("Preview this exact message and audience before sending.");
     }
     setSendingDate(holiday.date);
     try {
-      const result = await sendHolidayNoticeNow(holiday.date, {
-        countryCode: holiday.countryCode || "GH",
-        ...payload,
-      });
-      setHolidays((prev) => prev.map((item) => (
-        item.date === holiday.date
-          ? {
-            ...item,
-            noticeStatus: result.noticeStatus || "sent",
-            noticeSentAt: result.noticeSentAt ?? null,
-            noticeRecipientCount: result.noticeRecipientCount ?? 0,
-            noticeAttemptedCount: result.noticeAttemptedCount ?? item.noticeAttemptedCount,
-            noticeLastError: result.noticeLastError || "",
-          }
-          : item
-      )));
-      if (result.noticeMetadataWarning) {
-        setStatus(
-          `Email delivery completed for ${holiday.date}, but status metadata could not be saved: ${result.noticeMetadataWarning}`
-        );
-      } else if (result.noticeStatus === "no_recipients") {
-        setStatus(`No active recipients found for ${holiday.date}; no email was sent.`);
-      } else {
-        setStatus(`Holiday notice processed for ${holiday.date}. Sent: ${result.noticeRecipientCount || 0}.`);
-      }
-      setPreviewByDate((prev) => {
-        const next = { ...prev };
-        delete next[holiday.date];
-        return next;
-      });
-      getHolidayNoticeHistory(holiday.date, holiday.countryCode || "GH")
-        .then((rows) => setHistoryByDate((prev) => ({ ...prev, [holiday.date]: rows })))
-        .catch(() => {});
+      const receipt = await saveAnnouncementRow(row);
+      if (!receipt.sheet?.success) throw new Error("Announcement was not accepted.");
+      setStatus(`Holiday announcement for ${holiday.date} accepted by the communication worker. Check Communication history for delivery status.`);
+      setPreviewByDate(prev => ({ ...prev, [holiday.date]: null }));
+      setSelectedPreviewDate("");
     } catch (error) {
-      setStatus(error.message || "Notice send failed.");
+      setStatus(error.message || "Announcement failed.");
     } finally {
       setSendingDate("");
     }
@@ -315,7 +194,7 @@ export default function HolidayCalendarPage() {
       <p>Upcoming holidays appear on the dashboard. Emails are manual only: preview the message and recipients, then send when ready.</p>
       <OperationsCommunicationPanel context="holidays" />
 
-      <div className="holiday-calendar-toolbar" style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 16 }}>
+      <div className="holiday-calendar-toolbar" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 16 }}>
         <label htmlFor="holiday-year">Year:</label>
         <select id="holiday-year" value={year} onChange={(e) => setYear(Number(e.target.value))}>
           {yearOptions.map((option) => (
@@ -330,86 +209,28 @@ export default function HolidayCalendarPage() {
 
       {status ? <p>{status}</p> : null}
 
-      <section style={{ marginBottom: 16, padding: 12, border: "1px solid #dbe3f0", borderRadius: 10, background: "#fff" }}>
-        <strong>Holiday email service:</strong>{" "}
-        {healthChecking
-          ? "Checking..."
-          : appsScriptHealth?.healthy
-            ? `Current (${appsScriptHealth.version})`
-            : `Needs attention${appsScriptHealth?.expectedVersion ? ` — expected ${appsScriptHealth.expectedVersion}` : ""}`}
-        {!healthChecking && appsScriptHealth?.error ? <div style={{ marginTop: 6 }}>{appsScriptHealth.error}</div> : null}
-      </section>
-
+      <p>Holiday emails use the existing Announcements sheet. Select an audience, preview, and send manually. No additional scheduled job is required.</p>
       {selectedPreviewDate && previewByDate[selectedPreviewDate] ? (
-        <section style={{ marginBottom: 16, padding: 14, border: "1px solid #cbd5e1", borderRadius: 10, background: "#fff" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
-            <strong>Email preview — {selectedPreviewDate}</strong>
-            <button type="button" onClick={() => setSelectedPreviewDate("")}>Close</button>
-          </div>
-          <div style={{ marginTop: 8 }}><strong>Recipients:</strong> {previewByDate[selectedPreviewDate].recipientCount}</div>
-          <div><strong>Subject:</strong> {previewByDate[selectedPreviewDate].subject}</div>
-          <div><strong>Audience:</strong> {previewByDate[selectedPreviewDate].audienceSummary || (previewByDate[selectedPreviewDate].audienceType === "class" ? previewByDate[selectedPreviewDate].className : "Students affected on this holiday date")}</div>
-          <div style={{ marginTop: 8 }}><strong>Sample message:</strong></div>
-          <pre style={{ whiteSpace: "pre-wrap", margin: "6px 0 0", fontFamily: "inherit" }}>{previewByDate[selectedPreviewDate].sampleBody}</pre>
-        </section>
-      ) : null}
-
-      {selectedHistoryDate ? (
-        <section style={{ marginBottom: 16, padding: 14, border: "1px solid #cbd5e1", borderRadius: 10, background: "#fff" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
-            <strong>Notice history — {selectedHistoryDate}</strong>
-            <button type="button" onClick={() => setSelectedHistoryDate("")}>Close</button>
-          </div>
-          {(historyByDate[selectedHistoryDate] || []).length ? (
-            <div style={{ display: "grid", gap: 10, marginTop: 10 }}>
-              {(historyByDate[selectedHistoryDate] || []).map((entry) => (
-                <div key={entry.id} style={{ borderTop: "1px solid #e5e7eb", paddingTop: 8 }}>
-                  <div><strong>{entry.triggerType === "automatic" ? "Automatic" : "Manual"} · {entry.status}</strong></div>
-                  <div>{entry.createdAt ? formatNoticeTimestamp(entry.createdAt) : ""}</div>
-                  <div>{entry.subject || "No subject recorded"}</div>
-                  <div>Delivered: {Number(entry.deliveredCount || 0)} · Attempted: {Number(entry.attemptedCount || 0)} · Failed: {Number(entry.failedCount || 0)}</div>
-                  {entry.actorEmail ? <div>By: {entry.actorEmail}</div> : null}
-                  {entry.lastError ? <div>Error: {entry.lastError}</div> : null}
-                </div>
-              ))}
-            </div>
-          ) : <div style={{ marginTop: 10 }}>No notice history recorded yet.</div>}
+        <section className="card" style={{ marginBottom: 16, padding: 14 }}>
+          <strong>Email preview — {selectedPreviewDate}</strong>
+          <p>Audience: {previewByDate[selectedPreviewDate].className === "all_active" ? "All active students" : previewByDate[selectedPreviewDate].className}</p>
+          <p>Subject: {previewByDate[selectedPreviewDate].subject}</p>
+          <p style={{ whiteSpace: "pre-wrap" }}>{previewByDate[selectedPreviewDate].announcement}</p>
+          <button type="button" onClick={() => setSelectedPreviewDate("")}>Close preview</button>
         </section>
       ) : null}
 
       <div className="holiday-calendar-table-wrap" style={{ overflowX: "auto" }}>
-        <table className="holiday-calendar-table">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Holiday</th>
-              <th>Type</th>
-              <th>School Closed</th>
-              <th>Action</th>
-              <th>Admin Note</th>
-              <th>Student Message</th>
-              <th>Delivery</th>
-              <th>Audience</th>
-              <th>Manual Send</th>
-              <th>Notice Status</th>
-            </tr>
-          </thead>
-          <tbody>
+        <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))" }}>
             {holidays.map((holiday) => {
               const adminNote = getAdminNote(holiday);
               const studentMessage = holiday.studentMessage || "";
-              const noticeAudienceType = holiday.noticeAudienceType === "class" ? "class" : "all_active";
-              const noticeStatus = formatNoticeStatus(holiday);
-              const preview = previewByDate[holiday.date];
-              const previewIsCurrent = Boolean(preview && preview.signature === holidayPreviewSignature(holiday));
-              const previewRecipientCount = previewIsCurrent ? Number(preview.recipientCount || 0) : null;
+              const previewIsCurrent = JSON.stringify(previewByDate[holiday.date]) === JSON.stringify(draft(holiday));
               return (
-                <tr key={`${holiday.countryCode}_${holiday.date}`}>
-                  <td>{holiday.date}</td>
-                  <td>{holiday.name || holiday.localName}</td>
-                  <td>{Array.isArray(holiday.types) ? holiday.types.join(", ") : ""}</td>
-                  <td>{holiday.schoolClosed ? "YES" : "NO"}</td>
-                  <td>
+                <section className="card" key={`${holiday.countryCode}_${holiday.date}`} style={{ display: "grid", gap: 10, padding: 14, minWidth: 0 }}>
+                  <h2 style={{ margin: 0 }}>{holiday.name || holiday.localName}</h2>
+                  <div>{holiday.date} · {holiday.schoolClosed ? "School closed" : "School open"}</div>
+                  <div>
                     <button
                       type="button"
                       disabled={updatingDate === holiday.date}
@@ -420,8 +241,8 @@ export default function HolidayCalendarPage() {
                     >
                       Set {holiday.schoolClosed ? "NO" : "YES"}
                     </button>
-                  </td>
-                  <td>
+                  </div>
+                  <div>
                     <input
                       type="text"
                       value={adminNote}
@@ -441,8 +262,8 @@ export default function HolidayCalendarPage() {
                         });
                       }}
                     />
-                  </td>
-                  <td>
+                  </div>
+                  <div>
                     <input
                       type="text"
                       value={studentMessage}
@@ -453,89 +274,25 @@ export default function HolidayCalendarPage() {
                       }}
                       onBlur={(e) => handleUpdate(holiday.date, { studentMessage: e.target.value })}
                     />
-                  </td>
-                  <td>Manual only — preview and send when ready.</td>
-                  <td>
-                    <select
-                      value={noticeAudienceType}
-                      disabled={updatingDate === holiday.date}
-                      onChange={(e) => handleUpdate(holiday.date, {
-                        noticeAudienceType: e.target.value,
-                        noticeClassName: e.target.value === "class" ? holiday.noticeClassName : "",
+                  </div>
+                  <label style={{display:"grid", gap:6}}>
+                    Announcement audience
+                    <select value={announcementAudience[holiday.date] || ""} onChange={e => setAnnouncementAudience(prev => ({ ...prev, [holiday.date]: e.target.value }))} disabled={Boolean(sendingDate)}>
+                      <option value="">Select audience</option>
+                      <option value="all_active">All active students (not only affected classes)</option>
+                      {classes.map(klass => {
+                        const name = klass.name || klass.className || klass.classId || klass.id;
+                        return name ? <option key={name} value={name}>{name}</option> : null;
                       })}
-                    >
-                      <option value="all_active">Students affected on this holiday date</option>
-                      <option value="class">Selected class only</option>
                     </select>
-                    {noticeAudienceType === "class" ? (
-                      <select
-                        value={holiday.noticeClassName || ""}
-                        disabled={updatingDate === holiday.date}
-                        onChange={(e) => handleUpdate(holiday.date, { noticeClassName: e.target.value })}
-                      >
-                        <option value="">Select class</option>
-                        {classes.map((klass) => {
-                          const className = klass.name || klass.className || klass.classId || klass.id;
-                          return className ? <option key={className} value={className}>{className}</option> : null;
-                        })}
-                      </select>
-                    ) : null}
-                    <div style={{ marginTop: 6 }}>
-                      {previewIsCurrent
-                        ? `${previewRecipientCount} recipient${previewRecipientCount === 1 ? "" : "s"} confirmed`
-                        : "Preview required to confirm recipients"}
-                    </div>
-                  </td>
-                  <td>
-                    <div style={{ display: "grid", gap: 6 }}>
-                      <button
-                        type="button"
-                        disabled={previewingDate === holiday.date || updatingDate === holiday.date || !studentMessage.trim()}
-                        onClick={() => handlePreview(holiday)}
-                      >
-                        {previewingDate === holiday.date ? "Previewing..." : previewIsCurrent ? "Refresh preview" : "Preview email"}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={sendingDate === holiday.date || updatingDate === holiday.date || !previewIsCurrent || previewRecipientCount <= 0}
-                        onClick={() => handleSendNow(holiday)}
-                      >
-                      {sendingDate === holiday.date
-                        ? "Sending..."
-                        : holiday.schoolClosed
-                          ? "Send no-class notice now"
-                          : "Send holiday update now"}
-                      </button>
-                    </div>
-                  </td>
-                  <td>
-                    <div>{noticeStatus}</div>
-                    {holiday.noticeStatus === "sent" && typeof holiday.noticeRecipientCount === "number" ? (
-                      typeof holiday.noticeAttemptedCount === "number" ? (
-                        <div>Delivered: {holiday.noticeRecipientCount}</div>
-                      ) : (
-                        <div>Recipients: {holiday.noticeRecipientCount}</div>
-                      )
-                    ) : null}
-                    {typeof holiday.noticeAttemptedCount === "number" && holiday.noticeAttemptedCount > holiday.noticeRecipientCount ? (
-                      <div>Attempted: {holiday.noticeAttemptedCount}</div>
-                    ) : null}
-                    {holiday.noticeSentAt ? <div>Last sent: {formatNoticeTimestamp(holiday.noticeSentAt)}</div> : null}
-                    {holiday.noticeLastError ? <div>Error: {holiday.noticeLastError}</div> : null}
-                    <button
-                      type="button"
-                      style={{ marginTop: 6 }}
-                      disabled={historyLoadingDate === holiday.date}
-                      onClick={() => handleHistory(holiday)}
-                    >
-                      {historyLoadingDate === holiday.date ? "Loading history..." : "View history"}
-                    </button>
-                  </td>
-                </tr>
+                  </label>
+                  <p style={{margin:0}}>Select the affected class, or explicitly choose all active students. Leaving the student message blank uses the default holiday message.</p>
+                  <button type="button" disabled={Boolean(sendingDate) || !announcementAudience[holiday.date]} onClick={() => handlePreview(holiday)}>Preview email</button>
+                  <button type="button" disabled={Boolean(sendingDate) || !previewIsCurrent || selectedPreviewDate !== holiday.date || updatingDate === holiday.date} onClick={() => handleSendNow(holiday)}>{sendingDate === holiday.date ? "Sending..." : "Send holiday email manually"}</button>
+                </section>
               );
             })}
-          </tbody>
-        </table>
+        </div>
       </div>
     </div>
   );
