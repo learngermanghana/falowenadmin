@@ -1,9 +1,10 @@
+import { vocabularyAction } from "./musicExtraVocabulary.js";
 import { isRadZugTrack, transportBeat, illustrativeTransportBeat, drawRadZug } from "./musicRadZugStory.js";
 import { isWeatherAppointmentSong, weatherAppointmentStep, drawWeatherAppointment } from "./musicWeatherAppointmentStory.js";
 import { isObjectSearchSong, objectSearchStep, drawObjectSearchRoom } from "./musicObjectSearchStory.js";
 import { directionRouteStep, drawDirectionsTown, isDirectionsSong } from "./musicDirectionsStory.js";
 import { drawIllustratedActor } from "./musicCharacterRig.js";
-import { drawVocabularyProps, shoppingBeat, vocabularyProps } from "./musicVocabularyProps.js";
+import { drawVocabularyProps, shoppingBeat, vocabularyProps, vocabularyLabels } from "./musicVocabularyProps.js";
 import { backgroundId } from "./musicAnimationBackgrounds.js";
 // Local, deterministic scene matching. No network, generated images or paid services.
 export const STORY_SCENES = {
@@ -13,7 +14,7 @@ export const STORY_SCENES = {
   beach:"Beach / seaside", holiday:"Holiday / hotel", museum:"Museum / gallery",
   health:"Health / hospital", nature:"Nature / environment", world:"Culture / world"
 };
-export const STORY_ACTIONS = {idle:"Stand",walk:"Walk",dance:"Dance",call:"Phone call",eat:"Eat",drink:"Drink",work:"Work / study",talk:"Talk",wait:"Wait",sit:"Sit",rest:"Rest",ride:"Ride",headache:"Feel unwell",examine:"Examination",read:"Read",write:"Write",greet:"Greet / wave"};
+export const STORY_ACTIONS = {idle:"Stand",walk:"Walk",dance:"Dance",call:"Phone call",eat:"Eat",drink:"Drink",work:"Work / study",talk:"Talk",wait:"Wait",sit:"Sit",rest:"Rest",ride:"Ride",headache:"Feel unwell",examine:"Examination",read:"Read",write:"Write",greet:"Greet / wave",throw:"Throw",pickup:"Pick up",search:"Search", "open-door":"Open door",carry:"Carry",give:"Give",look:"Look",buy:"Buy",cycle:"Cycle",run:"Run"};
 const retailScenes = new Set(["market", "bakery", "supermarket", "pharmacy"]);
 const terms = {
   bakery: /(?:^|[^\p{L}])(?:bäckerei(?:en)?|baeckerei(?:en)?)(?![\p{L}])/u,
@@ -79,7 +80,7 @@ export function storyAction(text=""){
     ["work",/\b(arbeit\w*|lern\w*|kusoma|nasoma|kufanya kazi)\b/u],
     ["wait",/\b(wart\w*|kusubiri|ninasubiri)\b/u]
   ];
-  return rules.find(([,rule])=>rule.test(v))?.[0]||"idle";
+  return rules.find(([,rule])=>rule.test(v))?.[0]||vocabularyAction(v)||"idle";
 }
 export function storyMood(text=""){
   const v=String(text).toLowerCase();
@@ -144,7 +145,7 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
       if(weather)weatherState=weather.after;
       const journey=location==="radZug"?transportBeat(line,transportState):undefined;
       if(journey)transportState=journey;
-      return {key:location,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props:vocabularyProps(line),shopping,route,search,weather,journey};
+      return {key:location,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props:vocabularyProps(line),labels:vocabularyLabels(line),shopping,route,search,weather,journey};
     });
     lastLocation=location;
     return {key:manual?override:automatic,start:scene.start,beats,objectKey};
@@ -236,7 +237,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     const camera=options.camera||"medium";
     const scale=isLead?(camera==="close"?3.0:camera==="medium"?2.35:1.65):1.55;
     const fit=Math.min(scale,aspect*5.8);
-    const shift=action==="walk"?Math.sin(t*.6)*50:0;
+    const shift=action==="walk"||action==="run"?Math.sin(t*.6)*50:0;
     if(isLead){
       x=key==="health"?650:key==="performance"?500:aspect<1?500:Math.min(710,Math.max(320,x));
       y=camera==="close"?545:camera==="medium"?560:570;
@@ -367,7 +368,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   }
   if(!actorCount)person(800,670);
   const props=options.props?.length ? options.props : key==="holiday" ? ["suitcase"] : [];
-  if(props.length || options.shopping)drawVocabularyProps(ctx,props,t,w/h,options.highlights,options.shopping,Math.max(0,time-(options.beatStart ?? time)));
+  if(props.length || options.shopping)drawVocabularyProps(ctx,props,t,w/h,options.highlights,options.shopping,Math.max(0,time-(options.beatStart ?? time)),options.labels);
   if(options.rain)for(let i=0;i<32;i++){const x=(i*83+t*60)%1000,y=(i*137+t*340)%1000;line(x,y,x-10,y+30,"rgba(185,220,240,.45)",3);}
   if(!image)for(let i=0;i<5;i++)circle(80+i*215+12*Math.sin(t*.35+i),950,48,mid);
 
