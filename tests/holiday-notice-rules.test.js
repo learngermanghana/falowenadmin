@@ -122,7 +122,7 @@ test("holiday API provides preview, history, health and audited sends", () => {
   assert.match(functionsIndex, /app\.get\("\/holidays\/:date\/notice-history"/);
   assert.match(functionsIndex, /\.collection\("noticeHistory"\)\.add/);
   assert.match(functionsIndex, /triggerType: "manual"/);
-  assert.match(functionsIndex, /triggerType: "automatic"/);
+  assert.doesNotMatch(functionsIndex, /triggerType: "automatic"/);
 });
 
 
@@ -185,11 +185,21 @@ test("holiday admin notes auto-fill blank records without overwriting manual not
 
 test("holiday manual delivery uses shared announcements and explicit preview", () => {
   const page = fs.readFileSync(path.join(root, "src/pages/HolidayCalendarPage.jsx"), "utf8");
-  assert.match(page, /await saveAnnouncementRow\(row\)/);
+  assert.match(page, /await saveAnnouncementRow\(\{ \.\.\.row, holidayKey: holidayKey\(holiday\), integrationEventId \}\)/);
   assert.match(page, /JSON\.stringify\(row\) !== JSON\.stringify\(previewByDate\[holiday\.date\]\)/);
   assert.match(page, /if \(!row\.className/);
   assert.match(page, /accepted by the communication worker/);
   assert.doesNotMatch(page, /getHolidayAppsScriptHealth|sendHolidayNoticeNow/);
   assert.match(page, /autoSendNotice: false/);
   assert.match(page, /All active students \(not only affected classes\)/);
+});
+
+test("dashboard and manual holiday notices share linked event status", () => {
+  const dashboard = fs.readFileSync(path.join(root, "src/pages/DashboardPage.jsx"), "utf8");
+  const page = fs.readFileSync(path.join(root, "src/pages/HolidayCalendarPage.jsx"), "utf8");
+  const service = fs.readFileSync(path.join(root, "src/services/holidayAnnouncementService.js"), "utf8");
+  assert.match(dashboard, /holidayNoticeLabel\(holiday, holidayAnnouncementEvents\)/);
+  assert.match(page, /holidayEventId\(holiday, row\)/);
+  assert.match(service, /delivery unconfirmed/);
+  assert.match(service, /SHA-256/);
 });
