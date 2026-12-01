@@ -48,12 +48,14 @@ function assertDedicatedRoute(slide,stages){
  }
  if(slide.id==='a1-day-8-countries-languages'){
   assert.deepEqual(stages.map(stage=>stage.id),[
-   'intro','places','languages','quick-check','travel-dialogue','grammar-check',
+   'intro','countries','places','prepositions','places-drill','languages','language-drill','quick-check','travel-dialogue','grammar-check',
    ...(song?['music-lesson']:[]),'reading','exit-check','a1-day8-workbook',
   ]);
   assert.equal(stages[0].type,'a1-day8');
-  assert.equal(stages[4].step,'dialogue');
-  assert.ok(stages[5].items.length>1);
+  assert.equal(stages.find(stage=>stage.id==='travel-dialogue').step,'dialogue');
+  assert.ok(stages.find(stage=>stage.id==='grammar-check').items.length>1);
+  assert.equal(stages.find(stage=>stage.id==='places-drill').step,'places-drill');
+  assert.equal(stages.find(stage=>stage.id==='language-drill').step,'language-drill');
   assert.equal(stages.at(-1).activityKind,'tutor-marked');
   assert.equal(stages.at(-1).workbookUrl,slide.workbookConnection.workbookUrl);
   return true;
