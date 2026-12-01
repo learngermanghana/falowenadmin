@@ -30,7 +30,7 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
       const line=i>=0?lines[i]:'';
       const beat=resolveStoryBeat(plan[0],time);
       const highlights=vocabularyHighlight({line,cue:cues[i],nextStart:cues[i+1]?.start,time,objectKey});
-      drawStoryScene(ctx,beat.key,time,'',{backgrounds,action:beat.action,mood:beat.mood,props:beat.props,
+      drawStoryScene(ctx,beat.key,time,'',{backgrounds,action:beat.action,mood:beat.mood,props:beat.props,labels:beat.labels,
         shopping:beat.shopping,beatStart:beat.start,beatEnd:beat.end,route:beat.route,search:beat.search,weather:beat.weather,journey:beat.journey,highlights,...storyAtmosphere(line)});
       ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,ctx.canvas.width,52);
       ctx.font='bold 24px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(title,ctx.canvas.width/2,34,ctx.canvas.width-30);
