@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import { getSlidesByCourse } from "../src/data/teachingSlides.js";
 import { buildTeachingPresenterStages, getSpeakingQuestionModel } from "../src/utils/teachingPresenter.js";
 
-test("all 140 B1 source speaking questions keep complete models", () => {
+test("all 135 ordinary B1 source speaking questions keep complete models; Day 23 is a mock", () => {
   const slides = getSlidesByCourse("B1");
   assert.equal(slides.length, 28);
   const answers = new Set();
 
-  for (const slide of slides) {
+  const ordinary = slides.filter(slide => slide.dayNumber !== 23);
+  assert.equal(ordinary.length, 27);
+  for (const slide of ordinary) {
     assert.equal(slide.studentQuestionsDe.length, 5, `${slide.assignmentId} should retain five source questions`);
     assert.equal(slide.speakingModels.length, 5, `${slide.assignmentId} should retain five source models`);
     assert.deepEqual(slide.speakingModels.map((item) => item.questionDe), slide.studentQuestionsDe);
@@ -27,7 +29,11 @@ test("all 140 B1 source speaking questions keep complete models", () => {
     assert.equal(getSpeakingQuestionModel(source, "A new question"), null);
   }
 
-  assert.equal(answers.size, 140);
+  assert.equal(answers.size, 135);
+  const mock = slides.find(slide => slide.dayNumber === 23);
+  assert.match(mock.title, /Goethe B1 Speaking Mock/);
+  assert.match(mock.objective, /three-part mock.*partner planning.*structured presentation.*follow-up questions/);
+  assert.ok(mock.workbookConnection, "The mock must link to its existing digital practice");
 });
 
 test("B1 compound questions and required grammar have explicit answers", () => {
@@ -44,8 +50,8 @@ test("B1 compound questions and required grammar have explicit answers", () => {
 });
 
 test("each day's first answer stays on its own lesson topic", () => {
-  const topics = ["Traumberuf", "Freundschaft", "Erfolgsgeschichte", "Online-Portale", "Besichtigungstermin", "Stadt", "Hausmannskost", "gesunde Lebensweise", "Work-Life-Balance", "digitale Auszeiten", "Teamspiele", "Abenteuer", "Filmbeispiel", "Präsenzunterricht", "Homeoffice", "Prüfungsangst", "Wörter", "Lehrers", "Alex Mensah", "Koch", "WG", "Partner", "Café", "konsumieren", "Online-Shopping", "Flug", "Wasser", "Energie"];
-  for (const slide of getSlidesByCourse("B1")) {
+  const topics = ["Traumberuf", "Freundschaft", "Erfolgsgeschichte", "Online-Portale", "Besichtigungstermin", "Stadt", "Hausmannskost", "gesunde Lebensweise", "Work-Life-Balance", "digitale Auszeiten", "Teamspiele", "Abenteuer", "Filmbeispiel", "Präsenzunterricht", "Homeoffice", "Prüfungsangst", "Bürgerbüro", "Lehrers", "Alex Mensah", "Koch", "WG", "Partner", null, "konsumieren", "Online-Shopping", "Flug", "Wasser", "Energie"];
+  for (const slide of getSlidesByCourse("B1").filter(item => item.dayNumber !== 23)) {
     assert.ok(slide.speakingModels[0].modelAnswerDe.includes(topics[slide.dayNumber - 1]), slide.assignmentId);
   }
 });

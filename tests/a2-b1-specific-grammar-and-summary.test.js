@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getSlidesByCourse } from "../src/data/teachingSlides.js";
+import { isAppAssessment } from "../src/utils/appAssessment.js";
 import { buildTeachingPresenterStages } from "../src/utils/teachingPresenter.js";
 
 const B1_TWO_PAGE_DAYS = new Set([3, 4, 5, 7, 9, 15, 26]);
@@ -32,6 +33,7 @@ for (const level of ["A2", "B1"]) {
     const slides = getSlidesByCourse(level);
     assert.equal(slides.length, 28);
     for (const slide of slides) {
+      if (isAppAssessment(slide)) continue; // An app mock is not a live teaching lesson.
       const stages = buildTeachingPresenterStages(slide, slide.topic);
       const summary = stages.find(stage => stage.id === "lesson-summary");
       assert.equal(summary.id, "lesson-summary", slide.assignmentId);

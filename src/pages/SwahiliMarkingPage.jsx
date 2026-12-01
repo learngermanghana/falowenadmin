@@ -1,12 +1,14 @@
+import { B2_WRITING_CRITERIA, B2_SCORE_DESCRIPTORS, B2_READING_IDS, scoreB2PilotRubric } from "../utils/swahiliB2Rubric";
 import answerKeys from "../../functions/swahili-answers.json";
 import MarkingSectionTabs from "../components/MarkingSectionTabs.jsx";
 import { useEffect, useState } from "react";
 import { loadAllSwahiliMarkingPage, loadSwahiliMarkingPage, loadSwahiliRoster, loadSwahiliStudentSubmission, loadSwahiliReview, loadSwahiliReviewStatuses, saveSwahiliReview, retryQueuedSwahiliDelivery, watchSwahiliReview } from "../services/swahiliMarkingService";
-import { filterSwahiliMarkingRows, getSwahiliReviewStatus } from "../utils/swahiliReviewQueue";
+import { filterSwahiliMarkingRows, getSwahiliReviewStatus, swahiliLessonKey } from "../utils/swahiliReviewQueue";
 
 const LESSONS = {
   ...Object.fromEntries(Object.entries(answerKeys).filter(([, key]) => key.title)
-    .map(([id, key]) => [id.split("-").at(-1), { title: key.title, writing: { response: "Kuandika" } }])),
+    .map(([id, key]) => [swahiliLessonKey(id), { title: key.title, writing: { response: "Kuandika" } }])),
+  "b2-day-1": { title: "B2 · Mazingira na usimamizi wa taka", writing: { essay: "Pendekezo" } },
   11: { title: "Dukani", writing: { dialogue: "Mazungumzo" } },
   26: { title: "B1 · Matatizo ya safari na suluhisho zake", writing: { essay: "Insha au ripoti" } },
   27: { title: "B1 · Uchafuzi wa mazingira: sababu na suluhisho", writing: { essay: "Insha au ripoti" } },
@@ -38,7 +40,7 @@ const emailMessages = {
 };
 
 function SubmissionReview({ submission, day, onReviewSaved }) {
-  const reference = answerKeys[submission.lessonId];
+  const reference = answerKeys[submission.lessonId] || {};
   const isLegacyDayFour = submission.lessonId === "swahili-day-4" && Number(submission.readingVersion || 1) < 2;
   const readingReference = isLegacyDayFour ? reference.legacyReading : reference.reading;
   const listeningReference = isLegacyDayFour ? null : reference.listening;
@@ -46,6 +48,7 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
   const [status, setStatus] = useState("reviewed");
   const [score, setScore] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [rubric, setRubric] = useState({ reading: {}, writing: {} });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -67,6 +70,7 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
         setStatus(currentStatus);
         setFeedback(value.feedback || "");
         setScore(value.score ?? "");
+        setRubric(value.rubric || { reading: {}, writing: {} });
       }
       setLoading(false);
     }).catch(() => {
@@ -84,7 +88,8 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
     setSaved(false);
     setError("");
     try {
-      await saveSwahiliReview({ submission, day, status, feedback, score: score === "" ? null : Number(score) });
+      const finalScore = day === "b2-day-1" ? scoreB2PilotRubric(rubric) : score === "" ? null : Number(score);
+      await saveSwahiliReview({ submission, day, status, feedback, score: finalScore, rubric });
       setSaved(true);
       onReviewSaved?.(submission, status);
     } catch (failure) {
@@ -108,6 +113,11 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
       setRetryingDelivery(false);
     }
   }
+
+  if (day === "b2-day-1") return <section role="alert" className="marking-card">
+    <h3>B2 marking unavailable</h3>
+    <p>The pilot reference is unavailable. A replacement task and protected tutor reference must be reviewed before marking can resume.</p>
+  </section>;
 
   const reviewState = saved ? status : getSwahiliReviewStatus(submission, review);
   const currentReview = getSwahiliReviewStatus(submission, review) !== "awaiting_review" ? review : null;
@@ -145,10 +155,22 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
             <option value="needs_revision">Needs revision</option>
           </select>
         </label>
-        <label>Score out of 100
+        {day === "b2-day-1" ? <section aria-label="B2 structured marking rubric">
+          <h4>Kusoma · 50</h4>
+          {B2_READING_IDS.map(id => <label key={id}>{readingReference?.[id]?.prompt || id}
+            <select required value={rubric.reading[id] ?? ""} onChange={event => { const value = event.target.value; setRubric(old => ({ ...old, reading: { ...old.reading, [id]: value === "" ? undefined : Number(value) } })); setSaved(false); }}>
+              <option value="">Chagua alama</option><option value="0">0 · Hakuna ushahidi</option><option value="5">5 · Sehemu sahihi</option><option value="10">10 · Sahihi na kamili</option>
+            </select></label>)}
+          <h4>Kuandika · 50</h4>
+          {B2_WRITING_CRITERIA.map(([id, label]) => <label key={id}>{label}
+            <select required value={rubric.writing[id] ?? ""} onChange={event => { const value = event.target.value; setRubric(old => ({ ...old, writing: { ...old.writing, [id]: value === "" ? undefined : Number(value) } })); setSaved(false); }}>
+              <option value="">Chagua alama</option>{B2_SCORE_DESCRIPTORS.map((description, mark) => <option key={mark} value={mark}>{mark} · {description}</option>)}
+            </select></label>)}
+          <p>Jumla: {scoreB2PilotRubric(rubric) ?? "—"} / 100 (kusoma 50 + kuandika 50)</p>
+        </section> : <label>Score out of 100
           <input type="number" min="0" max="100" step="1" value={score} required
             onChange={(event) => { setScore(event.target.value); setSaved(false); }} />
-        </label>
+        </label>}
         <label>Feedback for the learner
           <textarea value={feedback} onChange={(event) => { setFeedback(event.target.value); setSaved(false); }} maxLength={3000} rows={5} required />
         </label>
@@ -258,13 +280,13 @@ function LessonQueue({ day }) {
         <label>Learner submission
           <select value={activePath} onChange={(event) => setSelectedPath(event.target.value)}>
             {visibleRows.map((row) => <option key={row.path} value={row.path}>
-              {row.studentName || row.studentEmail || row.studentId} · Day {row.lessonId.split("-").at(-1)}
+              {row.studentName || row.studentEmail || row.studentId} · {row.lessonId.startsWith("swahili-b2-") ? "B2 · Sura 1.1" : "Day " + row.lessonId.split("-").at(-1)}
             </option>)}
           </select>
         </label>
       )}
       {selected && <SubmissionReview key={selected.path} submission={selected}
-        day={Number(selected.lessonId.split("-").at(-1))}
+        day={swahiliLessonKey(selected.lessonId)}
         onReviewSaved={(row, status) => {
           setReviewStatuses((previous) => ({ ...previous, [row.path]: status }));
           setQueueNotice("Feedback saved. This submission has left the marking queue. Its score remains in Results.");
@@ -356,7 +378,7 @@ function SwahiliLessonSelection({ manual }) {
   return (
     <>
       <label className="swahili-marking-lesson">Lesson
-        <select value={day} onChange={(event) => setDay(Number(event.target.value))}>
+        <select value={day} onChange={(event) => setDay(event.target.value === "b2-day-1" ? event.target.value : Number(event.target.value))}>
           {!manual && <option value={0}>All lessons</option>}
           {Object.entries(LESSONS).map(([number, { title }]) => <option key={number} value={number}>Day {number} · {title}</option>)}
         </select>

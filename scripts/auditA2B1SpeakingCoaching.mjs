@@ -1,3 +1,4 @@
+import { isAppAssessment } from "../src/utils/appAssessment.js";
 import { getSlidesByCourse } from "../src/data/teachingSlides.js";
 import { buildA2B1SpeakingCoaching } from "../src/data/a2B1SpeakingCoaching.js";
 
@@ -13,6 +14,10 @@ for (const level of ["A2", "B1"]) {
   const slides = getSlidesByCourse(level);
   if (slides.length !== 28) issues.push(level + ": expected 28 lessons, found " + slides.length);
   for (const slide of slides) {
+    if (isAppAssessment(slide)) {
+      console.log("SKIP " + slide.assignmentId + " — app assessment, not a live speaking lesson");
+      continue;
+    }
     lessonsAudited += 1;
     const id = String(slide.assignmentId || "");
     const questions = slide.studentQuestionsDe || [];
