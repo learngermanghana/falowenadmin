@@ -40,7 +40,7 @@ const emailMessages = {
 };
 
 function SubmissionReview({ submission, day, onReviewSaved }) {
-  const reference = answerKeys[submission.lessonId];
+  const reference = answerKeys[submission.lessonId] || {};
   const isLegacyDayFour = submission.lessonId === "swahili-day-4" && Number(submission.readingVersion || 1) < 2;
   const readingReference = isLegacyDayFour ? reference.legacyReading : reference.reading;
   const listeningReference = isLegacyDayFour ? null : reference.listening;
@@ -113,6 +113,11 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
       setRetryingDelivery(false);
     }
   }
+
+  if (day === "b2-day-1") return <section role="alert" className="marking-card">
+    <h3>B2 marking unavailable</h3>
+    <p>The pilot reference is unavailable. A replacement task and protected tutor reference must be reviewed before marking can resume.</p>
+  </section>;
 
   const reviewState = saved ? status : getSwahiliReviewStatus(submission, review);
   const currentReview = getSwahiliReviewStatus(submission, review) !== "awaiting_review" ? review : null;
