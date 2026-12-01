@@ -2,11 +2,12 @@ import answerKeys from "../../functions/swahili-answers.json";
 import MarkingSectionTabs from "../components/MarkingSectionTabs.jsx";
 import { useEffect, useState } from "react";
 import { loadAllSwahiliMarkingPage, loadSwahiliMarkingPage, loadSwahiliRoster, loadSwahiliStudentSubmission, loadSwahiliReview, loadSwahiliReviewStatuses, saveSwahiliReview, retryQueuedSwahiliDelivery, watchSwahiliReview } from "../services/swahiliMarkingService";
-import { filterSwahiliMarkingRows, getSwahiliReviewStatus } from "../utils/swahiliReviewQueue";
+import { filterSwahiliMarkingRows, getSwahiliReviewStatus, swahiliLessonKey } from "../utils/swahiliReviewQueue";
 
 const LESSONS = {
   ...Object.fromEntries(Object.entries(answerKeys).filter(([, key]) => key.title)
-    .map(([id, key]) => [id.split("-").at(-1), { title: key.title, writing: { response: "Kuandika" } }])),
+    .map(([id, key]) => [swahiliLessonKey(id), { title: key.title, writing: { response: "Kuandika" } }])),
+  "b2-day-1": { title: "B2 · Mazingira na usimamizi wa taka", writing: { essay: "Pendekezo" } },
   11: { title: "Dukani", writing: { dialogue: "Mazungumzo" } },
   26: { title: "B1 · Matatizo ya safari na suluhisho zake", writing: { essay: "Insha au ripoti" } },
   27: { title: "B1 · Uchafuzi wa mazingira: sababu na suluhisho", writing: { essay: "Insha au ripoti" } },
@@ -145,6 +146,7 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
             <option value="needs_revision">Needs revision</option>
           </select>
         </label>
+        {day === "b2-day-1" && <aside><h4>B2 · Mwongozo wa kutathmini</h4><p>Kusoma: 5 majibu × 10 = 50. Kwa kila jibu, 10 = sahihi na kamili; 5 = sehemu sahihi; 0 = halina ushahidi au halijajibiwa.</p><p>Kuandika: vigezo vitano × 0–5, jumla × 2 = 50. Utimilifu wa kazi; mpangilio na muunganiko; msamiati na rejesta; udhibiti wa sarufi; tahajia na uakifishaji. 5 = thabiti, 3 = inatosheleza, 1 = dhaifu, 0 = hakuna ushahidi; 2 na 4 ni viwango vya kati. Taja alama za sehemu na marekebisho muhimu katika maoni.</p><p>Jumla: kusoma + kuandika, si alama ya mtihani mzima wa B2.</p></aside>}
         <label>Score out of 100
           <input type="number" min="0" max="100" step="1" value={score} required
             onChange={(event) => { setScore(event.target.value); setSaved(false); }} />
@@ -258,13 +260,13 @@ function LessonQueue({ day }) {
         <label>Learner submission
           <select value={activePath} onChange={(event) => setSelectedPath(event.target.value)}>
             {visibleRows.map((row) => <option key={row.path} value={row.path}>
-              {row.studentName || row.studentEmail || row.studentId} · Day {row.lessonId.split("-").at(-1)}
+              {row.studentName || row.studentEmail || row.studentId} · {row.lessonId.startsWith("swahili-b2-") ? "B2 · Sura 1.1" : "Day " + row.lessonId.split("-").at(-1)}
             </option>)}
           </select>
         </label>
       )}
       {selected && <SubmissionReview key={selected.path} submission={selected}
-        day={Number(selected.lessonId.split("-").at(-1))}
+        day={swahiliLessonKey(selected.lessonId)}
         onReviewSaved={(row, status) => {
           setReviewStatuses((previous) => ({ ...previous, [row.path]: status }));
           setQueueNotice("Feedback saved. This submission has left the marking queue. Its score remains in Results.");
@@ -356,7 +358,7 @@ function SwahiliLessonSelection({ manual }) {
   return (
     <>
       <label className="swahili-marking-lesson">Lesson
-        <select value={day} onChange={(event) => setDay(Number(event.target.value))}>
+        <select value={day} onChange={(event) => setDay(event.target.value === "b2-day-1" ? event.target.value : Number(event.target.value))}>
           {!manual && <option value={0}>All lessons</option>}
           {Object.entries(LESSONS).map(([number, { title }]) => <option key={number} value={number}>Day {number} · {title}</option>)}
         </select>
