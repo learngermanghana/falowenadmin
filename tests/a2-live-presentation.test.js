@@ -43,7 +43,7 @@ test("authenticated classroom responses are scoped to the session, editable and 
  const snap=p=>({id:p.split("/").at(-1),exists:data.has(p),data:()=>data.get(p)});
  const collection=p=>({doc:id=>ref(p+"/"+id),limit:()=>({get:async()=>({docs:[...data.keys()].filter(k=>k.startsWith(p+"/")&&k.split("/").length===p.split("/").length+1).map(snap)})})});
  const ref=p=>({path:p,get:async()=>snap(p),collection:name=>collection(p+"/"+name),set:async value=>{data.set(p,value);}});
- const db={collection,runTransaction:async cb=>cb({get:r=>r.get(),create:(r,v)=>data.set(r.path,v)})};
+ const db={collection,runTransaction:async cb=>cb({get:r=>r.get(),create:(r,v)=>data.set(r.path,v),update:(r,v)=>data.set(r.path,{...(data.get(r.path)||{}),...v})})};
  const routes=new Map(),app={get:(p,h)=>routes.set("GET "+p,h),post:(p,h)=>routes.set("POST "+p,h)};
  const admin={auth:()=>({verifyIdToken:async token=>{if(!users[token])throw Error("invalid");return users[token];}})};
  registerClassPresentationRoutes({app,db,admin});
