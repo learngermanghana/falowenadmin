@@ -148,10 +148,10 @@ const B1_KNOWLEDGE = {
   "B1-5.17": {
     ...getPresenterReadingLesson("B1-5.17"),
     activity: {
-      title: "Methode zum Lernziel",
-      instruction: "Ordnet jeder Aufgabe eine passende Lernmethode zu und erklärt die Entscheidung.",
-      prompts: ["20 neue Wörter behalten", "eine Grammatikregel wirklich verstehen", "eine Präsentation frei halten"],
-      modelItems: ["Für Wörter eignen sich verteilte Wiederholungen und Selbsttests.", "Eine Grammatikregel kann man verstehen, indem man eigene Beispiele bildet.", "Eine Präsentation verbessert man durch aktives Üben ohne Text."],
+      title: "Antrag und Termin",
+      instruction: "Lest den Hinweis und entscheidet, wie ihr den Antrag stellen könnt.",
+      prompts: ["Bürgerbüro geschlossen", "Antrag online stellen", "Termin und Unterlagen erfragen"],
+      modelItems: ["Wegen des Umbaus ist das Bürgerbüro geschlossen.", "Trotz der Schließung können Sie den Antrag online stellen.", "Welche Unterlagen muss ich mitbringen?"],
     },
   },
   "B1-6.18": {
