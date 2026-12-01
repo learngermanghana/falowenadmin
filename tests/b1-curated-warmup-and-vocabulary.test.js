@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { getSlidesByCourse } from "../src/data/teachingSlides.js";
+import { isAppAssessment } from "../src/utils/appAssessment.js";
 import { buildTeachingPresenterStages } from "../src/utils/teachingPresenter.js";
 import { B1_WARMUP_FOLLOWUPS, getB1WarmupFollowUp } from "../src/data/b1WarmupFollowUps.js";
 import { B1_VOCABULARY_QUESTIONS, getB1VocabularyQuestion } from "../src/data/b1VocabularyQuestions.js";
@@ -11,6 +12,7 @@ test("B1 music openings preserve the underlying follow-up material", () => {
  assert.equal(slides.length,28);
  assert.equal(Object.keys(B1_WARMUP_FOLLOWUPS).length,28);
  for(const slide of slides) {
+  if (isAppAssessment(slide)) continue; // B1 Day 23 is an app mock, not a live lesson.
   const stages=buildTeachingPresenterStages(slide,slide.topic);
 
   const warmup=stages.find(x=>x.id==="warmup");
@@ -33,6 +35,7 @@ test("B1 music openings preserve the underlying follow-up material", () => {
 
 test("B1 retains its source expressions while the vocabulary slot becomes Lesen", () => {
  for (const slide of getSlidesByCourse("B1")) {
+  if (isAppAssessment(slide)) continue; // App assessments do not use live-lesson phrase banks.
   const stages = buildTeachingPresenterStages(slide, slide.topic);
   assert.equal(stages.some(s => s.id === "phrases"), false);
   assert.ok(stages.find(s => s.id === "reading")?.textDe);
@@ -68,4 +71,12 @@ test("B1 Day 24 sustainability follow-up asks about the selected sustainable pro
  const index = warmup.items.indexOf(question);
  assert.ok(index >= 0);
  assert.equal(warmup.questionSupport[index].followUpDe, followUp);
+});
+
+test("B1 Day 23 remains an app assessment without a classroom warm-up", () => {
+ const slide = getSlidesByCourse("B1").find(item => item.assignmentId === "B1-7.23");
+ assert.ok(slide);
+ assert.equal(isAppAssessment(slide), true);
+ const warmup = buildTeachingPresenterStages(slide, slide.topic).find(stage => stage.id === "warmup");
+ assert.deepEqual(warmup.items, []);
 });
