@@ -1,4 +1,5 @@
 const crypto = require("node:crypto");
+const {createPreparationHandlers} = require("./presentationPreparation");
 const clean = v => String(v || "").trim();
 const lower = v => clean(v).toLowerCase().replace(/\s+/g, " ");
 const fail = (status, message) => { throw Object.assign(new Error(message), {status}); };
@@ -23,7 +24,7 @@ function studentInClass(student, klass) {
 }
 function validateOpen(body) {
   const classId=clean(body.classId), sessionId=clean(body.sessionId), sessionDate=clean(body.sessionDate), assignmentId=clean(body.assignmentId).toUpperCase(), choice=clean(body.choice || "default");
-  if (!safeId(classId) || !sessionId || sessionId.length>200 || !/^\d{4}-\d{2}-\d{2}$/.test(sessionDate) || !/^A2-\d{1,2}\.(?:[1-9]|1\d|2[0-8])$/.test(assignmentId) || !safeId(choice)) fail(400,"Invalid class, session or lesson.");
+  if (!safeId(classId) || !sessionId || sessionId.length>200 || !/^\d{4}-\d{2}-\d{2}$/.test(sessionDate) || !/^(?:A2|B1)-\d{1,2}\.(?:[1-9]|1\d|2[0-8])$/.test(assignmentId) || !safeId(choice)) fail(400,"Invalid class, session or lesson.");
   const prompt=clean(body.prompt);
   const keywords=(Array.isArray(body.keywords)?body.keywords:[]).map(clean).filter(Boolean);
   const questions=(Array.isArray(body.questions)?body.questions:[]).map(clean).filter(Boolean);
@@ -50,11 +51,11 @@ async function findStudent(db,user) {
   }
   fail(403,"Your Falowen student account is not linked. Ask your teacher for help.");
 }
-async function getClass(db,id) {
+async function getClass(db,id,level="A2") {
   const doc=await db.collection("classes").doc(id).get();
   if(!doc.exists) fail(404,"Class not found. Open the lesson from the class schedule.");
   const klass={...doc.data(),id:doc.id};
-  if(lower(klass.language)==="swahili" || ![klass.level,klass.levelId,klass.courseLevel,klass.name,klass.className,klass.classId].some(v=>/^a2(?:\b|$)/i.test(clean(v)))) fail(403,"Only German A2 classes are supported.");
+  if(lower(klass.language)==="swahili" || ![klass.level,klass.levelId,klass.courseLevel,klass.name,klass.className,klass.classId].some(v=>new RegExp("^"+level+"(?:\\b|$)","i").test(clean(v)))) fail(403,"This German class does not match the lesson level.");
   return klass;
 }
 function timerView(s){
@@ -79,14 +80,16 @@ function registerClassPresentationRoutes({app,db,admin}) {
 
   const student=async (u,s)=>{
     if(Date.now()>s.expiresAt)fail(410,"This presentation link has expired.");
-    const [record,klass]=await Promise.all([findStudent(db,u),getClass(db,s.classId)]);
+    const [record,klass]=await Promise.all([findStudent(db,u),getClass(db,s.classId,s.assignmentId.split("-")[0])]);
     if(!studentInClass(record,klass))fail(403,"This presentation is for another class.");
     if(["inactive","withdrawn","cancelled","canceled","suspended"].includes(lower(record.status)))fail(403,"Your student account is inactive.");
     return record;
   };
+  const preparation=createPreparationHandlers({db,findStudent:(db,user)=>findStudent(db,user),teacherRole,validateResponse});
+  app.post("/class-presentation/preparation",wrap(preparation.learner));
   app.post("/class-presentation/open",wrap(async(req,u)=>{
     teacher(u);
-    const payload=validateOpen(req.body||{}),klass=await getClass(db,payload.classId);
+    const payload=validateOpen(req.body||{}),klass=await getClass(db,payload.classId,payload.assignmentId.split("-")[0]);
     const id=hash(payload.classId,payload.sessionId,payload.sessionDate,payload.assignmentId,payload.choice);
     const ref=sessions.doc(id);
     const session=await db.runTransaction(async tx=>{
@@ -128,7 +131,10 @@ function registerClassPresentationRoutes({app,db,admin}) {
   app.get("/class-presentation/teacher/:id",wrap(async(req,u)=>{
     const {ref,s}=await load(req.params.id);teacher(u,s);
     const snap=await ref.collection("responses").limit(200).get();
-    return {session:sessionView(s),responses:snap.docs.map(d=>({id:d.id,studentName:d.data().studentName,answer:d.data().answer,updatedAt:d.data().updatedAt})).sort((a,b)=>a.studentName.localeCompare(b.studentName))};
+    const prepared=await preparation.teacherRows(u,s);
+    const rows=new Map(prepared.map(row=>[row.id,row]));
+    for(const d of snap.docs)rows.set(d.id,{id:d.id,studentName:d.data().studentName,answer:d.data().answer,updatedAt:d.data().updatedAt});
+    return {session:sessionView(s),responses:[...rows.values()].sort((a,b)=>a.studentName.localeCompare(b.studentName))};
   }));
 }
 module.exports={registerClassPresentationRoutes,teacherRole,studentInClass,validateOpen,validateResponse};

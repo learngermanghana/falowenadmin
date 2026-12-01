@@ -26,7 +26,23 @@ function SpeakingMock({ stage }) {
 }
 
 export default function A2WorkbookPresentation(props) {
- return props.stage.speakingMock ? <SpeakingMock stage={props.stage} /> : <WorkbookTask {...props} />;
+ return props.stage.speakingMock ? <><SpeakingMock stage={props.stage} /><MockPreparation {...props}/></> : <WorkbookTask {...props} />;
+}
+
+function MockPreparation({stage,assignmentId,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,presentationSessions}) {
+ const [choice,setChoice]=useState(0);
+ const task=stage.presentation;
+ if(!task?.choices?.length)return null;
+ return <details className="presenter-workbook-presentation" aria-label="Ungraded presentation preparation">
+  <summary>Optional classroom practice · Saved presentations</summary>
+  <A2LivePresentation task={task} choice={choice} assignmentId={assignmentId} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={timerDurationSeconds} timerControlVersion={timerControlVersion} presentationSessions={presentationSessions}>
+   <label className="presenter-presentation-choice">Practice topic
+    <select value={choice} onChange={e=>setChoice(Number(e.target.value))}>{task.choices.map((item,index)=><option key={item.id} value={index}>{item.prompt}</option>)}</select>
+   </label>
+   <p>{task.choices[choice]?.keywords}</p>
+   <small>Ungraded practice only. This does not change the speaking assessment.</small>
+  </A2LivePresentation>
+ </details>;
 }
 
 function WorkbookTask({stage,assignmentId,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,presentationSessions}) {

@@ -13,6 +13,11 @@ on:
       - 'src/data/a2WorkbookPresentations.js'
       - 'scripts/syncA2WorkbookPresentations.mjs'
       - 'tests/a2-workbook-presentations.test.js'
+      - 'functions/presentationPreparation*'
+      - 'functions/classPresentationApi.js'
+      - 'scripts/syncPresentationPreparationTasks.mjs'
+      - 'tests/presentation-preparation.test.js'
+      - 'tests/a2-live-presentation.test.js'
       - 'src/hooks/useReadingTranslation.js'
       - 'src/utils/presenterReadingTranslation.js'
       - 'src/utils/presenterSentenceNumbering.js'
@@ -36,6 +41,11 @@ on:
       - 'src/data/a2WorkbookPresentations.js'
       - 'scripts/syncA2WorkbookPresentations.mjs'
       - 'tests/a2-workbook-presentations.test.js'
+      - 'functions/presentationPreparation*'
+      - 'functions/classPresentationApi.js'
+      - 'scripts/syncPresentationPreparationTasks.mjs'
+      - 'tests/presentation-preparation.test.js'
+      - 'tests/a2-live-presentation.test.js'
       - 'src/hooks/useReadingTranslation.js'
       - 'src/utils/presenterReadingTranslation.js'
       - 'src/utils/presenterSentenceNumbering.js'
@@ -56,4 +66,4 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: node --test tests/b1-workbook-presentations.test.js tests/a2-workbook-presentations.test.js tests/presenter-reading-translations.test.js tests/presenter-reading-translation-ui.test.js tests/presenter-sentence-numbering.test.js tests/presenter-reading-phrase-coverage.test.js tests/a2-b1-reading-common-mistakes.test.js
+      - run: node --test tests/presentation-preparation.test.js tests/a2-live-presentation.test.js tests/b1-workbook-presentations.test.js tests/a2-workbook-presentations.test.js tests/presenter-reading-translations.test.js tests/presenter-reading-translation-ui.test.js tests/presenter-sentence-numbering.test.js tests/presenter-reading-phrase-coverage.test.js tests/a2-b1-reading-common-mistakes.test.js

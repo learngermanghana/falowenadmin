@@ -1143,7 +1143,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
               <p className="presenter-career-teacher-note">Nur für die Lehrkraft: Bildschirm teilen, Frage stellen, Antworten anhören und die Modellantwort bei Bedarf zeigen. Kein Schülerzugang und keine automatische Bewertung.</p>
             </section>
           ) : stage.type === "b1-workbook-presentation" ? (
-            <B1WorkbookPresentation key={`${slide.id}:${stage.id}`} stage={stage}/>
+            <B1WorkbookPresentation key={`${slide.id}:${stage.id}`} stage={stage} assignmentId={slide.assignmentId} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={activityTimerMinutes * 60} timerControlVersion={timerControlVersion} presentationSessions={presentationSessionsRef.current}/>
           ) : stage.type === "workbook-presentation" ? (
             <A2WorkbookPresentation key={`${slide.id}:${stage.id}`} stage={stage} assignmentId={slide.assignmentId} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={activityTimerMinutes * 60} timerControlVersion={timerControlVersion} presentationSessions={presentationSessionsRef.current}/>
           ) : (stage.variant === "a2-application-lab" || stage.variant === "b1-application-lab") ? (

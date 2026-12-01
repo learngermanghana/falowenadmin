@@ -54,7 +54,7 @@ function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,t
  function backToWriting(){writingFocus.current=true;setSelected("");setShowQr(true);setShowTask(true);}
  if(!context)return <>{children}<small>Open this lesson from the class schedule to collect saved presentations.</small></>;
  return <section className="a2-live-presentation">
-  {!session?<><div className="a2-live-toolbar"><strong>Live-Schreibaufgabe · Schreiben → Speichern → Präsentieren</strong><button type="button" onClick={open} disabled={!!busy}>{busy==="open"?"Opening…":"Schreibaufgabe starten · QR & Link erstellen"}</button></div>{children}</>:
+  {!session?<><div className="a2-live-toolbar"><strong>Live-Schreibaufgabe · Schreiben → Speichern → Präsentieren</strong><button type="button" onClick={open} disabled={!!busy}>{busy==="open"?"Opening…":"Schreibaufgabe starten · QR & gespeicherte Präsentationen"}</button></div>{children}</>:
   <>
    <div className="a2-live-toolbar"><strong>{session.prompt}</strong><div className="a2-live-actions">
     <button type="button" onClick={copy} disabled={!!busy}>Copy Zoom link</button>
@@ -63,8 +63,8 @@ function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,t
     <button type="button" onClick={refresh} disabled={!!busy}>{busy==="refresh"?"Loading…":"Refresh answers"}</button>
    </div></div>
    {showQr&&!answer&&<div ref={qrRef} tabIndex={-1} className="a2-live-share"><QRCodeCanvas value={link} size={180} marginSize={4}/><div><h2>Schreibe 5–7 Sätze.</h2><p>Scan, sign in, write and save. Take 3–5 minutes.</p><p>{session.keywords.join(" · ")}</p><a href={link} target="_blank" rel="noreferrer">Open student page</a></div></div>}
-   <div className="a2-live-picker"><label>{rows.length} saved · Choose student <select value={selected} onChange={e=>{setSelected(e.target.value);setShowQr(false);}}><option value="">No student selected</option>{rows.map(row=><option key={row.id} value={row.id}>{row.studentName}</option>)}</select></label>{(answer||!showQr)&&<button type="button" onClick={backToWriting}>Back to writing</button>}</div>
-   {answer?<div className="a2-live-answer"><small>{answer.studentName} · Lies deinen Text laut vor.</small><p>{answer.answer}</p><PresentationFollowUpQuestions level="A2" day={task.day}/></div>:<p className="a2-live-hint">Click Refresh answers when students finish. Select one student to display only their text.</p>}
+   <div className="a2-live-picker"><label>{rows.length} saved · Choose student <select value={selected} onChange={e=>{setSelected(e.target.value);setShowQr(false);}}><option value="">No student selected</option>{rows.map(row=><option key={row.id} value={row.id}>{row.studentName}{row.preparedBeforeClass?" · Prepared before class":""}</option>)}</select></label>{(answer||!showQr)&&<button type="button" onClick={backToWriting}>Back to writing</button>}</div>
+   {answer?<div className="a2-live-answer"><small>{answer.studentName} · Lies deinen Text laut vor.</small><p>{answer.answer}</p><PresentationFollowUpQuestions level={context.assignmentId.split("-")[0]} day={task.day}/></div>:<p className="a2-live-hint">Click Refresh answers when students finish. Select one student to display only their text.</p>}
    <button type="button" className="a2-live-task-toggle" onClick={()=>setShowTask(v=>!v)} aria-expanded={showTask}>{showTask?"Hide original workbook task":"Show original workbook task"}</button>{showTask&&children}
   </>}
   {notice&&<p role="status" className="a2-live-notice">{notice}</p>}{timerSyncError&&<p role="alert" className="a2-live-error">{timerSyncError}</p>}{error&&<p role="alert" className="a2-live-error">{error}</p>}
