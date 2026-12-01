@@ -129,7 +129,7 @@ const ACTIONS = [
   ["throw", /(?<![\p{L}])(?:werfe|wirfst|wirft|werfen|geworfen|ninatupa|anatupa|kutupa|tupa)(?![\p{L}])/u],
   ["pickup", /(?<![\p{L}])(?:nehme|nimmst|nimmt|nehmen|genommen|ninachukua|anachukua|kuchukua)(?![\p{L}])/u],
   ["search", /(?<![\p{L}])(?:suche|suchst|sucht|suchen|ninatafuta|anatafuta|kutafuta)(?![\p{L}])/u],
-  ["open-door", /(?<![\p{L}])(?:öffne|öffnest|öffnet|öffnen|ninafungua|anafungua|kufungua)(?![\p{L}])/u],
+  ["open-door", /(?<![\p{L}])(?:öffne|öffnest|öffnet|öffnen|ninafungua|anafungua|kufungua)(?![\p{L}]).*(?:tür|mlango|milango)/u],
   ["carry", /(?<![\p{L}])(?:trage|trägst|trägt|tragen|ninabeba|anabeba|kubeba)(?![\p{L}])/u],
   ["give", /(?<![\p{L}])(?:gebe|gibst|gibt|geben|gegeben|ninampa|anampa|kumpa|kutoa)(?![\p{L}])/u],
   ["look", /(?<![\p{L}])(?:sehe|siehst|sieht|sehen|schaue|schaut|ninamwona|ninaona|anaona|kuona|angalia)(?![\p{L}])/u],
