@@ -5,6 +5,7 @@ import {
   getUpcomingHolidays,
   importHolidays,
   syncHolidaysToSheet,
+  saveSchoolBreak,
   updateHoliday,
 } from "../services/holidayCalendarService";
 import { listClasses } from "../services/classesService";
@@ -44,6 +45,11 @@ export default function HolidayCalendarPage() {
   const [selectedPreviewDate, setSelectedPreviewDate] = useState("");
   const [announcementAudience, setAnnouncementAudience] = useState({});
   const [classes, setClasses] = useState([]);
+  const [breakStart, setBreakStart] = useState("");
+  const [breakEnd, setBreakEnd] = useState("");
+  const [savingBreak, setSavingBreak] = useState(false);
+  const [breakStatus, setBreakStatus] = useState("");
+  const today = new Date().toISOString().slice(0, 10);
 
   const yearOptions = useMemo(() => [currentYear, currentYear + 1], []);
 
@@ -102,6 +108,24 @@ export default function HolidayCalendarPage() {
       setStatus(`Google Sheet sync failed: ${error.message || "Unknown error."}`);
     } finally {
       setSyncing(false);
+    }
+  }
+
+  async function handleSaveBreak(event) {
+    event.preventDefault();
+    if (savingBreak) return;
+    setSavingBreak(true);
+    setBreakStatus("");
+    try {
+      const count = await saveSchoolBreak({ start: breakStart, end: breakEnd, today });
+      const startYear = Number(breakStart.slice(0, 4));
+      if (year === startYear) await loadHolidays(year);
+      else setYear(startYear);
+      setBreakStatus(`School is closed for ${count} dates from ${breakStart} through ${breakEnd}. Review existing sessions in Live Classes.`);
+    } catch (error) {
+      setBreakStatus(error.message || "Could not save the school break.");
+    } finally {
+      setSavingBreak(false);
     }
   }
 
@@ -193,6 +217,16 @@ export default function HolidayCalendarPage() {
       <h1>Holiday Calendar (Ghana)</h1>
       <p>Upcoming holidays appear on the dashboard. Emails are manual only: preview the message and recipients, then send when ready.</p>
       <OperationsCommunicationPanel context="holidays" />
+      <form onSubmit={handleSaveBreak} className="card" style={{ display: "grid", gap: 12, padding: 16, marginBottom: 16 }}>
+        <h2 style={{ margin: 0 }}>Add school break</h2>
+        <p style={{ margin: 0 }}>Both dates are included. New timetables skip these dates. Review and reschedule existing sessions in <a href="/live-classes">Live Classes</a>.</p>
+        <div className="holiday-calendar-toolbar" style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+          <label>First day <input type="date" value={breakStart} min={today} max={`${currentYear + 1}-12-31`} required disabled={savingBreak} onChange={event => setBreakStart(event.target.value)} /></label>
+          <label>Last day <input type="date" value={breakEnd} min={breakStart || today} max={`${currentYear + 1}-12-31`} required disabled={savingBreak} onChange={event => setBreakEnd(event.target.value)} /></label>
+          <button type="submit" disabled={savingBreak || loading || Boolean(updatingDate)}>{savingBreak ? "Saving…" : "Save school break"}</button>
+        </div>
+        {breakStatus && <p role="status" style={{ margin: 0 }}>{breakStatus}</p>}
+      </form>
 
       <div className="holiday-calendar-toolbar" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 16 }}>
         <label htmlFor="holiday-year">Year:</label>
@@ -228,7 +262,7 @@ export default function HolidayCalendarPage() {
               const previewIsCurrent = JSON.stringify(previewByDate[holiday.date]) === JSON.stringify(draft(holiday));
               return (
                 <section className="card" key={`${holiday.countryCode}_${holiday.date}`} style={{ display: "grid", gap: 10, padding: 14, minWidth: 0 }}>
-                  <h2 style={{ margin: 0 }}>{holiday.name || holiday.localName}</h2>
+                  <h2 style={{ margin: 0 }}>{holiday.name || holiday.localName || "School break"}</h2>
                   <div>{holiday.date} · {holiday.schoolClosed ? "School closed" : "School open"}</div>
                   <div>
                     <button

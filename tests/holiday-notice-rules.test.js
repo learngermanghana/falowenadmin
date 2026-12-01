@@ -122,7 +122,7 @@ test("holiday API provides preview, history, health and audited sends", () => {
   assert.match(functionsIndex, /app\.get\("\/holidays\/:date\/notice-history"/);
   assert.match(functionsIndex, /\.collection\("noticeHistory"\)\.add/);
   assert.match(functionsIndex, /triggerType: "manual"/);
-  assert.match(functionsIndex, /triggerType: "automatic"/);
+  assert.doesNotMatch(functionsIndex, /triggerType: "automatic"/);
 });
 
 
@@ -192,4 +192,33 @@ test("holiday manual delivery uses shared announcements and explicit preview", (
   assert.doesNotMatch(page, /getHolidayAppsScriptHealth|sendHolidayNoticeNow/);
   assert.match(page, /autoSendNotice: false/);
   assert.match(page, /All active students \(not only affected classes\)/);
+});
+
+test("school breaks save inclusive dates across two years and preserve existing closures", async (t) => {
+  const source = fs.readFileSync(path.join(root, "src/services/holidayCalendarService.js"), "utf8")
+    .replace('import { auth } from "../firebase";', 'const auth = { currentUser: { getIdToken: async () => "test" } };');
+  const { saveSchoolBreak } = await import(`data:text/javascript,${encodeURIComponent(source)}`);
+  const saved = [];
+  const alreadyClosed = new Set(["2026-12-25", "2027-01-01"]);
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (options.method === "GET") {
+      const year = new URL(url, "https://example.invalid").searchParams.get("year");
+      return Response.json({ holidays: [...alreadyClosed]
+        .filter(date => date.startsWith(year)).map(date => ({ date, schoolClosed: true })) });
+    }
+    const date = url.split("/")[3];
+    const body = JSON.parse(options.body);
+    assert.equal(body.schoolClosed, true);
+    assert.equal(body.autoSendNotice, false);
+    saved.push(date);
+    alreadyClosed.add(date);
+    return Response.json({ ok: true });
+  });
+  const range = { start: "2026-12-24", end: "2027-01-03", today: "2026-12-01" };
+  assert.equal(await saveSchoolBreak(range), 11);
+  assert.deepEqual(saved, ["2026-12-24", "2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29",
+    "2026-12-30", "2026-12-31", "2027-01-02", "2027-01-03"]);
+  assert.equal(await saveSchoolBreak(range), 11);
+  assert.equal(saved.length, 9);
+  await assert.rejects(saveSchoolBreak({ ...range, start: "2026-02-30" }), /Choose an upcoming/);
 });

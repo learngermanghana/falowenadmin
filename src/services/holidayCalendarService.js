@@ -61,6 +61,7 @@ export async function updateHoliday({
   countryCode = "GH",
   schoolClosed,
   adminNote,
+  adminNoteAuto,
   studentMessage,
   autoSendNotice,
   noticeAudienceType,
@@ -73,6 +74,7 @@ export async function updateHoliday({
       countryCode,
       schoolClosed,
       adminNote,
+      adminNoteAuto,
       studentMessage,
       autoSendNotice,
       noticeAudienceType,
@@ -148,4 +150,45 @@ export async function getHolidayAppsScriptHealth() {
   }
 
   return data;
+}
+
+
+export async function saveSchoolBreak({ start, end, today }) {
+  const dayMs = 86_400_000;
+  const dateValue = value => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
+    const time = Date.parse(value);
+    return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value ? time : NaN;
+  };
+  const first = dateValue(start);
+  const last = dateValue(end);
+  if (!Number.isFinite(first) || !Number.isFinite(last) || start < today || last < first) {
+    throw new Error("Choose an upcoming start date and an end date on or after it.");
+  }
+  const count = (last - first) / dayMs + 1;
+  if (count > 90) throw new Error("Choose a break of up to 90 days.");
+
+  const years = [...new Set([Number(start.slice(0, 4)), Number(end.slice(0, 4))])];
+  const existing = new Map((await Promise.all(years.map(year => getUpcomingHolidays({ year }))))
+    .flat().map(holiday => [holiday.date, holiday]));
+  for (let time = first; time <= last; time += dayMs) {
+    const date = new Date(time).toISOString().slice(0, 10);
+    const holiday = existing.get(date);
+    if (holiday?.schoolClosed === true) continue;
+    try {
+      await updateHoliday({
+        date,
+        schoolClosed: true,
+        adminNote: holiday?.adminNoteAuto === false && holiday.adminNote
+          ? holiday.adminNote : `School closed for school break (${date}).`,
+        studentMessage: holiday?.studentMessage,
+        noticeAudienceType: holiday?.noticeAudienceType,
+        noticeClassName: holiday?.noticeClassName,
+        autoSendNotice: false,
+      });
+    } catch (error) {
+      throw new Error(`Could not confirm ${date}. Earlier dates may be saved. Save the same range again to finish.`, { cause: error });
+    }
+  }
+  return count;
 }
