@@ -157,7 +157,7 @@ export function resolveStoryBeat(planEntry,time){
   const beats=planEntry.beats||[];
   let beat=null;
   for(const candidate of beats)if(Number.isFinite(candidate.start)&&candidate.start<=time)beat=candidate;
-  return beat||{key:planEntry.key,start:planEntry.start,action:"idle",mood:"neutral"};
+  return beat||{key:planEntry.key,start:planEntry.start,action:"idle",mood:"neutral",props:planEntry.props,labels:planEntry.labels};
 }
 export function chooseStoryCamera({override="auto", hasVocal=false, hasMouthCue=false}={}){
   if (["wide","medium","close"].includes(override)) return override;
