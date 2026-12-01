@@ -39,6 +39,7 @@ import A1Day5MusicReadingStage from "./A1Day5MusicReadingStage.jsx";
 import A1Day6TeachingStage from "./A1Day6TeachingStage.jsx";
 import A1Day6MusicReadingStage from "./A1Day6MusicReadingStage.jsx";
 import A1Day8TeachingStage from "./A1Day8TeachingStage.jsx";
+import A1Day9TeachingStage from "./A1Day9TeachingStage.jsx";
 import A1Day7TeachingStage from "./A1Day7TeachingStage.jsx";
 import A1Day7MusicReadingStage from "./A1Day7MusicReadingStage.jsx";
 import { A1_DAY2_LESSON_ID, A1_DAY2_CLASSROOM_STAGES } from "../data/a1Day2Classroom.js";
@@ -313,6 +314,47 @@ export function stageList(slide, topicLabel) {
         items: workbook.parts.map(part => ({ label: part.label, detail: part.detailEn })),
         activityKind: "tutor-marked",
         activityInstruction: "Bearbeite die Übersetzung, den Lesetext und Annas Hörübung im Workbook. Sende deine Antworten zur Tutor-Bewertung." },
+    ];
+  }
+  if (String(slide?.assignmentId || "").trim().toUpperCase() === "A1-5" && slide.dayNumber === 9) {
+    const song = getA1PresenterMusicStage("A1-5", 9);
+    const reading = getA1PresenterReadingLesson("A1-5");
+    const checks = getA1Days6To10UnderstandingChecks("A1-5");
+    const workbook = slide.workbookConnection || {};
+    const speaking = getA1EverydaySpeaking("A1-5");
+    const lessons = [
+      ["intro","Einführung","Nominativ und Akkusativ",2],
+      ["plural","1 · Plural und Artikel","Einzahl und Mehrzahl",4],
+      ["articles","1 · Plural und Artikel","Bestimmt, unbestimmt und Verneinung",4],
+      ["cases","2 · Das Kasussystem","Die vier Fälle",3],
+      ["nominative","3 · Nominativ","Wer oder was?",4],
+      ["sein-werden","3 · Nominativ","Sein und werden",4],
+      ["accusative","4 · Akkusativ","Wen oder was?",4],
+      ["compare","4 · Artikelvergleich","der → den · ein → einen",3],
+      ["verbs","5 · Verben","Verben helfen dir",3],
+      ["identify","6 · Wissenstest","Welcher Fall?",5],
+      ["article-quiz","6 · Wissenstest","Welcher Artikel passt?",5],
+    ];
+    return [
+      ...lessons.map(([step,kicker,title,suggestedMinutes])=>({
+        id:step==="intro"?"intro":"a1-day9-"+step,type:"a1-day9",step,kicker,title,suggestedMinutes,
+        grammarTeaching:["plural","articles","cases","nominative","sein-werden","accusative","compare","verbs"].includes(step),
+        grammarUrl:workbook.grammarUrl,
+      })),
+      {id:"grammar-check",type:"check",kicker:"Live-Quiz",title:"Eine Frage pro Student",items:checks.slice(0,-1)},
+      ...(song?[song]:[]),
+      ...(reading?[{id:"reading",type:"reading",kicker:"Lesen",title:reading.title,reading,items:reading.checks}]:[]),
+      ...(speaking?[
+        {id:"mini-mission",type:"speaking-activity",kind:"mission",kicker:"Sprechen · Alltagssituation",words:speaking.words,...speaking.mission,items:[speaking.mission]},
+        {id:"listen-respond",type:"speaking-activity",kind:"reaction",kicker:"Sprechen · Reagieren",...speaking.reaction,items:[speaking.reaction]},
+      ]:[]),
+      {id:"exit-check",type:"check",kicker:"Abschluss",title:"Eine letzte Frage · ohne Hilfe",items:checks.slice(-1),exitCheck:true},
+      {id:"a1-day9-workbook",type:"workbook",kicker:"7 · Was kommt als Nächstes?",title:"Abschluss und Workbook",
+        grammarUrl:workbook.grammarUrl,workbookUrl:workbook.workbookUrl,
+        items:(workbook.parts||[]).map(part=>({label:part.label,detail:part.detailEn})),
+        activityKind:"tutor-marked",
+        activityInstruction:"Bearbeite die drei Teile: Wortschatz (vollständige englische Bedeutungen), Nominativ und Akkusativ. Reiche die Antworten im Workbook ein. Am nächsten Tag lernst du mein/meine und dein/deine; Dativ und Genitiv kommen später.",
+        actionLabel:"Open Day 9 tutor-marked workbook"},
     ];
   }
   if (String(slide?.assignmentId || "").trim().toUpperCase() === "A1-8") return A1_DAY12_STAGES;
@@ -944,6 +986,8 @@ export default function A1GrammarPresenter({
               question={stage.id === "grammar-check" ? activeCheck : null} />
           ) : stage.type === "a1-day8" ? (
             <A1Day8TeachingStage key={stage.id} step={stage.step} dialogue={slide.presenterDialogue} />
+          ) : stage.type === "a1-day9" ? (
+            <A1Day9TeachingStage key={stage.id} step={stage.step} notesUrl={stage.grammarUrl ? lessonUrl(stage.grammarUrl) : ""} />
           ) : stage.type === "a1-day12" ? (
             <A1Day12ClassroomStage key={stage.id} step={stage.step} />
           ) : stage.type === "a1-day13" ? (
@@ -1165,7 +1209,7 @@ export default function A1GrammarPresenter({
               </ul>
             </section>
           ) : stage.type === "reading" ? (
-            <section className={(classroomLayout || (slide.assignmentId === "A1-4" && slide.dayNumber === 8)) ? "a1-day6-page" : "presenter-knowledge"} aria-label="A1 reading practice">
+            <section className={(classroomLayout || (slide.assignmentId === "A1-4" && slide.dayNumber === 8) || (slide.assignmentId === "A1-5" && slide.dayNumber === 9)) ? "a1-day6-page" : "presenter-knowledge"} aria-label="A1 reading practice">
               <h1>{stage.title}</h1>
               <p>{stage.reading.readingPurpose}</p>
               <div className={classroomLayout ? "a1-day6-reading-text" : "presenter-model-support"} lang="de">

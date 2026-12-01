@@ -60,6 +60,18 @@ function assertDedicatedRoute(slide,stages){
   assert.equal(stages.at(-1).workbookUrl,slide.workbookConnection.workbookUrl);
   return true;
  }
+ if(key==='A1-5'){
+  assert.deepEqual(stages.slice(0,11).map(s=>s.step),['intro','plural','articles','cases','nominative','sein-werden','accusative','compare','verbs','identify','article-quiz']);
+  assert.ok(stages.slice(0,11).every(s=>s.type==='a1-day9' && s.grammarUrl===slide.workbookConnection.grammarUrl));
+  assert.equal(stages.filter(s=>s.type==='published-music').length,Number(song));
+  assert.equal(stages.find(s=>s.id==='grammar-check').items.length,10);
+  assert.ok(stages.find(s=>s.id==='reading').reading.textDe);
+  assert.ok(stages.find(s=>s.id==='exit-check').exitCheck);
+  assert.equal(stages.at(-1).activityKind,'tutor-marked');
+  assert.equal(stages.at(-1).workbookUrl,slide.workbookConnection.workbookUrl);
+  assert.equal(stages.at(-1).items.filter(p=>/^Teil\\s/.test(p.label)).length,3);
+  return true;
+ }
  const layouts={
   'A1-3.5':['a1-day13',10,'music',null],
   'A1-3.6':['a1-day14',10,null,'published-music'],
@@ -129,7 +141,7 @@ test('Every A1 route that used the text layout opts into the classroom design', 
  const updated = getSlidesByCourse('A1').filter(slide =>
   slide.dayNumber && stagesFor(slide, slide.topic)[0].classroomLayout);
  assert.deepEqual(updated.map(slide => slide.assignmentId), [
-  'A1-0.1', 'A1-0.2', 'A1-1.1', 'A1-1.1-practice', 'A1-5',
+  'A1-0.1', 'A1-0.2', 'A1-1.1', 'A1-1.1-practice',
   'A1-6', 'A1-7', 'A1-10', 'A1-5.10', 'A1-14.2',
  ]);
  for (const slide of updated) {
