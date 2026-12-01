@@ -89,20 +89,10 @@ test("holiday API does not report a sent timestamp when nobody received mail", (
   assert.match(functionsIndex, /noticeSentAt: noticeWasSent \? new Date\(\)\.toISOString\(\) : null/);
 });
 
-test("holiday page treats recipient count as successful deliveries", () => {
-  const holidayPage = fs.readFileSync(path.join(root, "src/pages/HolidayCalendarPage.jsx"), "utf8");
-  assert.match(holidayPage, /<div>Delivered: \{holiday\.noticeRecipientCount\}<\/div>/);
-  assert.match(holidayPage, /noticeSentAt: result\.noticeSentAt \?\? null/);
-});
 
 
-test("holiday page preserves legacy recipient-count semantics", () => {
-  const holidayPage = fs.readFileSync(path.join(root, "src/pages/HolidayCalendarPage.jsx"), "utf8");
-  assert.match(
-    holidayPage,
-    /typeof holiday\.noticeAttemptedCount === "number"[\s\S]*<div>Delivered: \{holiday\.noticeRecipientCount\}<\/div>[\s\S]*<div>Recipients: \{holiday\.noticeRecipientCount\}<\/div>/,
-  );
-});
+
+
 
 
 test("holiday subject helper matches closure mode", () => {
@@ -135,17 +125,7 @@ test("holiday API provides preview, history, health and audited sends", () => {
   assert.match(functionsIndex, /triggerType: "automatic"/);
 });
 
-test("Holiday Calendar requires a fresh preview before manual send", () => {
-  const holidayPage = fs.readFileSync(path.join(root, "src/pages/HolidayCalendarPage.jsx"), "utf8");
-  const holidayService = fs.readFileSync(path.join(root, "src/services/holidayCalendarService.js"), "utf8");
-  assert.match(holidayPage, /Preview required to confirm recipients/);
-  assert.match(holidayPage, /preview\.signature !== currentSignature/);
-  assert.match(holidayPage, /View history/);
-  assert.match(holidayPage, /Holiday email service:/);
-  assert.match(holidayService, /notice-preview/);
-  assert.match(holidayService, /notice-history/);
-  assert.match(holidayService, /apps-script-health/);
-});
+
 
 test("Apps Script deployment workflow is safe and health-visible", () => {
   const workflow = fs.readFileSync(path.join(root, ".github/workflows/deploy-holiday-apps-script.yml"), "utf8");
@@ -157,11 +137,7 @@ test("Apps Script deployment workflow is safe and health-visible", () => {
 });
 
 
-test("legacy sent summary does not claim historical recipients were delivered", () => {
-  const holidayPage = fs.readFileSync(path.join(root, "src/pages/HolidayCalendarPage.jsx"), "utf8");
-  assert.match(holidayPage, /Sent · \$\{count\} recipient/);
-  assert.match(holidayPage, /typeof holiday\.noticeAttemptedCount === "number"/);
-});
+
 
 
 test("holiday class schedule targeting is source-owned for preview and send", () => {
@@ -174,19 +150,11 @@ test("holiday class schedule targeting is source-owned for preview and send", ()
   assert.match(functionsIndex, /sendHolidayNoticeForDoc[\s\S]*buildHolidayNoticeTargets/);
   assert.doesNotMatch(patchScript, /replaceAll\("const result = await sendHolidayNoticeForDoc/);
   assert.match(patchScript, /source-owned for both preview and send/);
-  assert.match(holidayPage, /Students affected on this holiday date/);
+  assert.match(holidayPage, /Select the affected class/);
 });
 
 
-test("preview signature changes when the holiday name changes", () => {
-  const holidayPage = fs.readFileSync(path.join(root, "src/pages/HolidayCalendarPage.jsx"), "utf8");
-  const signatureStart = holidayPage.indexOf("function holidayPreviewSignature");
-  const signatureEnd = holidayPage.indexOf("function formatNoticeStatus", signatureStart);
-  const signatureBlock = holidayPage.slice(signatureStart, signatureEnd);
 
-  assert.match(signatureBlock, /holidayName:/);
-  assert.match(signatureBlock, /holiday\.name \|\| holiday\.localName \|\| "Holiday"/);
-});
 
 test("metadata persistence failures do not create false holiday delivery failures", () => {
   const functionsIndex = fs.readFileSync(path.join(root, "functions/index.js"), "utf8");
@@ -213,4 +181,15 @@ test("holiday admin notes auto-fill blank records without overwriting manual not
   assert.match(holidayPage, /function isAutoAdminNote/);
   assert.match(holidayPage, /adminNoteAuto: false/);
   assert.match(holidayPage, /adminNoteAuto: !nextAdminNote\.trim\(\)/);
+});
+
+test("holiday manual delivery uses shared announcements and explicit preview", () => {
+  const page = fs.readFileSync(path.join(root, "src/pages/HolidayCalendarPage.jsx"), "utf8");
+  assert.match(page, /await saveAnnouncementRow\(row\)/);
+  assert.match(page, /JSON\.stringify\(row\) !== JSON\.stringify\(previewByDate\[holiday\.date\]\)/);
+  assert.match(page, /if \(!row\.className/);
+  assert.match(page, /accepted by the communication worker/);
+  assert.doesNotMatch(page, /getHolidayAppsScriptHealth|sendHolidayNoticeNow/);
+  assert.match(page, /autoSendNotice: false/);
+  assert.match(page, /All active students \(not only affected classes\)/);
 });
