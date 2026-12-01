@@ -125,6 +125,7 @@ export async function retryQueuedSwahiliDelivery({ submission, day }) {
 }
 
 export async function saveSwahiliReview({ submission, day, status, feedback, score, rubric }) {
+  if (day === "b2-day-1") throw new Error("B2 pilot marking is unavailable until a replacement task and protected tutor reference are approved.");
   if (day === "b2-day-1" && (scoreB2PilotRubric(rubric) === null || scoreB2PilotRubric(rubric) !== score)) throw new Error("Complete all B2 rubric scores before saving.");
   if (!["reviewed", "needs_revision"].includes(status)) throw new Error("Choose a valid review decision.");
   if (!Number.isInteger(score) || score < 0 || score > 100) throw new Error("Enter a whole-number score from 0 to 100.");
