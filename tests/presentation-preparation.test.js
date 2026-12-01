@@ -71,7 +71,7 @@ test("A2 guiding questions match four canonical cues for every lesson and mock t
   assert.equal(task.questions.length,4,day);
   assert.equal(task.points.length,4,day);
   assert.equal(new Set(task.questions).size,4,day);
-  assert.ok(task.questions.every(q=>q.endsWith("?")&&!q.endsWith("??")&&q.split(" ").length>=4),day);
+  assert.ok(task.questions.every(q=>q.endsWith("?")&&!q.endsWith("??")&&/^(Wie|Was|Wer|Wo|Wohin|Wann|Welche[rns]?|Welchem|Wen|Bei|Mit|Seit|Um|Warum|Wofür|In)\b/u.test(q)&&q.split(" ").length>=3),day);
  }
  const validate=v=>{if(!v||v.length>3000)throw Error("invalid");return v;};
  const qs=tasks.A2[1][0].questions;
