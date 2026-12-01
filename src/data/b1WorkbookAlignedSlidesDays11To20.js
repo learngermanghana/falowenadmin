@@ -601,6 +601,9 @@ export const b1WorkbookAlignedSlidesDays11To20 = [
     topic: "Behörden und Formulare",
     objective: "Students read an official notice, fill in a sample registration form, ask for an appointment and write a short formal email.",
     estimatedDuration: "45–60 minutes",
+    warmupQuestionsDe: ["Wann warst du zuletzt bei einer Behörde?","Welche Informationen stehen in einem Anmeldeformular?","Wie vereinbarst du einen Termin beim Bürgerbüro?","Was machst du, wenn das Bürgerbüro geschlossen ist?"],
+    keyPhrasesDe: ["Ich möchte einen Termin vereinbaren.","Welche Unterlagen muss ich mitbringen?","Wegen des Umbaus ist das Bürgerbüro geschlossen.","Trotz der Schließung können Sie den Antrag online stellen."],
+    studentQuestionsDe: ["Welche Unterlagen benötigen Sie für die Anmeldung?", "Wie bitten Sie höflich um einen Termin?", "Wie können Sie trotz der Schließung den Antrag stellen?"],
     teacherNotesEn: [
       "Use fictional personal details for the registration form.",
       "Ask students to cite the notice before deciding how to apply.",
