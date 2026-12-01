@@ -291,20 +291,20 @@ export const B1_WARMUP_FOLLOWUPS = Object.freeze({
   ],
   "B1-5.17": [
     {
-      "questionDe": "Wann kannst du dich am besten konzentrieren?",
-      "followUpDe": "Was hilft dir in dieser Tageszeit, Ablenkungen zu vermeiden?"
+      "questionDe": "Wann warst du zuletzt bei einer Behörde?",
+      "followUpDe": "Welche Unterlagen musstest du für diesen Besuch mitbringen?"
     },
     {
-      "questionDe": "Welche Lernmethode funktioniert für dich?",
-      "followUpDe": "Bei welchem Fach oder Thema funktioniert diese Lernmethode besonders gut?"
+      "questionDe": "Welche Informationen stehen in einem Anmeldeformular?",
+      "followUpDe": "Warum ist es wichtig, diese Angaben vollständig einzutragen?"
     },
     {
-      "questionDe": "Lernst du lieber allein oder in einer Gruppe?",
-      "followUpDe": "Welche Aufgabe lernst du lieber allein, und welche lieber mit anderen?"
+      "questionDe": "Wie vereinbarst du einen Termin beim Bürgerbüro?",
+      "followUpDe": "Welche höfliche Frage würdest du am Telefon stellen?"
     },
     {
-      "questionDe": "Wie oft wiederholst du neuen Lernstoff?",
-      "followUpDe": "Wie planst du Wiederholungen, damit du neue Wörter nicht schnell vergisst?"
+      "questionDe": "Was machst du, wenn das Bürgerbüro geschlossen ist?",
+      "followUpDe": "Welche andere Möglichkeit hast du, deinen Antrag einzureichen?"
     }
   ],
   "B1-6.18": [
