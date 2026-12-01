@@ -69,7 +69,7 @@ function assertDedicatedRoute(slide,stages){
   assert.ok(stages.find(s=>s.id==='exit-check').exitCheck);
   assert.equal(stages.at(-1).activityKind,'tutor-marked');
   assert.equal(stages.at(-1).workbookUrl,slide.workbookConnection.workbookUrl);
-  assert.equal(stages.at(-1).items.filter(p=>/^Teil\\s/.test(p.label)).length,3);
+  assert.equal(stages.at(-1).items.filter(p=>/^Teil\s/.test(p.label)).length,3);
   return true;
  }
  const layouts={
