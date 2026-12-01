@@ -127,15 +127,15 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
       <p>{loading ? "Loading feedback…" : { awaiting_review: "Awaiting review", reviewed: "Reviewed", needs_revision: "Needs revision" }[reviewState]}</p>
       {Object.keys(LESSONS[day].writing).length > 0 && <section>
         <h4>Teil 2 · Kuandika</h4>
-        {day === 27 && !submission.writing?.essay && <p>Hakuna insha iliyowasilishwa. Kazi za awali za Somo la 27 zinaweza kuwa za kusikiliza pekee.</p>}
-        {day === 26 && !submission.writing?.essay && <p>Hakuna insha iliyowasilishwa. Kazi za awali za Somo la 26 zinaweza kuwa za kusoma na kusikiliza pekee.</p>}
+        {day === 27 && !submission.writing?.essay && <p>Hakuna insha iliyowasilishwa. Kazi za awali za Somo la 19 zinaweza kuwa za kusikiliza pekee.</p>}
+        {day === 26 && !submission.writing?.essay && <p>Hakuna insha iliyowasilishwa. Kazi za awali za Somo la 18 zinaweza kuwa za kusoma na kusikiliza pekee.</p>}
         {Object.entries(LESSONS[day].writing).map(([key, label]) => (
           <p key={key}><strong>{label}</strong> {String(submission.writing?.[key] ?? "—")}<br /><small>{day === 6 ? "Model response (accept suitable alternatives)" : "Example answer"}: {reference.writing[label]}</small></p>
         ))}
       </section>}
       {Object.keys(readingReference || {}).length > 0 && <section>
         <h4>Teil 3 · Kusoma</h4>
-        {day === 27 && !Object.values(submission.readingAnswers || {}).some(value => String(value || "").trim()) && <p>Kazi za awali za Somo la 27 zinaweza kuwa za kusikiliza pekee.</p>}
+        {day === 27 && !Object.values(submission.readingAnswers || {}).some(value => String(value || "").trim()) && <p>Kazi za awali za Somo la 19 zinaweza kuwa za kusikiliza pekee.</p>}
         <ol>
           {Object.entries(readingReference).map(([key, { prompt, answer }]) => (
             <li key={key}><strong>{prompt}</strong> {String(submission.readingAnswers?.[key] ?? "—")}<br /><small>Expected: {answer}</small></li>
@@ -280,7 +280,7 @@ function LessonQueue({ day }) {
         <label>Learner submission
           <select value={activePath} onChange={(event) => setSelectedPath(event.target.value)}>
             {visibleRows.map((row) => <option key={row.path} value={row.path}>
-              {row.studentName || row.studentEmail || row.studentId} · {row.lessonId.startsWith("swahili-b2-") ? "B2 · Sura 1.1" : "Day " + row.lessonId.split("-").at(-1)}
+              {row.studentName || row.studentEmail || row.studentId} · {row.lessonId.startsWith("swahili-b2-") ? "B2 · Sura 1.1" : "Day " + (row.lessonId.startsWith("swahili-b1-") ? Number(row.lessonId.split("-").at(-1))-8 : row.lessonId.split("-").at(-1))}
             </option>)}
           </select>
         </label>
@@ -380,7 +380,7 @@ function SwahiliLessonSelection({ manual }) {
       <label className="swahili-marking-lesson">Lesson
         <select value={day} onChange={(event) => setDay(event.target.value === "b2-day-1" ? event.target.value : Number(event.target.value))}>
           {!manual && <option value={0}>All lessons</option>}
-          {Object.entries(LESSONS).map(([number, { title }]) => <option key={number} value={number}>Day {number} · {title}</option>)}
+          {Object.entries(LESSONS).map(([number, { title }]) => <option key={number} value={number}>Day {["26","27","28"].includes(number) ? Number(number)-8 : number} · {title}</option>)}
         </select>
       </label>
       {manual ? <ManualSwahiliMarking key={day} day={day} /> : <LessonQueue key={day} day={day} />}
