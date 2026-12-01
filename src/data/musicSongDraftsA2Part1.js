@@ -86,10 +86,10 @@ export const MUSIC_SONG_DRAFTS_A2_PART1 = Object.freeze([
   },
   {
     "assignmentKey": "A2-5.13",
-    "title": "Das Gespräch am Montag",
-    "musicStyle": "German Pop, 89 BPM: contemporary German pop with clean electric guitar, gentle electronic drums and a memorable melodic keyboard hook; confident and conversational. One lead singer, clear German phrases, quiet instrumental mix.",
-    "lyrics": "[Verse 1]\nAm Montag habe ich ein Bewerbungsgespräch.\nIch bin nervös und komme früh.\nDie Chefin begrüßt mich freundlich.\nSie fragt nach meiner Erfahrung.\n\n[Chorus]\nGuten Tag, schön, dass Sie hier sind.\nIch höre zu und antworte klar.\nIch zeige, was ich gerne mache.\n\n[Verse 2]\nIch erzähle von meinem letzten Praktikum.\nDort habe ich im Team gearbeitet.\nDann frage ich nach den Arbeitszeiten.\nDie Chefin erklärt mir alles in Ruhe.\n\n[Chorus]\nGuten Tag, schön, dass Sie hier sind.\nIch höre zu und antworte klar.\nIch zeige, was ich gerne mache.\n\n[Outro]\nAm Freitag bekomme ich eine Nachricht.\nIch darf nächste Woche anfangen.\nMit Falowen bereite ich mich gut vor.",
-    "genre": "German Pop"
+    "title": "Am Montag fange ich an",
+    "musicStyle": "Soulful Amapiano fused with modern R&B, 106 BPM. Rhodes piano, melodic log drums, deep sub-bass, atmospheric synths and soft shakers. One clear German lead singer; no guitars. Four-line first chorus and repeated four-line hook in the second chorus.",
+    "lyrics": "[Verse 1]\nLetzten Montag kam ein Anruf,\neine Firma lud mich ein.\nMeine Unterlagen waren fertig,\ndoch ich konnte kaum ruhig sein.\n\n[Chorus]\nIch bin pünktlich, ich bin bereit,\nvielen Dank für Ihre Zeit.\nIch bin freundlich, ich bin motiviert,\nich bin gespannt, was heute passiert.\n\n[Verse 2]\nAm nächsten Morgen stand ich früh auf,\nzog mein weißes Hemd an.\nMit dem Bus fuhr ich zur Firma,\nwo das Gespräch begann.\nSie fragten nach meinen Stärken,\nund nach meiner Erfahrung.\nFrüher arbeitete ich im Hotel,\ndort lernte ich Verantwortung.\n\n[Chorus]\nIch bin pünktlich, ich bin bereit,\nvielen Dank für Ihre Zeit.\nIch bin freundlich, ich bin motiviert,\nich bin gespannt, was heute passiert.\nOh, ich bin bereit …\nIch bin pünktlich, ich bin bereit,\nfür die Arbeit jederzeit.\nIch bin freundlich, ich bin motiviert,\nich bin gespannt, was morgen passiert.\n\n[Outro]\nEine Woche später,\nkam die gute Nachricht an.\nIch habe die Stelle bekommen,\nam Montag fange ich an.\nOh, am Montag …\nAm Montag fange ich an …",
+    "genre": "Soulful Amapiano / R&B"
   },
   {
     "assignmentKey": "A2-5.14",
