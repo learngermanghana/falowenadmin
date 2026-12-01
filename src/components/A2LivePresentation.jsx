@@ -14,10 +14,12 @@ function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,t
  const [session,setSession]=useState(null),[canEmail,setCanEmail]=useState(false),[rows,setRows]=useState([]),[selected,setSelected]=useState(""),[busy,setBusy]=useState(""),[notice,setNotice]=useState(""),[error,setError]=useState(""),[showQr,setShowQr]=useState(true),[showTask,setShowTask]=useState(false),[emailPending,setEmailPending]=useState(false),[timerSyncError,setTimerSyncError]=useState("");
  const answer=rows.find(row=>row.id===selected);
  const qrRef=useRef(null);
+ const timerControlRef=useRef(null);
+ timerControlRef.current={running:Boolean(timerRunning),remainingSeconds:Math.max(0,Math.floor(Number(timerRemaining)||0)),durationSeconds:Math.max(0,Math.floor(Number(timerDurationSeconds)||0))};
  const link=session?window.location.origin+"/class-presentation/"+session.id:"";
  async function action(name,fn){if(busy)return;setBusy(name);setError("");setNotice("");try{await fn();}catch(e){setError(e.message||"Please try again.");}finally{setBusy("");}}
  const api=async(path,body)=>(await import("../services/classPresentationService.js")).presentationRequest(path,body);
- useEffect(()=>{if(!session?.id)return;let active=true;setTimerSyncError("");api("timer/"+session.id,{running:Boolean(timerRunning),remainingSeconds:Math.max(0,Math.floor(Number(timerRemaining)||0)),durationSeconds:Math.max(0,Math.floor(Number(timerDurationSeconds)||0))}).catch(e=>{if(active)setTimerSyncError(e.message||"Could not sync the class timer.");});return()=>{active=false;};},[session?.id,timerControlVersion]);
+ useEffect(()=>{if(!session?.id)return;let active=true;setTimerSyncError("");(async()=>{try{const {presentationRequest}=await import("../services/classPresentationService.js");await presentationRequest("timer/"+session.id,timerControlRef.current);}catch(e){if(active)setTimerSyncError(e.message||"Could not sync the class timer.");}})();return()=>{active=false;};},[session?.id,timerControlVersion]);
  async function open(){await action("open",async()=>{const result=await api("open",{...context,...prompt});setSession(result.session);setCanEmail(result.canEmail===true);setShowQr(true);const data=await api("teacher/"+result.session.id);setRows(data.responses||[]);setNotice("Link ready. Share it with your class.");});}
  async function refresh(){await action("refresh",async()=>{const data=await api("teacher/"+session.id);setRows(data.responses||[]);setNotice("Responses refreshed.");});}
  async function copy(){await action("copy",async()=>{await navigator.clipboard.writeText(link);setNotice("Link copied. Paste into Zoom chat.");});}
