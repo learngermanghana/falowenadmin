@@ -70,8 +70,8 @@ test('successful generation uses stateless Google API and returns downloadable M
 });
 
 test('Ghanaian highlife keeps German lyrics intact and adds instrumental frikyiwa', () => {
-  // A1-4 is now the teacher-approved acoustic Afrobeat recording, not an unrecorded highlife draft.
-  assert.equal(getReusableSongDraft('A1-4').genre,'Warm Acoustic Pop');
+  // A1-4 is the teacher-approved replacement, not the old acoustic draft.
+  assert.equal(getReusableSongDraft('A1-4').genre,'West African Afro-soul');
   for (const id of ['A2-9.23', 'B1-8.24']) {
     const song = getReusableSongDraft(id);
     assert.equal(song.genre, 'Ghanaian Highlife');
