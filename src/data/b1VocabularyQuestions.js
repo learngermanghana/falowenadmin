@@ -292,20 +292,20 @@ export const B1_VOCABULARY_QUESTIONS = Object.freeze({
   ],
   "B1-5.17": [
     {
-      "term": "Ich lerne am besten, wenn ...",
-      "questionDe": "Du kannst dich am Morgen besser konzentrieren als abends. Wie formulierst du deine ideale Lernbedingung mit wenn?"
+      "term": "Ich möchte einen Termin vereinbaren.",
+      "questionDe": "Du brauchst einen Termin beim Bürgerbüro. Wie formulierst du deinen Wunsch höflich?"
     },
     {
-      "term": "Ich mache mir Notizen, weil ...",
-      "questionDe": "Du schreibst beim Lernen Zusammenfassungen und möchtest den Grund dafür nennen. Wie formulierst du das mit weil?"
+      "term": "Welche Unterlagen muss ich mitbringen?",
+      "questionDe": "Du weißt nicht, welche Dokumente erforderlich sind. Was fragst du?"
     },
     {
-      "term": "Ich finde, dass ...",
-      "questionDe": "Du hältst kurze regelmäßige Pausen für hilfreich. Wie leitest du deine Meinung mit dass ein?"
+      "term": "Wegen des Umbaus ist das Bürgerbüro geschlossen.",
+      "questionDe": "Das Büro wird umgebaut und ist deshalb geschlossen. Wie sagst du das mit wegen?"
     },
     {
-      "term": "Es hilft, einen Lernplan zu erstellen.",
-      "questionDe": "Ein Freund ist beim Lernen unorganisiert. Wie erklärst du, dass ein fester Lernplan ihm helfen kann?"
+      "term": "Trotz der Schließung können Sie den Antrag online stellen.",
+      "questionDe": "Das Büro ist geschlossen, aber der Online-Antrag ist möglich. Wie erklärst du das mit trotz?"
     }
   ],
   "B1-6.18": [
