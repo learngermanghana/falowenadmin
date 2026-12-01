@@ -142,6 +142,6 @@ export function drawVocabularyProps(ctx, props, time, aspect, highlights = [], s
 export function vocabularyLabels(line) {
   const text=String(line||"").normalize("NFC");
   const lower=text.toLowerCase();
-  const matches=[...Object.entries(vocabulary).flatMap(([key,rule])=>{const match=rule.exec(lower);return match?[[key,match[0].trim()]]:[];}),...extraVocabularyMatches(text)];
+  const matches=[...Object.entries(vocabulary).flatMap(([key,rule])=>{const match=rule.exec(lower);return match?[[key,match[0].replace(/^[^\p{L}\p{N}]+/u,"")]]:[];}),...extraVocabularyMatches(text)];
   return Object.fromEntries(matches.map(([key,word])=>{const i=lower.indexOf(word);return [key,i<0?word:text.slice(i,i+word.length)];}));
 }
