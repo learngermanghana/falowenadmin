@@ -14,5 +14,5 @@ export async function emailPresentationLink(session,link){
  const {getAdminRole}=await import("../utils/authRoles.js");
  if(getAdminRole(claims)!=="admin") throw new Error("Only an admin can send class emails. Copy the link to Zoom instead.");
  const {saveAnnouncementRow}=await import("./communicationService.js");
- return saveAnnouncementRow({topic:"A2 classroom presentation",subject:"Prepare your A2 presentation",announcement:"Open the link, sign in with your Falowen account, write your presentation and save it. Your teacher will invite you to read it aloud in class.",className:session.className,date:session.sessionDate,link,linkLabel:"Write my presentation",sessionId:session.id,showAppButton:false});
+ return saveAnnouncementRow({topic:"A2 classroom presentation",subject:"Prepare your A2 presentation",announcement:"Open the link, sign in with your Falowen account, write your presentation and save it. Your teacher will invite you to read it aloud in class.",className:session.className,date:session.sessionDate,link,linkLabel:"Write my presentation",sessionId:session.id,integrationEventId:"presentation-email:"+session.id,showAppButton:false});
 }

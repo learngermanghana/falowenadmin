@@ -181,7 +181,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   // the latest choice available when a different stage is initialized, without
   // making preset changes themselves retrigger the stage initialization effect.
   const activityTimerMinutesRef = useRef(DEFAULT_ACTIVITY_TIMER_MINUTES);
-  const preserveTimerForStageRef = useRef("");
+  const presentationSessionsRef = useRef(new Map());
   const [rosterCount, setRosterCount] = useState(0);
   const [warmupQuestionCount, setWarmupQuestionCount] = useState(4);
   const [warmupSupportOpen, setWarmupSupportOpen] = useState({});
@@ -358,8 +358,6 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     setExamSolutionUnlocked(false);
     setShowC2TeacherInfo(false);
     const targetIndex = clampPresenterIndex(index, stages.length);
-    const targetStageId = stages[targetIndex]?.id || "";
-    if (targetStageId !== preserveTimerForStageRef.current) preserveTimerForStageRef.current = "";
     setStageIndex(targetIndex);
   }
 
@@ -404,7 +402,6 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
       return;
     }
     const previousIndex = clampPresenterIndex(stageIndex - 1, stages.length);
-    preserveTimerForStageRef.current = stages[previousIndex]?.id || "";
     goTo(previousIndex);
   }
 
@@ -587,8 +584,8 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     setShowSpeakingFeedback(false);
     setWarmupSupportOpen({});
     setWarmupAnswered({});
-    const preserveActivityTimer = Boolean(stage?.id && stage.id === preserveTimerForStageRef.current);
-    if (!preserveActivityTimer) setTimerRunning(false);
+    setTimerRunning(false);
+    setTimerControlVersion(version => version + 1);
     setFitMode("normal");
     setContentPage(0);
     setContentPageSize(0);
@@ -605,7 +602,6 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     if (stage?.id === "warmup" && stage?.timingMode === "per-student") {
       setWarmupQuestionCount(4);
     }
-    if (preserveActivityTimer) return;
     if (a2B1ActivityTimer) {
       setTimerMode("activity");
       if (stage?.variant === "interactive-warmup" || stage?.variant === "interactive-listening" || stage?.variant === "interactive-music") {
@@ -1149,7 +1145,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
           ) : stage.type === "b1-workbook-presentation" ? (
             <B1WorkbookPresentation key={`${slide.id}:${stage.id}`} stage={stage}/>
           ) : stage.type === "workbook-presentation" ? (
-            <A2WorkbookPresentation key={`${slide.id}:${stage.id}`} stage={stage} assignmentId={slide.assignmentId} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={activityTimerMinutes * 60} timerControlVersion={timerControlVersion}/>
+            <A2WorkbookPresentation key={`${slide.id}:${stage.id}`} stage={stage} assignmentId={slide.assignmentId} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={activityTimerMinutes * 60} timerControlVersion={timerControlVersion} presentationSessions={presentationSessionsRef.current}/>
           ) : (stage.variant === "a2-application-lab" || stage.variant === "b1-application-lab") ? (
             <A2ApplicationLab key={`${slide.assignmentId}:${stage.id}`} lab={stage.lab} level={presenterLevel} />
           ) : (stage.type === "grammar-check" || stage.type === "common-mistakes" || stage.type === "workbook-grammar") ? (

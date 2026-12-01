@@ -232,7 +232,7 @@ async function dispatchCommunicationRows({ rows, eventId, user }) {
     rows: safeRows,
   };
 
-  const upstream = await postAppsScript(config.url, payload);
+  const upstream = await postAppsScript(config.url, payload, fetch, 35000);
   return {
     receipt: upstream.body,
     destination: {

@@ -392,6 +392,7 @@ export async function saveAnnouncementRow(input = {}) {
     const integration = await dispatchIntegrationEvent({
       type: Boolean(input.attachCertificate) ? "certificate.send" : "communication.send",
       rows: [row],
+      eventId: input.integrationEventId,
       metadata: {
         source: "communication",
         classId: normalize(input.classId),
@@ -411,7 +412,9 @@ export async function saveAnnouncementRow(input = {}) {
     }
   } catch (error) {
     receipt.sheet.success = false;
-    receipt.sheet.message = String(error?.message || "Communication delivery failed.");
+    receipt.sheet.message = [502, 504].includes(error?.status) && input.integrationEventId
+      ? "Email delivery could not be confirmed. Check Communication History or retry Email class from the same presentation."
+      : String(error?.message || "Communication delivery failed.");
   }
 
   if (!input.skipHistory) {

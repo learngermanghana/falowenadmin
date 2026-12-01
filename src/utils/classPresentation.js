@@ -10,3 +10,25 @@ export function presentationContext(search,assignmentId){
  const sessionDate=p.get("sessionDate")||"";
  return /^[a-zA-Z0-9_-]{1,180}$/.test(classId)&&sessionId&&/^\d{4}-\d{2}-\d{2}$/.test(sessionDate)&&/^A2-\d+\.\d+$/.test(assignmentId||"")?{classId,sessionId,sessionDate,assignmentId}:null;
 }
+
+
+const PRESENTATION_MAX_SECONDS = 10 * 60;
+export function presentationActivityTimer({ running, durationSeconds, remainingSeconds } = {}) {
+ const duration = Number(durationSeconds);
+ const selected = Number.isInteger(duration) && duration > 0 && duration <= PRESENTATION_MAX_SECONDS ? duration : 300;
+ const remaining = Number(remainingSeconds);
+ if (!Number.isInteger(remaining) || remaining < 0 || remaining > selected) {
+  return { running:false, durationSeconds:selected, remainingSeconds:selected };
+ }
+ return { running:Boolean(running && remaining > 0), durationSeconds:selected, remainingSeconds:remaining };
+}
+
+export function studentPresentationTimer(timer) {
+ if (!timer) return null;
+ const { durationSeconds, remainingSeconds, running, endsAt, updatedAt } = timer;
+ if (!Number.isInteger(durationSeconds) || durationSeconds <= 0 || durationSeconds > PRESENTATION_MAX_SECONDS
+   || !Number.isInteger(remainingSeconds) || remainingSeconds < 0 || remainingSeconds > durationSeconds
+   || (running && (!Number.isFinite(updatedAt) || updatedAt <= 0 || !Number.isFinite(endsAt)
+     || endsAt <= updatedAt || endsAt - updatedAt > durationSeconds * 1000))) return null;
+ return timer;
+}

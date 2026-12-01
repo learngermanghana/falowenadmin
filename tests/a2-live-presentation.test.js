@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {readFileSync} from "node:fs";
 import {A2_WORKBOOK_PRESENTATIONS} from "../src/data/a2WorkbookPresentations.js";
-import {presentationPrompt,presentationContext} from "../src/utils/classPresentation.js";
+import {presentationPrompt,presentationContext,presentationActivityTimer,studentPresentationTimer} from "../src/utils/classPresentation.js";
 const require=createRequire(import.meta.url);
 const {teacherRole,studentInClass,validateOpen,validateResponse,registerClassPresentationRoutes}=require("../functions/classPresentationApi.js");
 
@@ -79,4 +79,17 @@ test("presentation requests are explicit, no polling or grading writes",()=>{
  const backend=readFileSync(new URL("../functions/classPresentationApi.js",import.meta.url),"utf8");
  assert.doesNotMatch(backend,/collection\("(scores|submissions|classParticipationRecords)"\)/);
  assert.match(readFileSync(new URL("../functions/index.js",import.meta.url),"utf8"),/registerClassPresentationRoutes/);
+});
+
+test("the writing page uses only the selected activity countdown",()=>{
+ const selected = {running:true,durationSeconds:300,remainingSeconds:291};
+ assert.deepEqual(presentationActivityTimer(selected),selected);
+ assert.deepEqual(presentationActivityTimer({...selected,remainingSeconds:4114}),
+   {running:false,durationSeconds:300,remainingSeconds:300});
+ const updatedAt=1000000;
+ const activity={...selected,updatedAt,endsAt:updatedAt+291000};
+ assert.equal(studentPresentationTimer(activity),activity);
+ assert.equal(studentPresentationTimer({...activity,endsAt:updatedAt+4114000}),null);
+ assert.equal(studentPresentationTimer({...activity,durationSeconds:4200}),null);
+ assert.equal(studentPresentationTimer({...activity,updatedAt:0}),null);
 });
