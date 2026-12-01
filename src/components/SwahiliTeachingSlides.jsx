@@ -59,7 +59,7 @@ const dayFivePresenterSlide = Object.freeze({
 // Convert the existing B1 teaching content to the A1 Day 10 presentation layout.
 // Keep every question and model answer, exposing one question at a time.
 const b1Day28Stages = swahiliB1Day28.classroomStages.flatMap(stage => {
-  const kicker = stage.kicker || "Kiswahili B1 · Somo la 28";
+  const kicker = stage.kicker || "Kiswahili B1 · Somo la 20";
   if (stage.type === "grammar-check") {
     return stage.items.map((item, index) => ({
       id: `${stage.id}-${index + 1}`,
@@ -104,8 +104,8 @@ const b1Day28PresenterSlide = Object.freeze({
   ...swahiliB1Day28,
   stages: b1Day28Stages,
   workbookConnection: {
-    workbookUrl: "https://www.falowen.app/campus/course/swahili/b1/day-28",
-    subtitle: "Continue B1 Day 28 in Campus.",
+    workbookUrl: "https://www.falowen.app/campus/course/swahili/b1/day-20",
+    subtitle: "Continue B1 Day 20 in Campus.",
   },
 });
 const dayTenWorkbook = "https://www.falowen.app/campus/course/swahili/day-10";
@@ -223,7 +223,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
       {packs.map(([level, lessons]) => <section key={level}>
         {!selectedLevel && <h2>{level} Teaching Pack</h2>}
         <div className="slide-card-grid">
-          {(level === "B1" ? swahiliAudioChapters.B1.map(chapter => lessons.find(entry => entry.id === chapter.assignment_id) || { id: chapter.assignment_id, dayNumber: Number(chapter.assignment_id.split("-").at(-1)), title: chapter.en, unavailable: true }) : lessons).map(entry => {
+          {(level === "B1" ? swahiliAudioChapters.B1.map(chapter => lessons.find(entry => entry.id === chapter.assignment_id) || { id: chapter.assignment_id, dayNumber: chapter.day ?? Number(chapter.assignment_id.split("-").at(-1)), title: chapter.en, unavailable: true }) : lessons).map(entry => {
             const href = courseRoot + "/" + entry.id;
             return <article key={entry.id} className="slide-card slide-card-lesson">
               <div className="slide-card-topline">
