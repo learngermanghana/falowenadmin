@@ -599,6 +599,8 @@ export const b1WorkbookAlignedSlidesDays11To20 = [
     assignmentId: "B1-5.17",
     title: "B1 Day 17 · Behörden und Formulare",
     topic: "Behörden und Formulare",
+    studentQuestionsDe: ["Wie vereinbaren Sie höflich einen Termin beim Bürgerbüro und welche Unterlagen müssen Sie mitbringen?"],
+    wrapUpTaskDe: "Vereinbare einen Termin und erkläre, welche Unterlagen du mitbringen musst.",
     warmupQuestionsDe: ["Wann musstest du zuletzt zu einer Behörde gehen?", "Welche Unterlagen braucht man für eine Anmeldung?", "Welche Vorteile hat ein Online-Antrag?", "Wie vereinbarst du einen Termin beim Bürgerbüro?"],
     keyPhrasesDe: ["Ich möchte einen Termin vereinbaren.", "Welche Unterlagen muss ich mitbringen?", "Wegen des Umbaus ist das Bürgerbüro geschlossen.", "Trotz der Schließung können Sie den Antrag online stellen."],
     objective: "Students read an official notice, fill in a sample registration form, ask for an appointment and write a short formal email.",
