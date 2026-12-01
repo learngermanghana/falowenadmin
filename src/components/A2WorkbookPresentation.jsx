@@ -29,11 +29,11 @@ export default function A2WorkbookPresentation(props) {
  return props.stage.speakingMock ? <SpeakingMock stage={props.stage} /> : <WorkbookTask {...props} />;
 }
 
-function WorkbookTask({stage,assignmentId}) {
+function WorkbookTask({stage,assignmentId,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion}) {
  const task=stage.presentation;
  const [choice,setChoice]=useState(0);
  const selected=task.choices?.[choice]||task.choices?.[0];
- return <A2LivePresentation task={task} choice={choice} assignmentId={assignmentId}><section className="presenter-workbook-presentation" aria-label="Workbook presentation">
+ return <A2LivePresentation task={task} choice={choice} assignmentId={assignmentId} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={timerDurationSeconds} timerControlVersion={timerControlVersion}><section className="presenter-workbook-presentation" aria-label="Workbook presentation">
   <header><span>{stage.kicker}</span><h1>{stage.title}</h1></header>
   {selected && <label className="presenter-presentation-choice">Workbook question
    <select value={choice} onChange={event=>setChoice(Number(event.target.value))}>

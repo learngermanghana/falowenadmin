@@ -175,6 +175,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   const [timerRemaining, setTimerRemaining] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerMode, setTimerMode] = useState("activity");
+  const [timerControlVersion, setTimerControlVersion] = useState(0);
   const [activityTimerMinutes, setActivityTimerMinutes] = useState(DEFAULT_ACTIVITY_TIMER_MINUTES);
   // The teacher can change this while staying on the same lesson stage. Keep
   // the latest choice available when a different stage is initialized, without
@@ -417,6 +418,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     setTimerMode(mode);
     setTimerRemaining(seconds);
     setTimerRunning(false);
+    setTimerControlVersion(version => version + 1);
   }
 
   function ensureWarmupAudioContext() {
@@ -463,6 +465,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     if (timerRemaining <= 0) return;
     if (!timerRunning) ensureWarmupAudioContext();
     setTimerRunning((current) => !current);
+    setTimerControlVersion(version => version + 1);
   }
 
   function startReadingMode() {
@@ -501,6 +504,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     setTimerMode("activity");
     setTimerRemaining(activityTimerMinutes * 60);
     setTimerRunning(false);
+    setTimerControlVersion(version => version + 1);
   }
 
   function resetWarmupStudent() {
@@ -1145,7 +1149,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
           ) : stage.type === "b1-workbook-presentation" ? (
             <B1WorkbookPresentation key={`${slide.id}:${stage.id}`} stage={stage}/>
           ) : stage.type === "workbook-presentation" ? (
-            <A2WorkbookPresentation key={`${slide.id}:${stage.id}`} stage={stage} assignmentId={slide.assignmentId}/>
+            <A2WorkbookPresentation key={`${slide.id}:${stage.id}`} stage={stage} assignmentId={slide.assignmentId} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={activityTimerMinutes * 60} timerControlVersion={timerControlVersion}/>
           ) : (stage.variant === "a2-application-lab" || stage.variant === "b1-application-lab") ? (
             <A2ApplicationLab key={`${slide.assignmentId}:${stage.id}`} lab={stage.lab} level={presenterLevel} />
           ) : (stage.type === "grammar-check" || stage.type === "common-mistakes" || stage.type === "workbook-grammar") ? (
