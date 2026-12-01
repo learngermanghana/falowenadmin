@@ -1,3 +1,4 @@
+import { holidayNoticeLabel, loadHolidayAnnouncementEvents } from "../services/holidayAnnouncementService";
 import AdminActionInbox from "../components/AdminActionInbox.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -139,6 +140,7 @@ export default function DashboardPage() {
   const [students, setStudents] = useState(() => initialCache?.students || []);
   const [liveClasses, setLiveClasses] = useState(() => initialCache?.liveClasses || []);
   const [contractEndingSoon, setContractEndingSoon] = useState([]);
+  const [holidayAnnouncementEvents, setHolidayAnnouncementEvents] = useState(null);
   const [upcomingHolidays, setUpcomingHolidays] = useState([]);
   const [studentLeads, setStudentLeads] = useState([]);
   const [loading, setLoading] = useState(() => !initialCache);
@@ -187,9 +189,11 @@ export default function DashboardPage() {
         ]).then(([thisYear, nextYear]) => [...thisYear, ...nextYear]
           .sort((left, right) => String(left.date).localeCompare(String(right.date)))),
         fetchStudentLeads(),
+        loadHolidayAnnouncementEvents(),
       ]).then((results) => {
         if (!active) return;
-        const [reminders, holidays, leads] = results;
+        const [reminders, holidays, leads, holidayEvents] = results;
+        if (holidayEvents.status === "fulfilled") setHolidayAnnouncementEvents(holidayEvents.value);
         if (reminders.status === "fulfilled") setContractEndingSoon(reminders.value.contractEndingSoon || []);
         if (holidays.status === "fulfilled") setUpcomingHolidays(holidays.value);
         if (leads.status === "fulfilled") setStudentLeads(leads.value.leads || []);
@@ -302,14 +306,14 @@ export default function DashboardPage() {
                   <span className="avatar-chip calendar">📅</span>
                   <span>
                     <strong>{holiday.name || holiday.localName || holiday.date}</strong>
-                    <small>{holiday.date} · {isSchoolClosed(holiday) ? "School closed" : "School open"} · {holiday.noticeStatus === "sent" ? "Notice sent" : "Email not sent"}</small>
+                    <small>{holiday.date} · {isSchoolClosed(holiday) ? "School closed" : "School open"} · {holidayAnnouncementEvents ? holidayNoticeLabel(holiday, holidayAnnouncementEvents) : "Notice status unavailable"}</small>
                     <small style={{ color: "#1d4ed8", fontWeight: 700 }}>
                       {(() => {
                         const days = Math.ceil((Date.parse(`${holiday.date}T00:00:00Z`) - Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`)) / 86400000);
                         return days === 0 ? "Today" : days === 1 ? "Tomorrow" : Number.isFinite(days) ? `In ${days} days` : "Upcoming";
                       })()}
                     </small>
-                    {holiday.noticeStatus !== "sent" && (
+                    {holidayAnnouncementEvents && holidayNoticeLabel(holiday, holidayAnnouncementEvents) === "Email not sent" && (
                       <Link to={`/holiday-calendar?year=${String(holiday.date).slice(0, 4)}&notice=${holiday.date}`} style={{ display: "inline-block", marginTop: 6, color: "#1d4ed8", fontWeight: 700 }}>
                         Review and send holiday email
                       </Link>
