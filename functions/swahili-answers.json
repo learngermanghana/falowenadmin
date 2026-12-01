@@ -931,34 +931,5 @@
         "answer": "Atabadilisha tabia yake ya ununuzi na kuanza kutumia chupa yake ya chuma."
       }
     }
-  },
-  "swahili-b2-day-1": {
-    "title": "Mazingira na usimamizi wa taka",
-    "version": 1,
-    "writing": {
-      "Pendekezo": "Kubali mapendekezo tofauti yenye ushahidi kutoka makala. Tatizo; hatua mbili zinazowezekana; ushahidi; kipimo cha mafanikio; kwa + kitenzi-jina na ili + hali ya utegemezi. Tumia rubriki, si jibu moja la lazima."
-    },
-    "reading": {
-      "main": {
-        "prompt": "Hoja kuu ya mwandishi ni ipi?",
-        "answer": "Mpango wa taka unahitaji elimu, huduma, miundombinu na tathmini; kampeni au adhabu pekee haitoshi."
-      },
-      "detail": {
-        "prompt": "Taja sababu mbili za kupungua kwa ushiriki baada ya kampeni.",
-        "answer": "Ukosefu wa vyombo vinavyofaa na magari ya ukusanyaji kutofika kwa ratiba."
-      },
-      "stance": {
-        "prompt": "Kwa nini mfanyabiashara anapendelea kuanza na maeneo machache?",
-        "answer": "Anahofia gharama; anataka kupima matokeo kabla ya kupanua mpango."
-      },
-      "inference": {
-        "prompt": "Kwa nini mwandishi anaona adhabu pekee haitoshi?",
-        "answer": "Wakazi hawawezi kufuata kanuni kwa usawa bila vyombo na huduma za kuaminika."
-      },
-      "evidence": {
-        "prompt": "Ni viashiria gani viwili vinavyoweza kutumika kutathmini mafanikio?",
-        "answer": "Kiasi cha taka kilichokusanywa na maoni ya wakazi kuhusu ubora wa huduma; pia mabadiliko yanayoonekana na ushiriki wa kaya."
-      }
-    }
   }
 }
