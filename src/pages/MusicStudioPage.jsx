@@ -91,7 +91,7 @@ function GermanMusicStudio({ allowSwahili }) {
   const obsoleteDay7Draft = assignmentKey === 'A1-3' &&
     (savedLyrics[assignmentKey] || '').includes('Auf dem Markt sehe ich Äpfel.');
   const obsoleteDay8Draft = assignmentKey === 'A1-4' &&
-    (savedLyrics[assignmentKey] || '').includes('Im Kurs sitzt mein Freund Sam.');
+    (/Im Kurs sitzt mein Freund Sam\.|Vielleicht sprichst du es auch|Ich wohne jetzt in Berlin\./.test(savedLyrics[assignmentKey] || ''));
   const supersededWeekendLyrics = assignmentKey === 'A2-8.21' && (savedLyrics[assignmentKey] || '').startsWith('[Verse 1]\nAm Freitag fragen wir');
   const supersededA2Day22Draft = assignmentKey === 'A2-8.22' &&
     (savedLyrics[assignmentKey] || '').includes('Am Montag habe ich einen Deutschkurs.');
