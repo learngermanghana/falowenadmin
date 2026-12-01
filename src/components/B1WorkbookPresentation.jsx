@@ -1,8 +1,9 @@
 import {useId,useState} from 'react';
 import PresentationFollowUpQuestions from './PresentationFollowUpQuestions.jsx';
 import './B1WorkbookPresentation.css';
+import A2LivePresentation from './A2LivePresentation.jsx';
 
-export default function B1WorkbookPresentation({stage}) {
+export default function B1WorkbookPresentation({stage, ...liveProps}) {
  const task=stage.presentation;
  const id=useId();
  const [view,setView]=useState('task');
@@ -15,7 +16,7 @@ export default function B1WorkbookPresentation({stage}) {
   if(next===undefined)return;
   event.preventDefault();setView(tabs[next][0]);event.currentTarget.parentElement.querySelectorAll('[role="tab"]')[next].focus();
  }
- return <section className="presenter-b1-presentation" aria-label="B1 workbook presentation">
+ return <A2LivePresentation task={task} choice={choice} {...liveProps}><section className="presenter-b1-presentation" aria-label="B1 workbook presentation">
   <header><span>Workbook · B1 Sprechen</span><h1>{stage.title}</h1></header>
   {selected && <label className="presenter-b1-presentation-choice">Workbook-Thema
    <select value={choice} onChange={event=>{setChoice(Number(event.target.value));setView('task');}}>
@@ -43,5 +44,5 @@ export default function B1WorkbookPresentation({stage}) {
   </div>
   <PresentationFollowUpQuestions level="B1" day={task.day}/>
   <small>Unterrichtsübung · keine Abgabe auf dieser Folie</small>
- </section>;
+ </section></A2LivePresentation>;
 }
