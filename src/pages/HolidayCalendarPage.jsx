@@ -1,3 +1,4 @@
+import { holidayKey, holidayEventId, holidayEvents, holidayNoticeLabel, loadHolidayAnnouncementEvents } from "../services/holidayAnnouncementService";
 import { useEffect, useMemo, useState } from "react";
 import { saveAnnouncementRow } from "../services/communicationService";
 import { useSearchParams } from "react-router-dom";
@@ -43,6 +44,7 @@ export default function HolidayCalendarPage() {
   const [previewByDate, setPreviewByDate] = useState({});
   const [selectedPreviewDate, setSelectedPreviewDate] = useState("");
   const [announcementAudience, setAnnouncementAudience] = useState({});
+  const [events, setEvents] = useState(null);
   const [classes, setClasses] = useState([]);
 
   const yearOptions = useMemo(() => [currentYear, currentYear + 1], []);
@@ -52,6 +54,8 @@ export default function HolidayCalendarPage() {
     try {
       const list = await getUpcomingHolidays({ year: selectedYear, countryCode: "GH" });
       setHolidays(list);
+      setEvents(null);
+      setEvents(await loadHolidayAnnouncementEvents());
       setStatus(`Loaded ${list.length} upcoming holiday(s) for ${selectedYear}.`);
     } catch (error) {
       setStatus(error.message || "Failed to load holidays.");
@@ -172,11 +176,16 @@ export default function HolidayCalendarPage() {
     }
     setSendingDate(holiday.date);
     try {
-      const receipt = await saveAnnouncementRow(row);
+      const integrationEventId = await holidayEventId(holiday, row);
+      const latest = await loadHolidayAnnouncementEvents();
+      setEvents(latest);
+      if (holidayEvents(holiday, latest).some(e => e.id === integrationEventId && ["processed", "dispatching"].includes(e.status))) throw new Error("This exact notice was already submitted or is processing. Check System Events.");
+      const receipt = await saveAnnouncementRow({ ...row, holidayKey: holidayKey(holiday), integrationEventId });
       if (!receipt.sheet?.success) throw new Error("Announcement was not accepted.");
       setStatus(`Holiday announcement for ${holiday.date} accepted by the communication worker. Check Communication history for delivery status.`);
       setPreviewByDate(prev => ({ ...prev, [holiday.date]: null }));
       setSelectedPreviewDate("");
+      setEvents(await loadHolidayAnnouncementEvents().catch(() => null));
     } catch (error) {
       setStatus(error.message || "Announcement failed.");
     } finally {
@@ -191,7 +200,7 @@ export default function HolidayCalendarPage() {
   return (
     <div className="page-container holiday-calendar-page">
       <h1>Holiday Calendar (Ghana)</h1>
-      <p>Upcoming holidays appear on the dashboard. Emails are manual only: preview the message and recipients, then send when ready.</p>
+      <p>Upcoming holidays appear on the dashboard. Emails are manual only: preview the message and audience, then send when ready.</p>
       <OperationsCommunicationPanel context="holidays" />
 
       <div className="holiday-calendar-toolbar" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 16 }}>
@@ -230,6 +239,7 @@ export default function HolidayCalendarPage() {
                 <section className="card" key={`${holiday.countryCode}_${holiday.date}`} style={{ display: "grid", gap: 10, padding: 14, minWidth: 0 }}>
                   <h2 style={{ margin: 0 }}>{holiday.name || holiday.localName}</h2>
                   <div>{holiday.date} · {holiday.schoolClosed ? "School closed" : "School open"}</div>
+                  <div>{events ? holidayNoticeLabel(holiday, events) : "Notice status unavailable — refresh before sending"}</div>
                   <div>
                     <button
                       type="button"
@@ -288,7 +298,7 @@ export default function HolidayCalendarPage() {
                   </label>
                   <p style={{margin:0}}>Select the affected class, or explicitly choose all active students. Leaving the student message blank uses the default holiday message.</p>
                   <button type="button" disabled={Boolean(sendingDate) || !announcementAudience[holiday.date]} onClick={() => handlePreview(holiday)}>Preview email</button>
-                  <button type="button" disabled={Boolean(sendingDate) || !previewIsCurrent || selectedPreviewDate !== holiday.date || updatingDate === holiday.date} onClick={() => handleSendNow(holiday)}>{sendingDate === holiday.date ? "Sending..." : "Send holiday email manually"}</button>
+                  <button type="button" disabled={!events || Boolean(sendingDate) || !previewIsCurrent || selectedPreviewDate !== holiday.date || updatingDate === holiday.date} onClick={() => handleSendNow(holiday)}>{sendingDate === holiday.date ? "Sending..." : "Send holiday email manually"}</button>
                 </section>
               );
             })}
