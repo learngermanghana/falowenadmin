@@ -1,4 +1,4 @@
-import { vocabularyHighlight } from "../utils/musicVocabularyProps.js";
+import { vocabularyHighlight, vocabularyProps, vocabularyLabels } from "../utils/musicVocabularyProps.js";
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { activeLyricIndex, hasCompleteSongTiming, lyricLines } from '../utils/songLyrics.js';
 import { buildStoryPlan, chooseStoryScene, drawStoryScene, resolveStoryBeat, storyAtmosphere } from '../utils/musicStoryAnimation.js';
@@ -11,7 +11,7 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
   const [showLyrics,setShowLyrics]=useState(false);
   const lines=useMemo(()=>lyricLines(lyrics),[lyrics]);
   const timed=hasCompleteSongTiming(cues,lyrics);
-  const plan=useMemo(()=>timed?buildStoryPlan([{lines,start:cues[0]?.start||0,lineCues:cues}],{title,objectKey}):[{key:chooseStoryScene({title}),start:0}], [timed,cues,lines,title,objectKey]);
+  const plan=useMemo(()=>timed?buildStoryPlan([{lines,start:cues[0]?.start||0,lineCues:cues}],{title,objectKey}):[{key:chooseStoryScene({title}),start:0,props:vocabularyProps(title),labels:vocabularyLabels(title)}], [timed,cues,lines,title,objectKey]);
   const ids=animationBackgroundIds(plan).join(",");
   const [backgrounds,setBackgrounds]=useState({});
   useEffect(()=>{
