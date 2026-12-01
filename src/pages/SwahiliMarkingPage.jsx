@@ -1,3 +1,4 @@
+import { B2_WRITING_CRITERIA, B2_SCORE_DESCRIPTORS, B2_READING_IDS, scoreB2PilotRubric } from "../utils/swahiliB2Rubric";
 import answerKeys from "../../functions/swahili-answers.json";
 import MarkingSectionTabs from "../components/MarkingSectionTabs.jsx";
 import { useEffect, useState } from "react";
@@ -47,6 +48,7 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
   const [status, setStatus] = useState("reviewed");
   const [score, setScore] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [rubric, setRubric] = useState({ reading: {}, writing: {} });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -68,6 +70,7 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
         setStatus(currentStatus);
         setFeedback(value.feedback || "");
         setScore(value.score ?? "");
+        setRubric(value.rubric || { reading: {}, writing: {} });
       }
       setLoading(false);
     }).catch(() => {
@@ -85,7 +88,8 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
     setSaved(false);
     setError("");
     try {
-      await saveSwahiliReview({ submission, day, status, feedback, score: score === "" ? null : Number(score) });
+      const finalScore = day === "b2-day-1" ? scoreB2PilotRubric(rubric) : score === "" ? null : Number(score);
+      await saveSwahiliReview({ submission, day, status, feedback, score: finalScore, rubric });
       setSaved(true);
       onReviewSaved?.(submission, status);
     } catch (failure) {
@@ -146,11 +150,22 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
             <option value="needs_revision">Needs revision</option>
           </select>
         </label>
-        {day === "b2-day-1" && <aside><h4>B2 · Mwongozo wa kutathmini</h4><p>Kusoma: 5 majibu × 10 = 50. Kwa kila jibu, 10 = sahihi na kamili; 5 = sehemu sahihi; 0 = halina ushahidi au halijajibiwa.</p><p>Kuandika: vigezo vitano × 0–5, jumla × 2 = 50. Utimilifu wa kazi; mpangilio na muunganiko; msamiati na rejesta; udhibiti wa sarufi; tahajia na uakifishaji. 5 = thabiti, 3 = inatosheleza, 1 = dhaifu, 0 = hakuna ushahidi; 2 na 4 ni viwango vya kati. Taja alama za sehemu na marekebisho muhimu katika maoni.</p><p>Jumla: kusoma + kuandika, si alama ya mtihani mzima wa B2.</p></aside>}
-        <label>Score out of 100
+        {day === "b2-day-1" ? <section aria-label="B2 structured marking rubric">
+          <h4>Kusoma · 50</h4>
+          {B2_READING_IDS.map(id => <label key={id}>{readingReference?.[id]?.prompt || id}
+            <select required value={rubric.reading[id] ?? ""} onChange={event => { const value = event.target.value; setRubric(old => ({ ...old, reading: { ...old.reading, [id]: value === "" ? undefined : Number(value) } })); setSaved(false); }}>
+              <option value="">Chagua alama</option><option value="0">0 · Hakuna ushahidi</option><option value="5">5 · Sehemu sahihi</option><option value="10">10 · Sahihi na kamili</option>
+            </select></label>)}
+          <h4>Kuandika · 50</h4>
+          {B2_WRITING_CRITERIA.map(([id, label]) => <label key={id}>{label}
+            <select required value={rubric.writing[id] ?? ""} onChange={event => { const value = event.target.value; setRubric(old => ({ ...old, writing: { ...old.writing, [id]: value === "" ? undefined : Number(value) } })); setSaved(false); }}>
+              <option value="">Chagua alama</option>{B2_SCORE_DESCRIPTORS.map((description, mark) => <option key={mark} value={mark}>{mark} · {description}</option>)}
+            </select></label>)}
+          <p>Jumla: {scoreB2PilotRubric(rubric) ?? "—"} / 100 (kusoma 50 + kuandika 50)</p>
+        </section> : <label>Score out of 100
           <input type="number" min="0" max="100" step="1" value={score} required
             onChange={(event) => { setScore(event.target.value); setSaved(false); }} />
-        </label>
+        </label>}
         <label>Feedback for the learner
           <textarea value={feedback} onChange={(event) => { setFeedback(event.target.value); setSaved(false); }} maxLength={3000} rows={5} required />
         </label>
