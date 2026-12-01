@@ -1,3 +1,4 @@
+import { extraVocabularyMatches, drawExtraVocabulary } from "./musicExtraVocabulary.js";
 import { day7VocabularyWordStarts } from "../data/a1Day7VocabularyWordStarts.js";
 import { performanceWords, validWordStarts, wordAtTime } from "./musicPerformance.js";
 
@@ -12,7 +13,8 @@ export function vocabularyHighlight({line, cue, nextStart, duration, time, objec
     validWordStarts(line, exact.starts, cue, nextStart, duration) ? exact.starts : null;
   if (!starts) return vocabularyProps(line);
   const word = performanceWords(line)[wordAtTime(starts, time)];
-  return vocabularyProps(word);
+  const visible = vocabularyProps(line);
+  return vocabularyProps(word).filter(key=>visible.includes(key));
 }
 
 export function shoppingBeat(line) {
@@ -23,22 +25,22 @@ export function shoppingBeat(line) {
 }
 
 const vocabulary = {
-  ticket: /\b(?:fahrkarte[n]?|zugticket[s]?)\b/u,
-  basket: /\b(?:korb|körbe[n]?|einkaufskorb)\b/u,
-  medicine: /\b(?:medikament[e]?[n]?|tablette[n]?|arznei)\b/u,
-  apple: /(?:^|[^\p{L}])(?:apfel|äpfel[n]?)(?![\p{L}])/u,
-  vegetables: /(?:^|[^\p{L}])(?:gemüse|karotte[n]?|möhr[e]n?|tomate[n]?|kartoffel[n]?)(?![\p{L}])/u,
-  bread: /\b(?:brot|brote|brötchen)\b/u,
-  coffee: /\b(?:kaffee|café|cafe)\b/u,
-  suitcase: /\b(?:koffer[n]?|reisekoffer[n]?|gepäck)\b/u,
+  ticket: /\b(?:fahrkarte[n]?|zugticket[s]?|tiketi)\b/u,
+  basket: /\b(?:korb|körbe[n]?|einkaufskorb|kikapu|vikapu)\b/u,
+  medicine: /\b(?:medikament[e]?[n]?|tablette[n]?|arznei|dawa)\b/u,
+  apple: /(?:^|[^\p{L}])(?:apfel|äpfel[n]?|tufaha|matufaha)(?![\p{L}])/u,
+  vegetables: /(?:^|[^\p{L}])(?:gemüse|karotte[n]?|möhr[e]n?|tomate[n]?|kartoffel[n]?|mboga)(?![\p{L}])/u,
+  bread: /\b(?:brot|brote|brötchen|mkate|mikate)\b/u,
+  coffee: /\b(?:kaffee|café|cafe|kahawa)\b/u,
+  suitcase: /\b(?:koffer[n]?|reisekoffer[n]?|gepäck|sanduku|masanduku)\b/u,
 };
 
 export function vocabularyProps(line) {
   const text = String(line || "").normalize("NFC").toLowerCase();
-  return Object.keys(vocabulary).filter(key => vocabulary[key].test(text)).slice(0, 2);
+  return [...new Set([...Object.keys(vocabulary).filter(key => vocabulary[key].test(text)), ...extraVocabularyMatches(text).map(([key])=>key)])].slice(0, 2);
 }
 
-export function drawVocabularyProps(ctx, props, time, aspect, highlights = [], shopping = "", elapsed = 0) {
+export function drawVocabularyProps(ctx, props, time, aspect, highlights = [], shopping = "", elapsed = 0, labels = {}) {
   const ellipse = (x, y, rx, ry, color, angle = 0) => {
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -53,8 +55,10 @@ export function drawVocabularyProps(ctx, props, time, aspect, highlights = [], s
   const visible = [...new Set([...props, ...(shopping ? [shopping] : [])])];
   visible.forEach((prop, index) => {
     ctx.save();
-    ctx.translate(aspect < 1 ? 185 : 235, 210 + index * 175 + Math.sin(time * 2 + index) * 5);
-    ctx.scale(1 / aspect, 1);
+    const fit = Math.min(1, aspect * 1.55);
+    const x = aspect < 1 ? 200 : 235;
+    ctx.translate(x, 220 + index * 175 + Math.sin(time * 2 + index) * 4);
+    ctx.scale(fit / aspect, fit);
     if (highlights.includes(prop)) ellipse(0, 0, 86, 86, "#eda943");
     ellipse(0, 0, 78, 78, "#fff9e9");
     if (prop === "apple") {
@@ -121,7 +125,23 @@ export function drawVocabularyProps(ctx, props, time, aspect, highlights = [], s
       for (const x of [-22, 0, 22]) rect(x, -22, 5, 52, "#55a5a0");
       ellipse(-23, 47, 8, 8, "#304854");
       ellipse(23, 47, 8, 8, "#304854");
+    } else {
+      drawExtraVocabulary(ctx, prop, time, elapsed);
+    }
+    if (labels[prop]) {
+      ctx.fillStyle = "#294651";
+      ctx.font = "bold 19px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(labels[prop], 0, 67, 145);
     }
     ctx.restore();
   });
+}
+
+// Preserve the actual language and spelling in the recorded line, rather than translating it.
+export function vocabularyLabels(line) {
+  const text=String(line||"").normalize("NFC");
+  const lower=text.toLowerCase();
+  const matches=[...Object.entries(vocabulary).flatMap(([key,rule])=>{const match=rule.exec(lower);return match?[[key,match[0].trim()]]:[];}),...extraVocabularyMatches(text)];
+  return Object.fromEntries(matches.map(([key,word])=>{const i=lower.indexOf(word);return [key,i<0?word:text.slice(i,i+word.length)];}));
 }
