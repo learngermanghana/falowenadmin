@@ -31,10 +31,11 @@ function createSwahiliResultWorker({ db, auth, runtimeConfig, postAnnouncement =
     if (event.data?.before?.data()?.reviewedAt?.isEqual?.(review.reviewedAt)) return;
     const day = review.lessonId.split("-").at(-1);
     const b1 = ["swahili-b1-day-26", "swahili-b1-day-27", "swahili-b1-day-28"].includes(review.lessonId);
-    const lessonDoc = b1 ? `b1-day-${day}` : `day-${day}`;
-    const level = b1 ? "B1" : "A1";
+    const b2 = review.lessonId === "swahili-b2-day-1";
+    const lessonDoc = b2 ? `b2-day-${day}` : b1 ? `b1-day-${day}` : `day-${day}`;
+    const level = b2 ? "B2" : b1 ? "B1" : "A1";
     const uid = review.studentId;
-    if (snapshot.id !== (day === "1" ? uid : `${uid}_${lessonDoc}`) || !review.submissionVersion) return;
+    if (snapshot.id !== (day === "1" && !b2 ? uid : `${uid}_${lessonDoc}`) || !review.submissionVersion) return;
 
     const updateStatus = fields => updateSwahiliDeliveryStatus(db, snapshot.ref, review.reviewedAt, fields);
     let published = false;
@@ -49,7 +50,7 @@ function createSwahiliResultWorker({ db, auth, runtimeConfig, postAnnouncement =
       const studentCode = student.studentCode || student.studentcode || profile.id;
       const dedupeId = `${studentCode}__${review.lessonId}`;
       const submissionRef = db.doc(`users/${uid}/swahiliLessons/${lessonDoc}`);
-      const resultId = createHash("sha256").update(`swahili:${uid}:${day}`).digest("hex");
+      const resultId = createHash("sha256").update(b2 ? `swahili:${uid}:b2:${day}` : `swahili:${uid}:${day}`).digest("hex");
       const publicationId = createHash("sha256").update(`${resultId}:${review.submissionVersion}`).digest("hex");
       const reviewVersion = `${review.reviewedAt?.seconds}:${review.reviewedAt?.nanoseconds}`;
       const syncId = createHash("sha256").update(`${publicationId}:${reviewVersion}`).digest("hex");
