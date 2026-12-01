@@ -61,7 +61,7 @@ function timerView(s){
   const fallback=s.timerEndsAt?{running:true,durationSeconds:300,remainingSeconds:Math.max(0,Math.ceil((s.timerEndsAt-Date.now())/1000)),endsAt:s.timerEndsAt,updatedAt:s.timerStartedAt||0,hasStarted:true}:{running:false,durationSeconds:300,remainingSeconds:300,endsAt:null,updatedAt:0,hasStarted:false};
   const timer=s.timerState&&typeof s.timerState==="object"?s.timerState:fallback;
   if(timer.running&&Number(timer.endsAt)<=Date.now())return {...timer,running:false,remainingSeconds:0,endsAt:null,finished:true,hasStarted:true};
-  return {...timer,finished:Boolean(timer.finished)};
+  return {...timer,finished:Boolean(timer.finished||(timer.hasStarted&&Number(timer.remainingSeconds)===0))};
 }
 function sessionView(s){return {activity:/^grammar-workbook-grammar(?:-\d+)?-\d+$/.test(s.choice||"")?"grammar":"presentation",id:s.id,className:s.className,assignmentId:s.assignmentId,sessionDate:s.sessionDate,prompt:s.prompt,keywords:s.keywords,questions:s.questions,expiresAt:s.expiresAt,timer:timerView(s)};}
 function registerClassPresentationRoutes({app,db,admin}) {
