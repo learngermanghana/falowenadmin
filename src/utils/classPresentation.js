@@ -1,7 +1,8 @@
+import mockGuidingQuestions from "../../functions/a2MockGuidingQuestions.json" with { type: "json" };
 export function presentationPrompt(task,choice=0){
  const selected=task.choices?.[choice]||task.choices?.[0];
  const source=task.presentationPractice||task;
- return {choice:selected?.id||"default",prompt:selected?.prompt||source.prompt,keywords:selected?String(selected.keywords||"").split(",").map(x=>x.trim()).filter(Boolean):source.keywords||source.structure?.map(x=>x.label)||[],questions:selected?[]:(source.branches||[]).map(x=>x.question).filter(Boolean)};
+ return {choice:selected?.id||"default",prompt:selected?.prompt||source.prompt,keywords:selected?String(selected.keywords||"").split(",").map(x=>x.trim()).filter(Boolean):source.keywords||source.structure?.map(x=>x.label)||[],questions:selected?(mockGuidingQuestions[selected.id]||[]):(source.branches||[]).map(x=>x.question).filter(Boolean)};
 }
 export function presentationContext(search,assignmentId){
  const p=new URLSearchParams(search);

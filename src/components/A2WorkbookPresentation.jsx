@@ -2,6 +2,14 @@ import {useState} from 'react';
 import PresentationFollowUpQuestions from './PresentationFollowUpQuestions.jsx';
 import './A2WorkbookPresentation.css';
 import A2LivePresentation from './A2LivePresentation.jsx';
+import {presentationPrompt} from '../utils/classPresentation.js';
+
+function GuidedTask({task,choice=0}) {
+ const [keywordMode,setKeywordMode]=useState(false);
+ const p=presentationPrompt(task,choice);
+ const branches=(task.presentationPractice||task).branches||[];
+ return <section aria-label="Presentation question mode"><div role="group" aria-label="Presentation mode"><button type="button" aria-pressed={!keywordMode} onClick={()=>setKeywordMode(false)}>Question mode</button> <button type="button" aria-pressed={keywordMode} onClick={()=>setKeywordMode(true)}>Keyword mode · exam practice</button></div><p>{keywordMode?'Sprich zu allen vier Stichpunkten.':'Beantworte die vier Fragen in ganzen Sätzen.'}</p><ol className="presenter-presentation-points">{(keywordMode?p.keywords:p.questions).map((point,i)=><li key={i}><strong>{point}</strong>{!keywordMode&&!task.choices&&branches[i]?.starter&&<details><summary>Satzanfang zeigen</summary><p>{branches[i].starter}</p></details>}</li>)}</ol></section>;
+}
 
 function SpeakingMock({ stage }) {
  const [partIndex, setPartIndex] = useState(0);
@@ -39,7 +47,7 @@ function MockPreparation({stage,assignmentId,timerRemaining,timerRunning,timerDu
    <label className="presenter-presentation-choice">Practice topic
     <select value={choice} onChange={e=>setChoice(Number(e.target.value))}>{task.choices.map((item,index)=><option key={item.id} value={index}>{item.prompt}</option>)}</select>
    </label>
-   <p>{task.choices[choice]?.keywords}</p>
+   <GuidedTask key={choice} task={task} choice={choice}/>
    <small>Ungraded practice only. This does not change the speaking assessment.</small>
   </A2LivePresentation>
  </details>;
@@ -61,15 +69,15 @@ function WorkbookTask({stage,assignmentId,timerRemaining,timerRunning,timerDurat
    <h2>{task.presentationPractice.prompt}</h2>
    <p>{task.presentationPractice.instruction}</p>
    <p lang="en">{task.presentationPractice.instructionEn}</p>
-   <p className="presenter-presentation-keywords">Stichpunkte: {task.presentationPractice.keywords.join(' · ')}</p>
+   <GuidedTask task={task}/>
    <details><summary>Beispiel zeigen</summary><p>{task.presentationPractice.branches.map(point=>point.modelSentence).join(' ')}</p></details>
    <h2>Zusatzübung · Restaurant-Rollenspiel</h2>
   </section>}
   <h2>{selected?.prompt||task.prompt}</h2>
-  {task.keywords && <p className="presenter-presentation-keywords">Stichpunkte: {task.keywords.join(' · ')}</p>}
+  {!task.presentationPractice&&<GuidedTask key={choice} task={task} choice={choice}/>}
   {task.instructionEn && <p lang="en" className="presenter-presentation-instruction">{task.instructionEn}</p>}
   {task.situation && <p className="presenter-presentation-instruction">{task.situation}</p>}
-  {selected ? <p className="presenter-presentation-keywords">{selected.keywords}</p> :
+  {task.presentationPractice &&
    <ol className="presenter-presentation-points">{task.branches.map(item=><li key={item.id}>
     <strong>{item.label}</strong><p>{item.question}</p>
     {item.starter && <details><summary>Satzanfang zeigen</summary><p>{item.starter}</p></details>}

@@ -9,6 +9,12 @@
           "Familie und Wohnort",
           "Sprachen und Beruf",
           "Freizeit"
+        ],
+        "questions": [
+          "Wie heißt du und woher kommst du?",
+          "Wo und mit wem wohnst du?",
+          "Welche Sprachen sprichst du und was machst du beruflich?",
+          "Was machst du gern in deiner Freizeit?"
         ]
       }
     ],
@@ -21,6 +27,12 @@
           "Aussehen",
           "Charakter",
           "Gemeinsame Zeit"
+        ],
+        "questions": [
+          "Wer ist diese Person und warum ist sie dir wichtig?",
+          "Wie sieht diese Person aus?",
+          "Wie ist ihr Charakter?",
+          "Was macht ihr gern zusammen?"
         ]
       }
     ],
@@ -33,6 +45,12 @@
           "Unterschiede",
           "Preis",
           "Deine Wahl"
+        ],
+        "questions": [
+          "Was können beide Handys?",
+          "Was ist beim neuen Handy anders?",
+          "Wie viel kostet das neue Handy im Vergleich zum alten?",
+          "Welches Handy gefällt dir besser und warum?"
         ]
       }
     ],
@@ -45,6 +63,12 @@
           "Zeit",
           "Aktivitäten",
           "Anreise"
+        ],
+        "questions": [
+          "Wo triffst du dich gern mit Freunden?",
+          "Wann trefft ihr euch meistens?",
+          "Was macht ihr dort zusammen?",
+          "Wie kommst du zum Treffpunkt?"
         ]
       }
     ],
@@ -57,6 +81,12 @@
           "Wann und wie oft?",
           "Wo und mit wem?",
           "Warum?"
+        ],
+        "questions": [
+          "Welche Hobbys hast du?",
+          "Wann und wie oft machst du das?",
+          "Wo und mit wem machst du das?",
+          "Warum magst du dieses Hobby?"
         ]
       }
     ],
@@ -69,6 +99,12 @@
           "Möbel",
           "Position",
           "Lieblingsplatz"
+        ],
+        "questions": [
+          "Wie groß ist dein Zimmer?",
+          "Welche Möbel hast du in deinem Zimmer?",
+          "Wo stehen deine Möbel?",
+          "Wo bist du in deinem Zimmer am liebsten und warum?"
         ]
       }
     ],
@@ -81,6 +117,12 @@
           "Lage",
           "Miete",
           "Ausstattung"
+        ],
+        "questions": [
+          "Wie groß soll deine Wohnung sein und wie viele Zimmer brauchst du?",
+          "Wo möchtest du wohnen?",
+          "Wie viel Miete möchtest du bezahlen?",
+          "Was muss deine Wohnung haben?"
         ]
       }
     ],
@@ -93,6 +135,12 @@
           "Essen und Getränke",
           "Auswahl",
           "Bezahlen"
+        ],
+        "questions": [
+          "Wie oft und mit wem gehst du ins Restaurant?",
+          "Was isst und trinkst du dort gern?",
+          "Wie wählst du dein Essen aus?",
+          "Wie bezahlst du normalerweise?"
         ]
       }
     ],
@@ -105,6 +153,12 @@
           "Reise und Begleitung",
           "Aktivitäten und Wetter",
           "Deine Meinung"
+        ],
+        "questions": [
+          "Wohin bist du im letzten Urlaub gereist und wann?",
+          "Wie bist du dorthin gereist und wer war dabei?",
+          "Was hast du dort gemacht und wie war das Wetter?",
+          "Wie hat dir der Urlaub gefallen?"
         ]
       }
     ],
@@ -117,6 +171,12 @@
           "Sehenswürdigkeiten",
           "Essen",
           "Begleitung und Reise"
+        ],
+        "questions": [
+          "Welche Stadt möchtest du besuchen und warum?",
+          "Welche Sehenswürdigkeiten möchtest du dort sehen?",
+          "Was möchtest du dort essen oder probieren?",
+          "Mit wem und wie möchtest du dorthin reisen?"
         ]
       }
     ],
@@ -129,6 +189,12 @@
           "Preis",
           "Dauer und Komfort",
           "Vergleich und Grund"
+        ],
+        "questions": [
+          "Welches Verkehrsmittel benutzt du im Alltag?",
+          "Wie viel kostet die Fahrt?",
+          "Wie lange dauert die Fahrt und wie bequem ist sie?",
+          "Warum gefällt dir dieses Verkehrsmittel besser als andere?"
         ]
       }
     ],
@@ -141,6 +207,12 @@
           "Aufgaben und Arbeitsplatz",
           "Stärken",
           "Vorbereitung"
+        ],
+        "questions": [
+          "Was ist dein Traumberuf?",
+          "Wo möchtest du arbeiten und was möchtest du dort machen?",
+          "Was kannst du gut?",
+          "Wie bereitest du dich auf diesen Beruf vor?"
         ]
       }
     ],
@@ -153,6 +225,12 @@
           "Erfahrung",
           "Fähigkeiten",
           "Wunschstelle"
+        ],
+        "questions": [
+          "Welche Ausbildung hast du gemacht?",
+          "Welche Erfahrungen hast du schon gesammelt?",
+          "Was kannst du besonders gut?",
+          "Welche Stelle möchtest du bekommen und warum?"
         ]
       }
     ],
@@ -165,6 +243,12 @@
           "Aufgaben",
           "Weg zum Beruf",
           "Zukunft"
+        ],
+        "questions": [
+          "Was arbeitest oder studierst du zurzeit?",
+          "Welche Aufgaben hast du im Alltag?",
+          "Wie bist du zu diesem Beruf gekommen?",
+          "Was möchtest du beruflich in Zukunft machen?"
         ]
       }
     ],
@@ -177,6 +261,12 @@
           "Seit wann und wie oft?",
           "Ort und Personen",
           "Warum?"
+        ],
+        "questions": [
+          "Welchen Sport machst du gern?",
+          "Seit wann und wie oft machst du diesen Sport?",
+          "Wo und mit wem machst du Sport?",
+          "Warum magst du diesen Sport?"
         ]
       }
     ],
@@ -189,6 +279,12 @@
           "Entspannung",
           "Schlaf und Bewegung",
           "Wirkung"
+        ],
+        "questions": [
+          "Was macht dir im Alltag Stress?",
+          "Was machst du, um dich zu entspannen?",
+          "Wie viel schläfst du und wie bewegst du dich?",
+          "Wie fühlst du dich danach?"
         ]
       }
     ],
@@ -201,6 +297,12 @@
           "Hilfe",
           "Fragen",
           "Erholung"
+        ],
+        "questions": [
+          "Welche Beschwerden hast du, wenn du krank bist?",
+          "Bei wem suchst du Hilfe?",
+          "Was fragst du den Arzt oder die Ärztin?",
+          "Was machst du, um wieder gesund zu werden?"
         ]
       }
     ],
@@ -213,6 +315,12 @@
           "Bargeld",
           "Online-Banking",
           "Hilfe bei Problemen"
+        ],
+        "questions": [
+          "Bei welcher Bank hast du ein Konto und wofür nutzt du es?",
+          "Wann brauchst du Bargeld?",
+          "Welche Bankgeschäfte erledigst du online?",
+          "Wen fragst du, wenn du ein Problem mit deinem Konto hast?"
         ]
       }
     ],
@@ -225,6 +333,12 @@
           "Produkte",
           "Preis und Qualität",
           "Online oder vor Ort?"
+        ],
+        "questions": [
+          "In welchen Geschäften kaufst du gern ein?",
+          "Was kaufst du dort meistens?",
+          "Was ist dir beim Preis und bei der Qualität wichtig?",
+          "Kaufst du lieber online oder im Geschäft ein und warum?"
         ]
       }
     ],
@@ -237,6 +351,12 @@
           "Problem",
           "Reklamation und Beleg",
           "Gewünschte Lösung"
+        ],
+        "questions": [
+          "Was hast du gekauft und wann?",
+          "Was ist mit dem Produkt passiert?",
+          "Wie reklamierst du das Produkt und welchen Beleg brauchst du?",
+          "Welche Lösung möchtest du vom Geschäft?"
         ]
       }
     ],
@@ -249,6 +369,12 @@
           "Mit wem und wohin?",
           "Zeit und Anreise",
           "Wetter und Plan B"
+        ],
+        "questions": [
+          "Was möchtest du am Wochenende machen?",
+          "Mit wem möchtest du wohin gehen?",
+          "Wann möchtest du losfahren und wie kommst du dorthin?",
+          "Was machst du, wenn das Wetter schlecht ist?"
         ]
       }
     ],
@@ -261,6 +387,12 @@
           "Sport",
           "Mit wem?",
           "Wann?"
+        ],
+        "questions": [
+          "Welche Hobbys haben Sie?",
+          "Welchen Sport machen Sie gern?",
+          "Mit wem verbringen Sie Ihre Freizeit?",
+          "Wann haben Sie Zeit für Ihre Hobbys?"
         ]
       },
       {
@@ -271,6 +403,12 @@
           "Lebensmittel / Miete",
           "Sparen",
           "Reisen"
+        ],
+        "questions": [
+          "Wie viel Geld geben Sie für Kleidung aus?",
+          "Wie viel Geld brauchen Sie für Lebensmittel und Miete?",
+          "Wofür sparen Sie Geld?",
+          "Wie viel geben Sie für Reisen aus?"
         ]
       },
       {
@@ -281,6 +419,12 @@
           "Freizeit",
           "Kosten",
           "Vorteile"
+        ],
+        "questions": [
+          "Wie kommen Sie zur Arbeit oder zur Schule?",
+          "Welches Verkehrsmittel benutzen Sie in Ihrer Freizeit?",
+          "Wie viel kostet die Fahrt?",
+          "Welche Vorteile hat dieses Verkehrsmittel?"
         ]
       },
       {
@@ -291,6 +435,12 @@
           "Kontakt",
           "Einkaufen",
           "Zeit im Internet"
+        ],
+        "questions": [
+          "Wie nutzen Sie das Internet zum Lernen?",
+          "Mit wem halten Sie im Internet Kontakt?",
+          "Was kaufen Sie im Internet ein?",
+          "Wie viel Zeit verbringen Sie im Internet?"
         ]
       },
       {
@@ -301,6 +451,12 @@
           "Lebensmittel",
           "Kleidung",
           "Preise"
+        ],
+        "questions": [
+          "In welchen Geschäften kaufen Sie gern ein?",
+          "Wo kaufen Sie Ihre Lebensmittel?",
+          "Wo kaufen Sie Ihre Kleidung?",
+          "Welche Preise sind Ihnen wichtig?"
         ]
       },
       {
@@ -311,6 +467,12 @@
           "Zu Hause",
           "Ausgehen",
           "Uhrzeit"
+        ],
+        "questions": [
+          "Mit wem verbringen Sie den Freitagabend?",
+          "Was machen Sie zu Hause?",
+          "Wohin gehen Sie am Freitagabend gern aus?",
+          "Um wie viel Uhr beginnen Ihre Pläne?"
         ]
       },
       {
@@ -321,6 +483,12 @@
           "Verkehrsmittel",
           "Unterkunft",
           "Aktivitäten"
+        ],
+        "questions": [
+          "Wohin reisen Sie gern in den Urlaub?",
+          "Mit welchem Verkehrsmittel reisen Sie?",
+          "Wo übernachten Sie gern?",
+          "Was machen Sie im Urlaub?"
         ]
       },
       {
@@ -331,6 +499,12 @@
           "Deutsch lernen",
           "Wohnen",
           "Familie"
+        ],
+        "questions": [
+          "Was möchten Sie beruflich machen?",
+          "Wie möchten Sie weiter Deutsch lernen?",
+          "Wo und wie möchten Sie wohnen?",
+          "Welche Pläne haben Sie für Ihre Familie?"
         ]
       },
       {
@@ -341,6 +515,12 @@
           "Zimmer",
           "Mit wem?",
           "Lieblingsplatz"
+        ],
+        "questions": [
+          "Wo wohnen Sie?",
+          "Wie viele Zimmer hat Ihre Wohnung?",
+          "Mit wem wohnen Sie zusammen?",
+          "Wo sind Sie in Ihrer Wohnung am liebsten?"
         ]
       },
       {
@@ -351,6 +531,12 @@
           "Zutaten",
           "Wie oft?",
           "Mit wem?"
+        ],
+        "questions": [
+          "Was essen oder kochen Sie am liebsten?",
+          "Welche Zutaten brauchen Sie dafür?",
+          "Wie oft essen oder kochen Sie dieses Gericht?",
+          "Mit wem essen oder kochen Sie gern?"
         ]
       }
     ],
@@ -363,6 +549,12 @@
           "Zeit und Dauer",
           "Weg und Kosten",
           "Probleme und Alternative"
+        ],
+        "questions": [
+          "Mit welchem Verkehrsmittel fährst du zur Arbeit oder zur Schule?",
+          "Wann fährst du los und wie lange dauert die Fahrt?",
+          "Wie sieht dein Weg aus und was kostet die Fahrt?",
+          "Welche Probleme gibt es auf dem Weg und wie könntest du anders fahren?"
         ]
       }
     ],
@@ -375,6 +567,12 @@
           "Transport und Unterkunft",
           "Aktivitäten",
           "Geld und Vorbereitung"
+        ],
+        "questions": [
+          "Wohin möchtest du im nächsten Urlaub reisen und wann?",
+          "Wie möchtest du reisen und wo möchtest du übernachten?",
+          "Was möchtest du dort machen?",
+          "Wie viel Geld brauchst du und was musst du vorbereiten?"
         ]
       }
     ],
@@ -387,6 +585,12 @@
           "Arbeit oder Schule",
           "Freizeit",
           "Abend"
+        ],
+        "questions": [
+          "Was machst du morgens?",
+          "Was machst du bei der Arbeit oder in der Schule?",
+          "Was machst du in deiner Freizeit?",
+          "Wie verbringst du deinen Abend?"
         ]
       }
     ],
@@ -399,6 +603,12 @@
           "Nervosität",
           "Stress",
           "Unterstützung"
+        ],
+        "questions": [
+          "Wann freust du dich besonders?",
+          "In welchen Situationen bist du nervös?",
+          "Was macht dir Stress?",
+          "Wer hilft dir, wenn es dir nicht gut geht?"
         ]
       }
     ],
@@ -411,6 +621,12 @@
           "Mit wem?",
           "Wann und wie oft?",
           "Vorteile und Probleme"
+        ],
+        "questions": [
+          "Welche Apps und Geräte benutzt du?",
+          "Mit wem hältst du digital Kontakt?",
+          "Wann und wie oft schreibst oder telefonierst du?",
+          "Welche Vorteile und Probleme gibt es dabei?"
         ]
       }
     ],
@@ -423,6 +639,12 @@
           "Beruf",
           "Persönliche Wünsche",
           "Vorbereitung und Grund"
+        ],
+        "questions": [
+          "Was möchtest du beim Deutschlernen und bei deiner Ausbildung erreichen?",
+          "Welchen Beruf möchtest du später haben?",
+          "Was wünschst du dir für dein Privatleben?",
+          "Wie bereitest du dich auf deine Zukunft vor und warum sind dir diese Ziele wichtig?"
         ]
       }
     ]

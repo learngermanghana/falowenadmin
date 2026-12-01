@@ -1,5 +1,5 @@
 const crypto = require("node:crypto");
-const {createPreparationHandlers} = require("./presentationPreparation");
+const {createPreparationHandlers,responseFields} = require("./presentationPreparation");
 const clean = v => String(v || "").trim();
 const lower = v => clean(v).toLowerCase().replace(/\s+/g, " ");
 const fail = (status, message) => { throw Object.assign(new Error(message), {status}); };
@@ -104,7 +104,7 @@ function registerClassPresentationRoutes({app,db,admin}) {
   app.get("/class-presentation/student/:id",wrap(async(req,u)=>{
     const {ref,s}=await load(req.params.id);const record=await student(u,s);
     const snap=await ref.collection("responses").doc(hash(record.id)).get();
-    return {session:sessionView(s),answer:snap.exists?clean(snap.data().answer):""};
+    return {session:sessionView(s),answer:snap.exists?clean(snap.data().answer):"",answers:snap.exists?snap.data().answers||null:null};
   }));
   app.post("/class-presentation/timer/:id",wrap(async(req,u)=>{
     const {ref,s}=await load(req.params.id);teacher(u,s);
@@ -124,8 +124,8 @@ function registerClassPresentationRoutes({app,db,admin}) {
   }));
   app.post("/class-presentation/student/:id",wrap(async(req,u)=>{
     const {ref,s}=await load(req.params.id);const record=await student(u,s);
-    const answer=validateResponse(req.body?.answer);
-    await ref.collection("responses").doc(hash(record.id)).set({studentName:clean(record.name||record.fullName||record.displayName)||"Student",answer,updatedAt:Date.now()});
+    const fields=responseFields(req.body||{},s.assignmentId.startsWith("A2-")&&!s.choice?.startsWith("grammar-")?s.questions:[],validateResponse);
+    await ref.collection("responses").doc(hash(record.id)).set({studentName:clean(record.name||record.fullName||record.displayName)||"Student",...fields,updatedAt:Date.now()});
     return {saved:true};
   }));
   app.get("/class-presentation/teacher/:id",wrap(async(req,u)=>{
@@ -133,7 +133,7 @@ function registerClassPresentationRoutes({app,db,admin}) {
     const snap=await ref.collection("responses").limit(200).get();
     const prepared=await preparation.teacherRows(u,s);
     const rows=new Map(prepared.map(row=>[row.id,row]));
-    for(const d of snap.docs)rows.set(d.id,{id:d.id,studentName:d.data().studentName,answer:d.data().answer,updatedAt:d.data().updatedAt});
+    for(const d of snap.docs)rows.set(d.id,{id:d.id,studentName:d.data().studentName,answer:d.data().answer,answers:d.data().answers||null,updatedAt:d.data().updatedAt});
     return {session:sessionView(s),responses:[...rows.values()].sort((a,b)=>a.studentName.localeCompare(b.studentName))};
   }));
 }
