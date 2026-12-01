@@ -171,10 +171,10 @@ export const MUSIC_QUESTION_SEEDS_A1 = Object.freeze([
   ],
   [
     "A1-12.1",
-    "Was sucht die Person im ganzen Haus?",
+    "Was sucht die Person am Morgen?",
     "Ihren Schlüssel.",
-    "Wo findet Mia den Schlüssel?",
-    "Unter dem Buch auf dem kleinen Tisch.",
+    "Wo findet die Person den Schlüssel?",
+    "In ihrer Jacke.",
     "Wo liegt dein Schlüssel normalerweise? Verwende auf, unter, neben oder in."
   ],
   [

@@ -519,36 +519,18 @@ test("A1 Day 17 Wo ist der Bahnhof keeps full directions and timing for its exac
   assert.ok(cues.every((c,i)=>i===0||c.start>cues[i-1].start));
   assert.ok(cues.at(-1).start<reference.duration);
 });
-test("A1 Day 18 Wo ist mein Schlüssel keeps full locations and timing for its exact MP3",()=>{
+test("A1 Day 18 replacement uses deep soul trap and never reuses old timing",()=>{
   const song=getReusableSongDraft("A1-12.1");
   const reference=A1_DAY18_FINAL_RECORDING;
   assert.equal(song.title,"Wo ist mein Schlüssel?");
-  assert.match(song.musicStyle,/95 BPM/);
-  for(const line of [
-    "Ich möchte heute einkaufen gehen",
-    "Vielleicht liegt er unter dem Bett",
-    "Unter dem Stuhl oder hinter der Tür",
-    "Zwischen den Büchern im Regal",
-    "Unter dem Buch liegt mein Schlüssel",
-    "Jetzt können wir endlich gehen",
-    "Jetzt habe ich meinen Schlüssel",
-    "Jetzt kann der Tag beginnen",
-  ]) assert.ok(song.lyrics.includes(line),line);
-  assert.doesNotMatch(song.lyrics,/Bei Falowen weiß ich, wo es liegt/);
-  assert.equal(reference.assignmentKey,"A1-12.1");
-  assert.equal(reference.day,18);
-  assert.equal(reference.level,"A1");
-  assert.equal(reference.title,song.title);
+  assert.equal(song.genre,"Deep Soul Trap");
+  assert.match(song.lyrics,/Dann greife ich in meine Jacke/);
+  assert.doesNotMatch(song.lyrics,/Unter dem Buch liegt mein Schlüssel/);
   assert.equal(reference.objectKey,"music/a1/day-18/Wo ist mein Schlüssel_.mp3");
-  assert.equal(reference.sha256,"78f01a9df35bb0ea09b8218a730ab190ede2f4c91ed7d7cf163611ffa516b54e");
-  assert.equal(reference.duration,148.68);
-  assert.equal(reference.status,"draft-timing-review-required");
-  const lines=videoLyricLines(song.lyrics);
-  const cues=reference.cueStarts.map((start,i)=>({start,text:lines[i]}));
-  assert.equal(lines.length,44);
-  assert.equal(validateLyricCues(cues,lines).length,44);
-  assert.ok(cues.every((c,i)=>i===0||c.start>cues[i-1].start));
-  assert.ok(cues.at(-1).start<reference.duration);
+  assert.equal(reference.sha256,"042333f3d0481066d7109011e7af7a10e9cf0282180871f506fa2c0d64aa1171");
+  assert.equal(reference.duration,137.64);
+  assert.equal(reference.status,"timing-review-required");
+  assert.deepEqual(reference.cueStarts,[]);
 });
 test("A1 Day 17–18 load recording-specific cues without replacing teacher-revised lyrics",()=>{
   const studio=readFileSync(new URL("../src/components/MusicLyricsVideoStudio.jsx",import.meta.url),"utf8");
@@ -562,7 +544,7 @@ test("A1 Day 17–18 load recording-specific cues without replacing teacher-revi
   assert.match(page,/obsoleteA1Day17Draft/);
   assert.match(page,/obsoleteA1Day18Draft/);
   assert.match(questionSeeds,/Wo steht die Person, als sie nach dem Bahnhof fragt/);
-  assert.match(questionSeeds,/Wo findet Mia den Schlüssel/);
+  assert.match(questionSeeds,/Wo findet die Person den Schlüssel/);
 });
 
 test("Day 21 recording contains both sung sections of Bina's song",()=>{

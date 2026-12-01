@@ -107,7 +107,7 @@ function GermanMusicStudio({ allowSwahili }) {
   const obsoleteA1Day17Draft = assignmentKey === 'A1-11' &&
     (savedLyrics[assignmentKey] || '').includes('Ich suche den Bahnhof.');
   const obsoleteA1Day18Draft = assignmentKey === 'A1-12.1' &&
-    (savedLyrics[assignmentKey] || '').includes('Er liegt nicht auf dem Tisch.');
+    (['Er liegt nicht auf dem Tisch.', 'Ich möchte heute einkaufen gehen'].some(line => (savedLyrics[assignmentKey] || '').includes(line)));
   const obsoleteA1Day21Draft = assignmentKey === 'A1-13' &&
     (savedLyrics[assignmentKey] || '').includes('Ich schaue aus dem Fenster.');
   const obsoleteA1Day22Draft = assignmentKey === 'A1-14.1' &&
