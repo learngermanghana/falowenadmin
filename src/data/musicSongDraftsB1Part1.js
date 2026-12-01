@@ -86,10 +86,10 @@ export const MUSIC_SONG_DRAFTS_B1_PART1 = Object.freeze([
   },
   {
     "assignmentKey": "B1-4.13",
-    "title": "Der Film nach dem Regen",
-    "musicStyle": "Orchestral Pop, 86 BPM: cinematic but quiet orchestral-pop with flowing piano, restrained strings and delicate light drums. One lead singer, clear German phrases, quiet instrumental mix.",
-    "lyrics": "[Verse 1]\nGestern haben wir einen Film gesehen.\nDie Geschichte begann in einer kleinen Stadt.\nZwei Geschwister suchten ihren Vater,\nden sie seit Jahren nicht getroffen hatten.\n\n[Chorus]\nEine gute Geschichte bleibt bei mir,\nauch wenn der Abspann längst vorbei ist.\nIch frage mich: Was hätte ich getan?\n\n[Verse 2]\nNach dem Film diskutieren wir im Café.\nMia fand die Bilder besonders schön.\nIch mochte die Figuren und ihre Entwicklung,\nobwohl mir das Ende zu schnell kam.\n\n[Chorus]\nEine gute Geschichte bleibt bei mir,\nauch wenn der Abspann längst vorbei ist.\nIch frage mich: Was hätte ich getan?\n\n[Outro]\nZu Hause schreibe ich meine Filmkritik.\nVielleicht sehen wir nächste Woche einen neuen Film.\nMit Falowen kann ich meine Meinung zum Film begründen.",
-    "genre": "Orchestral Pop"
+    "title": "Hand in Hand am Rhein",
+    "musicStyle": "Traditional Ghanaian highlife with palm-wine guitar and vintage African funk, 98 BPM. Interlocking guitars, melodic funk bass, warm organ, cowbells, congas and shakers. Soulful solo male vocals, short melodic phrases, clear German pronunciation, no trumpets or brass, no loud backing vocals.",
+    "lyrics": "[Verse 1]\nSie trafen sich in Köln,\nan einem Wintertag.\nEr verpasste seinen Zug,\nund sie lächelte ihn an.\n\n[Chorus]\nAm Ende siegt die Liebe,\nauch wenn uns vieles trennt.\nWas verloren schien,\nkann von Neuem beginnen.\n\n[Verse 2]\nEr fand Arbeit im Ausland,\nsie blieb allein zurück.\nAm Anfang rief er täglich an,\ndoch langsam schwand ihr Glück.\nDrei Jahre später kam er heim,\nsie trafen sich am Rhein.\nEr nahm sie in den Arm,\nsie wollte bei ihm sein.\n\n[Chorus]\nAm Ende siegt die Liebe,\nauch wenn uns vieles trennt.\nWas verloren schien,\nkann von Neuem beginnen.\nLiebe braucht manchmal Zeit,\nLiebe braucht manchmal Mut.\nNicht jede Trennung ist das Ende,\nmanchmal wird alles gut.\n\n[Outro]\nOh, die Liebe bleibt,\nauch nach langer Zeit.\nHand in Hand am Rhein,\nendlich wieder vereint.",
+    "genre": "Ghanaian Highlife / Palm-Wine Funk"
   },
   {
     "assignmentKey": "B1-5.14",
