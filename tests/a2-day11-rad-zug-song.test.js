@@ -26,8 +26,8 @@ test('A2 Day 11 songbook replaces old bus story with recorded bike and train lyr
  assert.match(song.lyrics,/Am Nachmittag nehme ich den Zug,/);
  assert.match(song.lyrics,/Am Bahnhof wartest du auf mich,/);
  assert.doesNotMatch(song.lyrics,/Ben fährt jeden Morgen zur Arbeit/);
- const sections=[...song.lyrics.matchAll(/\\[(Verse 1|Verse 2|Chorus|Outro)\\]\\n([^[]*)/g)]
-   .map(m=>({title:m[1],lines:m[2].trim().split('\\n').filter(Boolean)}));
+ const sections=[...song.lyrics.matchAll(/\[(Verse 1|Verse 2|Chorus|Outro)\]\n([^[]*)/g)]
+   .map(m=>({title:m[1],lines:m[2].trim().split('\n').filter(Boolean)}));
  assert.deepEqual(sections.map(s=>s.lines.length),[4,3,8,4,4]);
 });
 test('A2 Day 11 questions refer to the new recording rather than the old bus story',()=>{
