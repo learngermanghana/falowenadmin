@@ -1,6 +1,6 @@
 import { collection, collectionGroup, doc, getDoc, getDocs, limit, or, onSnapshot, orderBy, query, runTransaction, serverTimestamp, startAfter, where } from "firebase/firestore";
 import { db } from "../firebase.js";
-import { submissionDocId, submissionLessonId, canonicalSwahiliSubmission, getSwahiliReviewStatus, swahiliReviewDocId } from "../utils/swahiliReviewQueue.js";
+import { submissionDocId, submissionLessonId, canonicalSwahiliSubmission, getSwahiliReviewStatus, swahiliReviewDocId, swahiliLessonKey } from "../utils/swahiliReviewQueue.js";
 
 const PAGE_SIZE = 25;
 const reviewRef = (studentId, day) => doc(db, "swahiliTeacherReviews", swahiliReviewDocId(studentId, day));
@@ -26,7 +26,7 @@ async function loadRosterSubmissions(day, cursor) {
   const documents = await Promise.all(roster.students.map(async student => {
     if (day) return loadSwahiliStudentSubmission(student.uid, day);
     const snapshot = await getDocs(collection(db, "users", student.uid, "swahiliLessons"));
-    return snapshot.docs.map(entry => canonicalSwahiliSubmission(entry, Number(entry.id.split("-").at(-1))));
+    return snapshot.docs.map(entry => canonicalSwahiliSubmission(entry, swahiliLessonKey(entry.id)));
   }));
   return {
     rows: documents.flat().filter(Boolean).sort((a, b) => (b.submittedAt?.toMillis?.() || 0) - (a.submittedAt?.toMillis?.() || 0)),
@@ -43,7 +43,7 @@ export async function loadSwahiliMarkingPage(day, cursor) {
   const constraints = [
     where("program", "==", "swahili"),
     day ? where("lessonId", "==", submissionLessonId(day)) : where("lessonId", "in",
-      [...Array.from({ length: 20 }, (_, i) => i + 1), 26, 27, 28].map(submissionLessonId)),
+      [...Array.from({ length: 20 }, (_, i) => i + 1), 26, 27, 28, "b2-day-1"].map(submissionLessonId)),
     where("status", "==", "submitted"),
     orderBy("submittedAt", "desc"),
   ];
@@ -56,7 +56,7 @@ export async function loadSwahiliMarkingPage(day, cursor) {
     throw error;
   }
   return {
-    rows: snapshot.docs.map((entry) => canonicalSwahiliSubmission(entry, day || Number(entry.id.split("-").at(-1)))).filter(Boolean),
+    rows: snapshot.docs.map((entry) => canonicalSwahiliSubmission(entry, day || swahiliLessonKey(entry.id))).filter(Boolean),
     nextCursor: snapshot.size === PAGE_SIZE ? snapshot.docs.at(-1) : null,
   };
 }
@@ -72,7 +72,7 @@ export async function loadSwahiliReview(submission, day) {
 // the existing review can be loaded, avoiding accidental overwrites.
 export async function loadSwahiliReviewStatuses(rows = []) {
   const entries = await Promise.all(rows.map(async (submission) => {
-    const day = Number(submission.lessonId?.split("-").at(-1));
+    const day = swahiliLessonKey(submission.lessonId);
     try {
       const review = await loadSwahiliReview(submission, day);
       return [submission.path, getSwahiliReviewStatus(submission, review)];
