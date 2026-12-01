@@ -106,11 +106,11 @@ export const MUSIC_QUESTION_SEEDS_B1 = Object.freeze([
   ],
   [
     "B1-5.14",
-    "Warum ist Ben gegenüber den neuen Tablets skeptisch?",
-    "Er kann sich beim Lernen auf Papier besser konzentrieren.",
-    "Welche gemeinsame Lösung findet der Kurs?",
-    "Sie kombinieren digitale Übungen mit dem Arbeiten auf Papier.",
-    "Welche digitalen Methoden helfen dir beim Sprachenlernen und welche nicht?"
+    "Warum kommt die Person eines Tages zu spät?",
+    "Sie muss länger arbeiten.",
+    "Was fehlt der Person beim Online-Lernen ohne Klassenfreunde?",
+    "Die Motivation.",
+    "Welche Vorteile und Nachteile haben digitales und traditionelles Lernen für dich?"
   ],
   [
     "B1-5.15",

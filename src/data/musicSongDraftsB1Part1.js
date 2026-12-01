@@ -93,9 +93,9 @@ export const MUSIC_SONG_DRAFTS_B1_PART1 = Object.freeze([
   },
   {
     "assignmentKey": "B1-5.14",
-    "title": "Kreide oder Bildschirm?",
-    "musicStyle": "Synth-Pop, 90 BPM: gentle synth-pop with warm analog pads, melodic electric keys and very soft programmed drums; playful, uncluttered and steady. One lead singer, clear German phrases, quiet instrumental mix.",
-    "lyrics": "[Verse 1]\nIn unserem Kurs gibt es neue Tablets.\nDer Lehrer zeigt uns digitale Übungen.\nBen vermisst die Arbeit am Papier,\nweil er sich damit besser konzentrieren kann.\n\n[Chorus]\nNicht alles Alte muss verschwinden,\nnicht alles Neue ist sofort besser.\nWir lernen, was für uns funktioniert.\n\n[Verse 2]\nWir probieren beide Methoden im Unterricht.\nOnline können wir das Hören oft wiederholen.\nAuf Papier sammeln wir unsere Gedanken.\nAm Ende nutzen wir beides gemeinsam.\n\n[Chorus]\nNicht alles Alte muss verschwinden,\nnicht alles Neue ist sofort besser.\nWir lernen, was für uns funktioniert.\n\n[Outro]\nDer Lehrer lächelt und sagt: Sehr gut.\nDie beste Methode hilft uns beim Lernen.\nBei Falowen probiere ich neue Lernwege aus.",
-    "genre": "Synth-Pop"
+    "title": "Lernen an jedem Ort",
+    "musicStyle": "Afro-electronic soul riddim with warm analog synthesizers, Rhodes keys, deep bass and syncopated percussion. Clear solo German vocals; no guitar-led arrangement.",
+    "lyrics": "[Verse 1]\nLetztes Jahr begann mein Kurs,\njeden Abend nach der Arbeit.\nMit dem Fahrrad fuhr ich hin,\nmeine Bücher stets dabei.\nWir saßen alle in der Klasse,\nlernten Wörter, schrieben Texte.\nWenn ich etwas nicht verstand,\nhalf mir jemand nebenan.\n[Chorus]\nHeute hier, morgen dort,\nlernen kann ich an jedem Ort.\nOb allein oder zu zweit,\nfür mein Ziel nehm ich mir Zeit.\n[Verse 2]\nEines Tages kam ich spät,\ndenn ich musste länger arbeiten.\nMein Lehrer gab mir einen Tipp:\n„Du kannst auch online lernen.“\nAm Anfang fand ich alles leicht,\nich konnte überall lernen.\nDoch ohne meine Klassenfreunde\nfehlte mir die Motivation.\n[Chorus]\nHeute hier, morgen dort,\nlernen kann ich an jedem Ort.\nOb allein oder zu zweit,\nfür mein Ziel nehm ich mir Zeit.\nMit dem Bildschirm, mit dem Buch,\nbeides hilft mir beim Versuch.\nMal zu Hause, mal im Raum,\njeden Tag verfolg ich meinen Traum.\n[Outro]\nOb digital oder traditionell,\nich lerne weiter, langsam oder schnell.",
+    "genre": "Afro-electronic soul"
   }
 ]);
