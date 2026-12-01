@@ -6,8 +6,9 @@ export const swahiliB1Day28 = {
   "course": "SWAHILI",
   "language": "Kiswahili",
   "level": "B1",
-  "day": "B1 · Day 28",
-  "dayNumber": 28,
+  "day": "B1 · Day 20",
+  "dayNumber": 20,
+  "legacyDay": 28,
   "assignmentId": "SWAHILI-B1-10.28",
   "teacherLectureVideoId": "kcqRGi5KLMs",
   "title": "Kutunza Mazingira katika Maisha ya Kila Siku",
@@ -17,9 +18,9 @@ export const swahiliB1Day28 = {
       "id": "intro",
       "type": "intro",
       "title": "Kutunza Mazingira katika Maisha ya Kila Siku",
-      "kicker": "Kiswahili B1 · 10.28",
+      "kicker": "Kiswahili B1 · 4.5",
       "objective": "Mwisho wa siku utaweza kutaja angalau tabia tatu zinazolinda mazingira, kueleza namna na lengo la tendo, na kutoa pendekezo moja linaloweza kutekelezwa katika eneo unaloishi.",
-      "topic": "Kiswahili B1 · Somo la 28"
+      "topic": "Kiswahili B1 · Somo la 20"
     },
     {
       "id": "ai-video",
@@ -34,7 +35,7 @@ export const swahiliB1Day28 = {
       "id": "grammar-method",
       "type": "numbered-list",
       "title": "Namna na njia mbadala",
-      "kicker": "Kiswahili B1 · 10.28",
+      "kicker": "Kiswahili B1 · 4.5",
       "items": [
         "Tumia kwa + kitenzi-jina kueleza namna tendo linavyofanyika. In English, this often means “by doing”.",
         "Tunaokoa umeme kwa kuzima taa.",
@@ -46,7 +47,7 @@ export const swahiliB1Day28 = {
       "id": "grammar-purpose",
       "type": "numbered-list",
       "title": "Bila na ili",
-      "kicker": "Kiswahili B1 · 10.28",
+      "kicker": "Kiswahili B1 · 4.5",
       "items": [
         "Ninaenda sokoni bila kuchukua mfuko mpya wa plastiki.",
         "Tunaweza kusafisha eneo bila kununua vifaa vipya.",
@@ -58,7 +59,7 @@ export const swahiliB1Day28 = {
       "id": "grammar-check",
       "type": "grammar-check",
       "title": "Jaza pengo",
-      "kicker": "Kiswahili B1 · 10.28",
+      "kicker": "Kiswahili B1 · 4.5",
       "items": [
         {
           "prompt": "Ninabeba chupa yangu __________ kununua chupa mpya.",
@@ -90,7 +91,7 @@ export const swahiliB1Day28 = {
       "id": "mistakes",
       "type": "grammar-check",
       "title": "Sahihisha sentensi",
-      "kicker": "Kiswahili B1 · 10.28",
+      "kicker": "Kiswahili B1 · 4.5",
       "items": [
         {
           "prompt": "Tunaokoa umeme kwa tunazima taa.",
@@ -116,7 +117,7 @@ export const swahiliB1Day28 = {
       "id": "warm-up",
       "type": "numbered-list",
       "title": "Unafanya nini tayari?",
-      "kicker": "Kiswahili B1 · 10.28",
+      "kicker": "Kiswahili B1 · 4.5",
       "items": [
         "Ni tabia gani ya mazingira ambayo ni rahisi kwako kuanza?",
         "Taja tabia tatu kutoka nyumbani, dukani au safarini.",
@@ -127,7 +128,7 @@ export const swahiliB1Day28 = {
       "id": "action-map",
       "type": "numbered-list",
       "title": "Ramani ya vitendo",
-      "kicker": "Kiswahili B1 · 10.28",
+      "kicker": "Kiswahili B1 · 4.5",
       "items": [
         "Taka — kutenganisha taka; kupunguza plastiki; kutumia tena",
         "Maji na nishati — kufunga bomba; kuoga kwa muda mfupi; kuzima taa",
@@ -140,7 +141,7 @@ export const swahiliB1Day28 = {
       "id": "vocabulary",
       "type": "numbered-list",
       "title": "Msamiati katika sentensi",
-      "kicker": "Kiswahili B1 · 10.28",
+      "kicker": "Kiswahili B1 · 4.5",
       "items": [
         "kupunguza taka — Tunapunguza taka kwa kutumia mifuko yetu.",
         "kuzima vifaa — Ninazima vifaa nisivyotumia.",
@@ -160,7 +161,7 @@ export const swahiliB1Day28 = {
       "id": "music-short-answers",
       "type": "grammar-check",
       "title": "Wimbo · Majibu mafupi",
-      "kicker": "Kiswahili B1 · 10.28",
+      "kicker": "Kiswahili B1 · 4.5",
       "items": [
         {
           "label": "1",
@@ -182,7 +183,7 @@ export const swahiliB1Day28 = {
       "id": "music-discussion",
       "type": "grammar-check",
       "title": "Wimbo · Kuzungumza",
-      "kicker": "Kiswahili B1 · 10.28",
+      "kicker": "Kiswahili B1 · 4.5",
       "items": [
         {
           "label": "3",
@@ -235,7 +236,7 @@ export const swahiliB1Day28 = {
       "id": "comparison",
       "type": "numbered-list",
       "title": "Linganisha eneo lako na eneo jingine",
-      "kicker": "Kiswahili B1 · 10.28",
+      "kicker": "Kiswahili B1 · 4.5",
       "items": [
         "Ni njia gani za usafiri zinapatikana katika maeneo hayo mawili?",
         "Taja faida moja na changamoto moja.",
@@ -246,7 +247,7 @@ export const swahiliB1Day28 = {
       "id": "pair-plan",
       "type": "numbered-list",
       "title": "Kazi ya jozi · Panga shughuli ya mazingira",
-      "kicker": "Kiswahili B1 · 10.28",
+      "kicker": "Kiswahili B1 · 4.5",
       "items": [
         "Pangeni shughuli ya kusafisha eneo. Kubalianeni kuhusu:",
         "Mahali, tarehe, saa na vifaa.",
@@ -259,7 +260,7 @@ export const swahiliB1Day28 = {
       "id": "writing",
       "type": "numbered-list",
       "title": "Waandikie majirani",
-      "kicker": "Kiswahili B1 · 10.28",
+      "kicker": "Kiswahili B1 · 4.5",
       "items": [
         "Waandikie majirani barua pepe ya maneno 100–120. Waalike kwenye shughuli ya pamoja ya kutunza mazingira. Eleza tatizo, taja mahali na wakati, fafanua kazi mbili na uombe jibu. Tumia angalau muundo mmoja wa namna, njia mbadala au lengo.",
         "Nimetaja mahali, tarehe na saa.",
@@ -271,7 +272,7 @@ export const swahiliB1Day28 = {
       "id": "workbook",
       "type": "workbook",
       "title": "Kitabu cha kozi · Kujikagua",
-      "kicker": "Kiswahili B1 · 10.28",
+      "kicker": "Kiswahili B1 · 4.5",
       "items": [
         {
           "label": "Tafakari",
@@ -282,13 +283,13 @@ export const swahiliB1Day28 = {
           "detail": "Unaweza kuwashirikisha watu wengine kwa njia gani?"
         }
       ],
-      "workbookUrl": "https://www.falowen.app/campus/course/swahili/b1/day-28"
+      "workbookUrl": "https://www.falowen.app/campus/course/swahili/b1/day-20"
     },
     {
       "id": "presentation",
       "type": "numbered-list",
       "title": "Zungumza kwa sekunde 60–90",
-      "kicker": "Kiswahili B1 · 10.28",
+      "kicker": "Kiswahili B1 · 4.5",
       "items": [
         "Unafanya nini ili kutunza mazingira katika maisha yako ya kila siku? Taja tabia moja, faida moja, changamoto moja na pendekezo linaloweza kutekelezwa. Andaa jibu la sekunde 60–90.",
         "Katika maisha yangu ya kila siku …",
