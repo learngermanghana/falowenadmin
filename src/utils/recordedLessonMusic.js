@@ -38,6 +38,8 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
     ? 'music/a2/day-01/Ein nettes Gespräch.mp3'
     : normalized === 'A2' && Number(day) === 3
       ? 'music/a2/day-03/Zwei Städte.mp3'
+    : normalized === 'A2' && Number(day) === 13
+      ? 'music/a2/day-13/Am Montag fange ich an.mp3'
     : normalized === 'A2' && Number(day) === 15
       ? 'music/a2/day-15/Fußball mit Freunden.mp3'
     : normalized === 'A2' && Number(day) === 21
@@ -55,7 +57,7 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
     }
     // The teacher supplied the exact uploaded Day-3 object. Never pick a
     // different Day-3 MP3 just because it is the only catalog match.
-    if (normalized === 'A2' && [3, 15].includes(Number(day))) return null;
+    if (normalized === 'A2' && [3, 13, 15].includes(Number(day))) return null;
   }
   if (isB1Day14 || isA1Day8 || isB1Day13 || isB1Day1 || (normalized === 'B1' && Number(day) === 27)) return null;
   const matches=rows.filter(row=>titles.includes(String(row.title||'').trim().toLocaleLowerCase('de')));
@@ -104,6 +106,10 @@ export function recordedEvidenceRange(lyrics, cues, evidence) {
 }
 
 const LESSON_CHECKS = {
+  'A2-13': [
+    {prompt:'Wie fährt die Person zur Firma?',options:['Mit dem Zug.','Mit dem Bus.','Mit dem Fahrrad.'],correctIndex:1,answer:'Mit dem Bus.',evidence:'Mit dem Bus fuhr ich zur Firma,'},
+    {prompt:'Wann fängt die Person mit der Arbeit an?',options:['Am Freitag.','Am Sonntag.','Am Montag.'],correctIndex:2,answer:'Am Montag.',evidence:'am Montag fange ich an.'},
+  ],
   'B1-14': [
     {prompt:"Warum kommt die Person eines Tages zu spät?", options:['Sie muss länger arbeiten.','Ihr Fahrrad ist kaputt.','Sie hat den Kurs vergessen.'], correctIndex:0, answer:"Sie muss länger arbeiten.", evidence:'denn ich musste länger arbeiten.'},
     {prompt:"Was fehlt der Person beim Online-Lernen ohne Klassenfreunde?", options:['Das Fahrrad.','Die Motivation.','Der Bildschirm.'], correctIndex:1, answer:"Die Motivation.", evidence:'fehlte mir die Motivation.'},
@@ -164,6 +170,7 @@ const LESSON_CHECKS = {
   ],
 };
 const SPEAKING = {
+  'A2-13': {prompt:'Welche Stärken würdest du in einem Vorstellungsgespräch nennen?',answer:'Ich bin pünktlich und motiviert. Ich arbeite gerne im Team.'},
   'B1-14': {prompt:"Welche Vorteile und Nachteile haben digitales und traditionelles Lernen für dich?",answer:'Online kann ich flexibel lernen, aber im Unterricht kann ich mich mit anderen austauschen.'},
   'A1-14':{prompt:'Wohin möchtest du mit dem Zug fahren? Wo musst du umsteigen?',answer:'Ich möchte nach Berlin fahren. Ich muss in Hannover umsteigen.'},
   'A2-3':{prompt:'Welche Stadt ist im Lied lebhafter? Welche würdest du lieber besuchen? Vergleiche die Städte mit als.',
