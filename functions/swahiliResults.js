@@ -56,7 +56,7 @@ function createSwahiliResultWorker({ db, auth, runtimeConfig, postAnnouncement =
       const syncId = createHash("sha256").update(`${publicationId}:${reviewVersion}`).digest("hex");
       const deliveryRef = db.collection("automaticScoreSync").doc(syncId);
       const scoreRef = db.collection("scores").doc(resultId);
-      const assignment = `Swahili ${level} Day ${day} · ${lessonTitles[review.lessonId]}`;
+      const assignment = `Swahili ${level} Day ${b1 ? Number(day)-8 : day} · ${lessonTitles[review.lessonId]}`;
       const result = await db.runTransaction(async (tx) => {
         const [latest, submission, delivery] = await Promise.all([
           tx.get(snapshot.ref), tx.get(submissionRef), tx.get(deliveryRef),

@@ -93,7 +93,7 @@ export const SWAHILI_B1_DAY27_LISTENING = Object.freeze({
 });
 export const swahiliB1Day27 = Object.freeze({
   id: "swahili-b1-day-27", course: "SWAHILI", level: "B1",
-  day: "B1 · Day 27", dayNumber: 27, assignmentId: "SWAHILI-B1-10.27",
+  day: "B1 · Day 19", dayNumber: 19, legacyDay: 27, assignmentId: "SWAHILI-B1-10.27",
   title: "Uchafuzi wa mazingira: sababu na suluhisho",
   objective: "Tambua aina za uchafuzi, eleza sababu na athari, na pendekeza suluhisho linalowezekana.",
   classroomSupport: {
@@ -248,5 +248,5 @@ export const swahiliB1Day27 = Object.freeze({
     {"id":"writing","type":"writing","kicker":"Kuandika · B1","title":"Insha: uchafuzi wa mazingira","content":"Andika insha ya maneno 120–160 kuhusu uchafuzi wa mazingira katika eneo lako.\nEleza tatizo na sababu mbili.\nTaja athari mbili kwa watu au mazingira.\nPendekeza suluhisho mbili na ueleze wajibu wa wakazi au viongozi.\nTumia angalau viunganishi vitatu: kwa sababu, kwa hiyo, hata hivyo, ili.\nHitimisha kwa ushauri."},
     {"id":"summary","type":"summary","kicker":"Muhtasari · B1","title":"Je, unaweza?","content":"Kutaja aina za uchafuzi.\nKuunganisha sababu na matokeo.\nKutoa pendekezo lenye sababu.\nEndelea na mazoezi ya kitabu cha kozi."}
   ],
-  workbookConnection: { workbookUrl: "https://www.falowen.app/campus/course/swahili/b1/day-27", subtitle: "Endelea na kitabu cha kozi cha B1, somo la 27." },
+  workbookConnection: { workbookUrl: "https://www.falowen.app/campus/course/swahili/b1/day-19", subtitle: "Endelea na kitabu cha kozi cha B1, somo la 19." },
 });

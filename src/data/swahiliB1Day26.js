@@ -97,7 +97,7 @@ const readingChecks = [
   ["Ujumbe mkuu wa hitimisho ni upi?","Kujiandaa mapema, kupanga vizuri na kuwa na subira husaidia kutatua matatizo ya safari."],
 ];
 export const swahiliB1Day26 = Object.freeze({
-  id: "swahili-b1-day-26", course: "SWAHILI", level: "B1", day: "B1 · Day 26", dayNumber: 26, assignmentId: "SWAHILI-B1-9.26",
+  id: "swahili-b1-day-26", course: "SWAHILI", level: "B1", day: "B1 · Day 18", dayNumber: 18, legacyDay: 26, assignmentId: "SWAHILI-B1-9.26",
   title: "Matatizo ya safari na suluhisho zake",
   objective: "Eleza tatizo la safari, sababu zake na suluhisho linalowezekana.",
   stages: [
@@ -142,5 +142,5 @@ export const swahiliB1Day26 = Object.freeze({
     { id:"writing",type:"writing",kicker:"Kuandika",title:"Insha au ripoti",content:"Andika maneno 120–160 kuhusu tatizo ulilokumbana nalo safarini.\nEleza safari, tatizo, sababu, suluhisho na matokeo." },
     { id:"workbook",type:"summary",kicker:"Kitabu cha kozi",title:"Kujikagua",content:"Nimeeleza tatizo na sababu yake.\nNimependekeza suluhisho.\nNimetumia viunganishi vya B1." },
   ],
-  workbookConnection:{workbookUrl:"https://www.falowen.app/campus/course/swahili/b1/day-26",subtitle:"Endelea na kitabu cha kozi cha B1, somo la 26."},
+  workbookConnection:{workbookUrl:"https://www.falowen.app/campus/course/swahili/b1/day-18",subtitle:"Endelea na kitabu cha kozi cha B1, somo la 18."},
 });
