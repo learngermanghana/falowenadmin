@@ -294,8 +294,12 @@ export function stageList(slide, topicLabel) {
     const checks = getA1Days6To10UnderstandingChecks("A1-4");
     return [
       { id: "intro", type: "a1-day8", step: "intro", kicker: "A1 · Day 8", title: "Länder und Sprachen" },
+      { id: "countries", type: "a1-day8", step: "countries", kicker: "Wortschatz", title: "Land und Sprache" },
       { id: "places", type: "a1-day8", step: "places", kicker: "Grammatik", title: "Woher, wo oder wohin?" },
+      { id: "prepositions", type: "a1-day8", step: "prepositions", kicker: "Grammatik", title: "Nach Deutschland oder in die Schweiz?" },
+      { id: "places-drill", type: "a1-day8", step: "places-drill", kicker: "Übung", title: "Aus, in oder nach?" },
       { id: "languages", type: "a1-day8", step: "languages", kicker: "Grammatik", title: "Welche Sprachen sprichst du?" },
+      { id: "language-drill", type: "a1-day8", step: "language-drill", kicker: "Übung", title: "Spreche, sprichst oder spricht?" },
       { id: "quick-check", type: "check", kicker: "Kurze Übung", title: "Wende die Regel an",
         items: getA1Days6To10QuickChecks("A1-4") },
       { id: "travel-dialogue", type: "a1-day8", step: "dialogue", kicker: "Sprechen", title: slide.presenterDialogue.title },
@@ -939,7 +943,7 @@ export default function A1GrammarPresenter({
             <A1Day7TeachingStage key={stage.id} step={stage.step}
               question={stage.id === "grammar-check" ? activeCheck : null} />
           ) : stage.type === "a1-day8" ? (
-            <A1Day8TeachingStage step={stage.step} dialogue={slide.presenterDialogue} />
+            <A1Day8TeachingStage key={stage.id} step={stage.step} dialogue={slide.presenterDialogue} />
           ) : stage.type === "a1-day12" ? (
             <A1Day12ClassroomStage key={stage.id} step={stage.step} />
           ) : stage.type === "a1-day13" ? (
