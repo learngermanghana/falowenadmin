@@ -339,6 +339,7 @@ async function writeCommunicationHistory(input, row, receipt, extra = {}) {
     ...row,
     fingerprint,
     communicationHistory: true,
+    ...(input.holidayKey ? { holidayKey: input.holidayKey, integrationEventId: receipt?.sheet?.integrationEventId || input.integrationEventId || "" } : {}),
     audienceMode: normalize(extra.audienceMode || input.audienceMode || input.recipientFilter || (row.email ? "individual" : "class")),
     recipientFilter: normalize(extra.recipientFilter || input.recipientFilter),
     recipientCount,
@@ -392,8 +393,10 @@ export async function saveAnnouncementRow(input = {}) {
     const integration = await dispatchIntegrationEvent({
       type: Boolean(input.attachCertificate) ? "certificate.send" : "communication.send",
       rows: [row],
+      eventId: normalize(input.integrationEventId),
       metadata: {
-        source: "communication",
+        source: input.holidayKey ? "holiday" : "communication",
+        holidayKey: normalize(input.holidayKey),
         classId: normalize(input.classId),
         sessionId: normalize(input.sessionId || input.classSessionId),
         studentId: normalize(input.studentId),
@@ -421,6 +424,7 @@ export async function saveAnnouncementRow(input = {}) {
         sessionId: cancellation?.sessionId,
         recipientCount: cancellation?.recipientCount ?? input.recipientCount,
         liveClassAction: cancellation ? "cancelled" : input.liveClassAction,
+        ...(input.holidayKey && receipt.sheet.success ? { status: "queued" } : {}),
       });
       receipt.firestore.success = true;
       receipt.firestore.message = "Saved to communication history.";
