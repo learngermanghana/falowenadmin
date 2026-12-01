@@ -98,11 +98,11 @@ export const MUSIC_QUESTION_SEEDS_A2 = Object.freeze([
   ],
   [
     "A2-5.13",
-    "Worüber spricht die Chefin im Bewerbungsgespräch?",
-    "Über die Erfahrung der Bewerberin oder des Bewerbers.",
-    "Welche gute Nachricht kommt am Freitag?",
-    "Die Person darf nächste Woche anfangen.",
-    "Welche Frage würdest du im Bewerbungsgespräch stellen?"
+    "Wie fährt die Person zur Firma?",
+    "Mit dem Bus.",
+    "Wann fängt die Person mit der Arbeit an?",
+    "Am Montag.",
+    "Welche Stärken würdest du in einem Vorstellungsgespräch nennen?"
   ],
   [
     "A2-5.14",
