@@ -24,7 +24,10 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
   // the presenter without music or playing another song.
   const isB1Day1 = normalized === 'B1' && Number(day) === 1;
   const isB1Day13 = normalized === 'B1' && Number(day) === 13;
-  const knownObjectKey = isB1Day13
+  const isA1Day8 = normalized === 'A1' && Number(day) === 8;
+  const knownObjectKey = isA1Day8
+    ? 'music/a1/day-08/Von Land zu Land.mp3'
+    : isB1Day13
     ? 'music/b1/day-13/Hand in Hand am Rhein.mp3'
     : isB1Day1
     ? 'music/b1/day-01/Ein Traum geht nicht verloren.mp3'
@@ -51,7 +54,7 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
     // different Day-3 MP3 just because it is the only catalog match.
     if (normalized === 'A2' && [3, 15].includes(Number(day))) return null;
   }
-  if (isB1Day13 || isB1Day1 || (normalized === 'B1' && Number(day) === 27)) return null;
+  if (isA1Day8 || isB1Day13 || isB1Day1 || (normalized === 'B1' && Number(day) === 27)) return null;
   const matches=rows.filter(row=>titles.includes(String(row.title||'').trim().toLocaleLowerCase('de')));
   if(matches.length===1) {
     const track=waitingRoomDiscoveredMusicTrack({tracks:matches},{level:normalized,day,assignmentKey:''});
