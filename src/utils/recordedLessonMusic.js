@@ -11,7 +11,11 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
   // Every candidate is still validated by the shared read-only music guard.
   const titles={
     'A2-19':['die richtige wahl'],
-    'B1-24':['weniger kaufen','weniger kaufen, mehr erleben'],
+    'B1-13': [
+    {prompt:'Warum verlässt der Mann die Stadt?',options:['Er findet Arbeit im Ausland.','Er möchte Urlaub machen.','Er besucht seine Eltern.'],correctIndex:0,answer:'Er findet Arbeit im Ausland.',evidence:'Er fand Arbeit im Ausland,'},
+    {prompt:'Wann begegnen sich die beiden wieder?',options:['Nach drei Wochen.','Nach drei Jahren.','Nach einem Monat.'],correctIndex:1,answer:'Nach drei Jahren.',evidence:'Drei Jahre später kam er heim,'},
+  ],
+  'B1-24': ['weniger kaufen','weniger kaufen, mehr erleben'],
     'B1-25':['als kunde habe ich auch rechte','das paket kam nicht an'],
     'B1-26':['der zug fährt nicht'],
   }[normalized+'-'+Number(day)]||[];
@@ -19,7 +23,10 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
   // exist for the day, select the exact known R2 recording rather than leaving
   // the presenter without music or playing another song.
   const isB1Day1 = normalized === 'B1' && Number(day) === 1;
-  const knownObjectKey = isB1Day1
+  const isB1Day13 = normalized === 'B1' && Number(day) === 13;
+  const knownObjectKey = isB1Day13
+    ? 'music/b1/day-13/Hand in Hand am Rhein.mp3'
+    : isB1Day1
     ? 'music/b1/day-01/Ein Traum geht nicht verloren.mp3'
     : normalized === 'A2' && Number(day) === 1
     ? 'music/a2/day-01/Ein nettes Gespräch.mp3'
@@ -44,7 +51,7 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
     // different Day-3 MP3 just because it is the only catalog match.
     if (normalized === 'A2' && [3, 15].includes(Number(day))) return null;
   }
-  if (isB1Day1 || (normalized === 'B1' && Number(day) === 27)) return null;
+  if (isB1Day13 || isB1Day1 || (normalized === 'B1' && Number(day) === 27)) return null;
   const matches=rows.filter(row=>titles.includes(String(row.title||'').trim().toLocaleLowerCase('de')));
   if(matches.length===1) {
     const track=waitingRoomDiscoveredMusicTrack({tracks:matches},{level:normalized,day,assignmentKey:''});
@@ -155,6 +162,7 @@ const SPEAKING = {
   'A2-23':{prompt:'Wie kommst du zur Schule oder zur Arbeit? Was machst du bei Regen?',answer:'Ich fahre mit dem Fahrrad zur Schule. Wenn es regnet, nehme ich den Bus.'},
   'A2-20':{prompt:'Wie reklamierst du höflich ein Kleidungsstück, das nicht passt?',
       answer:'Entschuldigung, diese Jacke ist zu klein. Kann ich sie bitte umtauschen?'},
+  'B1-13':{prompt:'Erzähle die Handlung wie in einer Filmkritik. Wie findest du das Ende? Begründe deine Meinung.',answer:'Die Figuren verlieren den Kontakt, treffen sich später wieder und finden zueinander. Das Ende gefällt mir, weil es Hoffnung vermittelt.'},
   'B1-24':{prompt:'Wie kannst du bewusst konsumieren? Begründe deinen Vorschlag.',
     answer:'Ich überlege zuerst, ob ich etwas wirklich brauche, und repariere Dinge, wenn das möglich ist.'},
   'B1-25':{prompt:'Wie fragst du höflich nach einer fehlenden Lieferung?',
