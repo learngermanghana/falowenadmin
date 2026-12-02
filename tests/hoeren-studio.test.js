@@ -46,7 +46,7 @@ test("Gemini model ids and request quotas are explicit", () => {
 });
 test("speech requests strictly limit paid generation inputs", () => {
   assert.deepEqual(validateSpeechRequest({ text: "Guten Tag!", speaker: "B", engine: "flash" }), {
-    text: "Guten Tag!", speaker: "B", engine: "flash",
+    text: "Guten Tag!", speaker: "B", engine: "flash", voice: "Puck",
   });
   assert.throws(() => validateSpeechRequest({ text: "x".repeat(321) }), /320/);
   assert.throws(() => validateSpeechRequest({ text: "Hello", engine: "unknown" }), /engine/);
@@ -103,7 +103,10 @@ test("complete Goethe dialogue batches into one call per pause-delimited scene",
 
 test("scene API enforces at most two voices and 520 characters", () => {
   assert.deepEqual(validateSceneRequest({ turns: [{ speaker: "A", text: "Hallo" }, { speaker: "B", text: "Guten Tag" }], engine: "lite" }), {
-    engine: "lite", turns: [{ speaker: "A", text: "Hallo" }, { speaker: "B", text: "Guten Tag" }],
+    engine: "lite", turns: [
+      { text: "Hallo", speaker: "A", voice: "Kore" },
+      { text: "Guten Tag", speaker: "B", voice: "Puck" },
+    ],
   });
   assert.throws(() => validateSceneRequest({ turns: ["A", "B", "C"].map(speaker => ({ speaker, text: "Hallo" })) }), /two voices/);
   assert.throws(() => validateSceneRequest({ turns: [{ speaker: "A", text: "x".repeat(300) }, { speaker: "B", text: "x".repeat(300) }] }), /520/);
