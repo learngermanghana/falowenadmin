@@ -51,3 +51,11 @@ export const isSwahiliMarkedStatus = (status) =>
 export function filterSwahiliMarkingRows(rows = [], statusesByPath = {}) {
   return rows.filter((row) => !isSwahiliMarkedStatus(statusesByPath[row.path]));
 }
+
+export function getSwahiliMarkingIssue(submission, now = Date.now()) {
+  if (submission.markingStatus === "needs_review") return submission.markingReason || "uncertain_marking";
+  const submittedAt = submission.submittedAt?.toMillis?.();
+  if (submission.autoMarkingContract && ["pending", "processing"].includes(submission.markingStatus) &&
+      Number.isFinite(submittedAt) && now - submittedAt > 15 * 60 * 1000) return "delayed";
+  return "";
+}

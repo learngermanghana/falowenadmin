@@ -68,3 +68,12 @@ test("Swahili marking mirrors German pending-only workflow with no duplicate mar
   assert.doesNotMatch(page, /Already marked \(/);
   assert.doesNotMatch(page, /queueView/);
 });
+
+test("automatic work only raises a flag for a marking issue or a delayed job", async () => {
+  const { getSwahiliMarkingIssue } = await import("../src/utils/swahiliReviewQueue.js");
+  const submitted = { ...row("learner", 1), autoMarkingContract: "swahili-workbook-v1" };
+  assert.equal(getSwahiliMarkingIssue({ ...submitted, markingStatus: "pending" }, 30_000), "");
+  assert.equal(getSwahiliMarkingIssue({ ...submitted, markingStatus: "pending" }, 16 * 60_000), "delayed");
+  assert.equal(getSwahiliMarkingIssue({ ...submitted, markingStatus: "completed" }, 16 * 60_000), "");
+  assert.equal(getSwahiliMarkingIssue({ ...submitted, markingStatus: "needs_review", markingReason: "examiner_disagreement" }), "examiner_disagreement");
+});

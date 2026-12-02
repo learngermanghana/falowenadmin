@@ -32,6 +32,9 @@ on:
       - 'tests/a1-tutor-speaking-replacements.test.js'
       - 'tests/objective-marking.test.js'
       - 'functions/automaticCourseMarking.js'
+      - 'functions/swahiliAutomaticMarking*'
+      - 'functions/swahili-writing-prompts.json'
+      - 'src/pages/SwahiliMarkingPage.jsx'
       - 'functions/automaticCourseMarking.test.cjs'
       - 'functions/markingReliability.js'
       - 'functions/markingReliability.test.cjs'
@@ -42,6 +45,9 @@ on:
       - 'tests/submission-sections.test.js'
       - 'tests/writing-rubric.test.js'
       - 'functions/automaticCourseMarking.js'
+      - 'functions/swahiliAutomaticMarking*'
+      - 'functions/swahili-writing-prompts.json'
+      - 'src/pages/SwahiliMarkingPage.jsx'
       - 'functions/automaticCourseMarking.test.cjs'
       - 'functions/markingReliability.js'
       - 'functions/markingReliability.test.cjs'
@@ -82,6 +88,9 @@ on:
       - 'tests/submission-sections.test.js'
       - 'tests/writing-rubric.test.js'
       - 'functions/automaticCourseMarking.js'
+      - 'functions/swahiliAutomaticMarking*'
+      - 'functions/swahili-writing-prompts.json'
+      - 'src/pages/SwahiliMarkingPage.jsx'
       - 'functions/automaticCourseMarking.test.cjs'
       - 'functions/markingReliability.js'
       - 'functions/markingReliability.test.cjs'
@@ -118,4 +127,4 @@ jobs:
       - name: Verify bundled speaking release and objective regressions
         run: |
           node scripts/buildAutomaticMarking.mjs
-          node --test functions/automaticMarkingPipeline.test.cjs
+          node --test functions/automaticMarkingPipeline.test.cjs functions/swahiliAutomaticMarking.test.cjs functions/swahiliResults.test.cjs functions/swahiliSubmissionFlow.test.cjs tests/swahili-marking-pending-queue.test.js

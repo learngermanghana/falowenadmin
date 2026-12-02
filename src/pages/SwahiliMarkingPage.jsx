@@ -3,7 +3,17 @@ import answerKeys from "../../functions/swahili-answers.json";
 import MarkingSectionTabs from "../components/MarkingSectionTabs.jsx";
 import { useEffect, useState } from "react";
 import { loadAllSwahiliMarkingPage, loadSwahiliMarkingPage, loadSwahiliRoster, loadSwahiliStudentSubmission, loadSwahiliReview, loadSwahiliReviewStatuses, saveSwahiliReview, retryQueuedSwahiliDelivery, watchSwahiliReview } from "../services/swahiliMarkingService";
-import { filterSwahiliMarkingRows, getSwahiliReviewStatus, swahiliLessonKey } from "../utils/swahiliReviewQueue";
+import { filterSwahiliMarkingRows, getSwahiliMarkingIssue, getSwahiliReviewStatus, swahiliLessonKey } from "../utils/swahiliReviewQueue";
+
+const MARKING_ISSUES = {
+  missing_reference_or_work: "The submitted sections or workbook version could not be matched to a complete marking reference.",
+  uncertain_marking: "The examiner returned incomplete evidence or low confidence.",
+  examiner_disagreement: "The independent examiners disagreed or could not verify the assessment.",
+  failed_assessment: "The assessment or writing score is below the publication threshold.",
+  marking_service_error: "The marking service could not finish.",
+  delayed: "Marking has been pending for over 15 minutes. Check the workbook before deciding whether to mark manually.",
+  existing_result: "An existing result requires tutor review before it can be replaced.",
+};
 
 const LESSONS = {
   ...Object.fromEntries(Object.entries(answerKeys).filter(([, key]) => key.title)
@@ -198,7 +208,7 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
   );
 }
 
-function LessonQueue({ day }) {
+function LessonQueue({ day, automatic }) {
   const [page, setPage] = useState({ rows: [], nextCursor: null });
   const [selectedPath, setSelectedPath] = useState("");
   const [reviewStatuses, setReviewStatuses] = useState({});
@@ -242,7 +252,11 @@ function LessonQueue({ day }) {
     }
   }
 
-  const visibleRows = filterSwahiliMarkingRows(page.rows, reviewStatuses);
+  const visibleRows = filterSwahiliMarkingRows(page.rows, reviewStatuses).filter(row =>
+    automatic ? Boolean(getSwahiliMarkingIssue(row)) : !row.autoMarkingContract
+  );
+  const processingCount = page.rows.filter(row => ["pending", "processing"].includes(row.markingStatus) &&
+    reviewStatuses[row.path] === "awaiting_review" && !getSwahiliMarkingIssue(row)).length;
   const activePath = visibleRows.some((row) => row.path === selectedPath)
     ? selectedPath : visibleRows[0]?.path || "";
   const selected = visibleRows.find(({ path }) => path === activePath);
@@ -250,7 +264,7 @@ function LessonQueue({ day }) {
   return (
     <section aria-label="Swahili student submissions" className="swahili-marking-queue">
       <div className="swahili-marking-toolbar">
-        <h2>{day ? `Day ${[26,27,28].includes(day) ? day-8 : day} · ${LESSONS[day].title}` : "Swahili submissions to mark"}</h2>
+        <h2>{day ? `Day ${[26,27,28].includes(day) ? day-8 : day} · ${LESSONS[day].title}` : automatic ? "Kiswahili marking issues" : "Manual submissions"}</h2>
         <button type="button" disabled={loading} onClick={() => {
           setLoading(true);
           setError("");
@@ -262,19 +276,20 @@ function LessonQueue({ day }) {
         }}>Refresh</button>
       </div>
       <p className="swahili-marking-queue-summary">
-        To mark: <strong>{visibleRows.length}</strong>
-        <span> · Completed assignments are available in Results.</span>
+        <strong>{visibleRows.length}</strong> {automatic ? "flagged on loaded pages" : "awaiting manual marking"}
+        {automatic && processingCount > 0 && <span> · {processingCount} marking in progress</span>}
+        <span> · Published scores are available in Results.</span>
       </p>
       {queueNotice && <p role="status" className="swahili-marking-notice">{queueNotice}</p>}
       {loading && <p role="status">Loading submissions and review status…</p>}
       {error && <p role="alert">{error}</p>}
       {!loading && unavailableCount > 0 && (
-        <p role="alert">Could not verify the review status of {unavailableCount} submission{unavailableCount === 1 ? "" : "s"}. Refresh to retry. These remain visible in To mark for safety.</p>
+        <p role="alert">Could not verify the review status of {unavailableCount} submission{unavailableCount === 1 ? "" : "s"}. Refresh to retry. Refresh to confirm which submissions still need a decision.</p>
       )}
       {!loading && !error && visibleRows.length === 0 && (
         <p>{page.nextCursor
           ? "No work awaiting review on this page. Load more to check older submissions."
-          : "All caught up — no Swahili submissions awaiting review."}</p>
+          : automatic ? "No automatic marking issues found." : "No submissions awaiting manual review."}</p>
       )}
       {visibleRows.length > 0 && (
         <label>Learner submission
@@ -284,6 +299,12 @@ function LessonQueue({ day }) {
             </option>)}
           </select>
         </label>
+      )}
+      {automatic && selected && (
+        <p role="status" className="swahili-marking-notice">
+          <strong>Why it was flagged</strong><br />
+          {MARKING_ISSUES[getSwahiliMarkingIssue(selected)] || "The submission needs a tutor decision."}
+        </p>
       )}
       {selected && <SubmissionReview key={selected.path} submission={selected}
         day={swahiliLessonKey(selected.lessonId)}
@@ -367,13 +388,17 @@ function ManualSwahiliMarking({ day }) {
 }
 
 export default function SwahiliMarkingPage() {
-  return <MarkingSectionTabs>{tab => tab === "automatic"
-    ? <p>Swahili results are marked by a tutor. Open Submissions to mark or Manual marking to review student work.</p>
-    : <SwahiliLessonSelection key={tab} manual={tab === "manual"} />
-  }</MarkingSectionTabs>;
+  return <MarkingSectionTabs defaultTab="automatic" automaticLabel="Marking issues" incomingLabel="Manual submissions">
+    {tab => <div className="swahili-marking-workspace">
+      {tab === "automatic" && <p className="swahili-marking-scope">
+        Automatic marking checks published A1 and B1 submissions. A2 has no live assignments and B2 is in preview.
+      </p>}
+      <SwahiliLessonSelection key={tab} manual={tab === "manual"} automatic={tab === "automatic"} />
+    </div>}
+  </MarkingSectionTabs>;
 }
 
-function SwahiliLessonSelection({ manual }) {
+function SwahiliLessonSelection({ manual, automatic }) {
   const [day, setDay] = useState(manual ? 1 : 0);
   return (
     <>
@@ -383,7 +408,7 @@ function SwahiliLessonSelection({ manual }) {
           {Object.entries(LESSONS).map(([number, { title }]) => <option key={number} value={number}>Day {["26","27","28"].includes(number) ? Number(number)-8 : number} · {title}</option>)}
         </select>
       </label>
-      {manual ? <ManualSwahiliMarking key={day} day={day} /> : <LessonQueue key={day} day={day} />}
+      {manual ? <ManualSwahiliMarking key={day} day={day} /> : <LessonQueue key={day} day={day} automatic={automatic} />}
     </>
   );
 }

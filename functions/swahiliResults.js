@@ -76,6 +76,7 @@ function createSwahiliResultWorker({ db, auth, runtimeConfig, postAnnouncement =
           assignment_id: review.lessonId, dedupe_id: dedupeId, level, score: review.score,
           comments: review.feedback, resultStatus: review.status, passed,
           passMark: PASS_MARK, outcome: passed ? "passed" : "failed", source: "swahili_tutor",
+          markingMethod: review.markingMethod === "automatic" ? "automatic" : "tutor",
           date: review.reviewedAt.toDate().toISOString(), sheetSaved: false,
         });
         const job = { scorePath: scoreRef.path, status: "pending", attempts: 0, source: "swahili_tutor", reviewPath: snapshot.ref.path, reviewedAt: review.reviewedAt };
@@ -103,7 +104,9 @@ function createSwahiliResultWorker({ db, auth, runtimeConfig, postAnnouncement =
         ...(teacherBcc ? { bcc: teacherBcc } : {}),
         announcement: review.status === "needs_revision"
           ? "Your tutor reviewed your Swahili workbook and requested a revision. Open Campus Results for feedback."
-          : "Your Swahili workbook result is available. Open Campus Results to read your tutor’s feedback.",
+          : review.markingMethod === "automatic"
+            ? "Your Swahili workbook result is available. Open Campus Results to read your score and feedback."
+            : "Your Swahili workbook result is available. Open Campus Results to read your tutor’s feedback.",
         topic: `${assignment} result`,
         link: `https://www.falowen.app/campus/results#${review.lessonId}`,
         link_label: b1 ? "Open score and feedback" : "Open score, feedback and reference answers",

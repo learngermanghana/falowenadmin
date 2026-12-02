@@ -139,6 +139,7 @@ export async function saveSwahiliReview({ submission, day, status, feedback, sco
       lessonId: latest.lessonId,
       program: "swahili",
       status,
+      markingMethod: "tutor",
       score,
       ...(day === "b2-day-1" ? { rubric } : {}),
       submissionVersion: `${latest.submittedAt.seconds}:${latest.submittedAt.nanoseconds}`,
