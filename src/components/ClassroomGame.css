@@ -1,0 +1,19 @@
+.classroom-game{width:100%;max-width:1040px;margin:auto;min-width:0;box-sizing:border-box;display:grid;gap:clamp(8px,1.5vw,18px);color:#172b3a;text-align:left;overflow-wrap:anywhere}
+.classroom-game>header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;background:#ede8f7;border-radius:18px;padding:clamp(10px,2vw,22px)}
+.classroom-game h1,.classroom-game h2,.classroom-game h3,.classroom-game p{margin:0;line-height:1.35}
+.classroom-game h1{font-size:clamp(24px,4vw,48px)}
+.classroom-game h2{font-size:clamp(20px,3vw,34px)}
+.classroom-game>header small{font-size:14px;font-weight:800;color:#65518d}
+.classroom-game-round{display:grid;gap:12px;background:#fff;border:1px solid #dce2e7;padding:clamp(10px,2vw,22px);border-radius:16px}
+.classroom-game-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.classroom-game button{min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:10px 16px;border:1px solid #c8bedc;background:#f2eef8;color:#463466;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.classroom-game button[aria-pressed=true]{background:#dfd4f3;border:2px solid #7861a2}
+.classroom-game button:disabled{cursor:default;opacity:.75}
+.classroom-game button:focus-visible,.classroom-game input:focus-visible{outline:3px solid #8864be;outline-offset:2px}
+.classroom-game-feedback{background:#eef4fa;border-radius:12px;padding:12px;color:#20394e}
+.classroom-game-feedback.correct{background:#e1f4e7;color:#15552f}
+.classroom-game-feedback.retry{background:#fff1db;color:#774b15}
+.classroom-game-sentence{border:1px dashed #aba0bd;padding:12px;border-radius:10px}
+.classroom-game progress{width:100%;accent-color:#8064ac}
+.classroom-game input{font:inherit;max-width:100%;padding:8px;border:1px solid #b8b0c9;border-radius:8px}
+@media(max-width:640px){.classroom-game-options{grid-template-columns:1fr}}

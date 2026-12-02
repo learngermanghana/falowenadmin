@@ -88,6 +88,8 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
     mocks['./' + name + '.jsx'] = { __esModule: true, default: () => null };
   }
   mocks['../utils/b1GoethePresenter.js'] = await import('../src/utils/b1GoethePresenter.js');
+  mocks['../utils/classroomGameFinale.js'] = await import('../src/utils/classroomGameFinale.js');
+  mocks['../data/classroomGames.js'] = await import('../src/data/classroomGames.js');
   async function compile(path) {
     const { code } = await transformWithEsbuild(fs.readFileSync(path, 'utf8'), path, { loader: 'jsx', format: 'cjs', jsx: 'automatic' });
     const module = { exports: {} };
@@ -100,6 +102,7 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
   mocks['./PresenterControls.jsx'] = await compile('src/components/PresenterControls.jsx');
   mocks['./PresenterStudentPicker.jsx'] = await compile('src/components/PresenterStudentPicker.jsx');
   mocks['./PilotMission.jsx'] = await compile('src/components/PilotMission.jsx');
+  mocks['./ClassroomGame.jsx'] = await compile('src/components/ClassroomGame.jsx');
   const Presenter = (await compile('src/components/A1GrammarPresenter.jsx')).default;
   const root = createRoot(document.getElementById('root'));
   const click = async node => React.act(async () => { node.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })); });
@@ -173,13 +176,23 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
       await click(button('Needs review'));
       await click(button('Next question →'));
       assert.ok(document.querySelector('main').textContent.includes('Second question?'));
-      await click(button('Finish lesson · report'));
+      const hasFinalGame = ['A2', 'B1'].includes(level);
+      await click(button(hasFinalGame ? 'Lesson report' : 'Finish lesson · report'));
       assert.ok(document.querySelector('dialog').textContent.includes('First question?'), `${level} records the question marked for review`);
       assert.equal(document.querySelector('dialog a').href, `https://www.falowen.app/campus/course/${level}-lesson`);
       await click(button('Back to lesson'));
       assert.ok(document.querySelector('main').textContent.includes('Second question?'));
       await click(button('← Previous'));
       assert.ok(document.querySelector('main').textContent.includes('First question?'));
+      if (hasFinalGame) {
+        await click(button('Next question →'));
+        await click(button('Next slide →'));
+        assert.ok(document.querySelector('[aria-label="Classroom game"]'));
+        await click(button('Finish lesson · report'));
+        assert.ok(document.querySelector('dialog').textContent.includes('First question?'));
+        await click(button('Back to lesson'));
+        assert.ok(document.querySelector('[aria-label="Classroom game"]'));
+      }
     }
   } finally {
     await React.act(async () => root.unmount());

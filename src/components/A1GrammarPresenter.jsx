@@ -1,5 +1,6 @@
 import A1ClassroomCards from "./A1ClassroomCards.jsx";
-import { PilotMissionLauncher } from "./PilotMission.jsx";
+import ClassroomGame from "./ClassroomGame.jsx";
+import { withClassroomGameFinale } from "../utils/classroomGameFinale.js";
 import PresenterControls, { PresenterActions, PresenterStageJump, usePresenterKeyboard } from "./PresenterControls.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildTeacherSlideSupport } from "../data/teacherSlideSupport.js";
@@ -587,7 +588,7 @@ export default function A1GrammarPresenter({
   lessonBlockPosition = 1,
   lessonBlockTotal = 1,
 }) {
-  const stages = useMemo(() => stageList(slide, topicLabel), [slide, topicLabel]);
+  const stages = useMemo(() => withClassroomGameFinale(slide, stageList(slide, topicLabel), { grammarPresenter: true }), [slide, topicLabel]);
   const presenterShellRef = useRef(null);
   const [reportOpen, setReportOpen] = useState(false);
   useEffect(() => setReportOpen(false), [slide]);
@@ -950,7 +951,6 @@ export default function A1GrammarPresenter({
         </div>
 
         <main ref={contentRef} className={`presenter-content presenter-content-${stage.type} presenter-fit-${fitMode} ${classroomLayout ? "a1-classroom-layout" : ""} ${stagePhoto ? `presenter-has-photo presenter-photo-${stagePhoto.density}` : ""}`}>
-          <PilotMissionLauncher key={slide.assignmentId} id={slide.assignmentId} teacher />
           {stagePhoto ? (
             <figure className="presenter-slide-photo" aria-hidden="true">
               <img src={stagePhoto.src} alt="" width="640" height="420" loading="lazy" decoding="async" draggable="false" />
@@ -971,7 +971,7 @@ export default function A1GrammarPresenter({
               </aside>
             </details>
           ) : null}
-          {stage.type === "a1-day2" ? (
+          {stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game}/> : stage.type === "a1-day2" ? (
             <A1Day2TeachingStage key={stage.id} step={stage.step} />
           ) : stage.type === "a1-day3" ? (
             <A1Day3TeachingStage key={stage.id} step={stage.step} />
