@@ -66,6 +66,10 @@ async function resolveStudentClass(db, record, level) {
 function preparationRef(db,classId,level,day,choice) {
   return db.collection("germanPresentationPreparations").doc(hash(classId,level,day,choice)).collection("entries");
 }
+// Scheduled class document IDs can contain spaces (e.g. A2 Dortmund Klasse_YYYY-MM-DD_1900).
+function validSessionId(value) {
+  return typeof value === "string" && value === value.trim() && value.length > 0 && value.length <= 200 && !/[\/\u0000-\u001f\u007f]/.test(value) && value !== "." && value !== "..";
+}
 function sessionTask(s) {
   if (s.choice?.startsWith("grammar-")) return null;
   const match = /^(A2|B1)-\d{1,2}\.(\d{1,2})$/.exec(s.assignmentId);
@@ -76,7 +80,7 @@ function sessionTask(s) {
   return task && task.prompt===s.prompt ? {level,day,...task}:null;
 }
 async function canReadSession(db,user,s,role) {
-  if (!role || !validId(s.classId) || !validId(s.sessionId)) return false;
+  if (!role || !validId(s.classId) || !validSessionId(s.sessionId)) return false;
   const [classDoc,sessionDoc] = await Promise.all([db.collection("classes").doc(s.classId).get(),db.collection("classSessions").doc(s.sessionId).get()]);
   if (!classDoc.exists || !sessionDoc.exists) return false;
   const klass=classDoc.data(), scheduled=sessionDoc.data();
