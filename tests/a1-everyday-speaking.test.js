@@ -16,8 +16,13 @@ test("every normal A1 teaching block has two genuinely authored speaking stages"
   for (const slide of regularA1) {
     const activity = getA1EverydaySpeaking(slide.assignmentId);
     assert.ok(activity, `${slide.assignmentId}: missing curated speaking plan`);
-    assert.equal(activity.words.length, 5, `${slide.assignmentId}: exactly five words`);
-    assert.equal(new Set(activity.words).size, 5, `${slide.assignmentId}: duplicate vocabulary`);
+    // The approved modal-verb lesson pairs four modals with four infinitives.
+    const expectedWords = slide.assignmentId === "A1-3.6" ? 8 : 5;
+    assert.equal(activity.words.length, expectedWords, `${slide.assignmentId}: vocabulary count`);
+    assert.equal(new Set(activity.words).size, expectedWords, `${slide.assignmentId}: duplicate vocabulary`);
+    if (slide.assignmentId === "A1-3.6") {
+      assert.deepEqual(activity.words, ["können", "möchten", "wollen", "müssen", "sprechen", "trinken", "lernen", "gehen"]);
+    }
 
     for (const [type, keys] of [
       ["mission", ["title", "situation", "prompt", "model", "hint", "secondRound"]],
