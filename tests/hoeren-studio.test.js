@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { parseStudioTranscript, formatStudioTranscript, sameSpokenTranscript, assembleListeningExam , repairStudioTranscript, repairUnlabelledStudioLines, splitLongStudioSpeech } from "../src/utils/hoerenAudio.js";
 import { validateDraftQuestions } from "../src/utils/hoerenQuestions.js";
 import { inspectHoerenDraft } from "../src/utils/hoerenDraftQuality.js";
-import { buildStudioSpeechPlan, sceneVoiceKey, assemblyScenePlan } from "../src/utils/hoerenSpeechPlan.js";
+import { buildStudioSpeechPlan, sceneVoiceKey, assemblyScenePlan, DEFAULT_SPEAKER_VOICES } from "../src/utils/hoerenSpeechPlan.js";
 import { assignGoetheSpeakers, suggestRecordingScene } from "../src/utils/hoerenProductionDefaults.js";
 import { prepareSavedBatchTranscript,shouldGenerateBatchAudio } from "../src/utils/hoerenBatchWorkflow.js";
 
@@ -535,6 +535,19 @@ test("speech payload maps each annotated speaker to one documented Interactions 
     assert.equal(payload.store, false);
     assert.deepEqual(payload.response_format, { type: "audio", mime_type: "audio/wav" });
   }
+});
+
+test("Hören voice selection validates explicit gendered voices and separates cache entries", () => {
+  const { buildSpeechPayload } = require("../functions/hoerenStudioApi.js");
+  const female = validateSceneRequest({ turns: [{ speaker: "B", voice: "Zephyr", text: "Guten Tag." }] });
+  assert.equal(buildSpeechPayload(female).generation_config.speech_config[0].voice, "Zephyr");
+  const male = validateSceneRequest({ turns: [{ speaker: "B", voice: "Charon", text: "Guten Tag." }] });
+  assert.equal(buildSpeechPayload(male).generation_config.speech_config[0].voice, "Charon");
+  assert.throws(() => validateSceneRequest({ turns: [{ speaker: "B", voice: "unknown", text: "Hallo." }] }), /female or male voice/);
+  assert.throws(() => validateSceneRequest({ turns: [{ speaker: "B", voice: "Puck", text: "Hallo." }, { speaker: "B", voice: "Kore", text: "Tschüss." }] }), /one consistent voice/);
+  const scene = { turns: [{ speaker: "B", text: "Hallo." }] };
+  assert.notEqual(sceneVoiceKey("lite", scene, { ...DEFAULT_SPEAKER_VOICES, B: "Puck" }),
+    sceneVoiceKey("lite", scene, { ...DEFAULT_SPEAKER_VOICES, B: "Zephyr" }));
 });
 
 test("Swahili conversation generation and speech stay in the Kiswahili workflow", () => {
