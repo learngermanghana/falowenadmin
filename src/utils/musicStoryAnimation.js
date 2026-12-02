@@ -10,7 +10,7 @@ import { drawVocabularyProps, shoppingBeat, vocabularyProps, vocabularyLabels } 
 import { backgroundId } from "./musicAnimationBackgrounds.js";
 // Local, deterministic scene matching. No network, generated images or paid services.
 export const STORY_SCENES = {
-  friendGrammar:"Mein Bester Freund / grammar", dogCases:"Garden / dog and ball", radZug:"Bike / train journey", weatherAppointment:"Weather / appointments", homeSearch:"Home / object search", directions:"City directions / public signs", football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport", station:"Station / waiting",
+  friendGrammar:"Mein Bester Freund / grammar", dogCases:"Garden / dog and ball", radZug:"Bike / train journey", weatherAppointment:"Weather / appointments", homeSearch:"Home / object search", directions:"City directions / public signs", football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport / commute", station:"Station / waiting", bank:"Bank / card payment",
   home:"Home / furniture", family:"Family / relationships", school:"School / learning",
   work:"Work / office", restaurant:"Restaurant", market:"Market / shopping", bakery:"Bakery", supermarket:"Supermarket", pharmacy:"Pharmacy",
   beach:"Beach / seaside", holiday:"Holiday / hotel", museum:"Museum / gallery",
@@ -33,7 +33,8 @@ const terms = {
   family:/\b(familie\w*|mutter|vater|freund(?:e|en|es|s|in|innen)?|liebe|kind\w*|familia|rafiki|marafiki|mama|baba|watoto|upendo)\b/u,
   school:/\b(schule\w*|lernen|lerne|unterricht|stud\w*|prüfung\w*|buch|bücher|shule|kusoma|nasoma|wanafunzi|mwalimu|kitabu|vitabu)\b/u,
   work:/\b(arbeit\w*|beruf\w*|büro|kolleg\w*|vorstellungsgespräch|job\w*|kazi|ofisi|mfanyakazi|wafanyakazi|mahojiano)\b/u,
-  restaurant:/\b(restaurant\w*|kellner\w*|speisekarte|essen|küche|mgahawa\w*|chakula|kupika|mpishi)\b/u,
+  restaurant:/\b(restaurant\w*|kellner\w*|speisekarte|menü|bestell\w*|getränk\w*|essen|küche|mgahawa\w*|chakula|kupika|mpishi|water|wasser|wein|saft)\b/u,
+  bank:/\b(bank\w*|bankkarte|ec-karte|debitkarte|kreditkarte|konto|geldautomat|pin|überweis\w*|bezahlen|bezahl\w*|karte funktioniert|karte geht nicht|banku|akaunti)\b/u,
   market:/\b(einkauf\w*|markt\w*|supermarkt\w*|kaufen|preis\w*|geld|soko\w*|duka\w*|kununua|bei|matunda|pesa)\b/u,
   health:/\b(arzt|ärzt\w*|termin|praxis|fieber|krankenhaus|krank\w*|apotheke\w*|gesund\w*|hospitali|daktari|afya|dawa|wagonjwa)\b/u,
   nature:/\b(umwelt|natur|wald|bäum\w*|klima|meer|fluss|mazingira|miti|msitu|bahari|mto|hali ya hewa)\b/u,
@@ -47,6 +48,11 @@ function match(text){
 }
 export function chooseStoryScene({line="",screen="",title="",topic="",override="auto"}={}){
   if(override!=="auto" && Object.hasOwn(STORY_SCENES,override))return override;
+  const named=String(title||"").normalize("NFC").toLowerCase();
+  if(/\bein abend zu zweit\b/u.test(named))return "restaurant";
+  if(/\bdie karte funktioniert nicht\b/u.test(named))return "bank";
+  if(/\bfahrrad zur schule\b/u.test(named))return "radZug";
+  if(/\bhallo,? wie geht.s\b/u.test(named))return "family";
   return isDogCasesSong({title})?"dogCases":isRadZugTrack({title})?"radZug":isWeatherAppointmentSong({title,topic})?"weatherAppointment":isObjectSearchSong({title,topic})?"homeSearch":isDirectionsSong({title,topic})?"directions":match(line)||match(screen)||match(title)||match(topic)||"abstract";
 }
 export function storyTempo(genre=""){
@@ -66,13 +72,15 @@ export function storyAction(text=""){
   const v=String(text).toLowerCase();
   const rules=[
     ["call",/telefon|anruf|anrufen|ruf\w*.*\ban\b|nampigia|simu/u],
+    ["give",/bezahl\w*|\bzahl(?:e|en|st|t)\b|\b(bar|mit karte)\b/u],
+    ["talk",/bestell\w*|möchte gern|ich hätte gern/u],
     ["examine",/untersuch\w*|abhör\w*|chunguz\w*/u],
     ["headache",/kopf.*weh|kopfschmerz|hals.*weh|fieber|kichwa.*um\w*|homa/u],
     ["ride",/\b(bus|zug|treni|basi)\b/u],
     ["eat",/\b(ess\w*|chakula|kula|nakula)\b/u],
     ["read",/\b(lese\w*|liest|gelesen)\b|(?:nasoma|kusoma).*\b(?:kitabu|vitabu)\b/u],
     ["write",/\b(schreib\w*|geschrieben|kuandika|ninaandika)\b/u],
-    ["greet",/\b(wink\w*|begrüß\w*|salim\w*|ninasalimia)\b/u],
+    ["greet",/\b(wink\w*|begrüß\w*|salim\w*|ninasalimia|hallo|guten morgen|guten tag|guten abend|grüß dich)\b/u],
     ["rest",/ausruh|ruhe|schlaf|bett|pumzik|lala|kitanda/u],
     ["drink",/trink|tee|kunywa|chai/u],
     ["sit",/\b(sitz\w*|setzen|kukaa|nimekaa|nakaa)\b/u],
@@ -86,7 +94,7 @@ export function storyAction(text=""){
 }
 export function storyMood(text=""){
   const v=String(text).toLowerCase();
-  return /krank|fieber|kopf tut weh|mgonjwa|homa/u.test(v)?"sick":/sorge|angst|wasiwasi/u.test(v)?"worried":/traurig|huzuni|weinen|kulia/u.test(v)?"sad":/glücklich|fröhlich|furaha|tabasamu/u.test(v)?"happy":/ruhe|pumzik/u.test(v)?"relaxed":"neutral";
+  return /krank|fieber|kopf tut weh|mgonjwa|homa|geht es nicht gut|nicht gut/u.test(v)?"sick":/sorge|angst|wasiwasi/u.test(v)?"worried":/traurig|huzuni|weinen|kulia/u.test(v)?"sad":/glücklich|fröhlich|furaha|tabasamu|geht es gut|mir geht es gut/u.test(v)?"happy":/ruhe|pumzik/u.test(v)?"relaxed":"neutral";
 }
 // Location changes are tied to explicit lyric content, never to individual visemes.
 function explicitLocation(line,appointment,travelDream){
@@ -199,7 +207,9 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
       ctx.save();ctx.translate(x,y);ctx.scale(fit/aspect,fit);
       drawIllustratedActor(ctx,partner?STORY_CHARACTERS[options.character==="ama"?"amina":"ama"]:character,{time:t,action,mood:"happy",mouthShape:partner?"X":options.mouthShape||"X"});
       ctx.restore();
-    });ctx.restore();return;
+    });
+    if(options.props?.length)drawVocabularyProps(ctx,options.props,t,aspect,options.highlights||[],"",Math.max(0,time-(options.beatStart??time)),options.labels||{});
+    ctx.restore();return;
   }
   if(key==="weatherAppointment"){
     const aspect=w/h, character=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber;
@@ -234,7 +244,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     transport:["#143b52","#5686a0","#eac16b"],station:["#233e52","#557d8b","#ffc56b"],
     home:["#563b54","#ad7f80","#eac7a0"],family:["#553b51","#aa7888","#efba9a"],
     school:["#244c4a","#729d88","#f4d997"],work:["#263950","#647f99","#c2dfed"],
-    restaurant:["#55392d","#ab8054","#ffd18b"],market:["#4b5136","#91a25e","#f8c56e"],
+    restaurant:["#55392d","#ab8054","#ffd18b"],bank:["#263d50","#648699","#e7c77e"],market:["#4b5136","#91a25e","#f8c56e"],
     health:["#234c52","#70a5a4","#d8f1df"],nature:["#21493d","#719b69","#f5d484"],
     beach:["#225567","#55aeba","#ffe4a7"], holiday:["#274e5a","#89b8b4","#f7dbac"],
     museum:["#474766","#a49cba","#e9d7b6"],
@@ -280,7 +290,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     else if(!["home","transport","nature"].includes(key))person(key==="performance"?500:650,570);
   }else{
   // Existing fallback is available before decoding or when images fail.
-  const indoor=["home","family","school","work","restaurant","market","bakery","supermarket","pharmacy","health"].includes(key);
+  const indoor=["home","family","school","work","restaurant","market","bakery","supermarket","pharmacy","health","bank"].includes(key);
   const wall=ctx.createLinearGradient(0,0,0,1000);
   wall.addColorStop(0,options.night?"#465978":indoor?"#f8edda":"#a7d6df");
   wall.addColorStop(1,options.night?"#2c3f56":indoor?light:mid);
@@ -329,7 +339,10 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     rect(70,440,12,185,"#76604b");circle(76,429,35,"#ffe7af");
     rect(920,610,55,68,"#a97558");for(let i=0;i<5;i++)circle(947+25*Math.sin(i*2),590-i*13,20,"#609575");
   }else if(key==="family"){person(300,640);person(510,640,1);person(710,660,2);circle(500,310,85+8*Math.sin(t),mid);}
-  else if(key==="school"||key==="work"){
+  else if(key==="bank"){
+    rect(0,0,1000,680,"#dce8e6");rect(650,230,220,360,"#426779");rect(675,255,170,100,"#b9d9d8");
+    rect(700,390,120,18,"#263f4b");rect(720,430,80,90,"#e1ba68");rect(740,452,40,22,"#fff4d6");rect(695,535,130,18,"#263f4b");person(435,650);
+  }else if(key==="school"||key==="work"){
     rect(135,290,730,290,mid);rect(155,310,690,250,dark);
     for(let i=0;i<4;i++)rect(210,350+i*45,280+80*Math.sin(t*.4+i),12,light);
     person(770,645);rect(150,700,400,35,light);rect(180,735,24,95,dark);rect(490,735,24,95,dark);

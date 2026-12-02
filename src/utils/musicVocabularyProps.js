@@ -32,12 +32,16 @@ const vocabulary = {
   vegetables: /(?:^|[^\p{L}])(?:gemüse|karotte[n]?|möhr[e]n?|tomate[n]?|kartoffel[n]?|mboga)(?![\p{L}])/u,
   bread: /\b(?:brot|brote|brötchen|mkate|mikate)\b/u,
   coffee: /\b(?:kaffee|café|cafe|kahawa)\b/u,
+  clock: /\b(?:uhrzeit|uhr|halb|viertel|mitternacht|mittags|mittag|minuten?)\b|\b(?:um|gegen|bis|ab)\s+\d{1,2}(?::\d{2})?\b/u,
+  meal: /\b(?:frühstück\w*|mittagessen|abendessen|mahlzeit|ess\w*|suppe|gericht|speise[n]?)\b/u,
+  menu: /\b(?:speisekarte|menü|menu)\b/u,
+  bankCard: /\b(?:bankkarte|ec-karte|debitkarte|kreditkarte|karten?(?: funktioniert| geht nicht)|pin)\b/u,
   suitcase: /\b(?:koffer[n]?|reisekoffer[n]?|gepäck|sanduku|masanduku)\b/u,
 };
 
 export function vocabularyProps(line) {
   const text = String(line || "").normalize("NFC").toLowerCase();
-  return [...new Set([...Object.keys(vocabulary).filter(key => vocabulary[key].test(text)), ...extraVocabularyMatches(text).map(([key])=>key)])].slice(0, 2);
+  return [...new Set([...Object.keys(vocabulary).filter(key => vocabulary[key].test(text)), ...extraVocabularyMatches(text).map(([key])=>key)])].slice(0, 3);
 }
 
 export function drawVocabularyProps(ctx, props, time, aspect, highlights = [], shopping = "", elapsed = 0, labels = {}) {
@@ -79,6 +83,17 @@ export function drawVocabularyProps(ctx, props, time, aspect, highlights = [], s
       ellipse(0, 4, 57, 33, "#a66032", -.22);
       ellipse(-1, -2, 50, 25, "#d49952", -.22);
       for (const x of [-29, -3, 23]) ellipse(x, -6, 5, 15, "#f8cb83", -.6);
+    } else if (prop === "clock") {
+      ellipse(0,0,43,43,"#f8f4e6");ctx.strokeStyle="#49616a";ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,43,0,Math.PI*2);ctx.stroke();
+      for(let i=0;i<12;i++){const a=i*Math.PI/6;ellipse(Math.sin(a)*34,Math.cos(a)*34,2.5,2.5,"#49616a");}
+      ctx.strokeStyle="#294651";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-2,-23);ctx.moveTo(0,0);ctx.lineTo(19,8);ctx.stroke();
+    } else if (prop === "meal") {
+      ellipse(0,10,51,39,"#dfe9e3");ellipse(0,8,38,27,"#fff9e9");ellipse(-14,1,12,12,"#cf5550");ellipse(12,5,15,10,"#e1ae52");ellipse(5,18,17,5,"#62976b");
+    } else if (prop === "menu") {
+      rect(-42,-48,84,96,"#fffaf0");rect(-42,-48,84,14,"#407b79");for(let i=0;i<4;i++){rect(-27,-22+i*15,48,4,"#a8b3ad");ellipse(31,-20+i*15,5,5,"#e1ae52");}
+    } else if (prop === "bankCard") {
+      rect(-52,-34,104,68,"#347b88");rect(-52,-13,104,14,"#254e61");rect(-34,0,20,16,"#e6bd62");rect(-31,3,14,10,"#f8e7a8");
+      ctx.fillStyle="#fff9e9";ctx.font="bold 10px sans-serif";ctx.textAlign="right";ctx.fillText("BANK",42,25);
     } else if (prop === "coffee") {
       ellipse(0, 36, 55, 12, "#b2c8c3");
       ellipse(35, 1, 18, 17, "#407b79");
