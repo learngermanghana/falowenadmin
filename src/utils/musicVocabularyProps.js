@@ -33,9 +33,9 @@ const vocabulary = {
   bread: /\b(?:brot|brote|brötchen|mkate|mikate)\b/u,
   coffee: /\b(?:kaffee|café|cafe|kahawa)\b/u,
   clock: /\b(?:uhrzeit|uhr|halb|viertel|mitternacht|mittags|mittag|minuten?)\b|\b(?:um|gegen|bis|ab)\s+\d{1,2}(?::\d{2})?\b/u,
-  meal: /\b(?:frühstück(?:e|st|t|en)?|mittagessen|abendessen|mahlzeit|essen|suppe|gericht|speise[n]?)\b/u,
+  meal: /\b(?:frühstück\w*|mittagessen|abendessen|mahlzeit|ess\w*|suppe|gericht|speise[n]?)\b/u,
   menu: /\b(?:speisekarte|menü|menu)\b/u,
-  bankCard: /\b(?:bankkarte|ec-karte|debitkarte|kreditkarte|karte funktioniert|karte geht nicht|pin)\b/u,
+  bankCard: /\b(?:bankkarte|ec-karte|debitkarte|kreditkarte|karten?(?: funktioniert| geht nicht)|pin)\b/u,
   suitcase: /\b(?:koffer[n]?|reisekoffer[n]?|gepäck|sanduku|masanduku)\b/u,
 };
 
