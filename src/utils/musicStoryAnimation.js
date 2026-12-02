@@ -44,7 +44,7 @@ const terms = {
   market:/\b(einkauf\w*|markt\w*|supermarkt\w*|kaufen|preis\w*|geld|paket\w*|karton\w*|konsum\w*|soko\w*|duka\w*|kununua|bei|matunda|pesa)\b/u,
   health:/\b(arzt|ärzt\w*|termin|praxis|fieber|krankenhaus|krank\w*|apotheke\w*|gesund\w*|hospitali|daktari|afya|dawa|wagonjwa)\b/u,
   nature:/\b(umwelt|natur|wald|bäum\w*|klima|meer|fluss|bach|wasserfall|ufer|wandern|wiesen|landschaft|recycling|nachhaltig\w*|grün\w*|verpackung\w*|reparatur|mazingira|miti|msitu|bahari|mto|hali ya hewa)\b/u,
-  world:/\b(kultur\w*|identität\w*|globalisierung|welt|sprache\w*|herkunft|utamaduni|dunia|lugha|ataifa|mataifa)\b/u
+  world:/\b(kultur\w*|identität\w*|mehrsprach\w*|globalisierung|welt|sprache\w*|herkunft|utamaduni|dunia|lugha|ataifa|mataifa)\b/u
 };
 function match(text){
   const value=String(text||"").normalize("NFC").toLowerCase();
