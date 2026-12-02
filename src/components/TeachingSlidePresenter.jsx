@@ -25,7 +25,8 @@ import { nextB1Day18CareerIndex } from "../data/b1Day18CareerChallenge.js";
 import B1HousingChoicePractice from "./B1HousingChoicePractice.jsx";
 import B1SustainabilityDecisions from "./B1SustainabilityDecisions.jsx";
 import A2SportMatchmaker from "./A2SportMatchmaker.jsx";
-import { PilotMissionLauncher } from "./PilotMission.jsx";
+import ClassroomGame from "./ClassroomGame.jsx";
+import { withClassroomGameFinale } from "../utils/classroomGameFinale.js";
 import InteractiveLessonOpening from "./InteractiveLessonOpening.jsx";
 import A2ApplicationLab from "./A2ApplicationLab.jsx";
 import SwahiliRadioMedia from "./SwahiliRadioMedia.jsx";
@@ -146,7 +147,7 @@ function buildB1CorrectionTeacherGuide(questionDe = "", modelAnswerDe = "") {
 }
 
 export default function TeachingSlidePresenter({ slide, topicLabel, onExit, nextLessonHref = "", nextLessonLabel = "" }) {
-  const stages = useMemo(() => {
+  const originalStages = useMemo(() => {
     if (slide.classroomStages?.length) return applyB1GoethePractice(slide, slide.classroomStages);
     if (slide.id === A1_DAY2_LESSON_ID) return A1_DAY2_CLASSROOM_STAGES;
     const curriculumStages = applyB1GoethePractice(slide, buildTeachingPresenterStages(slide, topicLabel));
@@ -162,6 +163,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
       { ...existingSong, id: "music-finale", mode: "all", title: existingSong.song.title, suggestedMinutes: 9 },
     ];
   }, [slide, topicLabel]);
+  const stages = useMemo(() => withClassroomGameFinale(slide, originalStages), [slide, originalStages]);
   const presenterShellRef = useRef(null);
   const presenterV2 = Boolean(slide.classroomStages?.length) || isTeachingPresenterV2Slide(slide);
   const advancedClassroom = ["B2", "C1"].includes(String(slide.course || "").toUpperCase());
@@ -870,7 +872,6 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
         />
 
         <main ref={contentRef} className={`presenter-content presenter-content-${stage.type} presenter-stage-${stage.id} presenter-fit-${fitMode} ${a1Orientation ? "a1-classroom-orientation" : ""} ${interactiveOpening ? "presenter-content-interactive" : ""} ${isMusicVideoStage ? "presenter-content-music-video" : ""} ${isDay25ScenarioStage ? "presenter-content-day25-scenario" : ""} ${stagePhoto ? `presenter-has-photo presenter-photo-${stagePhoto.density}` : ""}`}>
-          <PilotMissionLauncher key={slide.assignmentId} id={slide.assignmentId} teacher />
           {stagePhoto ? (
             <figure className="presenter-slide-photo" aria-hidden="true">
               <img src={stagePhoto.src} alt="" width="640" height="420" loading="lazy" decoding="async" draggable="false" />
@@ -916,7 +917,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
               </div>
             </aside>
           ) : null}
-          {stage.type === "a1-day2" ? (
+          {stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game}/> : stage.type === "a1-day2" ? (
             <A1Day2TeachingStage key={stage.id} step={stage.step} />
           ) : ["b1-goethe-practice", "a2-curriculum-practice"].includes(stage.type) ? (
             <section className="presenter-knowledge" lang="de">
