@@ -1,3 +1,4 @@
+import { playAnswer, playAdvance } from "./gameAudio.js";
 import React,{useState} from "react";
 import CityAvatar from "./CityAvatar";
 import {getCharacter} from "../data/falowenSupermarket";
@@ -31,9 +32,9 @@ function VisualRound({id,game,round,character,onAnswer}){
   <span className="city-eyebrow">RUNDE {round+1} / {game.rounds.length}</span>
   <h4 lang="de">{task.prompt}</h4>
   {game.kind==="family"?<FamilyBoard round={round} value={value} selected={selected} choose={choose} assign={assign} locked={correct}/>:game.kind==="clothes"?<ClothesBoard character={character} value={value} assign={assign} locked={correct}/>:<RoomBoard round={round} value={value} choose={item=>{setValue({object:item});setChecked(false);}} place={place=>assign("place",place)} locked={correct}/>}
-  {!correct&&<button type="button" onClick={()=>setChecked(true)}>Überprüfen</button>}
+  {!correct&&<button type="button" onClick={()=>{playAnswer(correctVisualAnswer(id,round,value));setChecked(true);}}>Überprüfen</button>}
   {checked&&<p role="status">{correct?"Richtig! "+task.feedback:"Noch nicht richtig. Schau dir die Aufgabe noch einmal an."}</p>}
-  {correct&&<button type="button" onClick={()=>onAnswer(value)}>{round+1===game.rounds.length?"Finish visual game":"Nächste Runde"}</button>}
+  {correct&&<button type="button" onClick={()=>{playAdvance(round+1===game.rounds.length);onAnswer(value);}}>{round+1===game.rounds.length?"Finish visual game":"Nächste Runde"}</button>}
  </>;
 }
 

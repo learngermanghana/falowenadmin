@@ -1,3 +1,4 @@
+import { playAnswer, playGameSound } from "./gameAudio.js";
 import React, { useEffect, useRef, useState } from "react";
 import CityAvatar from "./CityAvatar";
 import { localGermanVoice } from "./A1SpeakingStudio";
@@ -42,20 +43,26 @@ function SceneRound({ scene, step, round, character, onNext, finished }) {
   function tryTarget(item) {
     if (solved) return;
     if (item !== step.answer) {
+      playAnswer(false);
       setWrong(true);
       return;
     }
     setWrong(false);
+    playAnswer(true);
     setSelected([item]);
   }
   function addItem(item) {
     if (solved || selected.includes(item) || !step.options.includes(item)) return;
     if (!step.answer.includes(item)) {
+      playAnswer(false);
       setWrong(true);
       return;
     }
     setWrong(false);
-    setSelected([...selected, item]);
+    const next = [...selected, item];
+    if (isCorrect(step, next)) playAnswer(true);
+    else playGameSound("click");
+    setSelected(next);
   }
   return (
     <>
@@ -132,7 +139,7 @@ function ReadClue({ text }) {
     };
   }, []);
   if (!voice) return null;
-  return <button type="button" className="city-secondary" onClick={() => {
+  return <button type="button" className="city-secondary" data-game-silent="" onClick={() => {
     if (speaking.current) window.speechSynthesis.cancel();
     const utterance = new window.SpeechSynthesisUtterance(text);
     utterance.voice = voice;

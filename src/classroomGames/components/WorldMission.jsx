@@ -1,3 +1,4 @@
+import { playAnswer, playAdvance } from "./gameAudio.js";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
 import React,{useState,useEffect} from "react";
 import "./CurriculumGames.css";
@@ -18,11 +19,11 @@ export default function WorldMission({id,storageKey}){
  <GameScene kind={sceneKind(id)} active={correct||done}/>
  {done?<div role="status"><h3>Mission geschafft!</h3><p>{mistakes===0?"★★★":mistakes<3?"★★☆":"★☆☆"} · 100 XP (best completion)</p><button onClick={()=>{setStep(0);setChoice(null);setMistakes(0);setHint(false);}}>Erneut spielen</button></div>:<>
  <div className="interview-dialogue"><p>{r.ask}</p><GameListen text={r.ask}/></div>
- <div className="world-options">{r.items.map((item,i)=><button type="button" key={item} aria-pressed={choice===i} disabled={correct} onClick={()=>{setChoice(i);if(i!==r.answer)setMistakes(n=>n+1);}}>{item}</button>)}</div>
+ <div className="world-options">{r.items.map((item,i)=><button type="button" key={item} aria-pressed={choice===i} disabled={correct} onClick={()=>{playAnswer(i===r.answer);setChoice(i);if(i!==r.answer)setMistakes(n=>n+1);}}>{item}</button>)}</div>
  {choice!==null&&<p role="status">{correct?r.feedback:"Versuch es noch einmal."}</p>}
  {!correct&&<button type="button" onClick={()=>setHint(v=>!v)}>{hint?"Hinweis ausblenden":"Hinweis"}</button>}
  {hint&&!correct&&<p>Suche: {r.items[r.answer]}</p>}
- {correct&&<button type="button" onClick={()=>{setStep(n=>n+1);setChoice(null);setHint(false);}}>Weiter</button>}</>}
+ {correct&&<button type="button" onClick={()=>{playAdvance(step===world.rounds.length-1);setStep(n=>n+1);setChoice(null);setHint(false);}}>Weiter</button>}</>}
  {saveError&&<p role="status">Progress could not be saved on this device.</p>}
  <small>Fiktive Übung · freiwillig · keine Bewertung</small></section>;
 }

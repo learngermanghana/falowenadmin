@@ -1,3 +1,4 @@
+import { playAnswer, playAdvance } from "./gameAudio.js";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
 import React,{useEffect,useState} from "react";
 import CityAvatar from "./CityAvatar";
@@ -31,7 +32,7 @@ export default function A1ChapterGames({storageKey,character,onExplore,initialCh
  const hasScene=hasChapterScene(mission?.id);
  const visualGame=mission&&VISUAL_GAMES[mission.id];
  const visualState=visualGame?visualProgress(visual,mission.id):null;
- function next(value){setProgress(prev=>advanceChapter(prev,mission.id,value));}
+ function next(value){playAdvance(p.next+1===mission.steps.length);setProgress(prev=>advanceChapter(prev,mission.id,value));}
  function replay(){setProgress(prev=>replayChapter(prev,mission.id));}
  return <section className="a1-game-hub" aria-label="A1 chapter games">
   {!embedded&&<><header className="city-shop-header"><div><span className="city-eyebrow">DEUTSCH A1 · KAPITELSPIELE</span><h2>Deine A1-Spielreise</h2><p>Explore every teaching chapter with visual scenes, dress characters, build sentences and practise German.</p></div><CityAvatar character={character} size={64}/></header>
@@ -84,7 +85,7 @@ function ChapterChallenge({step,seed,onNext}){
   {step.type==="collect"&&<div className="a1-word-bank">{cards.map(c=><button type="button" key={c.index} className="city-secondary" aria-pressed={selection.includes(c.text)} disabled={correct} onClick={()=>toggleWord(c.text)}>{c.text}</button>)}</div>}
   {step.type==="number"&&<><output aria-label="Your number" className="a1-number-display">{typed||"—"}</output><div className="a1-number-pad">{["1","2","3","4","5","6","7","8","9","Clear","0","⌫"].map(d=><button key={d} type="button" className="city-secondary" disabled={correct} aria-label={d==="⌫"?"Delete digit":d} onClick={()=>change(()=>setTyped(v=>d==="Clear"?"":d==="⌫"?v.slice(0,-1):v.length<5?v+d:v))}>{d}</button>)}</div></>}
   <>
-   {!correct&&<button type="button" disabled={disabled} onClick={()=>setChecked(true)}>Check answer</button>}
+   {!correct&&<button type="button" disabled={disabled} onClick={()=>{playAnswer(isCorrect(step,value));setChecked(true);}}>Check answer</button>}
    {checked&&<p role="status">{correct?"Richtig! "+step.feedback:"Noch nicht richtig. Versuche es noch einmal."}</p>}
    {correct&&<button type="button" onClick={()=>onNext(value)}>Continue</button>}
   </>

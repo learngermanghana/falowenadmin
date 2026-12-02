@@ -1,3 +1,4 @@
+import { playAnswer, playAdvance } from "./gameAudio.js";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
 import React,{useEffect,useState} from "react";
 import {PLACES,MISSIONS,newGame,restoreCity,moveCity,completeAnswer,arrived,targetFor} from "../data/falowenCity";
@@ -25,6 +26,7 @@ export default function ChapterDirectionsGame({storageKey,character}){
  function advance(){
   const next=completeAnswer(state,choice);
   if(next===state)return;
+  playAdvance(next.mission===MISSIONS.length);
   setState(next);setChoice(null);setHint(false);setNotice("");
  }
  function restart(){
@@ -67,7 +69,7 @@ export default function ChapterDirectionsGame({storageKey,character}){
      {!atTarget?<><h2>{mission.directions}</h2><button className="city-secondary" onClick={()=>setHint(v=>!v)} aria-expanded={hint}>{hint?"Hide hint":"I need a hint"}</button>{hint&&<p>{mission.hint}</p>}</>:<>
       <p className="city-caption">Angekommen! · Question {state.question+1} of {mission.questions.length}</p>
       <h2>{question.prompt}</h2>
-      {question.choices.map((option,i)=><button key={i} className={"city-option "+(choice===i?(i===question.correct?"correct":"incorrect"):"")} disabled={choice===question.correct} onClick={()=>setChoice(i)}>{option}</button>)}
+      {question.choices.map((option,i)=><button key={i} className={"city-option "+(choice===i?(i===question.correct?"correct":"incorrect"):"")} disabled={choice===question.correct} onClick={()=>{playAnswer(i===question.correct);setChoice(i);}}>{option}</button>)}
       <div role="status">{choice!==null&&(choice===question.correct?<p>Richtig! {question.feedback}</p>:<p>Nicht ganz richtig. Versuch es noch einmal!</p>)}</div>
       {choice===question.correct&&<button onClick={advance}>{state.question+1===mission.questions.length?(state.mission===MISSIONS.length-1?"Finish game":"Next mission"):"Next question"}</button>}
      </>}

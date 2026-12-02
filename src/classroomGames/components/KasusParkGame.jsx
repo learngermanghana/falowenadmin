@@ -1,3 +1,4 @@
+import { playAnswer, playGameSound } from "./gameAudio.js";
 import React, { useState } from "react";
 import { isCorrect, shuffledCards } from "../data/a1ChapterGames";
 import "./KasusParkGame.css";
@@ -57,6 +58,7 @@ function ParkRound({ step, round, solved, onSolve, onNext }) {
     if (!card || solved || selection.includes(index)) return;
     const correct = ordering ? card.text === step.answer[selection.length] : isCorrect(step, card.text);
     if (!correct) {
+      playAnswer(false);
       setWrong({ index });
       return;
     }
@@ -64,7 +66,10 @@ function ParkRound({ step, round, solved, onSolve, onNext }) {
     const updated = [...selection, index];
     setSelection(updated);
     if (!ordering || isCorrect(step, updated.map(id => step.answer[id]))) {
+      playAnswer(true);
       onSolve();
+    } else {
+      playGameSound("click");
     }
   }
 

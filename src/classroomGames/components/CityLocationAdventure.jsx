@@ -1,3 +1,4 @@
+import { playAnswer, playAdvance } from "./gameAudio.js";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
 import React,{useEffect,useState} from "react";
 import CityAvatar from "./CityAvatar";
@@ -15,14 +16,14 @@ export default function CityLocationAdventure({kind,storageKey,character,onBack,
  useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{setStorageFailed(true);}},[state,storageKey]);
  useEffect(()=>{if(state.best)onBest(kind);},[state.best,kind,onBest]);
  function choose(id){setState(s=>selectAdventure(kind,s,id));setError("");}
- function confirm(){const next=confirmAdventure(kind,state);if(next===state){setError(restaurant?"Bestelle ein Hauptgericht und ein Getränk für maximal 15 Euro.":"Wähle einen Zug nach Berlin: ab 10 Uhr, Ankunft bis 14 Uhr, maximal 35 Euro.");return;}setState(next);setError("");}
- function advance(){setState(s=>answerAdventure(kind,s,choice));setChoice(null);setError("");}
+ function confirm(){const next=confirmAdventure(kind,state);if(next===state){playAnswer(false);setError(restaurant?"Bestelle ein Hauptgericht und ein Getränk für maximal 15 Euro.":"Wähle einen Zug nach Berlin: ab 10 Uhr, Ankunft bis 14 Uhr, maximal 35 Euro.");return;}playAnswer(true);setState(next);setError("");}
+ function advance(){const next=answerAdventure(kind,state,choice);playAdvance(next.stage==="done");setState(next);setChoice(null);setError("");}
  function replay(){if(state.stage!=="done"&&!window.confirm("Restart this mission?"))return;setState(newAdventure(kind,state.best));setChoice(null);setError("");}
  return <section className="city-shop" aria-label={restaurant?"Restaurant mission":"Train station mission"}>
   <header className="city-shop-header"><div><span className="city-eyebrow">A1–A2 · {restaurant?"IM RESTAURANT":"AM BAHNHOF"}</span><h2>{restaurant?"Restaurant-Abenteuer":"Bahnhof-Abenteuer"}</h2><p>Help {getCharacter(character).name} {restaurant?"order a meal and ask for the bill.":"choose a train, buy a ticket and find the right platform."}</p></div><CityAvatar character={character} size={68}/></header>
   <div className="city-shop-summary"><div><small>Budget</small><strong>{euros(budget)}</strong></div><div><small>Gesamt</small><strong>{euros(total)}</strong></div><div><small>Restbudget</small><strong>{euros(budget-total)}</strong></div></div>
   {task&&<div className="city-dialogue"><div className="city-npc"><span aria-hidden="true">{restaurant?"👨‍🍳":"🚉"}</span><div><strong>{task.speaker}</strong><p lang="de">{task.line}</p></div></div><h3 lang="de">{task.prompt}</h3>
-  {task.choices.map((option,i)=><button type="button" key={i} className={"city-option "+(choice===i?(correct?"correct":"incorrect"):"")} disabled={!!correct} onClick={()=>setChoice(i)}>{option}</button>)}
+  {task.choices.map((option,i)=><button type="button" key={i} className={"city-option "+(choice===i?(correct?"correct":"incorrect"):"")} disabled={!!correct} onClick={()=>{playAnswer(i===task.correct);setChoice(i);}}>{option}</button>)}
   {choice!==null&&<p role="status">{correct?"Richtig! "+task.feedback:"Nicht ganz richtig. Versuch es noch einmal!"}</p>}
   {correct&&<button type="button" onClick={advance}>{state.stage==="greeting"?(restaurant?"Speisekarte öffnen":"Fahrplan öffnen"):state.stage==="order"?"Weiter zur Rechnung":state.stage==="ticket"?"Zum Gleis":"Finish mission"}</button>}</div>}
   {state.stage==="selection"&&<>
