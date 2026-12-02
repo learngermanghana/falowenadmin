@@ -207,7 +207,9 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
       ctx.save();ctx.translate(x,y);ctx.scale(fit/aspect,fit);
       drawIllustratedActor(ctx,partner?STORY_CHARACTERS[options.character==="ama"?"amina":"ama"]:character,{time:t,action,mood:"happy",mouthShape:partner?"X":options.mouthShape||"X"});
       ctx.restore();
-    });ctx.restore();return;
+    });
+    if(options.props?.length)drawVocabularyProps(ctx,options.props,t,aspect,options.highlights||[],"",Math.max(0,time-(options.beatStart??time)),options.labels||{});
+    ctx.restore();return;
   }
   if(key==="weatherAppointment"){
     const aspect=w/h, character=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber;
