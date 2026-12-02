@@ -92,6 +92,8 @@ function GermanMusicStudio({ allowSwahili }) {
   // Preserve other saved teacher edits; the owner can permanently overwrite the stale draft.
   const obsoleteDay7Draft = assignmentKey === 'A1-3' &&
     (savedLyrics[assignmentKey] || '').includes('Auf dem Markt sehe ich Äpfel.');
+  const obsoleteDay9Draft = assignmentKey === 'A1-5' &&
+    (savedLyrics[assignmentKey] || '').includes('Im Garten steht ein Hund.');
   const obsoleteDay8Draft = assignmentKey === 'A1-4' &&
     (/Im Kurs sitzt mein Freund Sam\.|Vielleicht sprichst du es auch|Ich wohne jetzt in Berlin\./.test(savedLyrics[assignmentKey] || ''));
   const supersededWeekendLyrics = assignmentKey === 'A2-8.21' && (savedLyrics[assignmentKey] || '').startsWith('[Verse 1]\nAm Freitag fragen wir');
@@ -115,7 +117,7 @@ function GermanMusicStudio({ allowSwahili }) {
   const lyrics = courseMode === 'course'
     ? Object.prototype.hasOwnProperty.call(lyricsOverrides, assignmentKey)
       ? lyricsOverrides[assignmentKey]
-      : Object.prototype.hasOwnProperty.call(savedLyrics, assignmentKey) && savedLyrics[assignmentKey] && !obsoleteDay7Draft && !obsoleteDay8Draft && !supersededWeekendLyrics && !supersededA2Day22Draft && !obsoleteA1Day10Draft && !obsoleteA1Day11Draft && !obsoleteA1Day12Draft && !obsoleteA1Day16Draft && !obsoleteA1Day17Draft && !obsoleteA1Day18Draft && !obsoleteA1Day21Draft && !obsoleteA1Day22Draft && !isSupersededMusicLyrics(assignmentKey, savedLyrics[assignmentKey] || '')
+      : Object.prototype.hasOwnProperty.call(savedLyrics, assignmentKey) && savedLyrics[assignmentKey] && !obsoleteDay7Draft && !obsoleteDay9Draft && !obsoleteDay8Draft && !supersededWeekendLyrics && !supersededA2Day22Draft && !obsoleteA1Day10Draft && !obsoleteA1Day11Draft && !obsoleteA1Day12Draft && !obsoleteA1Day16Draft && !obsoleteA1Day17Draft && !obsoleteA1Day18Draft && !obsoleteA1Day21Draft && !obsoleteA1Day22Draft && !isSupersededMusicLyrics(assignmentKey, savedLyrics[assignmentKey] || '')
         ? savedLyrics[assignmentKey] : draft?.lyrics || ''
     : customLyrics;
   const setLyrics = next => {
