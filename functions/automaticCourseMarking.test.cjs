@@ -595,19 +595,33 @@ test('prior tutor score on the SAME submission cannot be replaced automatically'
   }, { submittedAt: '2026-10-28T11:00:00Z' }, 'submissions/new', {}), false);
 });
 
-for (const revision of ['a1-5.9-tutor-speaking-v1', undefined]) test(`Day 19 routes to tutor review with revision ${revision}`, async () => {
+for (const revision of ['a1-5.9-tutor-speaking-v1', undefined]) test(`Day 19 AI assesses transcript without publishing with revision ${revision}`, async () => {
   const attachments = [{ name: 'Teil 1 recording', url: 'https://example.test/recording.webm' }];
   const store = memoryDb({
     'markingJobs/day19': { automatic: true, submissionPath: 'submissions/day19', level: 'A1', assignmentKey: 'A1-5.9', status: 'pending' },
     'submissions/day19': { status: 'submitted', studentId: 'uid', workbookRevision: revision, submissionText: 'TEIL 1\nIch wohne in Accra.', attachments },
     'students/uid': { studentCode: 'ST1' },
   });
-  const unexpected = async () => assert.fail('Tutor marking must not invoke automatic assessment');
-  await createCourseMarkingWorker({ db: store.db, loadReference: unexpected, mark: unexpected })({ data: store.snapshot('markingJobs/day19') });
+  const unexpected = async () => assert.fail('Day 19 must not invoke the objective marking pipeline');
+  let calls = 0;
+  const callAi = async payload => {
+    calls++;
+    assert.equal(payload.day19TranscriptOnly, true);
+    assert.match(payload.submissionText, /Ich wohne/);
+    return { confidence: 0.9, parts: [
+      { partId: 'teil1', score: 75, feedback: 'Residence supplied.' },
+      { partId: 'teil2', score: 0, feedback: 'Missing.' },
+      { partId: 'teil3', score: 0, feedback: 'Missing.' },
+    ] };
+  };
+  await createCourseMarkingWorker({ db: store.db, loadReference: unexpected, mark: unexpected, callAi })({ data: store.snapshot('markingJobs/day19') });
+  assert.equal(calls, 1);
   const review = store.rows.get('markingResults/day19');
   assert.equal(review.status, 'needs_review');
   assert.equal(review.sentToStudent, false);
   assert.deepEqual(review.attachments, attachments);
-  assert.match(review.publicationReviewReasons[0], /Day 19 is tutor-marked/);
+  assert.match(review.publicationReviewReasons[0], /AI assessed the transcript/);
+  assert.equal(review.result.finalScore, 25);
+  assert.equal(review.result.transcriptOnly, true);
   assert.equal(store.rows.has('scores/ST1__A1-5.9'), false);
 });

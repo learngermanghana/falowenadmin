@@ -153,6 +153,29 @@ function replacesFailedAttempt(previous, submission, submissionPath, previousSub
   return Number.isFinite(submittedAt) && Number.isFinite(previousAt) && submittedAt > previousAt;
 }
 
+// Transcript-only evidence cannot establish pronunciation, timing or live interaction.
+async function assessDay19Transcript(callAi, text) {
+  const assessment = await callAi({
+    assignmentKey: 'A1-5.9', level: 'A1', day19TranscriptOnly: true,
+    submissionText: text,
+  });
+  const parts = assessment?.parts;
+  const expected = ['teil1', 'teil2', 'teil3'];
+  const valid = Array.isArray(parts) && parts.length === 3 && expected.every(id =>
+    parts.filter(part => part.partId === id && typeof part.score === 'number'
+      && Number.isFinite(part.score) && part.score >= 0 && part.score <= 100
+      && typeof part.feedback === 'string' && part.feedback.trim()).length === 1);
+  if (!valid) throw new Error('Invalid Day 19 AI transcript assessment; tutor review required');
+  const score = Math.round(parts.reduce((sum, part) => sum + part.score, 0) / 3);
+  return {
+    status: 'needs_review', score, finalScore: score, suggestedScore: score,
+    transcriptOnly: true, shouldSendAutomatically: false,
+    parts, confidence: assessment.confidence,
+    feedback: 'Provisional transcript assessment only. ' + parts.map(part => part.partId + ': ' + part.feedback).join(' '),
+    reviewReasons: ['AI assessed the transcript. Tutor must verify pronunciation, fluency and interaction from the recordings before publishing an official speaking score.'],
+  };
+}
+
 function createCourseMarkingWorker({ admin, db, loadReference, callAi, mark, now = () => Date.now() }) {
   return async function processJob(event) {
     const jobRef = event.data.ref;
@@ -224,8 +247,10 @@ function createCourseMarkingWorker({ admin, db, loadReference, callAi, mark, now
       const serverSpeakingAssessment = speakingRequired
         ? await verifiedSpeakingAssessment(db, text, studentId, job.assignmentKey) : null;
       const markedResult = tutorSpeakingWorkbook
-        ? { status: 'needs_review', score: null, finalScore: null,
-          reviewReasons: ['Day 19 is tutor-marked. Review the submitted work and any available speaking recordings, then enter the tutor score.'] }
+        ? emptySubmission
+          ? { status: 'needs_review', score: null, finalScore: null,
+              reviewReasons: ['No speaking transcript is available; review any saved recordings.'] }
+          : await assessDay19Transcript(callAi, text)
         : emptySubmission ? emptySubmissionResult()
         : await withMarkingTransport(callAi, () => mark({
           submission: { ...submission, id: snap.id, path: snap.ref.path, text },

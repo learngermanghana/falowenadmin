@@ -116,15 +116,16 @@ export function a2Day4WritingDeltaThreshold(primary = {}, secondary = {}, assign
 // Only release a confirmed omission when both independent assessments agree
 // on the canonical point labels, scores and passing outcome.
 export function agreedWritingOmission(primary = {}, secondary = {}, assignmentKey = "") {
-  if (String(assignmentKey).toUpperCase() !== "A2-10.26") return false;
+  if (!/^(A2|B1)-[0-9]+(?:[._][0-9]+)*$/i.test(String(assignmentKey).trim())) return false;
   const valid = (r) => {
     const e = r.taskPointEvidence;
     const g = r.ai?.questionAwareWritingGuard;
-    return Array.isArray(e) && e.length === 3
-      && e.filter(p => p.status === "missing").length === 1
-      && e.filter(p => p.status === "met").length === 2
+    return Array.isArray(e) && e.length >= 2
+      && new Set(e.map(p => p.label)).size === e.length
+      && e.some(p => p.status === "missing")
+      && e.some(p => p.status === "met")
+      && e.every(p => ["missing", "met"].includes(p.status))
       && e.every(p => p.label && (p.status === "missing" || String(p.evidence || "").trim()))
-      && e.some(p => p.status === "missing" && /return the favour|give something back/i.test(p.label))
       && g?.applied && !g.genreMismatch && !g.registerMismatch && !g.suspiciousWritingZero
       && !r.ai?.writingScoreMissing && !r.ai?.unlabelledWritingDetected
       && !r.ai?.recoveredMissingWritingScore && !r.ai?.markingContradictions?.length
