@@ -32,8 +32,10 @@ export function buildStudioSpeechPlan(lines, maxCharacters = 520) {
   return plan;
 }
 
-export function sceneVoiceKey(engine, scene) {
-  return JSON.stringify([engine, scene.turns.map(turn => [turn.speaker, turn.text])]);
+export const DEFAULT_SPEAKER_VOICES = Object.freeze({ A: "Kore", B: "Puck", C: "Charon", D: "Zephyr" });
+
+export function sceneVoiceKey(engine, scene, voices = DEFAULT_SPEAKER_VOICES) {
+  return JSON.stringify([engine, scene.turns.map(turn => [turn.speaker, voices[turn.speaker] || DEFAULT_SPEAKER_VOICES[turn.speaker], turn.text])]);
 }
 
 export function assemblyScenePlan(plan) {

@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from "react";
 import {getStudioStatus,makeListeningScript,makeListeningQuestions,makeSpeechClip} from "../services/hoerenStudioService";
 import {parseStudioTranscript,repairUnlabelledStudioLines,base64WavToBytes,assembleListeningExam} from "../utils/hoerenAudio";
 import {assignGoetheSpeakers,suggestRecordingScene} from "../utils/hoerenProductionDefaults";
-import {buildStudioSpeechPlan,assemblyScenePlan,sceneVoiceKey} from "../utils/hoerenSpeechPlan";
+import {buildStudioSpeechPlan,assemblyScenePlan,sceneVoiceKey,DEFAULT_SPEAKER_VOICES} from "../utils/hoerenSpeechPlan";
 import {prepareSavedBatchTranscript,shouldGenerateBatchAudio} from "../utils/hoerenBatchWorkflow";
 import {getSavedVoice,saveVoice} from "../utils/hoerenVoiceCache";
 import {validateDraftQuestions} from "../utils/hoerenQuestions";
@@ -144,7 +144,7 @@ export default function HoerenBatchPanel({profiles={},ready=false,initialLevel="
     const scenes=plan.filter(item=>item.type==="speech");
     if(!scenes.length||scenes.length>72)throw new Error("Generated script has an invalid voice plan.");
     const remaining=await getStudioStatus();
-    const voiceKeys=scenes.map(scene=>sceneVoiceKey(engine,scene));
+    const voiceKeys=scenes.map(scene=>sceneVoiceKey(engine,scene,DEFAULT_SPEAKER_VOICES));
     const cached=await Promise.all(voiceKeys.map(getSavedVoice));
     const needNew=voiceKeys.filter((k,i)=>!cached[i]);
     if(new Set(needNew).size>remaining.remaining.speech)throw new Error(
@@ -157,7 +157,7 @@ export default function HoerenBatchPanel({profiles={},ready=false,initialLevel="
       let wav=cached[i]||generatedThisRun.get(voiceKeys[i]);
       if(!wav){
         setWorking(`Teil ${index}: voice scene ${i+1}/${scenes.length}`);
-        const reply=await makeSpeechClip({turns:scenes[i].turns,engine});
+        const reply=await makeSpeechClip({turns:scenes[i].turns.map(turn=>({...turn,voice:DEFAULT_SPEAKER_VOICES[turn.speaker]})),engine});
         wav=base64WavToBytes(reply.audioBase64);
         generatedThisRun.set(voiceKeys[i],wav);
         if(!await saveVoice(voiceKeys[i],wav))
@@ -188,7 +188,7 @@ export default function HoerenBatchPanel({profiles={},ready=false,initialLevel="
     try{
       const plan=buildStudioSpeechPlan(parseStudioTranscript(cacheRef.current[index].script));
       const scenes=plan.filter(item=>item.type==="speech");
-      const clips=await Promise.all(scenes.map(scene=>getSavedVoice(sceneVoiceKey(engine,scene))));
+      const clips=await Promise.all(scenes.map(scene=>getSavedVoice(sceneVoiceKey(engine,scene,DEFAULT_SPEAKER_VOICES))));
       if(clips.some(x=>!x))throw new Error(`Teil ${index}: saved voice clips for this quality are missing or expired. Use Regenerate Teil ${index} audio below. Your current MP3 remains available until replacement succeeds.`);
       const audio=await assemblePart(index,plan,clips);
       await savePart(index,{audio,approved:false,error:""});
