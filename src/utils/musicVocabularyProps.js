@@ -15,11 +15,11 @@ export function vocabularyHighlight({line, cue, nextStart, duration, time, objec
   const word = performanceWords(line)[wordAtTime(starts, time)];
   const visible = vocabularyProps(line);
   const wordProps = new Set(vocabularyProps(word));
-  const token = String(word||"").normalize("NFC").toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
+  const token = String(word||"").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
   const labels = vocabularyLabels(line);
   return visible.filter(key => {
     if (wordProps.has(key)) return true;
-    const labelWords = String(labels[key]||"").normalize("NFC").toLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter(Boolean);
+    const labelWords = String(labels[key]||"").normalize("NFC").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
     return Boolean(token && labelWords.includes(token));
   });
 }
