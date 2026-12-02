@@ -30,7 +30,16 @@ test("every canonical B2, C1 and C2 lesson has its own drafted song", () => {
       assert.doesNotMatch(song.lyrics, /falowen|\[\[.*\]\]/i, song.assignmentKey);
       assert.doesNotMatch(song.genre, /jazz|reggae/i);
       const words = song.lyrics.trim().split(/\s+/);
-      if (song.assignmentKey !== "C1 1") assert.ok(words.length >= 80 && words.length <= 130, song.assignmentKey + " should sing in 2-minute mode");
+      // The existing teacher-selected extended C1 Day 4 song intentionally
+      // has a bridge and final chorus, unlike the standard two-minute drafts.
+      if (song.assignmentKey === "C1 4") {
+        assert.equal(song.title, "Gemeinsam heißt nicht immer einig");
+        assert.equal(words.length, 248);
+        assert.match(song.lyrics, /\[Bridge\][\s\S]*\[Final Chorus\][\s\S]*\[Outro\]/);
+        assert.equal(song.lyrics.split("\n").filter(line => line && !line.startsWith("[")).length, 46);
+      } else if (song.assignmentKey !== "C1 1") {
+        assert.ok(words.length >= 80 && words.length <= 130, song.assignmentKey + " should sing in 2-minute mode");
+      }
       const lastLine = song.lyrics.trim().split("\n").at(-1);
       assert.ok(lastLine.length >= (song.assignmentKey === "C1 1" ? 10 : 15) && lastLine.length <= 100);
       assert.ok(!endings.has(lastLine), "reused generic outro: " + lastLine);
