@@ -14,6 +14,7 @@ import { A2_DAY21_FINAL_RECORDING } from "../src/data/a2Day21FinalRecording.js";
 import { A2_DAY22_FINAL_RECORDING } from "../src/data/a2Day22FinalRecording.js";
 import { getReusableSongDraft } from "../src/data/reusableMusicSongbook.js";
 import { getCuratedMusicByAssignment } from "../src/data/curatedLessonMusic.js";
+import { buildStoryPlan } from "../src/utils/musicStoryAnimation.js";
 import { isDogCasesSong } from "../src/utils/musicDogCasesStory.js";
 import { validateLyricCues } from "../src/utils/songLyrics.js";
 import { videoLyricLines, lyricScenes, findLyricScene, activeVideoLyricIndex, videoEnglishLines, presetVideoEnglish, videoRecorderFormat, VIDEO_EXPORT_PRESETS, timedLyricsPack, verifiedPublishedVideoTiming, musicVideoSocialCopy } from "../src/utils/musicLyricsVideo.js";
@@ -618,4 +619,8 @@ test("A1 Day 9 uses the new exact recording and matching English reference", () 
   assert.equal(translated.en.length, 28);
   assert.equal(getCuratedMusicByAssignment("A1-5").objectKey, key);
   assert.equal(isDogCasesSong({ title: song.title, objectKey: key }), false);
+  const scenes = lyricScenes(song.lyrics, 123.144);
+  const plan = buildStoryPlan(scenes, { title: song.title, objectKey: key });
+  assert.ok(plan.every(scene => scene.beats.every(beat => beat.key === "friendGrammar")));
+  assert.notEqual(buildStoryPlan(scenes, { title: song.title })[0].key, "friendGrammar");
 });

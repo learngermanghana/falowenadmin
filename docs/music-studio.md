@@ -358,3 +358,11 @@ The 15-second export shortcut prepares a clip at the current player position. Be
 Animation Studio automatically uses existing recording-matched line cues to pace word highlights and lead-character movement in preview and export. Interior word starts are estimates. The character follows the phrasing by default, and a few explicit lyric phrases cue gestures. Missing line timing leaves automatic lyric highlights unavailable.
 
 Open **Word highlights & beat movement** to turn off the automatic behavior, replace the estimate for an individual line, or set the recording's tempo and first downbeat for beat-matched movement in 4/4. Manual word marks and movement settings are stored in the browser-local story project and its backup.
+
+### A1 Day 9 · Mein Bester Freund
+
+Select the published A1 Day 9 MP3 and Adaptive Story Animation to preview the
+grammar scene. The same scene is used in exports. Its green nominative, blue
+verb and orange accusative panels follow the active line using estimated timing
+from the shared learner lyrics API. The panels clear between reference lines
+and during the outro.

@@ -1,3 +1,4 @@
+import { friendSongKey } from "./musicFriendGrammar.js";
 import { isRadZugTrack, transportBeat, illustrativeTransportBeat, drawRadZug } from "./musicRadZugStory.js";
 import { isWeatherAppointmentSong, weatherAppointmentStep, drawWeatherAppointment } from "./musicWeatherAppointmentStory.js";
 import { isObjectSearchSong, objectSearchStep, drawObjectSearchRoom } from "./musicObjectSearchStory.js";
@@ -9,7 +10,7 @@ import { drawVocabularyProps, shoppingBeat, vocabularyProps, vocabularyLabels } 
 import { backgroundId } from "./musicAnimationBackgrounds.js";
 // Local, deterministic scene matching. No network, generated images or paid services.
 export const STORY_SCENES = {
-  dogCases:"Garden / dog and ball", radZug:"Bike / train journey", weatherAppointment:"Weather / appointments", homeSearch:"Home / object search", directions:"City directions / public signs", football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport", station:"Station / waiting",
+  friendGrammar:"Mein Bester Freund / grammar", dogCases:"Garden / dog and ball", radZug:"Bike / train journey", weatherAppointment:"Weather / appointments", homeSearch:"Home / object search", directions:"City directions / public signs", football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport", station:"Station / waiting",
   home:"Home / furniture", family:"Family / relationships", school:"School / learning",
   work:"Work / office", restaurant:"Restaurant", market:"Market / shopping", bakery:"Bakery", supermarket:"Supermarket", pharmacy:"Pharmacy",
   beach:"Beach / seaside", holiday:"Holiday / hotel", museum:"Museum / gallery",
@@ -111,6 +112,7 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
   const repeated=new Map();
   let lastLocation="";
   let routePosition, searchState, weatherState, dogState, transportState="bike";
+  const friendGrammar=objectKey===friendSongKey;
   const dogCases=isDogCasesSong({title,objectKey});
   const radZug=isRadZugTrack({title,objectKey});
   const weatherAppointment=isWeatherAppointmentSong({title,topic,objectKey});
@@ -124,13 +126,14 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
     const override=overrides[index];
     const manual=override&&override!=="auto"&&Object.hasOwn(STORY_SCENES,override);
     const firstExplicit=scene.lines.map(line=>explicitLocation(line,appointment,travelDream)).find(Boolean);
-    const automatic=dogCases?"dogCases":radZug?"radZug":weatherAppointment?"weatherAppointment":objectSearch?"homeSearch":directions?"directions":repeated.get(signature)||firstExplicit||lastLocation||chooseStoryScene({screen,title,topic});
+    const automatic=friendGrammar?"friendGrammar":dogCases?"dogCases":radZug?"radZug":weatherAppointment?"weatherAppointment":objectSearch?"homeSearch":directions?"directions":repeated.get(signature)||firstExplicit||lastLocation||chooseStoryScene({screen,title,topic});
     repeated.set(signature,automatic);
     let location=manual?override:(lastLocation||automatic);
     const beats=scene.lines.map((line,i)=>{
       const next=explicitLocation(line,appointment,travelDream);
       const contextualMarket = next === "market" && !/\b(?:wochen)?markt\b/iu.test(line);
       if (manual) location=override;
+      else if (friendGrammar) location="friendGrammar";
       else if (dogCases) location="dogCases";
       else if (radZug) location="radZug";
       else if (weatherAppointment) location="weatherAppointment";
