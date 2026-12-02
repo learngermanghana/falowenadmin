@@ -61,3 +61,26 @@ test("A2 Day 4 accepts 17-point writing variance only when both strong marks hav
   const missingEvidence = { ...secondary, missingTaskPoints: ["Meeting place"] };
   assert.equal(a2Day4WritingDeltaThreshold(primary, missingEvidence, "A2-2.4"), 10);
 });
+
+test("A2 Day 12 allows 15-point writing variation with strong complete independent assessments", () => {
+  const email = (score, writingScore) => ({
+    ...complete(score, writingScore), passed: true, writingMinimumMet: true,
+    taskPointEvidence: [
+      {label: "Vacancies", status: "met", evidence: "Gibt es noch offene Stellen?"},
+      {label: "Skills", status: "met", evidence: "Ich bin freundlich."},
+      {label: "Hours and salary", status: "met", evidence: "Wie sind die Arbeitszeiten? Wie hoch ist das Gehalt?"},
+    ],
+  });
+  const first = email(92, 95), second = email(86, 80);
+  const assignmentKey = "A2-5.12";
+  const writingDeltaThreshold = a2Day4WritingDeltaThreshold(first, second, assignmentKey);
+  assert.equal(writingDeltaThreshold, 15);
+  assert.equal(compareExaminerResults(first, second, {assignmentKey, writingDeltaThreshold}).requiresTutorReview, false);
+  for (const changed of [
+    email(82, 70),
+    {...second, passed: false},
+    {...second, confidence: 0.7},
+    {...second, reviewReasons: [{code: "register_mismatch"}]},
+    {...second, taskPointEvidence: second.taskPointEvidence.map((point, i) => i === 0 ? {...point, status: "missing"} : point)},
+  ]) assert.equal(a2Day4WritingDeltaThreshold(first, changed, assignmentKey), 10);
+});
