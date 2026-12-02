@@ -32,3 +32,18 @@ test("unrelated review reasons, uncertainty and disagreement stay held", () => {
 test("large Day 28 writing disagreement remains held", () => {
   assert.equal(compareExaminerResults({ finalScore: 84, writingScore: 75 }, { finalScore: 75, writingScore: 53, confidence: 0.98 }, { assignmentKey: "A2-10.28" }).requiresTutorReview, true);
 });
+
+test("Day 12 confirmed missing questions are deductions only when examiners agree on scores", () => {
+  const evidence = [
+    { label: "Ask whether there are open positions", status: "missing", evidence: "" },
+    { label: "Describe skills and abilities", status: "met", evidence: "Ich bin geduldig." },
+    { label: "Ask about working hours and salary", status: "missing", evidence: "" },
+  ];
+  const missing = evidence.filter(p => p.status === "missing").map(p => p.label);
+  const first = { ...result, finalScore: 85, writingScore: 62, taskPointEvidence: evidence, missingTaskPoints: missing, ai: { questionAwareWritingGuard: { applied: true, missingTaskPoints: missing } } };
+  for (const assignmentKey of ["A2-5.12", "B1-5.12"]) {
+    assert.equal(compareExaminerResults(first, { ...first, finalScore: 82, writingScore: 57 }, { assignmentKey }).requiresTutorReview, false);
+    assert.equal(compareExaminerResults(first, { ...first, finalScore: 75, writingScore: 37 }, { assignmentKey }).requiresTutorReview, true);
+    assert.equal(compareExaminerResults(first, { ...first, taskPointEvidence: evidence.map((p,i) => i === 0 ? { ...p, status: "review" } : p) }, { assignmentKey }).requiresTutorReview, true);
+  }
+});
