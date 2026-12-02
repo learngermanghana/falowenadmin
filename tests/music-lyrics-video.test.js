@@ -13,6 +13,8 @@ import { A1_DAY22_FINAL_RECORDING } from "../src/data/a1Day22FinalRecording.js";
 import { A2_DAY21_FINAL_RECORDING } from "../src/data/a2Day21FinalRecording.js";
 import { A2_DAY22_FINAL_RECORDING } from "../src/data/a2Day22FinalRecording.js";
 import { getReusableSongDraft } from "../src/data/reusableMusicSongbook.js";
+import { getCuratedMusicByAssignment } from "../src/data/curatedLessonMusic.js";
+import { isDogCasesSong } from "../src/utils/musicDogCasesStory.js";
 import { validateLyricCues } from "../src/utils/songLyrics.js";
 import { videoLyricLines, lyricScenes, findLyricScene, activeVideoLyricIndex, videoEnglishLines, presetVideoEnglish, videoRecorderFormat, VIDEO_EXPORT_PRESETS, timedLyricsPack, verifiedPublishedVideoTiming, musicVideoSocialCopy } from "../src/utils/musicLyricsVideo.js";
 
@@ -603,4 +605,17 @@ test("published timing preserves estimated status and exact recording fingerprin
  const result=verifiedPublishedVideoTiming(pack,key);
  assert.equal(result.timingStatus,"estimated");
  assert.equal(result.recordingSha256,pack.recordingSha256);
+});
+
+test("A1 Day 9 uses the new exact recording and matching English reference", () => {
+  const song = getReusableSongDraft("A1-5");
+  const key = "music/a1/day-09/Mein Bester Freund.mp3";
+  assert.equal(song.title, "Mein Bester Freund");
+  assert.equal(videoLyricLines(song.lyrics).length, 28);
+  assert.match(song.lyrics, /Paul ist mein bester Freund/);
+  const translated = JSON.parse(readFileSync(new URL("../src/data/musicEnglishDrafts.json", import.meta.url), "utf8")).entries.find(row => row.assignmentKey === "A1-5");
+  assert.deepEqual(translated.de, song.lyrics.split("\n").filter(line => line && !line.startsWith("[")));
+  assert.equal(translated.en.length, 28);
+  assert.equal(getCuratedMusicByAssignment("A1-5").objectKey, key);
+  assert.equal(isDogCasesSong({ title: song.title, objectKey: key }), false);
 });
