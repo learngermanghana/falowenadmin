@@ -26,8 +26,12 @@ for(const id of A1_DAYS16_TO20_ASSIGNMENTS){
   for(const item of all){
     if(!item.questionDe||!item.answerDe||!item.noteEn)errors.push(id+": missing authored answer/explanation");
   }
-  if(id==="A1-11" && !slide.workbookConnection.parts.map(x=>x.label).join(" ").match(/Lesen.*Hören/)) {
-    errors.push(id+": published Lesen/Hören sections missing");
+  if(id==="A1-11") {
+    // Current published workbook: Teil 1 Sprechen, Teil 2 Hören, Teil 3 Lesen.
+    const parts=slide.workbookConnection.parts.map(x=>x.label);
+    if(parts.length!==3 || !/Sprechen/.test(parts[0]) || !/Hören/.test(parts[1]) || !/Lesen/.test(parts[2])) {
+      errors.push(id+": published Sprechen/Hören/Lesen sections missing or out of order");
+    }
   }
   if(id==="A1-12.3" && slide.workbookConnection.parts.length!==2)errors.push(id+": writing requires two distinct parts");
   total+=all.length;
