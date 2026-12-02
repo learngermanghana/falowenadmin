@@ -40,7 +40,9 @@ function workbookSummary(slide, stages, grammarPresenter) {
   // Prefer current learner labels for assessed tasks, since older Admin
   // teaching notes can describe a different set of workbook exercises.
   const items = assignment
-    ? assignment.labels.map(label => ({ label, detail: "" }))
+    ? assignment.labels.map(label => ({ label, detail: id === "A1-5"
+        ? (connection.parts || []).find(part => part.label.replace(/\s*[·:]\s*/g, " ") === label.replace(/\s*[·:]\s*/g, " "))?.detailEn || ""
+        : "" }))
     : (connection.parts || authored?.items || []).filter(part => part.label !== "Grammar")
       .map(part => ({ label: part.label, detail: part.detailEn || part.detail || "" }));
   const instruction = assignment
@@ -49,7 +51,7 @@ function workbookSummary(slide, stages, grammarPresenter) {
   if (grammarPresenter) return {
     id: "a1-workbook-summary", type: "workbook", kicker: "Summary · Workbook",
     title: "Workbook · Was ist zu tun?", items, workbookUrl: url,
-    activityInstruction: instruction, actionLabel: "Open workbook",
+    activityInstruction: instruction, activityKind: assignment ? undefined : "self-practice", actionLabel: "Open workbook",
     suggestedMinutes: 2,
   };
   return {
@@ -62,9 +64,10 @@ function workbookSummary(slide, stages, grammarPresenter) {
 export function withClassroomGameFinale(slide, stages, { grammarPresenter = false } = {}) {
   const game = getClassroomGame(slide);
   if (!game || !stages.length) return stages;
-  const original = stages.filter(stage => !["classroom-game", "a1-workbook-summary"].includes(stage.id));
+  const original = stages.filter(stage => stage.id !== "classroom-game" &&
+    (game.level !== "A1" || stage.id !== "a1-workbook-summary"));
   const finale = {
-    id: "classroom-game", type: "classroom-game", kicker: "Game · Übung",
+    id: "classroom-game", type: "classroom-game", kicker: game.level === "A1" ? "Game · Übung" : "Game · Abschluss",
     title: game.title, game, items: [], suggestedMinutes: 5,
     teacherPurpose: { student: "Spielt gemeinsam und begründet eure Antworten.",
       teacher: "Lass die Klasse zuerst antworten. Dann die Lösung zeigen. Freiwillige Übung ohne Bewertung." },
