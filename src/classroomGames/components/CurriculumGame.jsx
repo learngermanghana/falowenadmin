@@ -24,7 +24,7 @@ const WorldMission=lazy(()=>import("./WorldMission"));
 class GameLoadBoundary extends React.Component {
  constructor(props){super(props);this.state={failed:false};}
  static getDerivedStateFromError(){return {failed:true};}
- render(){return this.state.failed?<div role="alert"><p>The game could not load. Your saved progress has not been reset.</p><button type="button" onClick={()=>window.location.reload()}>Reload page</button></div>:this.props.children;}
+ render(){return this.state.failed?<div role="alert"><p>The game could not load. Use Neu starten above to retry.</p></div>:this.props.children;}
 }
 export function getGameIdentity(chapter,topic){
  return chapter?.id || (topic ? topic.level+":"+topic.day : "");

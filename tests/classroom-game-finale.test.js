@@ -18,7 +18,9 @@ test("A1 Day 9 ends with the existing Nominativ und Akkusativ text and Kasus-Wer
   assert.match(result.at(-2).reading.textDe,/Auf dem Tisch steht ein Glas Wasser/);
   assert.deepEqual(result.at(-2).reading.checks,["Was steht auf dem Tisch?","Was hat Anna?","Wann isst Anna den Apfel?"]);
   assert.equal(result.at(-1).game.title,"Kasus-Werkstatt");
-  assert.equal(result.at(-1).game.steps.length,3);
+  assert.equal(result.at(-1).game.chapter.steps.length,3);
+  assert.equal(result.at(-1).game.engine,"curriculum");
+  assert.equal(result.at(-1).game.identity,"A1-5");
   assert.deepEqual(result.map(s=>s.id),["intro","music","reading","classroom-game"]);
   assert.deepEqual(withClassroomGameFinale(slide,result,{grammarPresenter:true}),result);
 });
@@ -97,4 +99,13 @@ test("both live presenter render paths use the dedicated game stage",()=>{
     assert.match(source,/stage\.type === "classroom-game" \? <ClassroomGame/);
     assert.doesNotMatch(source,/<PilotMissionLauncher/);
   }
+});
+
+test("all supported A1–B1 slides map to the Campus interactive engine",()=>{
+ for(const [level,total] of [["A1",23],["A2",27],["B1",27]]){
+  const games=getSlidesByCourse(level).map(getClassroomGame).filter(Boolean);
+  assert.equal(games.length,total,level);
+  for(const game of games){assert.equal(game.engine,"curriculum");assert.equal(game.pilot,false);assert.equal(game.identity,level==="A1"?game.id:level+":"+game.day);assert.ok(game.chapter||game.topic);}
+ }
+ const source=readFileSync(new URL("../src/components/ClassroomGame.jsx",import.meta.url),"utf8");assert.match(source,/<CurriculumGame/);assert.doesNotMatch(source,/<TopicRound|<RiverGame|<PilotMission/);
 });
