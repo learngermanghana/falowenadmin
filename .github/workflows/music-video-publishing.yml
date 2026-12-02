@@ -48,5 +48,8 @@ jobs:
       - name: Verify genre-aware music video publishing metadata
         run: node --test --test-name-pattern='export metadata follows|publishing copy keeps|song title and genre' tests/music-lyrics-video.test.js
 
+      - name: Verify A1 Day 9 recording and grammar scene
+        run: node --test --test-name-pattern="A1 Day 9" tests/music-lyrics-video.test.js
+
       - name: Verify local animation and production helpers
         run: node --test tests/music-story-animation.test.js tests/music-story-continuity.test.js tests/music-story-object-search.test.js tests/music-story-weather-appointment.test.js tests/music-video-production.test.js

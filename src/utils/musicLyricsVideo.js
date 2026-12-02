@@ -1,3 +1,4 @@
+import { drawFriendGrammar } from "./musicFriendGrammar.js";
 import { vocabularyHighlight } from "./musicVocabularyProps.js";
 import { automaticAccents, estimateWordStarts, drawHighlightedWord, performancePose, performanceWords, validWordStarts, wordAtTime } from "./musicPerformance.js";
 import { mouthShapeAt } from "./musicLipSync.js";
@@ -261,7 +262,11 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     const beatStart=Number.isFinite(beat.start)?beat.start:current?.start||0;
     const previousBeat=beatStart>(current?.start||0)?resolveStoryBeat(plan[index],beatStart-.001):resolveStoryBeat(plan[index-1],beatStart-.001);
     const fade=Math.max(0,Math.min(1,(time-beatStart)/.35));
-    if(!skipStoryTransition && index>=0 && (index>0||beatStart>(current?.start||0)) && motion!=="singer" && previousBeat.key!==key && fade<1){
+    if (key === "friendGrammar") {
+      ctx.save();
+      drawFriendGrammar(ctx, line, cue ? time - cue.start : 0);
+      ctx.restore();
+    } else if(!skipStoryTransition && index>=0 && (index>0||beatStart>(current?.start||0)) && motion!=="singer" && previousBeat.key!==key && previousBeat.key!=="friendGrammar" && fade<1){
       drawStoryScene(ctx,previousBeat.key,time,storyGenre,{...options,action:previousBeat.action,mood:previousBeat.mood,props:previousBeat.props,labels:previousBeat.labels,shopping:previousBeat.shopping,beatStart:previousBeat.start,beatEnd:previousBeat.end,route:previousBeat.route,search:previousBeat.search,weather:previousBeat.weather,journey:previousBeat.journey,dog:previousBeat.dog,highlights:[]});
       ctx.save();ctx.globalAlpha=fade;
       drawStoryScene(ctx,key,time,storyGenre,options);ctx.restore();

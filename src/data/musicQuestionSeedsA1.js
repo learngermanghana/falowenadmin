@@ -91,11 +91,11 @@ export const MUSIC_QUESTION_SEEDS_A1 = Object.freeze([
   ],
   [
     "A1-5",
-    "Welche Farbe hat der Hund?",
-    "Braun.",
-    "Was hat die Frau in der Hand?",
-    "Einen roten Ball.",
-    "Hast du einen Hund oder eine Katze?"
+    "Was wird Paul?",
+    "Ein guter Koch.",
+    "Was sucht die Person?",
+    "Ihren Schlüssel.",
+    "Bilde je einen Satz mit sein und mit haben."
   ],
   [
     "A1-6",

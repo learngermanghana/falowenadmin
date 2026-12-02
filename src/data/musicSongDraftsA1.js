@@ -79,10 +79,10 @@ export const MUSIC_SONG_DRAFTS_A1 = Object.freeze([
   },
   {
     "assignmentKey": "A1-5",
-    "title": "Ich sehe den Hund",
-    "musicStyle": "Lo-fi Hip-Hop, 88 BPM: laid-back lo-fi hip-hop with dusty keys, lightly swung percussion and mellow bass; sung or softly spoken clear German, never fast rap. One lead singer, clear German phrases, quiet instrumental mix.",
-    "lyrics": "[Verse 1]\nIm Garten steht ein Hund.\nDer Hund ist klein und braun.\nIch sehe den Hund dort.\nEr läuft schnell zu mir.\n\n[Chorus]\nWer ist da? Der Hund ist da.\nWen sehe ich? Den kleinen Hund.\nEr möchte mit mir spielen.\n\n[Verse 2]\nEine Frau kommt aus dem Haus.\nSie hat einen roten Ball.\nIch nehme den Ball in die Hand.\nIch werfe den Ball ins Gras.\n\n[Chorus]\nWer ist da? Der Hund ist da.\nWen sehe ich? Den kleinen Hund.\nEr möchte mit mir spielen.\n\n[Outro]\nDer Hund läuft glücklich nach Hause.\nIch winke ihm noch nach.\nBei Falowen übe ich neue Sätze.",
-    "genre": "Lo-fi Hip-Hop"
+    "title": "Mein Bester Freund",
+    "musicStyle": "Soulful vocals, short clear German phrases, repeated chorus, high emotional final verse and soft fading outro. Use teacher-provided recording for final lyrics and timing.",
+    "lyrics": "[Verse 1]\nPaul ist mein bester Freund,\nEr wird ein guter Koch.\nEr bleibt mein bester Freund,\nAuch nach vielen Jahren.\n\n[Chorus]\nDas ist mein Freund,\nIch treffe meinen Freund.\nDas ist mein Hund,\nIch liebe meinen Hund.\n\n[Verse 2]\nIch habe einen Hund,\nIch brauche einen Tisch.\nIch kaufe einen Stuhl,\nIch suche meinen Schlüssel.\n\nIch finde meinen Schlüssel,\nIch sehe einen Bus.\nIch besuche meinen Bruder,\nIch mag diesen Tag.\n\n[Chorus]\nDas ist mein Freund,\nIch treffe meinen Freund. (Oh, meinen Freund …)\nDas ist mein Hund,\nIch liebe meinen Hund.\n\nDas ist ein Bus,\nIch nehme einen Bus.\nDas ist mein Bruder,\nIch besuche meinen Bruder. (Hmm …)\n\n[Verse 3]\nIch bin ein guter Freund,\nIch werde ein guter Mann.\nIch bleibe dein Freund,\nIch brauche dich! (Oh, ich brauche dich!)\n\n[Outro]",
+    "genre": "Afro-Soul Highlife"
   },
   {
     "assignmentKey": "A1-6",

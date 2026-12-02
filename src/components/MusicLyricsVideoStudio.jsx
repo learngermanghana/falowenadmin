@@ -2,6 +2,7 @@ import MusicPerformanceEditor from "./MusicPerformanceEditor.jsx";
 import { animationBackgroundIds, loadAnimationBackgrounds, configuredAnimationAssetBase } from "../utils/musicAnimationBackgrounds.js";
 import { validateLipSyncPack, recordingSha256 } from "../utils/musicLipSync.js";
 import { musicClipRange, parseLearningWords, musicVideoChecks, MUSIC_PRODUCTION_PRESETS, musicVideoQuality, subtitleSrt, verifyRecordedVideo } from "../utils/musicVideoProduction.js";
+import { friendSongKey } from "../utils/musicFriendGrammar.js";
 import { STORY_SCENES, STORY_CHARACTERS, STORY_ACTIONS, buildStoryPlan } from "../utils/musicStoryAnimation.js";
 import { SWAHILI_MUSIC_TRACKS } from "../data/swahiliMusicTracks.js";
 import fixWebmDuration from "fix-webm-duration";
@@ -866,8 +867,8 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
             <select style={fieldStyle} disabled={exporting} value={storyOverrides[i]||"auto"} onChange={event=>{
               const value=event.target.value;setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],overrides:{...old[storyIdentity]?.overrides,[i]:value}}}));
             }}>
-              <option value="auto">Automatic · {STORY_SCENES[buildStoryPlan([scene],{title:videoTitle,topic:storyTopic})[0].key]}</option>
-              {Object.entries(STORY_SCENES).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+              <option value="auto">Automatic · {STORY_SCENES[buildStoryPlan([scene],{title:videoTitle,topic:storyTopic,objectKey})[0].key]}</option>
+              {Object.entries(STORY_SCENES).filter(([key])=>key!=="friendGrammar" || objectKey===friendSongKey).map(([key,label])=><option key={key} value={key}>{label}</option>)}
             </select>
             <select aria-label={`Camera for screen ${i+1}`} style={fieldStyle} disabled={exporting} value={cameraOverrides[i]||"auto"} onChange={event=>{const value=event.target.value;setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],cameras:{...old[storyIdentity]?.cameras,[i]:value}}}));}}>
               <option value="auto">Automatic camera</option><option value="wide">Wide shot</option><option value="medium">Medium shot</option><option value="close">Close-up</option>
