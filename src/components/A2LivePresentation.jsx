@@ -46,14 +46,13 @@ function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,t
   const result=await api("open",{...context,...prompt});
   rememberSession(result);
   setSession(result.session);setCanEmail(result.canEmail===true);setShowQr(true);
-  const data=await api("teacher/"+result.session.id);
-  setRows(data.responses||[]);setNotice("Link ready. Share it with your class.");
+  setNotice("Link ready. Share it with your class.");
  });}
  useEffect(()=>{
-  if(!session?.id)return;
+  if(!session?.id||page!==2)return;
   let active=true;
   const loadRows=async()=>{try{const data=await api("teacher/"+session.id);if(active)setRows(data.responses||[]);}catch(e){if(active)setError(e.message||"Could not refresh saved presentations.");}};
-  if(page===2)void loadRows();
+  void loadRows();
   const onFocus=()=>{if(page===2&&document.visibilityState==="visible")void loadRows();};
   window.addEventListener("focus",onFocus);
   return()=>{active=false;window.removeEventListener("focus",onFocus);};
@@ -79,7 +78,7 @@ function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,t
     <button type="button" onClick={refresh} disabled={!!busy}>{busy==="refresh"?"Loading…":"Refresh answers"}</button>
    </div></div>
    {showQr&&!answer&&<div ref={qrRef} tabIndex={-1} className="a2-live-share"><QRCodeCanvas value={link} size={128} marginSize={4}/><div><strong>Prepare your presentation</strong><p>Scan or open the student page, sign in, write and save. Return to page 1 for the questions.</p><a href={link} target="_blank" rel="noreferrer">Open student page</a></div></div>}
-   <div className="a2-live-picker"><label>{rows.length} saved · Choose student <select value={selected} onChange={e=>{setSelected(e.target.value);setShowQr(false);}}><option value="">No student selected</option>{rows.map(row=><option key={row.id} value={row.id}>{row.studentName}{row.preparedBeforeClass?" · Prepared before class":""}</option>)}</select></label>{(answer||!showQr)&&<button type="button" onClick={backToWriting}>Back to writing</button>}</div>
+   <div className="a2-live-picker"><label>{rows.length} saved · Choose student <select value={selected} onChange={e=>{setSelected(e.target.value);setShowQr(false);}}><option value="">No student selected</option>{rows.map(row=><option key={row.id} value={row.id}>{row.studentName}{row.preparedBeforeClass?" · Prepared before class":""}</option>)}</select></label>{(answer||!showQr)&&<button type="button" onClick={backToWriting}>Show QR & clear selection</button>}</div>
    {answer?<div className="a2-live-answer"><small>{answer.studentName} · Lies deinen Text laut vor.</small>{guided&&answer.answers?.length===4&&<button type="button" aria-pressed={individual} onClick={()=>setIndividual(v=>!v)}>{individual?"Show combined presentation":"Show individual answers"}</button>}{guided&&individual&&answer.answers?.length===4?<ol>{answer.answers.map((value,i)=><li key={i}><strong>{prompt.questions[i]}</strong><p style={{whiteSpace:"pre-wrap"}}>{value||"—"}</p></li>)}</ol>:<p style={{whiteSpace:"pre-wrap"}}>{answer.answer}</p>}<PresentationFollowUpQuestions level={context.assignmentId.split("-")[0]} day={task.day}/></div>:<p className="a2-live-hint">Click Refresh answers when students finish. Select one student to display only their text.</p>}
   </>)}
   {notice&&<p role="status" className="a2-live-notice">{notice}</p>}{timerSyncError&&<p role="alert" className="a2-live-error">{timerSyncError}</p>}{error&&<p role="alert" className="a2-live-error">{error}</p>}
