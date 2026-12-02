@@ -366,3 +366,7 @@ grammar scene. The same scene is used in exports. Its green nominative, blue
 verb and orange accusative panels follow the active line using estimated timing
 from the shared learner lyrics API. The panels clear between reference lines
 and during the outro.
+
+### A2 Day 13 · Am Montag fange ich an
+
+The exact published Day 13 recording uses a dedicated illustrated interview story in the classroom player and adaptive Studio exports. Actual line cues select vocabulary-based preparation, bus, company, interview, experience, work, agreement and Monday scenes. Unrecognized lines keep the last scene without adding a vocabulary label. Timing is still supplied by the existing recording-matched lyric pack; no timing or audio is rewritten. Without complete timing the classroom shows the preparation illustration without invented cue transitions. No extra paid service is used. Review against the actual recording before publishing an export.

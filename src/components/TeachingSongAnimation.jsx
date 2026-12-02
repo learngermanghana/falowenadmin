@@ -12,7 +12,7 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
   const [showLyrics,setShowLyrics]=useState(false);
   const lines=useMemo(()=>lyricLines(lyrics),[lyrics]);
   const timed=hasCompleteSongTiming(cues,lyrics);
-  const plan=useMemo(()=>timed?buildStoryPlan([{lines,start:cues[0]?.start||0,lineCues:cues}],{title,objectKey}):[{key:chooseStoryScene({title}),start:0,props:vocabularyProps(title),labels:vocabularyLabels(title)}], [timed,cues,lines,title,objectKey]);
+  const plan=useMemo(()=>timed?buildStoryPlan([{lines,start:cues[0]?.start||0,lineCues:cues}],{title,objectKey}):[{key:chooseStoryScene({title,objectKey}),start:0,props:vocabularyProps(title),labels:vocabularyLabels(title)}], [timed,cues,lines,title,objectKey]);
   const ids=animationBackgroundIds(plan).join(",");
   const [backgrounds,setBackgrounds]=useState({});
   useEffect(()=>{
@@ -33,7 +33,7 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
       const highlights=vocabularyHighlight({line,cue:cues[i],nextStart:cues[i+1]?.start,time,objectKey});
       if(objectKey===friendSongKey) drawFriendGrammar(ctx,line,i>=0?time-cues[i].start:0);
       else drawStoryScene(ctx,beat.key,time,'',{backgrounds,action:beat.action,mood:beat.mood,props:beat.props,labels:beat.labels,
-        shopping:beat.shopping,beatStart:beat.start,beatEnd:beat.end,route:beat.route,search:beat.search,weather:beat.weather,journey:beat.journey,dog:beat.dog,highlights,...storyAtmosphere(line)});
+        shopping:beat.shopping,beatStart:beat.start,beatEnd:beat.end,route:beat.route,search:beat.search,weather:beat.weather,journey:beat.journey,dog:beat.dog,interview:beat.interview,highlights,...storyAtmosphere(line)});
       if(objectKey!==friendSongKey){
       ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,ctx.canvas.width,52);
       ctx.font='bold 24px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(title,ctx.canvas.width/2,34,ctx.canvas.width-30);
