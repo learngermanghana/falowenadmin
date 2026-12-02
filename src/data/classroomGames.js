@@ -192,7 +192,7 @@ export const RIVER_ROUNDS = [
 ];
 
 export const PILOT_CLASSROOM_IDS = ["A1-12.1", "A2-3.8", "B1-2.4"];
-export function getClassroomGame(slide = {}) {
+function getLegacyClassroomGame(slide = {}) {
   const id = String(slide.assignmentId || "").trim().toUpperCase();
   const level = String(slide.course || id.split("-")[0]).toUpperCase();
   if (level === "A1") {
@@ -204,4 +204,23 @@ export function getClassroomGame(slide = {}) {
   if (!row || !id.startsWith(level + "-")) return null;
   const [title, situation, suggested, alternative, feedback] = row;
   return { id, level, day, title: level === "B1" && day === 27 ? "Scham am Fluss" : title, situation, suggested, alternative, feedback, river: level === "B1" && day === 27, pilot: PILOT_CLASSROOM_IDS.includes(id) };
+}
+
+// Shared Campus source snapshot: 8a04765d0b5e2d67fdbbcd69ee8885404cec3cc4.
+import { missionById } from "../classroomGames/data/a1ChapterGames.js";
+import { A1_STARTER } from "../classroomGames/data/a1StarterWorlds.js";
+import { A2_VISUAL } from "../classroomGames/data/a2VisualMissions.js";
+import { A2_PLANNING } from "../classroomGames/data/a2PlanningMissions.js";
+import { getDecisionWorld, WORLDS } from "../classroomGames/data/curriculumGameMetadata.js";
+import { getTopicGame } from "../classroomGames/data/topicGames.js";
+const currentTitles={"A1-2.3":"Familienbaum","A1-12.1":"Zimmer-Detektiv","A1-4.7":"Sprechstudio","A1-5.9":"Sprech-Challenge","A1-3":"Supermarkt-Abenteuer","A1-8":"Am Bahnhof","A1-11":"Finde den Weg","A2:11":"Bahnreise","A2:13":"Job Challenge"};
+export function getClassroomGame(slide={}){
+ const legacy=getLegacyClassroomGame(slide);
+ if(!legacy)return null;
+ const identity=legacy.level==="A1"?legacy.id:legacy.level+":"+legacy.day;
+ const chapter=legacy.level==="A1"?missionById(identity):null;
+ const topic=chapter?null:getTopicGame(legacy.level,legacy.day);
+ if(!chapter&&!topic)return null;
+ const title=A1_STARTER[identity]?.name||A2_PLANNING[identity]?.title||A2_VISUAL[identity]?.title||getDecisionWorld(identity)?.title||WORLDS[identity]?.title||currentTitles[identity]||chapter?.name||topic?.title||legacy.title;
+ return {...legacy,title,identity,chapter,topic,pilot:false,engine:"curriculum"};
 }
