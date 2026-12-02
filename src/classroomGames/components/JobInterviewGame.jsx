@@ -1,3 +1,4 @@
+import { playAnswer, playAdvance } from "./gameAudio.js";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
 import React,{useEffect,useState} from "react";
 import "./CurriculumGames.css";
@@ -46,8 +47,8 @@ export default function JobInterviewGame({storageKey}){
   {done?<div className="interview-result" role="status"><h3>Geschafft! Du hast eine Einladung zur nächsten Runde.</h3><p>Du hast passende Nachweise gezeigt und das Gespräch geführt. Fehlversuche: {attempts}.</p><p>{attempts===0?"★★★":attempts<3?"★★☆":"★☆☆"} · Freiwillige Übung</p><p>Erzähle jetzt frei von deiner Teamarbeit. Warum möchtest du bei dieser Firma arbeiten?</p><button type="button" onClick={restart}>Erneut spielen</button></div>:<>
    <div className="interview-dialogue"><small>Interviewerin</small><p>„{current.speech}“</p><GameListen text={current.speech}/></div>
    <h3>{current.options?"Deine Antwort":"Deine Bewerbungsmappe"}</h3>
-   <div className="interview-documents">{options.map(d=><button type="button" key={d.id} aria-pressed={selected===d.id} disabled={correct} onClick={()=>{setSelected(d.id);if(d.id!==current.answer)setAttempts(n=>n+1);}}>{d.icon&&<span aria-hidden="true">{d.icon}</span>}<strong>{d.label}</strong>{d.detail&&<small>{d.detail}</small>}</button>)}</div>
-   {selected&&<div role="status" className="interview-result"><p>{correct?current.good:current.hint}</p>{correct&&<button type="button" onClick={()=>{setSelected(null);setRound(n=>n+1);}}>{round===stages.length-1?"Ergebnis ansehen":"Weiter zum Gespräch"}</button>}</div>}
+   <div className="interview-documents">{options.map(d=><button type="button" key={d.id} aria-pressed={selected===d.id} disabled={correct} onClick={()=>{playAnswer(d.id===current.answer);setSelected(d.id);if(d.id!==current.answer)setAttempts(n=>n+1);}}>{d.icon&&<span aria-hidden="true">{d.icon}</span>}<strong>{d.label}</strong>{d.detail&&<small>{d.detail}</small>}</button>)}</div>
+   {selected&&<div role="status" className="interview-result"><p>{correct?current.good:current.hint}</p>{correct&&<button type="button" onClick={()=>{playAdvance(round===stages.length-1);setSelected(null);setRound(n=>n+1);}}>{round===stages.length-1?"Ergebnis ansehen":"Weiter zum Gespräch"}</button>}</div>}
   </>}
   <small>Fiktive Mission · freiwillig · ohne Bewertung</small>
  </section>;

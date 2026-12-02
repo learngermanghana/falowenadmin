@@ -1,3 +1,4 @@
+import { playAnswer, playGameSound } from "./gameAudio.js";
 import React,{useEffect,useState} from "react";
 import {A2_PLANNING} from "../data/a2PlanningMissions";
 import {saveGameStars,starsForErrors} from "../data/gameRewards";
@@ -16,7 +17,8 @@ export default function A2PlanningMission({id,storageKey}){
  useEffect(()=>{if(done&&storageKey&&!saveGameStars(storageKey,id,starsForErrors(errors)))setSaveFailed(true);},[done,storageKey,id,errors]);
  function add(){
   if(!selected)return;
-  if(!canAdd(step,selected,money,time)){setErrors(n=>n+1);setFeedback((money!=null&&selected[3]>money?"Das ist zu teuer. ":time!=null&&selected[4]>time?"Dafür fehlt die Zeit. ":"")+step.hint);return;}
+  if(!canAdd(step,selected,money,time)){playAnswer(false);setErrors(n=>n+1);setFeedback((money!=null&&selected[3]>money?"Das ist zu teuer. ":time!=null&&selected[4]>time?"Dafür fehlt die Zeit. ":"")+step.hint);return;}
+  playGameSound(plan.length===mission.steps.length-1?"complete":"success");
   setPlan(old=>[...old,selected]);setSelected(null);setFeedback("");
  }
  function restart(){setPlan([]);setSelected(null);setFeedback("");setErrors(0);setVariant(v=>v+1);setSaveFailed(false);}

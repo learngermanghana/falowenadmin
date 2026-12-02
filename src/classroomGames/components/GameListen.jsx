@@ -28,5 +28,5 @@ export default function GameListen({text}){
    synth.cancel();synth.speak(utterance);setMessage("");
   }catch{setMessage("Audio nicht verfügbar. Lies den Text.");}
  }
- return <div className="game-listen" lang="de">{available&&text&&<button type="button" onClick={play}>🔊 Anhören (lokale Stimme)</button>}{!available&&<small>Lokales Audio nicht verfügbar.</small>}{message&&<small>{message}</small>}</div>;
+ return <div className="game-listen" lang="de">{available&&text&&<button type="button" data-game-silent="" onClick={play}>🔊 Anhören (lokale Stimme)</button>}{!available&&<small>Lokales Audio nicht verfügbar.</small>}{message&&<small>{message}</small>}</div>;
 }

@@ -1,3 +1,4 @@
+import { playAnswer, playAdvance } from "./gameAudio.js";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
 import React,{useState,useEffect} from "react";
 import "./CurriculumGames.css";
@@ -28,11 +29,11 @@ export default function RestaurantServiceGame({storageKey}){
  const total=menu.reduce((s,m)=>s+m.price*(order.items[m.id]||0),0);
  const match=menu.every(m=>(tray[m.id]||0)===(order.items[m.id]||0));
  useEffect(()=>{if(done&&storageKey)try{localStorage.setItem(keyFor(storageKey),"true");}catch{setSaveError(true);}},[done,storageKey]);
- function wrong(message){setErrors(n=>n+1);setFeedback(message);}
+ function wrong(message){playAnswer(false);setErrors(n=>n+1);setFeedback(message);}
  function adjust(id,delta){setTray(old=>({...old,[id]:Math.min(5,Math.max(0,(old[id]||0)+delta))}));setFeedback("");}
- function serve(){if(!match){wrong("Prüfe die Gerichte, Getränke und Mengen auf dem Bestellzettel.");return;}setStage("bill");setFeedback("Vielen Dank! Genau das haben wir bestellt.");}
- function pay(){const value=bill.trim().replace(",",".");if(!/^\d{1,3}(\.\d{1,2})?$/.test(value)||Math.round(Number(value)*100)!==total){wrong("Addiere die Preise für alle bestellten Speisen und Getränke.");return;}setStage("paid");setEarned(n=>n+total);setFeedback("Vielen Dank. Das stimmt!");}
- function next(){setTable(n=>n+1);setStage("order");setTray({});setBill("");setFeedback("");}
+ function serve(){if(!match){wrong("Prüfe die Gerichte, Getränke und Mengen auf dem Bestellzettel.");return;}playAnswer(true);setStage("bill");setFeedback("Vielen Dank! Genau das haben wir bestellt.");}
+ function pay(){const value=bill.trim().replace(",",".");if(!/^\d{1,3}(\.\d{1,2})?$/.test(value)||Math.round(Number(value)*100)!==total){wrong("Addiere die Preise für alle bestellten Speisen und Getränke.");return;}playAnswer(true);setStage("paid");setEarned(n=>n+total);setFeedback("Vielen Dank. Das stimmt!");}
+ function next(){playAdvance(table===orders.length-1);setTable(n=>n+1);setStage("order");setTray({});setBill("");setFeedback("");}
  function replay(){setVariant(n=>(n+1)%orders.length);setTable(0);setStage("order");setTray({});setBill("");setFeedback("");setErrors(0);setEarned(0);}
  return <section className="world-mission restaurant-service" aria-label="Im Restaurant" lang="de">
  <header><small>A2 · Tag 8 · Restaurant-Service</small><h2>Im Restaurant</h2><p>Bediene drei Tische: Nimm Bestellungen auf, stelle das Tablett zusammen und kassiere.</p><progress value={table} max={orders.length} aria-label="Bediente Tische"/></header>

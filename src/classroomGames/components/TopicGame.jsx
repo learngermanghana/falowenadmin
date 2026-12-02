@@ -1,3 +1,4 @@
+import { playAdvance, playGameSound } from "./gameAudio.js";
 import React, { useState } from "react";
 import { RIVER_ROUNDS } from "../data/topicGames";
 import "./TopicGame.css";
@@ -43,7 +44,7 @@ function RiverGame({ game }) {
           {result && (
             <>
               <p role="status" className="topic-game-feedback">{result.result}</p>
-              <button type="button" onClick={() => { setDecisions([...decisions, result]); setResult(null); }}>
+              <button type="button" onClick={() => { playAdvance(decisions.length+1===RIVER_ROUNDS.length); setDecisions([...decisions, result]); setResult(null); }}>
                 {decisions.length + 1 === RIVER_ROUNDS.length ? "Bilanz ansehen" : "Weiter"}
               </button>
             </>
@@ -81,7 +82,11 @@ function SentenceRound({ sentence, onReplay }) {
       </output>
       <div className="topic-game-options" role="group" aria-label="Satzteile">
         {chunks.map((_, index) => chunks.length - index - 1).map((index) => (
-          <button key={index} type="button" disabled={selected.includes(index)} onClick={() => setSelected([...selected, index])}>
+          <button key={index} type="button" disabled={selected.includes(index)} onClick={() => {
+            const next = [...selected, index];
+            if (next.length === chunks.length) playGameSound(next.every((item, position) => item === position) ? "complete" : "retry");
+            setSelected(next);
+          }}>
             {chunks[index]}
           </button>
         ))}
@@ -104,7 +109,10 @@ function ScenarioGame({ game }) {
     <>
       <p>{game.situation}</p>
       <div className="topic-game-options" role="group" aria-label="Deine Entscheidung">
-        {options.map((option) => <button key={option} type="button" aria-pressed={choice === option} disabled={success} onClick={() => setChoice(option)}>{option}</button>)}
+        {options.map((option) => <button key={option} type="button" aria-pressed={choice === option} disabled={success} onClick={() => {
+          playGameSound(option === game.suggested ? (game.level === "A2" ? "success" : "complete") : "retry");
+          setChoice(option);
+        }}>{option}</button>)}
       </div>
       {choice && (
         <div className="topic-game-feedback" role="status">

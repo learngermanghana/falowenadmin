@@ -1,3 +1,4 @@
+import { playAnswer, playAdvance } from "./gameAudio.js";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
 import React,{useEffect,useState} from "react";
 import {BUDGET,PRODUCTS,SHOPPING_LIST,DIALOGUES,basketTotal,basketMatches,euros,newShop,restoreShop,changeBasket,goCheckout,answerDialogue,getCharacter} from "../data/falowenSupermarket";
@@ -15,11 +16,12 @@ export default function CitySupermarket({storageKey,character,onBack,onBest}){
  useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{setStorageFailed(true);}},[state,storageKey]);
  useEffect(()=>{if(state.best)onBest?.("shop");},[state.best,onBest]);
  function next(){
+  playAdvance(state.stage==="payment");
   setState(s=>answerDialogue(s,choice));setChoice(null);setNotice("");
  }
  function checkout(){
-  if(!basketMatches(state.items)){setNotice("Überprüfe deine Einkaufsliste. Check the items and quantities.");return;}
-  setState(goCheckout(state));setNotice("");
+  if(!basketMatches(state.items)){playAnswer(false);setNotice("Überprüfe deine Einkaufsliste. Check the items and quantities.");return;}
+  playAnswer(true);setState(goCheckout(state));setNotice("");
  }
  function reset(){
   if(state.stage!=="done"&&!window.confirm("Restart the shopping mission?"))return;
@@ -34,7 +36,7 @@ export default function CitySupermarket({storageKey,character,onBack,onBest}){
   {task&&<div className="city-dialogue">
    <div className="city-npc"><span aria-hidden="true">👤</span><div><strong>{task.speaker}</strong><p lang="de">{task.line}</p></div></div>
    <h3 lang="de">{task.prompt}</h3>
-   {task.choices.map((opt,i)=><button type="button" key={i} className={"city-option "+(choice===i?(correct?"correct":"incorrect"):"")} disabled={!!correct} onClick={()=>setChoice(i)}>{opt}</button>)}
+   {task.choices.map((opt,i)=><button type="button" key={i} className={"city-option "+(choice===i?(correct?"correct":"incorrect"):"")} disabled={!!correct} onClick={()=>{playAnswer(i===task.correct);setChoice(i);}}>{opt}</button>)}
    {choice!==null&&<div role="status">{correct?<><p>Richtig! {task.feedback}</p><div className="city-npc"><span aria-hidden="true">👤</span><div><strong>{task.speaker}</strong><p lang="de">{task.reply}</p></div></div></>:<p>Nicht ganz richtig. Versuch es noch einmal!</p>}</div>}
    {correct&&<button type="button" onClick={next}>{state.stage==="payment"?"Finish shopping":state.stage==="checkout"?"Bezahlen":"Zum Regal gehen"}</button>}
   </div>}

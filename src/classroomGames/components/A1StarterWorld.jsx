@@ -1,3 +1,4 @@
+import { playAnswer, playAdvance } from "./gameAudio.js";
 import React,{useEffect,useState} from "react";
 import {A1_STARTER} from "../data/a1StarterWorlds";
 import {saveGameStars,starsForErrors} from "../data/gameRewards";
@@ -35,11 +36,11 @@ export default function A1StarterWorld({id,storageKey}){
  const [round,setRound]=useState(0),[chosen,setChosen]=useState(null),[tiles,setTiles]=useState([]),[errors,setErrors]=useState(0),[wrong,setWrong]=useState(false),[solved,setSolved]=useState(false),[replay,setReplay]=useState(0),[saveFailed,setSaveFailed]=useState(false);
  const current=world.rounds[round],done=!current;
  useEffect(()=>{if(done&&storageKey&&!saveGameStars(storageKey,id,starsForErrors(errors)))setSaveFailed(true);},[done,storageKey,id,errors]);
- function pick(i){if(solved)return;setChosen(i);const ok=i===current.answer;setSolved(ok);setWrong(!ok);if(!ok)setErrors(n=>n+1);}
- function checkClock(ok){setSolved(ok);setWrong(!ok);if(!ok)setErrors(n=>n+1);}
- function check(){const ok=tiles.length===current.target.length&&tiles.every((i,j)=>current.tiles[i]===current.target[j]);setSolved(ok);setWrong(!ok);if(!ok)setErrors(n=>n+1);}
+ function pick(i){if(solved)return;setChosen(i);const ok=i===current.answer;playAnswer(ok);setSolved(ok);setWrong(!ok);if(!ok)setErrors(n=>n+1);}
+ function checkClock(ok){playAnswer(ok);setSolved(ok);setWrong(!ok);if(!ok)setErrors(n=>n+1);}
+ function check(){const ok=tiles.length===current.target.length&&tiles.every((i,j)=>current.tiles[i]===current.target[j]);playAnswer(ok);setSolved(ok);setWrong(!ok);if(!ok)setErrors(n=>n+1);}
  function clear(){setChosen(null);setTiles([]);setWrong(false);setSolved(false);}
- function next(){clear();setRound(n=>n+1);}
+ function next(){playAdvance(round===world.rounds.length-1);clear();setRound(n=>n+1);}
  function restart(){clear();setRound(0);setErrors(0);setReplay(n=>n+1);setSaveFailed(false);}
  const ordered=items=>items.map((_,i)=>(i+replay)%items.length);
  return <section className="world-mission a1-starter-world" lang="de" aria-label={world.name}>

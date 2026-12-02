@@ -1,3 +1,4 @@
+import { playGameSound } from "./gameAudio.js";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
 import React,{useEffect,useState} from "react";
 import "./CurriculumGames.css";
@@ -17,7 +18,7 @@ export default function RailwayJourney({storageKey}){
  const j=journeys[variant],first=j.first.find(r=>r[0]===j.firstId),second=j.second.find(r=>r[0]===j.secondId),done=step===4;
  useEffect(()=>{if(done&&storageKey)saveGameStars(storageKey,"A2:11",starsForErrors(errors,3));},[done,storageKey,errors]);
  useEffect(()=>{if(done&&storageKey)try{localStorage.setItem(key(storageKey),"true");}catch{setSaveError(true);}},[done,storageKey]);
- function choose(ok,good,bad){if(ok){setStep(n=>n+1);setNotice(good);}else{setErrors(n=>n+1);setNotice(bad);}}
+ function choose(ok,good,bad){playGameSound(ok ? (step===3?"complete":"success") : "retry");if(ok){setStep(n=>n+1);setNotice(good);}else{setErrors(n=>n+1);setNotice(bad);}}
  function restart(){setVariant(v=>(v+1)%journeys.length);setStep(0);setErrors(0);setNotice("");}
  const board=step===0?j.first:j.second;
  const prompt=step===0?"Wähle eine Fahrkarte nach "+j.via+". Achte auf dein Budget und die Ankunftszeit.":step===1?"Dein Zug "+first[0]+" fährt ab. Gehe zum richtigen Gleis.":step===2?"Du bist um "+first[3]+" Uhr in "+j.via+". Wähle den Anschluss nach "+j.destination+".":"Achtung! "+second[0]+" fährt heute nicht von Gleis "+second[4]+", sondern von Gleis "+j.changed+".";

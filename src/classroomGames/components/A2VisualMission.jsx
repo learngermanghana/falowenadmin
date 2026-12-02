@@ -1,3 +1,4 @@
+import { playAnswer, playAdvance } from "./gameAudio.js";
 import React,{useState,useEffect} from "react";
 import {A2_VISUAL} from "../data/a2VisualMissions";
 import {saveGameStars,starsForErrors} from "../data/gameRewards";
@@ -14,7 +15,7 @@ export default function A2VisualMission({id,storageKey}){
  const done=round===mission.rounds.length;
  const current=mission.rounds[round],correct=selected===current?.[2];
  useEffect(()=>{if(done&&storageKey)saveGameStars(storageKey,id,starsForErrors(errors));},[done,storageKey,id,errors]);
- function choose(i){setSelected(i);if(i!==current[2])setErrors(n=>n+1);}
+ function choose(i){playAnswer(i===current[2]);setSelected(i);if(i!==current[2])setErrors(n=>n+1);}
  function restart(){setRound(0);setSelected(null);setErrors(0);setReplay(n=>n+1);}
  return <section className="world-mission a2-visual-mission" lang="de" aria-label={mission.title}>
  <header><small>A2 · Tag {id.split(":")[1]} · Interaktive Mission</small><h2>{mission.title}</h2><progress aria-label="Missionsfortschritt" value={round} max={mission.rounds.length}/></header>
@@ -22,6 +23,6 @@ export default function A2VisualMission({id,storageKey}){
  <div className="interview-dialogue"><strong>Dein Auftrag</strong><p>{current[0]}</p><GameListen text={current[0]}/></div>
  {mission.kind==="room"&&<Room round={round} chosen={correct}/>}
  <div className="visual-mission-grid">{current[1].map((_,i)=>(i+replay)%current[1].length).map(i=>{const item=current[1][i];return <button key={i} type="button" className="visual-mission-object" aria-pressed={selected===i} disabled={correct} onClick={()=>choose(i)}>{mission.kind==="bags"?<Bag index={i}/>:mission.kind==="people"&&round===0?<Person index={i} label={item[0]}/>:<span className="visual-object-symbol" aria-hidden="true">{item[2]}</span>}<strong>{item[0]}</strong><small>{item[1]}</small></button>;})}</div>
- {selected!==null&&<div role="status" className="interview-result"><strong>{correct?"Auftrag erfüllt!":"Noch nicht ganz."}</strong><p>{correct?current[3]:"Vergleiche die sichtbaren Merkmale mit deinem Auftrag."}</p>{correct&&<button type="button" onClick={()=>{setSelected(null);setRound(n=>n+1);}}>{round===mission.rounds.length-1?"Mission beenden":"Weiter"}</button>}</div>}</>}
+ {selected!==null&&<div role="status" className="interview-result"><strong>{correct?"Auftrag erfüllt!":"Noch nicht ganz."}</strong><p>{correct?current[3]:"Vergleiche die sichtbaren Merkmale mit deinem Auftrag."}</p>{correct&&<button type="button" onClick={()=>{playAdvance(round===mission.rounds.length-1);setSelected(null);setRound(n=>n+1);}}>{round===mission.rounds.length-1?"Mission beenden":"Weiter"}</button>}</div>}</>}
  <small>Fiktive Mission · freiwillig · ohne Bewertung</small></section>;
 }
