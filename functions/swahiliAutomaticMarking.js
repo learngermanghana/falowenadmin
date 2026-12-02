@@ -1,0 +1,164 @@
+const { createHash, randomUUID } = require("node:crypto");
+const { isTransientMarkingError } = require("./markingReliability");
+const { resolveDayFourAnswerReference } = require("./swahiliResults");
+const writingPrompts = require("./swahili-writing-prompts.json");
+
+const CONTRACT = "swahili-workbook-v1";
+const RUBRIC = "swahili-assignment-v1";
+const PASS_MARK = 60;
+const MIN_CONFIDENCE = 0.8;
+const CRITERIA = ["task", "grammar", "vocabulary", "clarity"];
+
+const versionOf = timestamp => Number.isFinite(timestamp?.seconds)
+  ? `${timestamp.seconds}:${timestamp.nanoseconds || 0}` : "";
+const normalize = value => String(value || "").normalize("NFKC").toLowerCase()
+  .trim().replace(/[.!?,;:]+$/u, "").trim().replace(/\s+/gu, " ");
+const option = value => normalize(value).match(/^([a-d])(?:\s*\)|$)/u)?.[1];
+
+function workbookEvidence(work) {
+  const reference = resolveDayFourAnswerReference(work.lessonId, work.readingVersion);
+  const prompts = writingPrompts[work.lessonId];
+  if (!reference || !prompts || work.lessonId === "swahili-day-8" || work.listeningTeacherLed === true || (work.lessonId === "swahili-day-4" && work.readingVersion !== 2)
+      || (["swahili-day-12", "swahili-day-13"].includes(work.lessonId) && work.contentVersion !== 3)) return null;
+  const optionalListeningSkipped = work.lessonId === "swahili-day-1" &&
+    !Object.values(work.listeningAnswers || {}).some(value => typeof value === "string" && value.trim());
+  const sections = optionalListeningSkipped ? ["reading"] : ["reading", "listening"];
+  const objective = sections.flatMap(section =>
+    Object.entries(reference[section] || {}).map(([id, key]) => ({
+      id: `${section}/${id}`, prompt: key.prompt, expected: key.answer,
+      answer: work[`${section}Answers`]?.[id],
+    })));
+  const writing = Object.entries(prompts).map(([id, prompt]) => ({ id, prompt, answer: work.writing?.[id] }));
+  const unexpectedAnswer = ["reading", "listening"].some(section =>
+    Object.entries(work[`${section}Answers`] || {}).some(([id, answer]) => typeof answer === "string" &&
+      answer.trim() && !Object.hasOwn(reference[section] || {}, id)));
+  if (unexpectedAnswer || !objective.length || [...objective, ...writing].some(row => !row.prompt || typeof row.answer !== "string"
+      || !row.answer.trim() || row.answer.length > 4000)
+      || objective.some(row => typeof row.expected !== "string" || !row.expected.trim())) return null;
+  return { referenceVersion: reference.version, objective, writing };
+}
+
+function validateExaminer(result, questions, writing) {
+  const scores = result?.writing;
+  if (!result || typeof result.confidence !== "number" || !Number.isFinite(result.confidence) ||
+      result.confidence < 0 || result.confidence > 1 || typeof result.feedback !== "string" ||
+      !result.feedback.trim() || result.feedback.length > 2500 || typeof result.requiresReview !== "boolean" ||
+      !scores || Object.keys(scores).length !== CRITERIA.length ||
+      CRITERIA.some(key => !Number.isInteger(scores[key]) || scores[key] < 0 || scores[key] > 5) ||
+      !Array.isArray(result.objective) || result.objective.length !== questions.length ||
+      !Array.isArray(result.evidence) || result.evidence.length !== writing.length ||
+      writing.some(row => {
+        const matches = result.evidence.filter(entry => entry?.id === row.id);
+        const quote = matches[0]?.quote;
+        return matches.length !== 1 || typeof quote !== "string" || !quote.trim() || !row.answer.includes(quote);
+      })) return null;
+  const decisions = new Map(result.objective.map(row => [row?.id, row?.correct]));
+  if (decisions.size !== questions.length || questions.some(row => typeof decisions.get(row.id) !== "boolean")) return null;
+  return { decisions, writingScore: 5 * CRITERIA.reduce((sum, key) => sum + scores[key], 0), result };
+}
+
+async function assessSwahiliWorkbook(work, examine) {
+  const evidence = workbookEvidence(work);
+  if (!evidence) return { reason: "missing_reference_or_work" };
+  const undecided = [];
+  let exactCorrect = 0;
+  for (const row of evidence.objective) {
+    if (normalize(row.answer) === normalize(row.expected)) exactCorrect += 1;
+    else if (option(row.expected) && option(row.answer)) exactCorrect += Number(option(row.expected) === option(row.answer));
+    else undecided.push(row);
+  }
+  const input = {
+    level: work.lessonId.startsWith("swahili-b1-") ? "B1" : "A1",
+    objective: undecided, writing: evidence.writing,
+  };
+  const grade = async () => validateExaminer(await examine(input), undecided, evidence.writing);
+  const first = await grade();
+  if (!first || first.result.requiresReview || first.result.confidence < MIN_CONFIDENCE)
+    return { reason: "uncertain_marking", audit: { referenceVersion: evidence.referenceVersion, rubricVersion: RUBRIC,
+      ...(first ? { first: first.result } : {}) } };
+  const second = await grade();
+  const audit = { referenceVersion: evidence.referenceVersion, rubricVersion: RUBRIC, first: first.result,
+    ...(second ? { second: second.result } : {}) };
+  if (!second || second.result.requiresReview || second.result.confidence < MIN_CONFIDENCE ||
+      Math.abs(first.writingScore - second.writingScore) > 10 ||
+      CRITERIA.some(key => Math.abs(first.result.writing[key] - second.result.writing[key]) > 1) ||
+      undecided.some(row => first.decisions.get(row.id) !== second.decisions.get(row.id))) {
+    return { reason: "examiner_disagreement", audit };
+  }
+  const correct = exactCorrect + [...first.decisions.values()].filter(Boolean).length;
+  const objectiveScore = 100 * correct / evidence.objective.length;
+  const writingScore = Math.min(first.writingScore, second.writingScore);
+  const score = Math.round((objectiveScore + writingScore) / 2);
+  if (score < PASS_MARK || writingScore < PASS_MARK || Math.min(first.result.writing.task, second.result.writing.task) < 3) return { reason: "failed_assessment", audit: { ...audit, score } };
+  return { score, audit, feedback: `Kusoma na kusikiliza: ${correct}/${evidence.objective.length}. Kuandika: ${writingScore}/100. ${first.result.feedback.trim()}` };
+}
+
+function createSwahiliAutomaticMarkingWorker({ db, examine, serverTimestamp, now = Date.now }) {
+  return async ({ data, params = {} }) => {
+    const snap = data?.after;
+    const work = snap?.data();
+    const { uid, lessonDoc } = params;
+    const submissionVersion = versionOf(work?.submittedAt);
+    if (!uid || !lessonDoc || !work || work.autoMarkingContract !== CONTRACT || work.program !== "swahili" ||
+        work.status !== "submitted" || !submissionVersion ||
+        work.studentId !== uid || work.userId !== uid || work.lessonId !== `swahili-${lessonDoc}` ||
+        snap.ref.path !== `users/${uid}/swahiliLessons/${lessonDoc}` ||
+        versionOf(data.before?.data()?.submittedAt) === submissionVersion) return;
+
+    const reviewRef = db.doc(`swahiliTeacherReviews/${lessonDoc === "day-1" ? uid : `${uid}_${lessonDoc}`}`);
+    const auditId = createHash("sha256").update(`${snap.ref.path}:${submissionVersion}`).digest("hex");
+    const auditRef = db.doc(`aiMarkingAudit/swahili_${auditId}`);
+    const token = randomUUID();
+    const attempt = await db.runTransaction(async tx => {
+      const latest = (await tx.get(snap.ref)).data();
+      if (versionOf(latest?.submittedAt) !== submissionVersion ||
+          !["pending", "processing"].includes(latest.markingStatus)) return 0;
+      if (latest.markingLeaseUntil > now()) throw new Error("Automatic marking is already processing");
+      const count = (latest.markingAttempts || 0) + 1;
+      tx.set(snap.ref, { markingStatus: "processing", markingAttempts: count, markingToken: token,
+        markingLeaseUntil: now() + 300000 }, { merge: true });
+      return count;
+    });
+    if (!attempt) return;
+    let assessment;
+    let retryError;
+    try {
+      assessment = attempt > 2 ? { reason: "marking_service_error" } : await assessSwahiliWorkbook(work, examine);
+    } catch (error) {
+      assessment = { reason: "marking_service_error" };
+      if (attempt < 2 && isTransientMarkingError(error)) retryError = error;
+    }
+
+    const retry = await db.runTransaction(async tx => {
+      const [latest, priorReview] = await Promise.all([tx.get(snap.ref), tx.get(reviewRef)]);
+      const current = latest.data();
+      if (versionOf(current?.submittedAt) !== submissionVersion || current.markingToken !== token) return false;
+      const prior = priorReview.data();
+      if (prior && (prior.studentId !== uid || prior.lessonId !== work.lessonId ||
+          prior.submissionVersion === submissionVersion || prior.markingMethod !== "automatic" || prior.score >= PASS_MARK)) {
+        const alreadyReviewed = prior.studentId === uid && prior.lessonId === work.lessonId &&
+          prior.submissionVersion === submissionVersion;
+        tx.set(snap.ref, { markingStatus: alreadyReviewed ? "completed" : "needs_review",
+          markingReason: alreadyReviewed ? "" : "existing_result", markingLeaseUntil: 0 }, { merge: true });
+        return false;
+      }
+      if (retryError) {
+        tx.set(snap.ref, { markingStatus: "pending", markingLeaseUntil: 0 }, { merge: true });
+        return true;
+      }
+      tx.set(auditRef, { submissionPath: snap.ref.path, submissionVersion, work,
+        result: assessment, createdAt: serverTimestamp() });
+      tx.set(snap.ref, { markingStatus: assessment.reason ? "needs_review" : "completed",
+        markingReason: assessment.reason || "", markingLeaseUntil: 0 }, { merge: true });
+      if (!assessment.reason) tx.set(reviewRef, {
+        studentId: uid, lessonId: work.lessonId, program: "swahili", status: "reviewed",
+        score: assessment.score, feedback: assessment.feedback, submissionVersion, reviewedAt: serverTimestamp(),
+        markingMethod: "automatic", sheetDelivery: "queued", emailDelivery: "queued", emailBccRequested: false,
+      });
+      return false;
+    });
+    if (retry) throw retryError;
+  };
+}
+
+module.exports = { assessSwahiliWorkbook, createSwahiliAutomaticMarkingWorker };

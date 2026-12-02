@@ -47,3 +47,36 @@ The owner-only Marking page has a Manual marking tab. Select a registered studen
 Saved-work retrieval is optional and starts only when clicked. It uses the selected student code and level and displays only exact assignment matches. Retrieval failure or an absent submission does not prevent manual grading. Selection changes clear the assessment and discard late retrieval responses. Switching to the Manual marking tab does not mount the incoming submission queue or fetch student submissions automatically. The tab does not send an email request to the student.
 
 The bundled B1 Day 24 reference is aligned with learner PR #3407 (five approved questions; A, B, A, C, A). Release the learner questions before the Admin snapshot sync. Historical work from the previous optional-listening period needs individual review against the content available at submission time.
+
+## Kiswahili workbooks
+
+New authenticated workbook submissions carry a server-owned contract marker and
+a pending status. The Kiswahili worker claims each submitted version, checks
+the bundled objective key and the writing task against its submitted sections,
+and keeps private assessment evidence in the existing marking audit. It checks
+exact answers and unambiguous multiple-choice letters deterministically. Two
+independent examiner calls check writing and any free-text answers that need
+judgment. Only complete assessments with agreement, confidence of at least
+0.8, an overall and writing score of at least 60, and adequate task fulfilment
+publish automatically. Objective questions and writing each contribute half
+the score. Speaking remains classroom practice. Day 1 listening may be skipped
+in full, as in the learner workbook.
+
+The Swahili Marking page opens on **Marking issues**. Low confidence,
+disagreement, incomplete or unsupported work, failed assessments, existing
+results, and exhausted service failures require a tutor decision. Manual
+submissions and the manual marking editor remain available. Pending work
+appears as a count for the loaded pages. Passed results use the existing
+Kiswahili result, Sheet upsert and email flow. Manual decisions take precedence;
+the worker checks the submission version again before writing a result.
+
+The bundled coverage is A1 Days 1–20 and the three published B1 workbooks.
+A1 Day 8 needs a revised objective key, so a mismatched submission goes to
+review. A2 has no published submission path. B2 remains preview-only while its
+replacement task and protected tutor reference await approval. Historical
+submissions keep their existing review workflow.
+
+Deploy the Admin result and automatic marking workers before the learner
+submission API. Use staging accounts to check a passing and flagged
+submission, a resubmission during marking, the learner Results page and one
+Sheet row/email. The automated tests stub examiner and delivery requests.
