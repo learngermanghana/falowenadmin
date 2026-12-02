@@ -1,0 +1,64 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { getSlidesByCourse } from "../src/data/teachingSlides.js";
+import { getA1PresenterReadingLesson } from "../src/data/a1PresenterReadingLessons.js";
+import { getClassroomGame } from "../src/data/classroomGames.js";
+import { withClassroomGameFinale } from "../src/utils/classroomGameFinale.js";
+import { buildTeachingPresenterStages } from "../src/utils/teachingPresenter.js";
+import { applyB1GoethePractice } from "../src/utils/b1GoethePresenter.js";
+
+test("A1 Day 9 ends with the existing Nominativ und Akkusativ text and Kasus-Werkstatt", () => {
+  const slide = getSlidesByCourse("A1").find(s=>s.assignmentId==="A1-5");
+  const reading = getA1PresenterReadingLesson("A1-5");
+  const original = [{id:"intro",type:"intro"},{id:"reading",type:"reading",reading,items:reading.checks,title:reading.title},{id:"speaking",type:"speaking-activity"},{id:"exit-check",type:"check"},{id:"a1-day9-workbook",type:"workbook"}];
+  const result = withClassroomGameFinale(slide,original,{grammarPresenter:true});
+  assert.equal(result.at(-2),original[1]);
+  assert.match(result.at(-2).reading.textDe,/Auf dem Tisch steht ein Glas Wasser/);
+  assert.deepEqual(result.at(-2).reading.checks,["Was steht auf dem Tisch?","Was hat Anna?","Wann isst Anna den Apfel?"]);
+  assert.equal(result.at(-1).game.title,"Kasus-Werkstatt");
+  assert.equal(result.at(-1).game.steps.length,3);
+  assert.deepEqual(result.slice(0,-1).map(s=>s.id).sort(),original.map(s=>s.id).sort());
+  assert.deepEqual(withClassroomGameFinale(slide,result,{grammarPresenter:true}),result);
+});
+
+test("all regular A2 and B1 slides finish on their authored presentation and matching game", () => {
+  for(const level of ["A2","B1"]) {
+    let count=0;
+    for(const slide of getSlidesByCourse(level)) {
+      const original=applyB1GoethePractice(slide,buildTeachingPresenterStages(slide,slide.topic));
+      const result=withClassroomGameFinale(slide,original);
+      if(!getClassroomGame(slide)){assert.equal(result,original);continue;}
+      count++;
+      assert.equal(result.at(-1).type,"classroom-game",slide.assignmentId);
+      assert.equal(result.at(-1).game.id,slide.assignmentId);
+      assert.equal(result.filter(s=>s.id==="classroom-game").length,1);
+      assert.ok(["workbook-presentation","b1-workbook-presentation","b1-goethe-practice"].includes(result.at(-2).type),slide.assignmentId);
+      assert.deepEqual(result.slice(0,-1).map(s=>s.id).sort(),original.map(s=>s.id).sort());
+    }
+    assert.equal(count,27,level);
+  }
+});
+
+test("A1 supported lessons retain the authored reading, including fallback for specialised decks",()=>{
+  let count=0;
+  for(const slide of getSlidesByCourse("A1")) {
+    if(!getClassroomGame(slide))continue;
+    count++;
+    const original=[{id:"intro",type:"intro"},{id:"practice",type:"practice"}];
+    const result=withClassroomGameFinale(slide,original,{grammarPresenter:true});
+    assert.equal(result.at(-1).type,"classroom-game",slide.assignmentId);
+    assert.equal(result.at(-2).type,"reading",slide.assignmentId);
+    assert.deepEqual(result.at(-2).reading,getA1PresenterReadingLesson(slide.assignmentId));
+  }
+  assert.equal(count,23);
+});
+
+test("both live presenter render paths use the dedicated game stage",()=>{
+  for(const file of ["A1GrammarPresenter.jsx","TeachingSlidePresenter.jsx"]){
+    const source=readFileSync(new URL("../src/components/"+file,import.meta.url),"utf8");
+    assert.match(source,/withClassroomGameFinale\(slide,/);
+    assert.match(source,/stage\.type === "classroom-game" \? <ClassroomGame/);
+    assert.doesNotMatch(source,/<PilotMissionLauncher/);
+  }
+});
