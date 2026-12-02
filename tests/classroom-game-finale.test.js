@@ -11,14 +11,15 @@ import { applyB1GoethePractice } from "../src/utils/b1GoethePresenter.js";
 test("A1 Day 9 ends with the existing Nominativ und Akkusativ text and Kasus-Werkstatt", () => {
   const slide = getSlidesByCourse("A1").find(s=>s.assignmentId==="A1-5");
   const reading = getA1PresenterReadingLesson("A1-5");
-  const original = [{id:"intro",type:"intro"},{id:"reading",type:"reading",reading,items:reading.checks,title:reading.title},{id:"speaking",type:"speaking-activity"},{id:"exit-check",type:"check"},{id:"a1-day9-workbook",type:"workbook"}];
+  const original = [{id:"intro",type:"intro"},{id:"music",type:"published-music"},{id:"reading",type:"reading",reading,items:reading.checks,title:reading.title},{id:"speaking",type:"speaking-activity"},{id:"exit-check",type:"check"},{id:"a1-day9-workbook",type:"workbook"}];
   const result = withClassroomGameFinale(slide,original,{grammarPresenter:true});
-  assert.equal(result.at(-2),original[1]);
+  assert.equal(result.at(-2),original[2]);
+  assert.equal(result.at(-3),original[1]);
   assert.match(result.at(-2).reading.textDe,/Auf dem Tisch steht ein Glas Wasser/);
   assert.deepEqual(result.at(-2).reading.checks,["Was steht auf dem Tisch?","Was hat Anna?","Wann isst Anna den Apfel?"]);
   assert.equal(result.at(-1).game.title,"Kasus-Werkstatt");
   assert.equal(result.at(-1).game.steps.length,3);
-  assert.deepEqual(result.slice(0,-1).map(s=>s.id).sort(),original.map(s=>s.id).sort());
+  assert.deepEqual(result.map(s=>s.id),["intro","music","reading","classroom-game"]);
   assert.deepEqual(withClassroomGameFinale(slide,result,{grammarPresenter:true}),result);
 });
 
@@ -45,13 +46,48 @@ test("A1 supported lessons retain the authored reading, including fallback for s
   for(const slide of getSlidesByCourse("A1")) {
     if(!getClassroomGame(slide))continue;
     count++;
-    const original=[{id:"intro",type:"intro"},{id:"practice",type:"practice"}];
+    const original=[{id:"intro",type:"intro"},{id:"practice",type:"practice"},{id:"music",type:"published-music"},{id:"exit-check",type:"check",exitCheck:true},{id:"old-workbook",type:"workbook"}];
     const result=withClassroomGameFinale(slide,original,{grammarPresenter:true});
     assert.equal(result.at(-1).type,"classroom-game",slide.assignmentId);
     assert.equal(result.at(-2).type,"reading",slide.assignmentId);
     assert.deepEqual(result.at(-2).reading,getA1PresenterReadingLesson(slide.assignmentId));
+    assert.deepEqual(result.map(s=>s.id),["intro","practice","music","final-reading","classroom-game"],slide.assignmentId);
+    assert.deepEqual(withClassroomGameFinale(slide,result,{grammarPresenter:true}),result);
   }
   assert.equal(count,23);
+});
+
+test("combined music and reading stages are split without repeating the reading",()=>{
+  const slide=getSlidesByCourse("A1").find(s=>s.assignmentId==="A1-1.3");
+  const reading=getA1PresenterReadingLesson(slide.assignmentId);
+  const original=[{id:"intro",type:"intro"},{id:"music",type:"published-music",day5CombinedReading:true,reading},{id:"workbook",type:"workbook"}];
+  const result=withClassroomGameFinale(slide,original,{grammarPresenter:true});
+  assert.equal(result.at(-3).type,"published-music");
+  assert.ok(!result.at(-3).day5CombinedReading);
+  assert.deepEqual(result.at(-2).reading,reading);
+  assert.equal(result.at(-1).type,"classroom-game");
+});
+
+test("embedded exit music becomes a separate stage and no workbook slide follows",()=>{
+  const slide=getSlidesByCourse("A1").find(s=>s.assignmentId==="A1-12.1");
+  const original=[{id:"intro",type:"intro"},{id:"exit-check",type:"a1-day18",step:"exit",hasMusic:true,exitCheck:true}];
+  const result=withClassroomGameFinale(slide,original,{grammarPresenter:true});
+  assert.equal(result.at(-3).type,"published-music");
+  assert.equal(result.at(-2).type,"reading");
+  assert.equal(result.at(-1).type,"classroom-game");
+  assert.ok(!result.some(s=>s.id==="exit-check"));
+});
+
+test("a reading stage originally before music is moved after it once",()=>{
+  const slide=getSlidesByCourse("A1").find(s=>s.assignmentId==="A1-8");
+  const reading={id:"timetable",type:"a1-day12",step:"timetable"};
+  const music={id:"music",type:"a1-day12",step:"music"};
+  const original=[{id:"intro",type:"intro"},reading,music,{id:"wrapup",step:"recap"}];
+  const result=withClassroomGameFinale(slide,original,{grammarPresenter:true});
+  assert.equal(result.at(-3),music);
+  assert.equal(result.at(-2),reading);
+  assert.equal(result.at(-1).type,"classroom-game");
+  assert.equal(result.filter(s=>s===reading).length,1);
 });
 
 test("both live presenter render paths use the dedicated game stage",()=>{
