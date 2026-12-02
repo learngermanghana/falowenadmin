@@ -16,7 +16,7 @@ function scoreProblems(result = {}) {
   const score = result.finalScore ?? result.score;
   // A1 speaking checkpoints are scored from objective points PLUS a separately
   // authenticated speaking receipt. They are never "objective-only".
-  const verifiedSpeaking = result.markingRubricVersion === "a1-verified-speaking-v1";
+  const verifiedSpeaking = ["a1-verified-speaking-v1", "a1-day8-translation-speaking-listening-v2"].includes(result.markingRubricVersion);
   const validSpeaking = numeric(result.speakingScore) && numeric(result.maxSpeakingScore)
     && Number(result.maxSpeakingScore) > 0 && Number(result.speakingScore) >= 0
     && Number(result.speakingScore) <= Number(result.maxSpeakingScore)
