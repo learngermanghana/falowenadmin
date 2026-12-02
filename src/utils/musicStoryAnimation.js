@@ -10,7 +10,7 @@ import { drawVocabularyProps, shoppingBeat, vocabularyProps, vocabularyLabels } 
 import { backgroundId } from "./musicAnimationBackgrounds.js";
 // Local, deterministic scene matching. No network, generated images or paid services.
 export const STORY_SCENES = {
-  friendGrammar:"Mein Bester Freund / grammar", dogCases:"Garden / dog and ball", radZug:"Bike / train journey", weatherAppointment:"Weather / appointments", homeSearch:"Home / object search", directions:"City directions / public signs", football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport / commute", station:"Station / waiting", bank:"Bank / card payment",
+  friendGrammar:"Mein Bester Freund / grammar", dogCases:"Garden / dog and ball", radZug:"Bike / train journey", weatherAppointment:"Weather / appointments", homeSearch:"Home / object search", directions:"City directions / public signs", football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport / commute", station:"Station / waiting", bank:"Bank / card payment", city:"City / housing", research:"Research / information", civic:"Public meeting / participation", community:"Neighborhood / teamwork", stage:"Theater / performance", technology:"Technology / digital life",
   home:"Home / furniture", family:"Family / relationships", school:"School / learning",
   work:"Work / office", restaurant:"Restaurant", market:"Market / shopping", bakery:"Bakery", supermarket:"Supermarket", pharmacy:"Pharmacy",
   beach:"Beach / seaside", holiday:"Holiday / hotel", museum:"Museum / gallery",
@@ -35,14 +35,22 @@ const terms = {
   work:/\b(arbeit\w*|beruf\w*|büro|kolleg\w*|vorstellungsgespräch|job\w*|kazi|ofisi|mfanyakazi|wafanyakazi|mahojiano)\b/u,
   restaurant:/\b(restaurant\w*|kellner\w*|speisekarte|menü|bestell\w*|getränk\w*|essen|küche|mgahawa\w*|chakula|kupika|mpishi|water|wasser|wein|saft)\b/u,
   bank:/\b(bank\w*|bankkarte|ec-karte|debitkarte|kreditkarte|konto|geldautomat|pin|überweis\w*|bezahlen|bezahl\w*|karte funktioniert|karte geht nicht|banku|akaunti)\b/u,
-  market:/\b(einkauf\w*|markt\w*|supermarkt\w*|kaufen|preis\w*|geld|soko\w*|duka\w*|kununua|bei|matunda|pesa)\b/u,
+  city:/\b(stadt\w*|viertel\w*|nachbarschaft|straße[n]?|strasse[n]?|wohnblock|altbau|neubau|gebäude|stadtentwicklung|ländlich)\b/u,
+  civic:/\b(demokratie|gemeinderat|mitbestimmung|stimmzettel|wahl\w*|abstimmung|versammlung|sitzung|teilhabe|verwaltung|formular|amt|bürger\w*|tagesordnung)\b/u,
+  research:/\b(studie[n]?|forschung|forscher\w*|quelle[n]?|bericht\w*|daten|these[n]?|beweis\w*|erkenntnis|information\w*|nachrichten|medien|statistik|messwert\w*|deutung\w*)\b/u,
+  community:/\b(nachbar\w*|zusammenhalt|ehrenamt|engagement|gemeinschaft|team\w*|fähigkeit\w*|generation\w*|integration|beziehung\w*|hilfe|zusammenarbeit)\b/u,
+  stage:/\b(theater\w*|vorhang|applaus|konzert\w*|publikum|bühne|saal\w*|sängerin|sänger)\b/u,
+  technology:/\b(algorithm\w*|bildschirm\w*|digital\w*|gerät\w*|maschine[n]?|technik\w*|app[s]?|netz\w*|automatisierung|roboter\w*|strom|verbindung|system\w*|ki)\b/u,
+  market:/\b(einkauf\w*|markt\w*|supermarkt\w*|kaufen|preis\w*|geld|paket\w*|karton\w*|konsum\w*|soko\w*|duka\w*|kununua|bei|matunda|pesa)\b/u,
   health:/\b(arzt|ärzt\w*|termin|praxis|fieber|krankenhaus|krank\w*|apotheke\w*|gesund\w*|hospitali|daktari|afya|dawa|wagonjwa)\b/u,
-  nature:/\b(umwelt|natur|wald|bäum\w*|klima|meer|fluss|mazingira|miti|msitu|bahari|mto|hali ya hewa)\b/u,
+  nature:/\b(umwelt|natur|wald|bäum\w*|klima|meer|fluss|bach|wasserfall|ufer|wandern|wiesen|landschaft|recycling|nachhaltig\w*|grün\w*|verpackung\w*|reparatur|mazingira|miti|msitu|bahari|mto|hali ya hewa)\b/u,
   world:/\b(kultur\w*|identität\w*|globalisierung|welt|sprache\w*|herkunft|utamaduni|dunia|lugha|ataifa|mataifa)\b/u
 };
 function match(text){
   const value=String(text||"").normalize("NFC").toLowerCase();
   // Whole-word matches, with explicitly permitted suffixes for German inflections.
+  if (/\bbank\b.*\b(?:fluss|ufer|park|wiese)\b/u.test(value)) return "community";
+  if (/\bquelle\b.*\b(?:bach|fluss|wasser|wald)\b/u.test(value)) return "nature";
   const key = Object.keys(terms).find(key => terms[key].test(value));
   return key === "produce" ? "market" : key || "";
 }
@@ -53,6 +61,19 @@ export function chooseStoryScene({line="",screen="",title="",topic="",override="
   if(/\bdie karte funktioniert nicht\b/u.test(named))return "bank";
   if(/\bfahrrad zur schule\b/u.test(named))return "radZug";
   if(/\bhallo,? wie geht.s\b/u.test(named))return "family";
+  if(/\bdie bank am fluss\b/u.test(named))return "community";
+  if(/\bzwischen stadt und land\b|\bdie stadt aus schichten\b/u.test(named))return "city";
+  if(/\bwir gewinnen zusammen\b|\ban einem gemeinsamen tisch\b|\bdie hände am samstag\b|\bdas band im treppenhaus\b|\bwas bleibt, wenn wir gehen\b/u.test(named))return "community";
+  if(/\bein umweg zum ziel\b|\bdie rechnung der landschaft\b|\bmorgen etwas grüner\b/u.test(named))return "nature";
+  if(/\bhand in hand am rhein\b/u.test(named))return "nature";
+  if(/\bnach dem letzten applaus\b/u.test(named))return "stage";
+  if(/\bdie stimmen im saal\b|\bdie andere seite der tür\b|\bdas fenster im amt\b/u.test(named))return "civic";
+  if(/\bwas die studie nicht sagt\b|\bdie quelle mit\b/u.test(named))return "research";
+  if(/\bder wunsch im algorithmus\b|\bdie skizze von morgen\b|\bwenn das licht ausgeht\b|\bim schatten der maschine\b/u.test(named))return "technology";
+  if(/\bdie brücke im plan\b|\bder zug fährt nicht\b/u.test(named))return "transport";
+  if(/\bnicht noch ein karton\b|\bdas paket kam nicht an\b/u.test(named))return "market";
+  if(/\bmein erster kleiner erfolg\b|\bvor der prüfung\b|\bdas offene heft\b/u.test(named))return "school";
+  if(/\bdie stimme in der leitung\b/u.test(named))return "health";
   return isDogCasesSong({title})?"dogCases":isRadZugTrack({title})?"radZug":isWeatherAppointmentSong({title,topic})?"weatherAppointment":isObjectSearchSong({title,topic})?"homeSearch":isDirectionsSong({title,topic})?"directions":match(line)||match(screen)||match(title)||match(topic)||"abstract";
 }
 export function storyTempo(genre=""){
@@ -72,8 +93,9 @@ export function storyAction(text=""){
   const v=String(text).toLowerCase();
   const rules=[
     ["call",/telefon|anruf|anrufen|ruf\w*.*\ban\b|nampigia|simu/u],
-    ["give",/bezahl\w*|\bzahl(?:e|en|st|t)\b|\b(bar|mit karte)\b/u],
-    ["talk",/bestell\w*|möchte gern|ich hätte gern/u],
+    ["give",/bezahl\w*|\bzahl(?:e|en|st|t)\b|\b(bar|mit karte|stimmzettel|stimm\w* ab|kreuz.*stimmzettel)\b/u],
+    ["cycle",/fahr\w*.*\b(?:rad|fahrrad|baiskeli)\b/u],
+    ["talk",/bestell\w*|möchte gern|ich hätte gern|diskut\w*|argumentier\w*|erklär\w*|präsentier\w*|vortrag|erzäh\w*|hör\w* zu/u],
     ["examine",/untersuch\w*|abhör\w*|chunguz\w*/u],
     ["headache",/kopf.*weh|kopfschmerz|hals.*weh|fieber|kichwa.*um\w*|homa/u],
     ["ride",/\b(bus|zug|treni|basi)\b/u],
@@ -87,7 +109,7 @@ export function storyAction(text=""){
     ["walk",/\b(geh\w*|lauf\w*|spazier\w*|kwenda|naenda|kutembea|natemb[eé]a)\b/u],
     ["dance",/\b(tanz\w*|tanzen|kucheza|nacheza)\b/u],
     ["talk",/\b(sprich\w*|sprech\w*|rede\w*|zungumza\w*|kuongea|naongea)\b/u],
-    ["work",/\b(arbeit\w*|lern\w*|kusoma|nasoma|kufanya kazi)\b/u],
+    ["work",/\b(arbeit\w*|lern\w*|reparier\w*|umschul\w*|konzentrier\w*|prüf\w*|kusoma|nasoma|kufanya kazi)\b/u],
     ["wait",/\b(wart\w*|kusubiri|ninasubiri)\b/u]
   ];
   return rules.find(([,rule])=>rule.test(v))?.[0]||vocabularyAction(v)||"idle";
@@ -245,6 +267,8 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     home:["#563b54","#ad7f80","#eac7a0"],family:["#553b51","#aa7888","#efba9a"],
     school:["#244c4a","#729d88","#f4d997"],work:["#263950","#647f99","#c2dfed"],
     restaurant:["#55392d","#ab8054","#ffd18b"],bank:["#263d50","#648699","#e7c77e"],market:["#4b5136","#91a25e","#f8c56e"],
+    city:["#455d6b","#718f99","#f2d18b"],research:["#304752","#6e9290","#d5e4d5"],civic:["#354454","#738a94","#dfc584"],
+    community:["#315548","#74966b","#f1d18a"],stage:["#342b46","#76546a","#f6d895"],technology:["#26384c","#5b8295","#b5dbe0"],
     health:["#234c52","#70a5a4","#d8f1df"],nature:["#21493d","#719b69","#f5d484"],
     beach:["#225567","#55aeba","#ffe4a7"], holiday:["#274e5a","#89b8b4","#f7dbac"],
     museum:["#474766","#a49cba","#e9d7b6"],
@@ -290,7 +314,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     else if(!["home","transport","nature"].includes(key))person(key==="performance"?500:650,570);
   }else{
   // Existing fallback is available before decoding or when images fail.
-  const indoor=["home","family","school","work","restaurant","market","bakery","supermarket","pharmacy","health","bank"].includes(key);
+  const indoor=["home","family","school","work","restaurant","market","bakery","supermarket","pharmacy","health","bank","research","civic","stage","technology"].includes(key);
   const wall=ctx.createLinearGradient(0,0,0,1000);
   wall.addColorStop(0,options.night?"#465978":indoor?"#f8edda":"#a7d6df");
   wall.addColorStop(1,options.night?"#2c3f56":indoor?light:mid);
@@ -339,7 +363,34 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     rect(70,440,12,185,"#76604b");circle(76,429,35,"#ffe7af");
     rect(920,610,55,68,"#a97558");for(let i=0;i<5;i++)circle(947+25*Math.sin(i*2),590-i*13,20,"#609575");
   }else if(key==="family"){person(300,640);person(510,640,1);person(710,660,2);circle(500,310,85+8*Math.sin(t),mid);}
-  else if(key==="bank"){
+  else if(key==="city"){
+    rect(0,0,1000,690,"#9cc8d1");circle(820,130,58,"#ffe2a0");
+    for(let i=0;i<7;i++){const x=35+i*145,hg=230+(i%3)*90;rect(x,620-hg,118,hg,["#6f8790","#8e9b91","#c09b7f"][i%3]);for(let y=650-hg;y<610;y+=48)for(let dx=18;dx<105;dx+=38)rect(x+dx,y,18,24,"#f2d78e");}
+    rect(0,620,1000,380,"#859b82");rect(0,780,1000,120,"#586b70");for(let x=20;x<1000;x+=100)rect(x,836,48,6,"#f5e8c3");person(650,690);
+  }else if(key==="research"){
+    rect(0,0,1000,680,"#e4ebe4");rect(130,150,740,390,"#48646b");rect(160,180,680,325,"#f3f0df");
+    for(let i=0;i<5;i++)rect(205,220+i*45,230+25*Math.sin(t+i),9,"#8b9d9a");
+    line(520,440,600,375,"#cf805e",9);line(600,375,690,400,"#cf805e",9);line(690,400,790,270,"#cf805e",9);
+    for(const [x,y] of [[520,440],[600,375],[690,400],[790,270]])circle(x,y,10,"#e6b556");
+    rect(180,700,520,28,"#8b674c");rect(210,728,22,90,"#644e40");rect(655,728,22,90,"#644e40");person(770,650);
+  }else if(key==="civic"){
+    rect(0,0,1000,670,"#dfe8e6");rect(180,170,640,320,"#536f7b");rect(210,200,580,270,"#b8d1d1");
+    rect(270,560,460,52,"#745844");rect(305,612,24,100,"#624b3e");rect(670,612,24,100,"#624b3e");
+    for(let i=0;i<5;i++){rect(80+i*175,660,115,50,"#9d8064");rect(95+i*175,710,14,80,"#705a48");rect(167+i*175,710,14,80,"#705a48");}
+    person(500,580);person(800,620,1);
+  }else if(key==="community"){
+    circle(835,125,52,"#ffe3a1");rect(0,650,1000,350,"#82ad78");rect(80,610,840,28,"#946d4c");
+    rect(140,640,24,110,"#77583e");rect(835,640,24,110,"#77583e");rect(275,700,450,32,"#9c7652");
+    rect(330,730,20,88,"#74563e");rect(650,730,20,88,"#74563e");person(360,600);person(630,600,1);
+  }else if(key==="stage"){
+    rect(0,0,1000,1000,"#332a42");rect(80,0,150,760,"#8f4352");rect(770,0,150,760,"#8f4352");
+    for(let x=220;x<800;x+=90)rect(x,40,28,700,"rgba(201,112,120,.44)");
+    circle(500,400,260,"rgba(255,232,170,.16)");rect(220,700,560,55,"#a47761");person(510,650);person(800,700,1);
+  }else if(key==="technology"){
+    rect(95,180,540,360,"#1f3644");rect(115,200,500,315,"#a7d2d6");rect(145,230,215,245,"#75a5a6");rect(390,230,195,12,"#f6d58c");
+    for(let i=0;i<4;i++)rect(390,270+i*42,130+18*Math.sin(t+i),8,"#658e99");
+    rect(320,545,90,24,"#344b55");rect(250,570,230,18,"#344b55");person(710,650);
+  }else if(key==="bank"){
     rect(0,0,1000,680,"#dce8e6");rect(650,230,220,360,"#426779");rect(675,255,170,100,"#b9d9d8");
     rect(700,390,120,18,"#263f4b");rect(720,430,80,90,"#e1ba68");rect(740,452,40,22,"#fff4d6");rect(695,535,130,18,"#263f4b");person(435,650);
   }else if(key==="school"||key==="work"){
