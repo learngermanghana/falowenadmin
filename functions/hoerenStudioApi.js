@@ -36,11 +36,13 @@ function validateSpeechRequest(body = {}) {
   const text = String(body.text || "").trim();
   const speaker = String(body.speaker || "A").trim().toUpperCase();
   const engine = String(body.engine || "lite").trim();
+  const voice = String(body.voice || ({ A: "Kore", B: "Puck", C: "Charon", D: "Zephyr" }[speaker] || "Kore")).trim();
   if (!text || text.length > 320) throw Object.assign(new Error("Each spoken line must contain 1–320 characters."), { status: 400 });
   if (!["A", "B", "C", "D"].includes(speaker)) throw Object.assign(new Error("Choose voice A, B, C or D."), { status: 400 });
   if (!Object.hasOwn(MODELS, engine)) throw Object.assign(new Error("Unsupported voice engine."), { status: 400 });
+  if (!["Kore", "Zephyr", "Puck", "Charon"].includes(voice)) throw Object.assign(new Error("Choose a supported female or male voice."), { status: 400 });
   if (/\[(?:PAUSE|SILENCE|REPEAT)/i.test(text)) throw Object.assign(new Error("Pause instructions must be separate from spoken lines."), { status: 400 });
-  return { text, speaker, engine };
+  return { text, speaker, engine, voice };
 }
 
 // Scenes use one Google request for up to two voices instead of one request per turn.
@@ -50,10 +52,13 @@ function validateSceneRequest(body = {}) {
   const turns = Array.isArray(body.turns) ? body.turns : [{ text: body.text, speaker: body.speaker }];
   if (!turns.length || turns.length > 8) throw Object.assign(new Error("Each scene needs 1–8 speaking turns."), { status: 400 });
   const cleaned = turns.map(turn => {
-    const checked = validateSpeechRequest({ text: turn?.text, speaker: turn?.speaker, engine });
-    return { text: checked.text, speaker: checked.speaker };
+    const checked = validateSpeechRequest({ text: turn?.text, speaker: turn?.speaker, engine, ...(turn?.voice == null ? {} : { voice: turn.voice }) });
+    return { text: checked.text, speaker: checked.speaker, voice: checked.voice };
   });
   if (new Set(cleaned.map(turn => turn.speaker)).size > 2) throw Object.assign(new Error("Google allows at most two voices per scene."), { status: 400 });
+  for (const speaker of new Set(cleaned.map(turn => turn.speaker))) {
+    if (new Set(cleaned.filter(turn => turn.speaker === speaker).map(turn => turn.voice)).size > 1) throw Object.assign(new Error(`Speaker ${speaker} must use one consistent voice per scene.`), { status: 400 });
+  }
   if (cleaned.reduce((total, turn) => total + turn.text.length, 0) > 520) {
     throw Object.assign(new Error("Each scene must contain at most 520 spoken characters. Split into smaller scenes."), { status: 400 });
   }
@@ -69,8 +74,8 @@ function validateSceneRequest(body = {}) {
 // Interactions accepts a list of SpeechConfig entries. Do not send the
 // generateContent-style/conversational mode wrapper: it is not in this schema.
 function buildSpeechPayload({ turns, engine, style, language }) {
-  const voices = { A: "Kore", B: "Puck", C: "Charon", D: "Zephyr" };
   const speakers = [...new Set(turns.map(turn => turn.speaker))];
+  const voices = Object.fromEntries(speakers.map(speaker => [speaker, turns.find(turn => turn.speaker === speaker)?.voice || ({ A: "Kore", B: "Puck", C: "Charon", D: "Zephyr" }[speaker])]));
   return {
     model: MODELS[engine],
     store: false,
@@ -83,7 +88,7 @@ function buildSpeechPayload({ turns, engine, style, language }) {
             ? "Speak the supplied words exactly in standard East African Kiswahili. Use clear, natural conversational pacing and distinct voices for the two speakers."
             : turn.speaker === "A"
             ? "Professional German exam narrator: crisp, deliberate, instructional delivery with calm neutral emphasis."
-            : "Natural conversational standard German for an independent task speaker; clear but lifelike intonation, distinct from the exam narrator." }],
+            : `Use the selected ${["Kore", "Zephyr"].includes(turn.voice || voices[turn.speaker]) ? "female" : "male"} voice consistently. Natural conversational standard German for an independent task speaker; clear but lifelike intonation, distinct from the exam narrator.` }],
     })) }],
     response_format: { type: "audio", mime_type: "audio/wav" },
     generation_config: {

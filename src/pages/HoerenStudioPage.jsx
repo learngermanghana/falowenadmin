@@ -11,7 +11,7 @@ import { assembleListeningExam, base64WavToBytes, parseStudioTranscript, formatS
 import { SCENES, decodeLocalAtmosphere } from "../utils/hoerenSoundscape";
 import { assignGoetheSpeakers, suggestRecordingScene } from "../utils/hoerenProductionDefaults.js";
 import { encodeWavAsMp3 } from "../utils/hoerenMp3";
-import { buildStudioSpeechPlan, sceneVoiceKey, assemblyScenePlan } from "../utils/hoerenSpeechPlan";
+import { buildStudioSpeechPlan, sceneVoiceKey, assemblyScenePlan, DEFAULT_SPEAKER_VOICES } from "../utils/hoerenSpeechPlan";
 import { getSavedVoice, saveVoice } from "../utils/hoerenVoiceCache";
 import "./HoerenStudioPage.css";
 
@@ -69,6 +69,7 @@ export default function HoerenStudioPage() {
   const [type, setType] = useState("dialogue");
   const [topic, setTopic] = useState("Wechselpräpositionen und Dativpräpositionen");
   const [engine, setEngine] = useState("lite");
+  const [speakerVoices, setSpeakerVoices] = useState({ ...DEFAULT_SPEAKER_VOICES });
   const [script, setScript] = useState("");
   const [lineGap, setLineGap] = useState(0.7);
   const [repeats, setRepeats] = useState(2);
@@ -138,7 +139,7 @@ export default function HoerenStudioPage() {
   }), [script, questionKind, questions, questionCount, selectedProfile, mode, questionScript]);
   const audioPlan = useMemo(() => buildStudioSpeechPlan(transcript.lines), [transcript.lines]);
   const speechScenes = useMemo(() => audioPlan.filter(part => part.type === "speech"), [audioPlan]);
-  const clipKey = scene => sceneVoiceKey(engine, scene);
+  const clipKey = scene => sceneVoiceKey(engine, scene, speakerVoices);
   const cachedVoiceCount = speechScenes.filter(scene => voiceClipCache.current.has(clipKey(scene))).length;
   const missingVoiceKeys = [...new Set(speechScenes.map(clipKey))].filter(key => !voiceClipCache.current.has(key));
   const clipsToGenerate = missingVoiceKeys.length;
@@ -146,7 +147,7 @@ export default function HoerenStudioPage() {
     let active = true;
     setCacheReady(false);
     Promise.all(speechScenes.map(async scene => {
-      const key = sceneVoiceKey(engine, scene);
+      const key = sceneVoiceKey(engine, scene, speakerVoices);
       if (voiceClipCache.current.has(key)) return;
       const cached = await getSavedVoice(key);
       if (active && cached) voiceClipCache.current.set(key, cached);
@@ -154,7 +155,7 @@ export default function HoerenStudioPage() {
       if (active) { setCacheReady(true); setCacheRevision(revision => revision + 1); }
     });
     return () => { active = false; };
-  }, [engine, speechScenes]);
+  }, [engine, speechScenes, speakerVoices]);
   // The complete dictionary is the browsing source; the student API only
   // confirms which lessons currently support direct publication.
   const courseCatalog = useMemo(() => getStudioCourseCatalog(level, courseLessons), [level, courseLessons]);
@@ -352,7 +353,7 @@ export default function HoerenStudioPage() {
         let wav = voiceClipCache.current.get(key);
         if (!wav) {
           setProgress(`Generating scene ${index + 1} of ${speechScenes.length} (one Google call for ${scene.turns.length} turns)…`);
-          const reply = await makeSpeechClip({ turns: scene.turns, engine });
+          const reply = await makeSpeechClip({ turns: scene.turns.map(turn => ({ ...turn, voice: speakerVoices[turn.speaker] })), engine });
           wav = base64WavToBytes(reply.audioBase64);
           voiceClipCache.current.set(key, wav);
           const saved = await saveVoice(key, wav);
@@ -589,6 +590,17 @@ export default function HoerenStudioPage() {
             <label className="hoeren-choice"><input type="radio" name="engine" checked={engine === "lite"} disabled={!!busy} onChange={() => { setEngine("lite"); clearAudio(); }} /><span><strong>Flash-Lite · Budget</strong><small>Recommended for your first tests</small></span></label>
             <label className="hoeren-choice"><input type="radio" name="engine" checked={engine === "flash"} disabled={!!busy} onChange={() => { setEngine("flash"); clearAudio(); }} /><span><strong>Flash · Higher fidelity</strong><small>More expressive, higher API cost</small></span></label>
           </fieldset>
+          <fieldset className="hoeren-fieldset">
+            <legend>Speaker voices · explicit gender selection</legend>
+            <p className="hoeren-hint">Choose a voice for each speaker label. The choice follows that label through Goethe casting and is sent directly with every audio request.</p>
+            {["A", "B", "C", "D"].filter(label => spokenLines.some(line => line.speaker === label)).map(label => <label key={label}>Speaker {label}
+              <select value={speakerVoices[label]} disabled={!!busy} onChange={event => { setSpeakerVoices(current => ({ ...current, [label]: event.target.value })); clearAudio(); }}>
+                <option value="Kore">Female · Kore</option><option value="Zephyr">Female · Zephyr</option>
+                <option value="Puck">Male · Puck</option><option value="Charon">Male · Charon</option>
+              </select>
+            </label>)}
+            <p className="hoeren-hint">Preview the recording before approval; generated voices can occasionally vary.</p>
+          </fieldset>
           <div className="hoeren-input-grid">
             <label>Scene spacing (seconds)<input type="number" value={lineGap} step="0.1" min="0" max="5" disabled={!!busy} onChange={(event) => { setLineGap(Number(event.target.value)); clearAudio(true); }} /></label>
             {mode === "course" ? <label>Play the full audio<select value={repeats} disabled={!!busy} onChange={(event) => { setRepeats(Number(event.target.value)); clearAudio(true); }}><option value={1}>Once</option><option value={2}>Twice</option></select></label> : <div className="hoeren-exam-schema"><strong>Exam playback: {repeats === 1 ? "Once" : "Twice"}</strong><p>Chosen automatically for this Goethe Teil.</p></div>}
@@ -636,7 +648,7 @@ export default function HoerenStudioPage() {
           </button>
           {progress ? <p role="status" aria-live="polite">{progress}</p> : null}
           {!transcript.error && spokenLines.length > 36 ? <p className="hoeren-validation">Maximum 36 spoken lines per recording, to prevent accidental high-cost requests.</p> : null}
-          <p className="hoeren-hint">Two-speaker dialogues now use one Google request per scene instead of per line. Exact pauses, repeats and ambience are mixed locally; WAV/MP3 export uses no additional Google requests. MP3 conversion needs internet access once to load its encoder.</p>
+          <p className="hoeren-hint">Two-speaker dialogues use one Google request per scene. Voice gender and voice choice are explicit per speaker; preview every recording before approval because generated voices can occasionally drift. Exact pauses, repeats and ambience are mixed locally.</p>
           {audioBlob ? <div className="hoeren-output">
             <h3>3. Preview and download</h3>
             <audio controls preload="metadata" src={audioUrl} aria-label="Preview generated Hören recording" />

@@ -93,7 +93,6 @@ function createPreparationHandlers({db,findStudent,teacherRole,validateResponse}
     const body=req.body||{},level=body.level,day=body.day,action=body.action;
     if (!["load","save"].includes(action)) fail(400,"Invalid preparation action.");
     if (!["A2","B1"].includes(level) || !Number.isInteger(day) || day<1 || day>28) fail(400,"Invalid German lesson.");
-    if (teacherRole(user)) fail(403,"Use your student account.");
     const record=await findStudent(db,user);
     const klass=await resolveStudentClass(db,record,level);
     const options=tasks[level][day];

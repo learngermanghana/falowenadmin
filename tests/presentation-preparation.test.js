@@ -46,8 +46,9 @@ test("preparations can be loaded, saved, edited and read only by matching author
  const ref=p=>({get:async()=>snap(p),collection:n=>collection(p+"/"+n),set:async value=>data.set(p,value)});
  const db={collection};
  const teacherRole=u=>u.staff?"staff":"";
- const handlers=createPreparationHandlers({db,findStudent:async(_,u)=>data.get("students/"+u.uid),teacherRole,validateResponse:v=>{if(!v?.trim())throw Error("Empty");return v.trim();}});
- const request=(uid,action,extra={})=>handlers.learner({body:{level:"B1",day:1,choice:"default",action,...extra}},{uid});
+ const handlers=createPreparationHandlers({db,findStudent:async(_,u)=>{const student=data.get("students/"+u.uid);assert.ok(student,"Student account must be linked");return student;},teacherRole,validateResponse:v=>{if(!v?.trim())throw Error("Empty");return v.trim();}});
+ const request=(uid,action,extra={})=>handlers.learner({body:{level:"B1",day:1,choice:"default",action,...extra}},{uid,staff:true});
+ await assert.rejects(request("unlinked","load"), /Student account must be linked/);
  assert.equal((await request("one","load")).answer,"");
  assert.equal((await request("one","save",{answer:"Erster Entwurf"})).saved,true);
  assert.equal((await request("one","load")).answer,"Erster Entwurf");
