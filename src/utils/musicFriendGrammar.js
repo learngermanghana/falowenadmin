@@ -37,7 +37,7 @@ export function friendScene(line = "") {
   const v = String(line).normalize("NFC").toLowerCase();
   const object = ["hund", "tisch", "stuhl", "schlüssel", "bus"].find(noun => new RegExp("\\b" + noun + "\\b", "u").test(v));
   const prop = {hund:"dog",tisch:"table",stuhl:"chair",schlüssel:"key",bus:"bus"}[object] || "";
-  const partner = !prop && /\b(?:freund|bruder|koch|paul|dich)\b/u.test(v);
+  const partner = !prop && /\b(?:freund|bruder|koch|paul|dich|jahren)\b/u.test(v);
   const brother = /\bbruder\b/u.test(v);
   const action = /\b(?:treffe|besuche)\b/u.test(v) ? "meet"
     : /\bsuche\b/u.test(v) ? "search" : /\bfinde\b/u.test(v) ? "find"
@@ -67,7 +67,7 @@ export function drawFriendGrammar(ctx, line = "", elapsed = 0) {
     ctx.fillStyle=color;ctx.font=`700 ${size}px system-ui, sans-serif`;ctx.fillText(value,x,y,max);
   };
   text("Mein Bester Freund",w*.5,h*.18,u*.056);
-  const actorScale=Math.min(h*.31/290,w*.19/160);
+  const actorScale=Math.min(h*.36/290,w*.25/160);
   const floor=h*.57, centerY=floor-155*actorScale;
   const actor=(character,x,action,flip=false)=>{
     ctx.save();ctx.translate(x,centerY);ctx.scale(actorScale*(flip?-1:1),actorScale);
@@ -75,8 +75,8 @@ export function drawFriendGrammar(ctx, line = "", elapsed = 0) {
   };
   ctx.fillStyle="#244858";ctx.fillRect(w*.09,floor,w*.82,h*.009);
   const meet=scene.action==="meet";
-  const left=scene.prop?w*.30:scene.partner?w*(.29+.09*p*(meet?1:0)):w*.5;
-  const right=w*(.71-.09*p*(meet?1:0));
+  const left=scene.prop?w*.30:scene.partner?w*(.29+.13*p*(meet?1:0)):w*.5;
+  const right=w*(.71-.13*p*(meet?1:0));
   const actions={meet:"greet",search:"search",find:"reveal",buy:"give",board:"walk",look:"look",love:"greet",need:"talk",have:"carry",cook:"talk",identify:"talk"};
   actor(narrator,left,line?actions[scene.action]:"idle");
   if(scene.partner){
@@ -87,7 +87,7 @@ export function drawFriendGrammar(ctx, line = "", elapsed = 0) {
       for(const offset of [-.6,0,.6]){ctx.beginPath();ctx.arc(right+offset*actorScale*25,centerY-actorScale*148,actorScale*22,0,Math.PI*2);ctx.fill();}
       ctx.fillRect(right-actorScale*30,centerY-actorScale*148,actorScale*60,actorScale*18);
     }
-    text(scene.brother?"mein Bruder":scene.action==="cook"?"Paul · Koch":"Paul",right,floor+h*.035,u*.035,"#f3f8ff",w*.36);
+    text(scene.brother?"Bruder":scene.action==="cook"?"Paul · Koch":"Paul",right,floor+h*.035,u*.035,"#f3f8ff",w*.36);
   }
   if(scene.prop){
     const propScale=Math.min(u*.24/100,w*.27/120);
@@ -102,7 +102,7 @@ export function drawFriendGrammar(ctx, line = "", elapsed = 0) {
     const noun={dog:"der Hund",table:"der Tisch",chair:"der Stuhl",key:"der Schlüssel",bus:"der Bus"}[scene.prop];
     text(noun,x,floor+h*.035,u*.035,"#f3f8ff",w*.38);
   }
-  if(line && (scene.partner||scene.prop) && /\\bich\\b/i.test(line))text("Ich",left,floor+h*.035,u*.035,"#f3f8ff",w*.24);
+  if(line && /\bich\b/i.test(line))text("Ich",left,floor+h*.035,u*.035,"#f3f8ff",w*.24);
   // Keep the grammatical role and entire inflected phrase together. Empty roles
   // are not shown, and a silent interval never retains a previous lyric label.
   const roles=Object.entries(friendGrammar).flatMap(([role,meta])=>{
