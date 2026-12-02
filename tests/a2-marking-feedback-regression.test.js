@@ -309,3 +309,22 @@ test("A2-9.24 quotes linked evidence and rejects a solo plan or unrelated invita
     "Ich möchte unseren Urlaub nicht planen. Hast du am Freitag Zeit?",
   ]) assert.equal(evaluateWritingTaskEvidence(task, opening + text)[0].status, "missing", text);
 });
+
+test("A2 Day 12 accepts natural wage questions rather than requiring Gehalt", () => {
+  const task = getA2WritingTaskSpec("A2-5.12");
+  const opening = "Sehr geehrte Damen und Herren, ich bin zuverlässig und kann gut im Team arbeiten. Gibt es eine freie Stelle?";
+  for (const query of [
+    "Wie sind die Arbeitszeiten und wie viel Geld verdient man bei dieser Arbeit?",
+    "Wie viele Stunden muss ich arbeiten? Wie viel verdient man?",
+    "Ich möchte wissen, wie die Arbeitszeiten sind und wie viel Geld man verdient.",
+    "Wie sind die Arbeitszeiten? Wie viel werde ich bezahlt?",
+  ]) {
+    const evidence = evaluateWritingTaskEvidence(task, opening + "\n" + query);
+    assert.equal(evidence[2].status, "met", query);
+  }
+  for (const query of [
+    "Wie sind die Arbeitszeiten? Ich verdiene jetzt viel Geld.",
+    "Wie hoch ist das Gehalt?",
+    "Arbeitszeiten und Gehalt sind wichtig.",
+  ]) assert.equal(evaluateWritingTaskEvidence(task, opening + "\n" + query)[2].status, "missing", query);
+});
