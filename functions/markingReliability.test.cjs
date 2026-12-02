@@ -63,3 +63,10 @@ test('A1 verified speaking checkpoints compare combined points, not objective-on
     objectiveScore: 60, writingScore: null, writingScorePercent: null }).join(' '),
     /Objective-only final score contradicts/);
 });
+
+test('Day 8 mixed rubric validates 6 objective and 9 verified speaking points as 75%', () => {
+  const result = { score: 75, finalScore: 75, confidence: 1, objectiveCorrect: 6, objectiveTotal: 10, objectiveScore: 60, writingScore: null, writingScorePercent: null, speakingScore: 9, maxSpeakingScore: 10, speakingAssessmentId: 'test_receipt', markingRubricVersion: 'a1-day8-translation-speaking-listening-v2' };
+  assert.deepEqual(scoreProblems(result), []);
+  assert.match(scoreProblems({...result, score: 60, finalScore: 60}).join(' '), /combined verified objective and speaking/);
+  assert.match(scoreProblems({...result, speakingAssessmentId: ''}).join(' '), /authenticated assessment receipt/);
+});
