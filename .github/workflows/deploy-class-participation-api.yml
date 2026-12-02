@@ -25,6 +25,7 @@ jobs:
       FIREBASE_PROJECT_ID: falowen-examiner-trainer
       GOOGLE_CLOUD_PROJECT: falowen-examiner-trainer
       GCLOUD_PROJECT: falowen-examiner-trainer
+      GITHUB_TOKEN: ${{ github.token }}
       CLOUD_RUNTIME_CONFIG: ${{ secrets.FALOWEN_ADMIN_CLOUD_RUNTIME_CONFIG || '{}' }}
 
     steps:
@@ -36,7 +37,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: functions/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
 
       - name: Validate participation patches
         shell: bash
@@ -58,6 +61,9 @@ jobs:
           set -euo pipefail
           git reset --hard "$GITHUB_SHA"
           git clean -fd
+
+      - name: Install shared marking build dependencies
+        run: npm ci --ignore-scripts
 
       - name: Install functions dependencies
         working-directory: functions
