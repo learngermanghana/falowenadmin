@@ -8,6 +8,8 @@ import React,{act} from 'react';
 import {createRoot} from 'react-dom/client';
 import {getSlidesByCourse} from '../src/data/teachingSlides.js';
 import {buildTeachingPresenterStages} from '../src/utils/teachingPresenter.js';
+import {applyB1GoethePractice} from '../src/utils/b1GoethePresenter.js';
+import {presentationPrompt} from '../src/utils/classPresentation.js';
 import {B1_WORKBOOK_PRESENTATIONS} from '../src/data/b1WorkbookPresentations.js';
 import {A2_WORKBOOK_PRESENTATIONS} from '../src/data/a2WorkbookPresentations.js';
 import {PRESENTER_READING_TRANSLATIONS} from '../src/data/presenterReadingTranslations.js';
@@ -34,8 +36,17 @@ for(const level of ['A2','B1'])test(level+' all 28 real reading slides reveal on
  const button=text=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===text);
  for(const slide of getSlidesByCourse(level)){
   await act(async()=>root.render(React.createElement(Presenter,{slide,onExit(){}})));
-  const stages=buildTeachingPresenterStages(slide);const index=stages.findIndex(s=>s.variant==='lesson-reading');
+  const stages=applyB1GoethePractice(slide,slide.classroomStages?.length?slide.classroomStages:buildTeachingPresenterStages(slide));const index=stages.findIndex(s=>s.variant==='lesson-reading');
   const jump=document.querySelector('.presenter-stage-jump select');assert.ok(jump,slide.assignmentId);
+  if(level==='B1' && [17,23].includes(slide.dayNumber)) {
+   assert.equal(index,-1,'dedicated Goethe lesson does not have a regular reading stage');
+   assert.ok(stages.some(s=>s.id==='b1-goethe-practice'));
+   const practice=stages.findIndex(s=>s.id==='b1-goethe-practice');
+   await act(async()=>{jump.value=String(practice);jump.dispatchEvent(new w.Event('change',{bubbles:true}));});
+   assert.ok(document.querySelector('main').textContent.includes(stages[practice].title));
+   continue;
+  }
+  assert.ok(index>=0,slide.assignmentId+' must have a reading stage');
   if (level === 'A2' && [2, 23].includes(slide.dayNumber)) {
    const first = stages.findIndex(stage => stage.type === 'workbook-grammar');
    await act(async () => {
@@ -150,26 +161,34 @@ for(const level of ['A2','B1'])test(level+' all 28 real reading slides reveal on
    await click(correction.querySelector('summary'));assert.equal(correction.open,true);
    await navigate('workbook-presentation');
    const task=A2_WORKBOOK_PRESENTATIONS[slide.dayNumber];
-   assert.ok(document.querySelector('[aria-label="Workbook presentation"]'));
-   if(task.mode!=='speaking-mock'){
+   const workbookStage=stages.find(s=>s.id==='workbook-presentation');
+   if(!workbookStage.speakingMock){
+    assert.ok(document.querySelector('[aria-label="Workbook presentation"]'));
     assert.equal(document.querySelector('.presenter-workbook-presentation h2').textContent,task.presentationPractice?.prompt || task.prompt);
     if(task.presentationPractice)assert.ok(document.querySelector('[aria-label="Individual presentation practice"]'));
-    if(task.keywords)for(const keyword of task.keywords)assert.ok(document.querySelector('.presenter-presentation-keywords').textContent.includes(keyword));
-    assert.equal(document.querySelectorAll('.presenter-presentation-points li').length,task.branches.length);
+    const guide=document.querySelector('[aria-label="Presentation question mode"]');
+    const prompt=presentationPrompt(task);
+    assert.deepEqual([...guide.querySelectorAll('li strong')].map(node=>node.textContent),prompt.questions);
+    await click(button('Keyword mode · exam practice'));
+    assert.deepEqual([...guide.querySelectorAll('li strong')].map(node=>node.textContent),prompt.keywords);
+    await click(button('Question mode'));
+    if(task.presentationPractice)assert.equal(document.querySelectorAll('.presenter-presentation-points li').length,prompt.questions.length+task.branches.length);
     const starter=document.querySelector('.presenter-presentation-points details');
     if(starter){assert.equal(starter.open,false);await click(starter.querySelector('summary'));assert.equal(starter.open,true);
-    assert.equal(starter.querySelector('p').textContent,task.branches[0].starter);}
+    assert.equal(starter.querySelector('p').textContent,(task.presentationPractice||task).branches[0].starter);}
    }else{
-    const select=document.querySelector('.presenter-presentation-choice select');
-    assert.equal(select.options.length,task.choices.length);
+    const mock=document.querySelector('[aria-label="Goethe A2 Sprechprüfung"]');
+    assert.ok(mock);
+    const select=mock.querySelector('select');
+    assert.equal(select.options.length,workbookStage.speakingMock.length);
     await act(async()=>{select.value='1';select.dispatchEvent(new w.Event('change',{bubbles:true}));});
-    assert.equal(document.querySelector('.presenter-workbook-presentation h2').textContent,task.choices[1].prompt);
+    assert.equal(mock.querySelector('h2').textContent,workbookStage.speakingMock[1].title);
    }
    assert.ok(button('Next slide →'));
    await navigate('lesson-summary');
    assert.equal(document.querySelector('[aria-label="Workbook presentation"]'),null);
    await navigate('workbook-presentation');
-   assert.ok(document.querySelector('[aria-label="Workbook presentation"]'));
+   assert.ok(document.querySelector(workbookStage.speakingMock?'[aria-label="Goethe A2 Sprechprüfung"]':'[aria-label="Workbook presentation"]'));
    const select=document.querySelector('.presenter-presentation-choice select');
    if(select)assert.equal(select.value,'0','mock selection resets on navigation');
   }
