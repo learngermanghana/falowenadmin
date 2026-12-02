@@ -2,7 +2,9 @@
 // use an explicitly illustrative loop driven by the existing media clock.
 export function isRadZugTrack({title="",objectKey=""}={}){
  return /^mit dem rad,?\s*mit dem zug[.!]?$/i.test(title.trim())||
- /^music\/a2\/day-11\/Mit dem Rad, mit dem Zug\.mp3$/i.test(objectKey);
+ /^music\/a2\/day-11\/Mit dem Rad, mit dem Zug\.mp3$/i.test(objectKey) ||
+ /^fahrrad zur schule[.!]?$/i.test(title.trim()) ||
+ /^music\/a2\/day-\d+\/Fahrrad zur Schule\.mp3$/i.test(objectKey);
 }
 export function transportBeat(line="",previous="bike"){
  const v=line.toLowerCase();
