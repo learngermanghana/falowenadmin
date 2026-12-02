@@ -212,7 +212,7 @@ test("different A1 lessons do not reuse the same examples, mistakes, or core und
 
 test("A1 presenter keeps grammar diagnosis and uses creative oral application stages", () => {
   const presenter = fs.readFileSync(new URL("../src/components/A1GrammarPresenter.jsx", import.meta.url), "utf8");
-  assert.match(presenter, /A1 · Grammar check/);
+  assert.match(presenter, /title: slide\.title \|\| "A1 grammar check"/);
   assert.match(presenter, /A1_GRAMMAR_CHECK_FLOW_VERSION = 3/);
   assert.match(presenter, /id: "quick-check"/);
   assert.match(presenter, /id: "grammar-check"/);
@@ -220,7 +220,7 @@ test("A1 presenter keeps grammar diagnosis and uses creative oral application st
   assert.match(presenter, /id: "mini-mission"/);
   assert.match(presenter, /id: "listen-respond"/);
   assert.match(presenter, /id: "exit-check"/);
-  assert.ok(presenter.includes("getA1EverydaySpeaking(slide.assignmentId)"));
+  assert.match(presenter, /getA1EverydaySpeaking\(assignmentId(?: === "A1-0\.2_1\.1" \? "A1-1\.1" : assignmentId)?\)/);
   assert.doesNotMatch(presenter, /id: "sentence-build"|id: "workbook",/);
   assert.doesNotMatch(presenter, /A1 · Language-first/);
 });
