@@ -48,10 +48,13 @@ function ruleForPoint(label = "", assignmentKey = "") {
       });
     }
     if (/ask about working hours and salary|fragen sie nach den arbeitszeiten und dem gehalt/i.test(value)) {
-      return [
-        /\b(?:arbeitszeit(?:en)?|arbeitsstunden|schicht(?:en)?|arbeitstag(?:e|en)?|stundenplan)\b/i,
-        /\b(?:gehalt|lohn|verdienst|bezahlung)\b/i,
-      ];
+      const inquiry = sentence => /\?/.test(sentence)
+        || /\b(?:wie|wann|wieviel|welche[nsrm]?|ob)\b/i.test(sentence)
+          && /\b(?:wissen|erfahren|fragen|sagen|mitteilen|informieren)\b/i.test(sentence);
+      const hours = /\b(?:arbeitszeit(?:en)?|arbeitsstunden|schicht(?:en)?|arbeitstag(?:e|en)?|stundenplan)\b|\bwie\s+viele?\s+stunden\b|\b(?:wann|wie\s+lange)\b[^.!?]{0,70}\b(?:arbeiten|arbeite|arbeitet)\b/i;
+      const salary = /\b(?:gehalt|lohn|verdienst|bezahlung)\b|\b(?:wie\s*viel|wieviel)\b[^.!?]{0,85}\b(?:verdien\w*|bezahlt|geld|euro)\b|\b(?:verdien\w*|bezahlt)\b[^.!?]{0,55}\b(?:wie\s*viel|wieviel)\b/i;
+      return [source => sentences(source).some(s => inquiry(s) && hours.test(s)),
+        source => sentences(source).some(s => inquiry(s) && salary.test(s))];
     }
   }
 
