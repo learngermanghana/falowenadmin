@@ -86,7 +86,8 @@ function hasHardSecondaryReviewSignal(result = {}) {
 // assessments into a tutor-review case. Do not apply this to other tasks or
 // missing/uncertain evidence, and never change either examiner's actual score.
 export function a2Day4WritingDeltaThreshold(primary = {}, secondary = {}, assignmentKey = "") {
-  if (String(assignmentKey || "").trim().toUpperCase() !== "A2-2.4") return 10;
+  const key = String(assignmentKey || "").trim().toUpperCase();
+  if (!["A2-2.4", "A2-5.12"].includes(key)) return 10;
   const completeEvidence = (result) => Array.isArray(result.taskPointEvidence)
     && result.taskPointEvidence.length === 3
     && result.taskPointEvidence.every((point) => point?.status === "met")
@@ -95,11 +96,16 @@ export function a2Day4WritingDeltaThreshold(primary = {}, secondary = {}, assign
     && !(result.reviewReasons || []).length
     && String(result.status || "").toLowerCase() === "marked"
     && Number.isFinite(Number(result.confidence))
-    && Number(result.confidence) >= 0.9;
+    && Number(result.confidence) >= 0.9
+    && (key !== "A2-5.12" || (result.passed === true && result.writingMinimumMet !== false
+      && !result.incompleteAssessment && !result.consistencyWarnings?.length
+      && !result.ai?.questionAwareWritingGuard?.applied
+      && result.taskPointEvidence.every(point => point.label && String(point.evidence || "").trim())));
   const primaryScore = numericScore(primary.finalScore ?? primary.score);
   const secondaryScore = numericScore(secondary.finalScore ?? secondary.score);
   if (!completeEvidence(primary) || !completeEvidence(secondary)
     || primaryScore === null || secondaryScore === null) return 10;
+  if (key === "A2-5.12" && JSON.stringify(primary.taskPointEvidence.map(p => p.label).sort()) !== JSON.stringify(secondary.taskPointEvidence.map(p => p.label).sort())) return 10;
   const scoreDelta = Math.abs(primaryScore - secondaryScore);
   // A2-2.4 is a short invitation with three independently verified task points.
   // Where both graders independently award strong writing marks and agree on
@@ -109,7 +115,7 @@ export function a2Day4WritingDeltaThreshold(primary = {}, secondary = {}, assign
   const primaryWriting = readWritingScore(primary);
   const secondaryWriting = readWritingScore(secondary);
   if (scoreDelta <= 7 && primaryWriting !== null && secondaryWriting !== null
-    && primaryWriting >= 75 && secondaryWriting >= 75) return 18;
+    && primaryWriting >= 75 && secondaryWriting >= 75) return key === "A2-5.12" ? 15 : 18;
   return scoreDelta <= 5 ? 14 : 10;
 }
 
