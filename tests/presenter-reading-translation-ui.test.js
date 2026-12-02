@@ -9,6 +9,7 @@ import {createRoot} from 'react-dom/client';
 import {getSlidesByCourse} from '../src/data/teachingSlides.js';
 import {buildTeachingPresenterStages} from '../src/utils/teachingPresenter.js';
 import {applyB1GoethePractice} from '../src/utils/b1GoethePresenter.js';
+import {withClassroomGameFinale} from '../src/utils/classroomGameFinale.js';
 import {presentationPrompt} from '../src/utils/classPresentation.js';
 import {B1_WORKBOOK_PRESENTATIONS} from '../src/data/b1WorkbookPresentations.js';
 import {A2_WORKBOOK_PRESENTATIONS} from '../src/data/a2WorkbookPresentations.js';
@@ -36,7 +37,7 @@ for(const level of ['A2','B1'])test(level+' all 28 real reading slides reveal on
  const button=text=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===text);
  for(const slide of getSlidesByCourse(level)){
   await act(async()=>root.render(React.createElement(Presenter,{slide,onExit(){}})));
-  const stages=applyB1GoethePractice(slide,slide.classroomStages?.length?slide.classroomStages:buildTeachingPresenterStages(slide));const index=stages.findIndex(s=>s.variant==='lesson-reading');
+  const stages=withClassroomGameFinale(slide,applyB1GoethePractice(slide,slide.classroomStages?.length?slide.classroomStages:buildTeachingPresenterStages(slide)));const index=stages.findIndex(s=>s.variant==='lesson-reading');
   const jump=document.querySelector('.presenter-stage-jump select');assert.ok(jump,slide.assignmentId);
   if(level==='B1' && [17,23].includes(slide.dayNumber)) {
    assert.equal(index,-1,'dedicated Goethe lesson does not have a regular reading stage');
@@ -147,7 +148,11 @@ for(const level of ['A2','B1'])test(level+' all 28 real reading slides reveal on
    await act(async()=>tab('Gliederung').dispatchEvent(new w.KeyboardEvent('keydown',{key:'Home',bubbles:true})));
    assert.equal(tab('Aufgabe').getAttribute('aria-selected'),'true','keyboard tab navigation selects task');
    assert.ok(button('Next slide →'));
-   await navigate('lesson-summary');
+   if(stages.at(-1).type==='classroom-game'){
+    await click(button('Next slide →'));
+    assert.ok(document.querySelector('[aria-label="Classroom game"]'),slide.assignmentId+' game follows presentation');
+    assert.ok(button('Finish lesson · report'));
+   }else await navigate('lesson-summary');
    assert.equal(document.querySelector('[aria-label="B1 workbook presentation"]'),null);
    await navigate('workbook-presentation');assert.equal(tab('Aufgabe').getAttribute('aria-selected'),'true','navigation resets the panel');
    const select=document.querySelector('.presenter-b1-presentation-choice select');if(select)assert.equal(select.value,'0');
@@ -185,7 +190,11 @@ for(const level of ['A2','B1'])test(level+' all 28 real reading slides reveal on
     assert.equal(mock.querySelector('h2').textContent,workbookStage.speakingMock[1].title);
    }
    assert.ok(button('Next slide →'));
-   await navigate('lesson-summary');
+   if(stages.at(-1).type==='classroom-game'){
+    await click(button('Next slide →'));
+    assert.ok(document.querySelector('[aria-label="Classroom game"]'),slide.assignmentId+' game follows presentation');
+    assert.ok(button('Finish lesson · report'));
+   }else await navigate('lesson-summary');
    assert.equal(document.querySelector('[aria-label="Workbook presentation"]'),null);
    await navigate('workbook-presentation');
    assert.ok(document.querySelector(workbookStage.speakingMock?'[aria-label="Goethe A2 Sprechprüfung"]':'[aria-label="Workbook presentation"]'));
