@@ -1,0 +1,51 @@
+import { classroomStorage as localStorage } from "../classroomStorage.js";
+import React,{lazy,Suspense} from "react";
+import {CHAPTER_ADVENTURES,WORLDS,getDecisionWorld} from "../data/curriculumGameMetadata";
+import {A1_STARTER} from "../data/a1StarterWorlds";
+import {A2_PLANNING} from "../data/a2PlanningMissions";
+import {A2_VISUAL} from "../data/a2VisualMissions";
+import {VISUAL_GAMES} from "../data/a1VisualGames";
+import {getCharacter} from "../data/falowenSupermarket";
+import "./CampusGamesPage.css";
+import "./CurriculumGames.css";
+
+const A1StarterWorld=lazy(()=>import("./A1StarterWorld"));
+const A2PlanningMission=lazy(()=>import("./A2PlanningMission"));
+const A2VisualMission=lazy(()=>import("./A2VisualMission"));
+const A1ChapterGames=lazy(()=>import("./A1ChapterGames"));
+const ChapterAdventure=lazy(()=>import("./ChapterAdventure"));
+const TopicGame=lazy(()=>import("./TopicGame"));
+const DecisionWorld=lazy(()=>import("./DecisionWorld"));
+const RestaurantServiceGame=lazy(()=>import("./RestaurantServiceGame"));
+const RailwayJourney=lazy(()=>import("./RailwayJourney"));
+const JobInterviewGame=lazy(()=>import("./JobInterviewGame"));
+const WorldMission=lazy(()=>import("./WorldMission"));
+
+class GameLoadBoundary extends React.Component {
+ constructor(props){super(props);this.state={failed:false};}
+ static getDerivedStateFromError(){return {failed:true};}
+ render(){return this.state.failed?<div role="alert"><p>The game could not load. Your saved progress has not been reset.</p><button type="button" onClick={()=>window.location.reload()}>Reload page</button></div>:this.props.children;}
+}
+export function getGameIdentity(chapter,topic){
+ return chapter?.id || (topic ? topic.level+":"+topic.day : "");
+}
+export default function CurriculumGame({chapter,topic,storageKey}){
+ const identity=getGameIdentity(chapter,topic);
+ const kind=CHAPTER_ADVENTURES[identity];
+ let character="kwame";
+ if(storageKey)try{character=getCharacter(localStorage.getItem(storageKey+":character")).id;}catch{}
+ let game;
+ if(A1_STARTER[identity])game=<A1StarterWorld id={identity} storageKey={storageKey}/>;
+ else if(A2_PLANNING[identity])game=<A2PlanningMission id={identity} storageKey={storageKey}/>;
+ else if(A2_VISUAL[identity])game=<A2VisualMission id={identity} storageKey={storageKey}/>;
+ else if(identity==="A2:11")game=<RailwayJourney storageKey={storageKey}/>;
+ else if(kind&&storageKey)game=<ChapterAdventure kind={kind} storageKey={storageKey} identity={identity}/>;
+ else if(WORLDS[identity])game=<WorldMission key={storageKey+":"+identity} id={identity} storageKey={storageKey}/>;
+ else if(identity==="A2:13")game=<JobInterviewGame storageKey={storageKey}/>;
+ else if(identity==="A2:8")game=<RestaurantServiceGame storageKey={storageKey}/>;
+ else if(getDecisionWorld(identity))game=<DecisionWorld id={identity} storageKey={storageKey}/>;
+ else if(chapter&&storageKey)game=<A1ChapterGames storageKey={storageKey+":a1-chapters:v1"} character={character} initialChapter={chapter.id} initialVisual={Boolean(VISUAL_GAMES[chapter.id]&&["A1-2.3","A1-12.1"].includes(chapter.id))} embedded/>;
+ else if(topic)game=<TopicGame game={topic}/>;
+ else return null;
+ return <div className="curriculum-game-player city-games" key={storageKey+":"+identity}><GameLoadBoundary><Suspense fallback={<p role="status">Loading game…</p>}>{game}</Suspense></GameLoadBoundary></div>;
+}
