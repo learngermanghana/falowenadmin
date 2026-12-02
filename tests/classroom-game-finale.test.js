@@ -2,23 +2,20 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { getSlidesByCourse } from "../src/data/teachingSlides.js";
-import { getA1PresenterReadingLesson } from "../src/data/a1PresenterReadingLessons.js";
 import { getClassroomGame } from "../src/data/classroomGames.js";
 import { withClassroomGameFinale } from "../src/utils/classroomGameFinale.js";
 import { buildTeachingPresenterStages } from "../src/utils/teachingPresenter.js";
 import { applyB1GoethePractice } from "../src/utils/b1GoethePresenter.js";
 
-test("A1 Day 9 ends with the existing Nominativ und Akkusativ text and Kasus-Werkstatt", () => {
+test("A1 Day 9 ends with music, Kasus-Werkstatt and the real workbook sections", () => {
   const slide = getSlidesByCourse("A1").find(s=>s.assignmentId==="A1-5");
-  const reading = getA1PresenterReadingLesson("A1-5");
-  const original = [{id:"intro",type:"intro"},{id:"reading",type:"reading",reading,items:reading.checks,title:reading.title},{id:"speaking",type:"speaking-activity"},{id:"exit-check",type:"check"},{id:"a1-day9-workbook",type:"workbook"}];
+  const original = [{id:"intro",type:"intro"},{id:"grammar",type:"check"},{id:"music",type:"published-music"},{id:"reading",type:"reading"},{id:"speaking",type:"speaking-activity"},{id:"exit-check",type:"check"},{id:"a1-day9-workbook",type:"workbook"}];
   const result = withClassroomGameFinale(slide,original,{grammarPresenter:true});
-  assert.equal(result.at(-2),original[1]);
-  assert.match(result.at(-2).reading.textDe,/Auf dem Tisch steht ein Glas Wasser/);
-  assert.deepEqual(result.at(-2).reading.checks,["Was steht auf dem Tisch?","Was hat Anna?","Wann isst Anna den Apfel?"]);
-  assert.equal(result.at(-1).game.title,"Kasus-Werkstatt");
-  assert.equal(result.at(-1).game.steps.length,3);
-  assert.deepEqual(result.slice(0,-1).map(s=>s.id).sort(),original.map(s=>s.id).sort());
+  assert.deepEqual(result.slice(0,3), original.slice(0,3));
+  assert.equal(result.length,5);
+  assert.equal(result.at(-2).game.title,"Kasus-Werkstatt");
+  assert.equal(result.at(-1).workbookUrl,"/campus/course/a1-chapter-5-german-cases-workbook");
+  assert.deepEqual(result.at(-1).items.map(item=>item.label),["Teil 1: Vocabulary Review","Teil 2: Nominative Case","Teil 3: Accusative Case"]);
   assert.deepEqual(withClassroomGameFinale(slide,result,{grammarPresenter:true}),result);
 });
 
@@ -40,18 +37,39 @@ test("all regular A2 and B1 slides finish on their authored presentation and mat
   }
 });
 
-test("A1 supported lessons retain the authored reading, including fallback for specialised decks",()=>{
+test("all supported A1 chapters discard post-music activities and end with exactly one summary",()=>{
   let count=0;
   for(const slide of getSlidesByCourse("A1")) {
     if(!getClassroomGame(slide))continue;
     count++;
-    const original=[{id:"intro",type:"intro"},{id:"practice",type:"practice"}];
-    const result=withClassroomGameFinale(slide,original,{grammarPresenter:true});
-    assert.equal(result.at(-1).type,"classroom-game",slide.assignmentId);
-    assert.equal(result.at(-2).type,"reading",slide.assignmentId);
-    assert.deepEqual(result.at(-2).reading,getA1PresenterReadingLesson(slide.assignmentId));
+    const original=[{id:"intro",type:"intro"},{id:"music",type:"published-music"},{id:"reading",type:"reading"},{id:"old-summary",type:"workbook"}];
+    for(const grammarPresenter of [true,false]){
+      const result=withClassroomGameFinale(slide,original,{grammarPresenter});
+      assert.deepEqual(result.map(s=>s.id),["intro","music","classroom-game","a1-workbook-summary"],slide.assignmentId);
+      assert.equal(result.at(-1).type,grammarPresenter?"workbook":"summary");
+      assert.ok(result.at(-1).items.length,slide.assignmentId);
+      assert.ok(grammarPresenter?result.at(-1).workbookUrl:result.at(-1).nextSteps.length,slide.assignmentId);
+      assert.deepEqual(withClassroomGameFinale(slide,result,{grammarPresenter}),result);
+    }
   }
   assert.equal(count,23);
+});
+
+test("unified Day 2 uses the current five-part foundations workbook, not retired assignments",()=>{
+  const slide=getSlidesByCourse("A1").find(s=>s.assignmentId==="A1-0.2_1.1");
+  const result=withClassroomGameFinale(slide,[{id:"intro",type:"intro"},{id:"music",type:"a1-day2",step:"music"},{id:"recap",step:"recap"}],{grammarPresenter:true});
+  assert.equal(result.at(-1).workbookUrl,"/campus/course/a1-day-2-foundations-workbook");
+  assert.equal(result.at(-1).items.length,5);
+  assert.equal(result.at(-3).step,"music");
+});
+
+test("specialised decks with a song embedded in an exit or workbook page use a standalone music stage",()=>{
+  const slide=getSlidesByCourse("A1").find(s=>s.assignmentId==="A1-12.1");
+  const result=withClassroomGameFinale(slide,[{id:"intro",type:"intro"},{id:"exit-check",type:"a1-day18",step:"exit",hasMusic:true}],{grammarPresenter:true});
+  assert.equal(result.at(-3).type,"published-music");
+  assert.equal(result.at(-2).type,"classroom-game");
+  assert.equal(result.at(-1).id,"a1-workbook-summary");
+  assert.ok(!result.some(s=>s.id==="exit-check"));
 });
 
 test("both live presenter render paths use the dedicated game stage",()=>{
