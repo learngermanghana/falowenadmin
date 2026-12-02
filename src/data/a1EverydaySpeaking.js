@@ -808,5 +808,5 @@ export const A1_EVERYDAY_SPEAKING = Object.freeze({
 
 export function getA1EverydaySpeaking(assignmentId = "") {
   const key = String(assignmentId || "").trim().toUpperCase();
-  return A1_EVERYDAY_SPEAKING[key] || null;
+  return A1_EVERYDAY_SPEAKING[key === "A1-0.2_1.1" ? "A1-1.1" : key] || null;
 }

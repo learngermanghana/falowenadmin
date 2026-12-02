@@ -25,6 +25,7 @@ import { nextB1Day18CareerIndex } from "../data/b1Day18CareerChallenge.js";
 import B1HousingChoicePractice from "./B1HousingChoicePractice.jsx";
 import B1SustainabilityDecisions from "./B1SustainabilityDecisions.jsx";
 import A2SportMatchmaker from "./A2SportMatchmaker.jsx";
+import { PilotMissionLauncher } from "./PilotMission.jsx";
 import InteractiveLessonOpening from "./InteractiveLessonOpening.jsx";
 import A2ApplicationLab from "./A2ApplicationLab.jsx";
 import SwahiliRadioMedia from "./SwahiliRadioMedia.jsx";
@@ -869,6 +870,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
         />
 
         <main ref={contentRef} className={`presenter-content presenter-content-${stage.type} presenter-stage-${stage.id} presenter-fit-${fitMode} ${a1Orientation ? "a1-classroom-orientation" : ""} ${interactiveOpening ? "presenter-content-interactive" : ""} ${isMusicVideoStage ? "presenter-content-music-video" : ""} ${isDay25ScenarioStage ? "presenter-content-day25-scenario" : ""} ${stagePhoto ? `presenter-has-photo presenter-photo-${stagePhoto.density}` : ""}`}>
+          <PilotMissionLauncher key={slide.assignmentId} id={slide.assignmentId} teacher />
           {stagePhoto ? (
             <figure className="presenter-slide-photo" aria-hidden="true">
               <img src={stagePhoto.src} alt="" width="640" height="420" loading="lazy" decoding="async" draggable="false" />

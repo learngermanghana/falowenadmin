@@ -13,7 +13,14 @@ test("all 84 B2–C2 teaching lessons have a distinct reading stage with evidenc
     assert.equal(slides.length, 28, `${level} lesson count changed`);
     for (const slide of slides) {
       const stages = buildTeachingPresenterStages(slide);
-      const reading = stages.filter((stage) => stage.variant === "lesson-reading");
+      const reading = stages.filter((stage) => stage.id === "reading" && stage.variant === "lesson-reading");
+      const academic = stages.filter((stage) => stage.id === "academic-practice" && stage.variant === "lesson-reading");
+      assert.equal(academic.length, slide.academicPractice?.skill === "Lesen" ? 1 : 0, `${slide.assignmentId}: supplemental reading must remain distinct`);
+      for (const extra of academic) {
+        assert.equal(extra.textDe, slide.academicPractice.text);
+        assert.equal(extra.items.length, extra.answerItems.length);
+        assert.equal(extra.items.length, extra.evidence.length);
+      }
       assert.equal(reading.length, 1, `${slide.assignmentId}: expected one Lesen activity`);
       const stage = reading[0];
       assert.ok(stage.textDe.length >= 250, `${slide.assignmentId}: passage too short`);
@@ -32,7 +39,7 @@ test("all 84 B2–C2 teaching lessons have a distinct reading stage with evidenc
 test("advanced presenter words map to actual visible German expressions", () => {
   for (const level of ["B2", "C1", "C2"]) {
     for (const slide of getSlidesByCourse(level)) {
-      const textDe = buildTeachingPresenterStages(slide).find((stage) => stage.variant === "lesson-reading")?.textDe;
+      const textDe = buildTeachingPresenterStages(slide).find((stage) => stage.id === "reading" && stage.variant === "lesson-reading")?.textDe;
       const entries = getPresenterReadingPhraseTranslations(slide.assignmentId);
       assert.ok(entries.length >= 100, `${slide.assignmentId} must have curated static dictionary`);
       const seen = segmentReadingPhrases(textDe, entries, 80).filter((part) => part.en);
@@ -52,7 +59,7 @@ test("teacher reads original Falowen B2/C1/C2 passages without changing assessme
   for (const level of ["B2", "C1", "C2"]) {
     for (const [day, source] of Object.entries(ADVANCED_READING_SOURCES[level])) {
       const slide = getSlidesByCourse(level).find((s) => s.dayNumber === Number(day));
-      const stage = buildTeachingPresenterStages(slide).find((s) => s.variant === "lesson-reading");
+      const stage = buildTeachingPresenterStages(slide).find((s) => s.id === "reading" && s.variant === "lesson-reading");
       assert.equal(stage.textDe, source.paragraphs.join("\n\n"), `${level} Day ${day}: original passage changed`);
     }
   }

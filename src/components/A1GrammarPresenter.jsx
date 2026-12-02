@@ -1,4 +1,5 @@
 import A1ClassroomCards from "./A1ClassroomCards.jsx";
+import { PilotMissionLauncher } from "./PilotMission.jsx";
 import PresenterControls, { PresenterActions, PresenterStageJump, usePresenterKeyboard } from "./PresenterControls.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildTeacherSlideSupport } from "../data/teacherSlideSupport.js";
@@ -949,6 +950,7 @@ export default function A1GrammarPresenter({
         </div>
 
         <main ref={contentRef} className={`presenter-content presenter-content-${stage.type} presenter-fit-${fitMode} ${classroomLayout ? "a1-classroom-layout" : ""} ${stagePhoto ? `presenter-has-photo presenter-photo-${stagePhoto.density}` : ""}`}>
+          <PilotMissionLauncher key={slide.assignmentId} id={slide.assignmentId} teacher />
           {stagePhoto ? (
             <figure className="presenter-slide-photo" aria-hidden="true">
               <img src={stagePhoto.src} alt="" width="640" height="420" loading="lazy" decoding="async" draggable="false" />
