@@ -30,7 +30,8 @@ export function withClassroomGameFinale(slide, stages, { grammarPresenter = fals
     // Some specialised decks have no separate published reading passage.
     return [...original, finale];
   }
-  const presentation = original.findLast(stage => presentationTypes.has(stage.type));
+  const presentation = original.findLast(stage => presentationTypes.has(stage.type)) ||
+    (game.id === "B1-5.17" ? original.find(stage => stage.type === "b1-goethe-practice") : null);
   // Keep the existing content, but no summary, quiz, or workbook bridge follows the presentation/game.
   return presentation ? [...original.filter(stage => stage !== presentation), presentation, finale] : [...original, finale];
 }
