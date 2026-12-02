@@ -74,7 +74,7 @@ test("authenticated classroom responses are scoped to the session, editable and 
 });
 test("presentation requests are explicit, no polling or grading writes",()=>{
  const ui=readFileSync(new URL("../src/components/A2LivePresentation.jsx",import.meta.url),"utf8");
- assert.match(ui,/QRCodeCanvas/);assert.match(ui,/Refresh answers/);assert.match(ui,/Copy Zoom link/);
+ assert.match(ui,/QRCodeCanvas/);assert.match(ui,/Refresh answers/);assert.match(ui,/Copy student link/);
  assert.doesNotMatch(ui,/setInterval|onSnapshot/);
  const backend=readFileSync(new URL("../functions/classPresentationApi.js",import.meta.url),"utf8");
  assert.doesNotMatch(backend,/collection\("(scores|submissions|classParticipationRecords)"\)/);
@@ -93,3 +93,13 @@ test("the writing page uses only the selected activity countdown",()=>{
  assert.equal(studentPresentationTimer({...activity,durationSeconds:4200}),null);
  assert.equal(studentPresentationTimer({...activity,updatedAt:0}),null);
 });
+
+ test("presentation internal pages retain a mounted task and session while refreshing collection page",()=>{
+ const ui=readFileSync(new URL("../src/components/A2LivePresentation.jsx",import.meta.url),"utf8");
+ assert.match(ui,/Page \{page\} \/ 2/);
+ assert.match(ui,/<div hidden=\{page!==1\}>\{children\}<\/div>/);
+ assert.match(ui,/setPage\(2\);if\(!session\)await open\(\)/);
+ assert.match(ui,/\[session\?\.id,page\]/);
+ assert.match(ui,/\[session\?\.id,timerControlVersion\]/);
+ assert.doesNotMatch(ui,/setShowTask|Hide original workbook task/);
+ });
