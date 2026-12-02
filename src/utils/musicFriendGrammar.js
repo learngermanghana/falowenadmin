@@ -1,3 +1,6 @@
+import { drawIllustratedActor } from "./musicCharacterRig.js";
+import { drawExtraVocabulary } from "./musicExtraVocabulary.js";
+
 export const friendSongKey = "music/a1/day-09/Mein Bester Freund.mp3";
 
 export const friendGrammar = {
@@ -29,38 +32,89 @@ export function friendGrammarParts(line) {
   return parts;
 }
 
-// Canvas scene used by both the preview and the exported story video.
-export function drawFriendGrammar(ctx, line, elapsed) {
-  const {width, height} = ctx.canvas;
-  const unit = Math.min(width, height);
-  const phrases = friendGrammarParts(line);
-  const progress = Math.max(0, Math.min(1, elapsed / .28));
-  const wash = ctx.createLinearGradient(0, 0, width, height);
-  wash.addColorStop(0, "#123743");
-  wash.addColorStop(1, "#192341");
-  ctx.fillStyle = wash;
-  ctx.fillRect(0, 0, width, height);
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "#f3f8ff";
-  ctx.font = `700 ${unit * .058}px system-ui, sans-serif`;
-  ctx.fillText("Mein Bester Freund", width / 2, height * .15, width * .82);
+// The actual lyric, never a guessed beat, determines the visible vocabulary.
+export function friendScene(line = "") {
+  const v = String(line).normalize("NFC").toLowerCase();
+  const object = ["hund", "tisch", "stuhl", "schlüssel", "bus"].find(noun => new RegExp("\\b" + noun + "\\b", "u").test(v));
+  const prop = {hund:"dog",tisch:"table",stuhl:"chair",schlüssel:"key",bus:"bus"}[object] || "";
+  const partner = !prop && /\b(?:freund|bruder|koch|paul|dich)\b/u.test(v);
+  const brother = /\bbruder\b/u.test(v);
+  const action = /\b(?:treffe|besuche)\b/u.test(v) ? "meet"
+    : /\bsuche\b/u.test(v) ? "search" : /\bfinde\b/u.test(v) ? "find"
+    : /\bkaufe\b/u.test(v) ? "buy" : /\bnehme\b/u.test(v) ? "board"
+    : /\bsehe\b/u.test(v) ? "look" : /\bliebe\b/u.test(v) ? "love"
+    : /\bbrauche\b/u.test(v) ? "need" : /\bhabe\b/u.test(v) ? "have"
+    : /\bkoch\b/u.test(v) ? "cook" : "identify";
+  return {prop, partner, brother, action};
+}
 
-  Object.entries(friendGrammar).forEach(([role, {label, color}], index) => {
-    const y = height * (.245 + index * .148);
-    const text = phrases.filter(part => part.role === role).map(part => part.text).join(" · ");
-    ctx.fillStyle = "#102739";
-    ctx.fillRect(width * .09, y, width * .82, height * .124);
-    ctx.fillStyle = color;
-    ctx.fillRect(width * .09, y, unit * .012, height * .124);
-    ctx.font = `600 ${unit * .031}px system-ui, sans-serif`;
-    ctx.fillText(label, width / 2, y + height * .033, width * .74);
-    if (text) {
-      ctx.save();
-      ctx.globalAlpha *= .35 + .65 * progress;
-      ctx.font = `750 ${unit * .052}px system-ui, sans-serif`;
-      ctx.fillText(text, width / 2, y + height * (.083 + .01 * (1 - progress)), width * .74);
-      ctx.restore();
+const narrator = {skin:"#986347",hair:"#2d2426",shirt:"#367a91",style:"short"};
+const paul = {skin:"#754a36",hair:"#201b24",shirt:"#d89349",style:"swept"};
+const brotherActor = {...paul,shirt:"#8068ad",style:"short"};
+
+// Shared by the classroom animation and Studio preview/export. Leave the bottom
+// quarter clear for the existing optional lyric/subtitle overlays.
+export function drawFriendGrammar(ctx, line = "", elapsed = 0) {
+  const {width:w, height:h} = ctx.canvas;
+  const u = Math.min(w,h), t = Math.max(0,Number(elapsed)||0);
+  const p = Math.min(1,t/.85);
+  const scene = friendScene(line), parts = friendGrammarParts(line);
+  const wash = ctx.createLinearGradient(0,0,w,h);
+  wash.addColorStop(0,"#123743"); wash.addColorStop(1,"#192341");
+  ctx.fillStyle=wash; ctx.fillRect(0,0,w,h);
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  const text=(value,x,y,size,color="#f3f8ff",max=w*.85)=>{
+    ctx.fillStyle=color;ctx.font=`700 ${size}px system-ui, sans-serif`;ctx.fillText(value,x,y,max);
+  };
+  text("Mein Bester Freund",w*.5,h*.18,u*.056);
+  const actorScale=Math.min(h*.31/290,w*.19/160);
+  const floor=h*.57, centerY=floor-155*actorScale;
+  const actor=(character,x,action,flip=false)=>{
+    ctx.save();ctx.translate(x,centerY);ctx.scale(actorScale*(flip?-1:1),actorScale);
+    drawIllustratedActor(ctx,character,{time:t,action,mood:"happy"});ctx.restore();
+  };
+  ctx.fillStyle="#244858";ctx.fillRect(w*.09,floor,w*.82,h*.009);
+  const meet=scene.action==="meet";
+  const left=scene.prop?w*.30:scene.partner?w*(.29+.09*p*(meet?1:0)):w*.5;
+  const right=w*(.71-.09*p*(meet?1:0));
+  const actions={meet:"greet",search:"search",find:"reveal",buy:"give",board:"walk",look:"look",love:"greet",need:"talk",have:"carry",cook:"talk",identify:"talk"};
+  actor(narrator,left,line?actions[scene.action]:"idle");
+  if(scene.partner){
+    actor(scene.brother?brotherActor:paul,right,meet?"greet":"idle",true);
+    if(scene.action==="cook"){
+      // Chef hat above Paul, not a new character.
+      ctx.fillStyle="#fff5e4";
+      for(const offset of [-.6,0,.6]){ctx.beginPath();ctx.arc(right+offset*actorScale*25,centerY-actorScale*148,actorScale*22,0,Math.PI*2);ctx.fill();}
+      ctx.fillRect(right-actorScale*30,centerY-actorScale*148,actorScale*60,actorScale*18);
     }
+    text(scene.brother?"mein Bruder":scene.action==="cook"?"Paul · Koch":"Paul",right,floor+h*.035,u*.035,"#f3f8ff",w*.36);
+  }
+  if(scene.prop){
+    const propScale=Math.min(u*.24/100,w*.27/120);
+    const x=w*(scene.action==="board"?.71-.05*p:.70);
+    const y=h*.43;
+    if(scene.action==="search"){
+      text("?",x,y,u*.09,"#ffbc80");
+    }else{
+      ctx.save();ctx.translate(x,y);ctx.scale(propScale,propScale);
+      drawExtraVocabulary(ctx,scene.prop,t,p);ctx.restore();
+    }
+    const noun={dog:"der Hund",table:"der Tisch",chair:"der Stuhl",key:"der Schlüssel",bus:"der Bus"}[scene.prop];
+    text(noun,x,floor+h*.035,u*.035,"#f3f8ff",w*.38);
+  }
+  if(line && (scene.partner||scene.prop) && /\\bich\\b/i.test(line))text("Ich",left,floor+h*.035,u*.035,"#f3f8ff",w*.24);
+  // Keep the grammatical role and entire inflected phrase together. Empty roles
+  // are not shown, and a silent interval never retains a previous lyric label.
+  const roles=Object.entries(friendGrammar).flatMap(([role,meta])=>{
+    const phrase=parts.filter(part=>part.role===role).map(part=>part.text).join(" · ");
+    return phrase?[{...meta,phrase}]:[];
+  });
+  const cell=w*.90/Math.max(1,roles.length);
+  roles.forEach(({label,color,phrase},i)=>{
+    const x=w*.05+i*cell;
+    ctx.fillStyle="#102739";ctx.fillRect(x+2,h*.64,cell-4,h*.115);
+    ctx.fillStyle=color;ctx.fillRect(x+2,h*.64,cell-4,u*.006);
+    text(label,x+cell/2,h*.67,u*.029,color,cell-12);
+    text(phrase,x+cell/2,h*.715,u*.047,color,cell-12);
   });
 }
