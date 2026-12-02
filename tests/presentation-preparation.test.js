@@ -39,6 +39,7 @@ test("preparations can be loaded, saved, edited and read only by matching author
   ["classes/class1",{name:"B1 Berlin",level:"B1",tutorId:"tutor"}],
   ["classes/class2",{name:"B1 Hamburg",level:"B1",tutorId:"other"}],
   ["classSessions/session1",{classRecordId:"class1",assignmentIds:["B1-1.1"]}],
+  ["classSessions/B1 Berlin_2026-12-02_1900",{classRecordId:"class1",assignmentIds:["B1-1.1"]}],
   ["falowenStaffAccess/tutor",{active:true,pages:["teaching-slides"],languages:["german"]}],
  ]);
  const snap=p=>({id:p.split("/").at(-1),exists:data.has(p),data:()=>data.get(p)});
@@ -60,6 +61,8 @@ test("preparations can be loaded, saved, edited and read only by matching author
  assert.equal(sessionTask({...session,prompt:"Different question"}),null);
  assert.equal(await canReadSession(db,tutor,{...session,assignmentId:"B1-1.2"},"staff"),false);
  assert.deepEqual(await handlers.teacherRows({uid:"other",staff:true,staffLanguages:["german"]},session),[]);
+ assert.equal((await handlers.teacherRows(tutor,{...session,sessionId:"B1 Berlin_2026-12-02_1900"})).length,1);
+ assert.equal(await canReadSession(db,tutor,{...session,sessionId:"bad/path"},"staff"),false);
  const rows=await handlers.teacherRows(tutor,session);
  assert.equal(rows.length,1);assert.equal(rows[0].answer,"Zweiter Entwurf");
  assert.equal(rows[0].studentId,undefined);assert.equal(rows[0].preparedBeforeClass,true);
