@@ -76,6 +76,18 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
       [`getA1Days${range}ApplicationChecks`]: () => null,
     };
   }
+  // Dedicated classroom pages are not the subject of this controls test;
+  // import their real stage data and isolate only unrelated view components.
+  for (const file of ['A1GrammarPresenter.jsx', 'TeachingSlidePresenter.jsx']) {
+    const source = fs.readFileSync('src/components/' + file, 'utf8');
+    for (const [, name] of source.matchAll(/from ["'](\.\.\/data\/[^"']+\.js)["']/g)) {
+      if (!mocks[name]) mocks[name] = await import('../src/' + name.slice(3));
+    }
+  }
+  for (const name of ['A1ClassroomCards','A1Day12ClassroomStage','A1Day13ClassroomStage','A1Day14ClassroomStage','A1Day15ClassroomStage','A1Day16NegationStage','A1Day17ClassroomStage','A1Day18ClassroomStage','A1Day19ClassroomStage','A1Day20ClassroomStage','A1Day21ClassroomStage','A1Day22ClassroomStage','A1Day2TeachingStage','A1Day3TeachingStage','A1Day4TeachingStage','A1Day5TeachingStage','A1Day5MusicReadingStage','A1Day6TeachingStage','A1Day6MusicReadingStage','A1Day8TeachingStage','A1Day9TeachingStage','A1Day7TeachingStage','A1Day7MusicReadingStage','A2GrammarTools','SwahiliRadioMedia','SwahiliSlideMusic']) {
+    mocks['./' + name + '.jsx'] = { __esModule: true, default: () => null };
+  }
+  mocks['../utils/b1GoethePresenter.js'] = await import('../src/utils/b1GoethePresenter.js');
   async function compile(path) {
     const { code } = await transformWithEsbuild(fs.readFileSync(path, 'utf8'), path, { loader: 'jsx', format: 'cjs', jsx: 'automatic' });
     const module = { exports: {} };
@@ -87,18 +99,19 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
   mocks['./PresenterLessonReport.jsx'] = await compile('src/components/PresenterLessonReport.jsx');
   mocks['./PresenterControls.jsx'] = await compile('src/components/PresenterControls.jsx');
   mocks['./PresenterStudentPicker.jsx'] = await compile('src/components/PresenterStudentPicker.jsx');
+  mocks['./PilotMission.jsx'] = await compile('src/components/PilotMission.jsx');
   const Presenter = (await compile('src/components/A1GrammarPresenter.jsx')).default;
   const root = createRoot(document.getElementById('root'));
   const click = async node => React.act(async () => { node.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })); });
   const button = label => [...document.querySelectorAll('button')].find(node => node.textContent.trim() === label);
   try {
-    await React.act(async () => { root.render(React.createElement(Presenter, { slide: { id: 'a1-3-6', assignmentId: 'A1-3.6', course: 'A1', title: 'Day 14' }, topicLabel: 'A1', onExit() {} })); });
+    await React.act(async () => { root.render(React.createElement(Presenter, { slide: { id: 'a1-10', assignmentId: 'A1-10', course: 'A1', title: 'Day 16 daily routine' }, topicLabel: 'A1', onExit() {} })); });
     await React.act(async () => { await new Promise(resolve => setTimeout(resolve, 30)); });
     assert.equal(document.querySelector('.presenter-student-class-select select').value, 'A1 Berlin Klasse');
     assert.ok(loadedClasses.includes('A1 Berlin Klasse'));
     assert.equal(button('Pick student').disabled, false);
     const settledLoads = loads;
-    for (const title of ['Modal verbs and meaning', 'The sentence bracket', 'Forms you need']) {
+    for (const title of ['Meals and the daily routine', 'Preferences']) {
       await click(document.querySelector('.presenter-footer button:last-of-type'));
       assert.equal(document.querySelector('main h1').textContent, title);
     }
