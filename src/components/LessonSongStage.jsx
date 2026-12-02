@@ -56,7 +56,7 @@ export default function LessonSongStage({ song, mode = 'listen' }) {
       </>}
       {error && <p role="alert">{error}</p>}
     </div>
-    {activeMode === 'listen' && url && <TeachingSongAnimation audioRef={audio} title={song.title} lyrics={recordedLyrics} cues={cues} timingStatus={recordingMetadata?.timingStatus} />}
+    {activeMode === 'listen' && url && <TeachingSongAnimation audioRef={audio} title={song.title} objectKey={song.objectKey || song.audioKey} lyrics={recordedLyrics} cues={cues} timingStatus={recordingMetadata?.timingStatus} />}
     {activeMode === 'questions' && <SongListeningQuiz key={url} audioRef={audio}
       recording={{objectKey: song.objectKey || song.audioKey}}
       pack={url && synchronized ? {...recordingMetadata, objectKey: song.objectKey || song.audioKey, lyrics: recordedLyrics, cues} : null}
