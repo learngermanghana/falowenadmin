@@ -14,7 +14,14 @@ export function vocabularyHighlight({line, cue, nextStart, duration, time, objec
   if (!starts) return vocabularyProps(line);
   const word = performanceWords(line)[wordAtTime(starts, time)];
   const visible = vocabularyProps(line);
-  return vocabularyProps(word).filter(key=>visible.includes(key));
+  const wordProps = new Set(vocabularyProps(word));
+  const token = String(word||"").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  const labels = vocabularyLabels(line);
+  return visible.filter(key => {
+    if (wordProps.has(key)) return true;
+    const labelWords = String(labels[key]||"").normalize("NFC").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    return Boolean(token && labelWords.includes(token));
+  });
 }
 
 export function shoppingBeat(line) {
@@ -32,6 +39,15 @@ const vocabulary = {
   vegetables: /(?:^|[^\p{L}])(?:gemüse|karotte[n]?|möhr[e]n?|tomate[n]?|kartoffel[n]?|mboga)(?![\p{L}])/u,
   bread: /\b(?:brot|brote|brötchen|mkate|mikate)\b/u,
   coffee: /\b(?:kaffee|café|cafe|kahawa)\b/u,
+  bench: /\b(?:bank am fluss|parkbank|sitzbank|uferbank)\b/u,
+  map: /\b(?:stadtplan|landkarte|wanderkarte|lageplan)\b/u,
+  parcel: /\b(?:paket\w*|karton\w*|schachtel\w*|lieferung\w*|paketbot\w*)\b/u,
+  form: /\b(?:formular\w*|antrag\w*|dokument\w*|briefkasten)\b/u,
+  chart: /\b(?:diagramm\w*|statistik\w*|messwert\w*|daten|kurve\w*|zahlen)\b/u,
+  ballot: /\b(?:stimmzettel|abstimm\w*|wahl\w*|mitbestimm\w*)\b/u,
+  tool: /\b(?:werkzeug\w*|schraubenzieher|hammer|handgriff\w*|reparier\w*)\b/u,
+  trophy: /\b(?:erfolg\w*|gewinn\w*|sieg\w*|pokal|erster preis)\b/u,
+  screen: /\b(?:bildschirm\w*|monitor\w*|display\w*)\b/u,
   clock: /\b(?:uhrzeit|uhr|halb|viertel|mitternacht|mittags|mittag|minuten?)\b|\b(?:um|gegen|bis|ab)\s+\d{1,2}(?::\d{2})?\b/u,
   meal: /\b(?:frühstück\w*|mittagessen|abendessen|mahlzeit|ess\w*|suppe|gericht|speise[n]?)\b/u,
   menu: /\b(?:speisekarte|menü|menu)\b/u,
@@ -94,6 +110,29 @@ export function drawVocabularyProps(ctx, props, time, aspect, highlights = [], s
     } else if (prop === "bankCard") {
       rect(-52,-34,104,68,"#347b88");rect(-52,-13,104,14,"#254e61");rect(-34,0,20,16,"#e6bd62");rect(-31,3,14,10,"#f8e7a8");
       ctx.fillStyle="#fff9e9";ctx.font="bold 10px sans-serif";ctx.textAlign="right";ctx.fillText("BANK",42,25);
+    } else if (prop === "bench") {
+      rect(-54,5,108,15,"#93603d");rect(-47,-30,94,18,"#a8744d");rect(-46,20,10,35,"#674633");rect(36,20,10,35,"#674633");
+    } else if (prop === "map") {
+      rect(-51,-38,102,76,"#efe3b9");ctx.strokeStyle="#5e8790";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-15,-37);ctx.lineTo(-22,38);ctx.moveTo(18,-37);ctx.lineTo(12,38);ctx.stroke();
+      ctx.strokeStyle="#d36d5b";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-38,23);ctx.lineTo(-17,4);ctx.lineTo(8,12);ctx.lineTo(36,-21);ctx.stroke();
+    } else if (prop === "parcel") {
+      rect(-47,-34,94,72,"#c89052");rect(-7,-34,14,72,"#e4c17d");rect(-47,-5,94,12,"#e4c17d");
+    } else if (prop === "form") {
+      rect(-40,-51,80,102,"#fffaf0");rect(-23,-34,46,5,"#70848a");for(let i=0;i<4;i++){rect(-22,-17+i*16,8,8,"#fff");ctx.strokeStyle="#748991";ctx.strokeRect(-22,-17+i*16,8,8);rect(-8,-13+i*16,30,4,"#9eaaa6");}
+    } else if (prop === "chart") {
+      rect(-48,-40,96,78,"#fffaf0");for(let i=0;i<4;i++)rect(-33+i*19,20-i*13,11,20+i*13,["#55a79b","#e1ae52","#6188aa","#cf7059"][i]);
+      ctx.strokeStyle="#536b72";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-43,-32);ctx.lineTo(-43,30);ctx.lineTo(43,30);ctx.stroke();
+    } else if (prop === "ballot") {
+      rect(-47,-15,94,58,"#507b81");rect(-20,-49,40,50,"#fffaf0");ctx.strokeStyle="#314c52";ctx.lineWidth=3;ctx.strokeRect(-20,-49,40,50);rect(-20,-5,40,5,"#243c43");
+    } else if (prop === "tool") {
+      ctx.strokeStyle="#647d83";ctx.lineWidth=13;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-24,27);ctx.lineTo(24,-20);ctx.stroke();
+      ctx.strokeStyle="#b67d49";ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(20,-23);ctx.lineTo(38,-42);ctx.moveTo(20,-23);ctx.lineTo(2,-41);ctx.stroke();
+    } else if (prop === "trophy") {
+      rect(-8,21,16,26,"#bd8744");rect(-28,43,56,8,"#bd8744");rect(-33,-42,66,53,"#e5b64d");
+      ctx.strokeStyle="#e5b64d";ctx.lineWidth=9;ctx.beginPath();ctx.arc(-31,-17,17,-Math.PI/2,Math.PI/2);ctx.arc(31,-17,17,Math.PI/2,-Math.PI/2);ctx.stroke();
+      ctx.fillStyle="#fff2c9";ctx.font="bold 25px sans-serif";ctx.textAlign="center";ctx.fillText("★",0,-7);
+    } else if (prop === "screen") {
+      rect(-50,-39,100,70,"#354c58");rect(-43,-32,86,56,"#9dd1d7");rect(-8,31,16,14,"#354c58");rect(-27,45,54,7,"#354c58");
     } else if (prop === "coffee") {
       ellipse(0, 36, 55, 12, "#b2c8c3");
       ellipse(35, 1, 18, 17, "#407b79");
