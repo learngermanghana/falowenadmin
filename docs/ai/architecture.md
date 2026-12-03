@@ -42,3 +42,7 @@ The classroom game audio frame, scene reactions and progress widgets follow lear
 ### A2 immersive visual parity
 
 The A2 planning, visual, restaurant, railway, interview and shared world components port learner revision `f7f262c048284619f9a42c421b21acad7a9ed114` (PR #3972), including conversation partners, simulated consequences, resource indicators and mission completion feedback. Classroom storage remains transient; no change to attendance, grades, slide sequence or teacher restart. A1 parity remains tracked separately in PR #1918. Verify both frontend checks and live presentation before release.
+
+### B1 immersive classroom parity
+
+B1 decision games port learner revision `dba76bfa1df351c052025277fc4cc88d45894eb2` (PR #3976), including the story timeline, two fictional perspectives, optional choice-dependent oral branches, confirmed/preview consequence tracks and scene finale. Teacher restart clears mounted state; the existing classroom game reward adapter remains unchanged. No recording, grades, database writes or slide sequence changes. Verify learner and admin checks and real classroom projection before release.

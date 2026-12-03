@@ -1,0 +1,32 @@
+.b1-story{border:1px solid #bed0d8;background:#eef4f5;border-radius:14px;padding:12px;min-width:0}
+.b1-story ol{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.b1-story li{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;gap:10px;padding:8px;border-radius:9px;overflow-wrap:anywhere}
+.b1-story li>span{display:grid;place-items:center;background:#dce5e9;color:#365263;border-radius:50%;height:32px;font-weight:bold}
+.b1-story li[data-state="confirmed"]{background:#fff}.b1-story li[data-state="confirmed"]>span{background:#397363;color:white}
+.b1-story li[data-state="current"]{border:1px solid #7194ac;background:#fff}
+.b1-story li[data-state="waiting"]{opacity:.7}
+.b1-story p{margin:4px 0;font-size:.9rem}
+.b1-impact{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}
+.b1-impact span{padding:5px 9px;background:#e5edf2;color:#273d50;border-radius:7px;animation:b1-impact-in .28s ease-out}
+.b1-speaking-coach{border:1px solid #bacbd5;border-radius:10px;padding:12px;background:#f5f8fa}
+.b1-speaking-coach summary{cursor:pointer;font-weight:700}
+.decision-world[data-b1="true"] .decision-options button{min-height:44px;touch-action:manipulation;overflow-wrap:anywhere}
+.decision-world[data-b1="true"] .decision-meters>div{min-width:0;overflow-wrap:anywhere}
+@keyframes b1-impact-in{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.b1-impact span{animation:none}}
+
+.b1-consequence-track{height:12px;position:relative;overflow:hidden;border-radius:6px;background:#dce6e9;margin:6px 0}
+.b1-consequence-track span{position:absolute;top:0;height:100%;transition:left .3s ease,width .3s ease}
+.b1-confirmed-fill{background:#497b8b}.b1-preview-fill{background:repeating-linear-gradient(135deg,#84aaa2 0 4px,#d6e5df 4px 8px)}
+.b1-zero{position:absolute;top:0;bottom:0;width:2px;background:#334e61;z-index:1}
+.b1-scene-caption{display:flex;align-items:center;gap:12px;padding:12px;background:#294c61;color:white;border-radius:10px;overflow-wrap:anywhere}
+.b1-scene-caption>div{flex:1;min-width:0}.b1-scene-caption small{display:block;color:#e7f0f2}
+.b1-scene-icon{font-size:1.9rem}.b1-scene-caption[data-done="true"] .b1-scene-icon{animation:b1-finale .5s ease-out}
+.b1-stage{border:1px solid #bacdd6;border-radius:14px;overflow:hidden;min-width:0;background:#e1edf4}
+.b1-stage .game-scene-art{display:block;width:100%;max-height:250px}
+.b1-stage[data-motion="true"] .game-scene-active .scene-motion{animation:b1-finale .45s ease-out}
+.b1-stage[data-kind="rail"][data-motion="true"] .game-scene-active .scene-motion,.b1-stage[data-kind="mobility"][data-motion="true"] .game-scene-active .scene-motion{animation:b1-travel .6s ease-out}
+@keyframes b1-finale{50%{transform:translateY(-4px)}}@keyframes b1-travel{from{transform:translateX(-18px)}to{transform:none}}
+.decision-world[data-b1="true"]{min-width:0;overflow-wrap:anywhere}.decision-world[data-b1="true"] button{min-height:44px;touch-action:manipulation}
+@media(max-width:600px){.decision-world[data-b1="true"] .decision-meters{grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr))}.b1-roleplay,.b1-story,.b1-branch{padding:8px}}
+@media(prefers-reduced-motion:reduce){.b1-consequence-track span{transition:none}.b1-stage .scene-motion,.b1-scene-icon{animation:none!important}}
