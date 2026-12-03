@@ -28,3 +28,42 @@ test("export produces real stored OPC entries and edited German narration",async
  assert.match(narrationText(scenes),/Quelle & den Beleg/);
  assert.ok(files.has("ppt/slides/_rels/slide1.xml.rels"));
 });
+
+import { buildLectureScenes, appendVideoExportStage, videoBrand } from "../src/utils/advancedLectureScenes.js";
+import { c1PresenterSlides } from "../src/data/c1PresenterSlides.js";
+import { c2PresenterSlides } from "../src/data/c2PresenterSlides.js";
+import { buildTeachingPresenterStages } from "../src/utils/teachingPresenter.js";
+test("every C1/C2 lesson has ordered export scenes and optional final page",()=>{
+ for(const slide of [...c1PresenterSlides,...c2PresenterSlides]){
+  const stages=buildTeachingPresenterStages(slide);
+  const pages=appendVideoExportStage(slide,stages);
+  assert.deepEqual(pages.slice(0,-1),stages);
+  assert.equal(pages.at(-1).id,"video-export");
+  const scenes=buildLectureScenes(slide,stages);
+  for(const title of ["Thema verstehen","Wortschatz","Grammatik","Kollokationen","Lesen","Sprechen","Schreiben","Wiederholung"]) assert.ok(scenes.some(s=>s.title.includes(title)),slide.id+" "+title);
+  assert.ok(scenes.every(s=>s.narration&&s.lines.length<=4));
+  assert.ok(videoBrand(slide).includes(slide.course));
+ }
+ const stages=[{id:"intro"}];assert.equal(appendVideoExportStage({course:"A2",dayNumber:3},stages),stages);
+});
+
+import { narrationKey, restoreNarration, serializeNarration, googleVidsPrompt, validateLecture } from "../src/utils/lectureNarrationDrafts.js";
+test("narration edits survive reload but not unrelated curriculum revisions",()=>{
+ const defaults=[{id:"one",title:"Grammatik",lines:["Ein Beispiel"],narration:"Originaler Text"}];
+ const edited=[{...defaults[0],narration:"Neuer deutscher Text"}];
+ const saved=serializeNarration(defaults,edited);
+ assert.deepEqual(restoreNarration(defaults,saved),edited);
+ const revised=[{...defaults[0],lines:["Ein anderes Beispiel"]}];
+ assert.deepEqual(restoreNarration(revised,saved),revised);
+ assert.deepEqual(restoreNarration(defaults,"invalid"),defaults);
+ assert.notEqual(narrationKey({course:"C1",dayNumber:3}),narrationKey({course:"C2",dayNumber:3}));
+});
+test("German prompts fit Vids limit and invalid scenes cannot export",()=>{
+ const prompt=googleVidsPrompt({course:"C1",title:"C1 Day 3 · Fake News"});
+ assert.ok(prompt.length<=400);
+ assert.match(prompt,/Ausschließlich Deutsch/);
+ assert.deepEqual(validateLecture(day3VideoTeaching),[]);
+ assert.ok(validateLecture([{...day3VideoTeaching[0],narration:""}]).length);
+ assert.ok(validateLecture([day3VideoTeaching[0],day3VideoTeaching[0]]).length);
+ assert.ok(validateLecture([{...day3VideoTeaching[0],lines:["x".repeat(141)]}]).length);
+});
