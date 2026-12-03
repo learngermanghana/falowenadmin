@@ -67,3 +67,10 @@ test("German prompts fit Vids limit and invalid scenes cannot export",()=>{
  assert.ok(validateLecture([day3VideoTeaching[0],day3VideoTeaching[0]]).length);
  assert.ok(validateLecture([{...day3VideoTeaching[0],lines:["x".repeat(141)]}]).length);
 });
+
+import { lectureLayout } from "../src/utils/lectureVisualLayout.js";
+test("teaching layouts preserve content and distinguish skill sections",()=>{
+ const grammar=lectureLayout({title:"Konjunktiv I",lines:["Direkt: Er ist hier.","Indirekt: Er sei hier."]});
+ assert.equal(grammar.kind,"grammar");assert.deepEqual(grammar.rows,[{label:"Direkt",text:"Er ist hier."},{label:"Indirekt",text:"Er sei hier."}]);
+ for(const [title,kind] of [["Wortschatz","vocabulary"],["Lesen","reading"],["Sprechen","speaking"],["Schreiben","writing"],["Wiederholung","review"]]){const layout=lectureLayout({title,lines:["Beispiel"]});assert.equal(layout.kind,kind);assert.equal(layout.rows[0].text,"Beispiel");}
+});
