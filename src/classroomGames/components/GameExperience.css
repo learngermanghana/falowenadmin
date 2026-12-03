@@ -1,0 +1,44 @@
+[data-game-audio]{position:relative}
+.game-soundtrack{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-block-end:.75rem;font-size:.85rem}
+.game-soundtrack button{min-height:44px}
+.game-reaction{position:absolute;inset-block-start:3rem;inset-inline-end:1rem;pointer-events:none;z-index:2;font-size:1.8rem;color:#c38b16;opacity:0;animation:game-reward .65s ease-out}
+.game-reaction-retry{color:#64748b;animation:game-retry .45s ease-out}
+.game-reaction-complete{font-size:2rem;animation:game-reward 1s ease-out}
+@keyframes game-reward{0%{opacity:0;transform:translateY(10px) scale(.6)}25%{opacity:1;transform:translateY(-8px) scale(1.2)}70%{opacity:1}100%{opacity:0;transform:translateY(-24px) scale(1)}}
+@keyframes game-retry{0%,100%{opacity:0}25%,75%{opacity:1;transform:translateX(3px)}50%{opacity:1;transform:translateX(-3px)}}
+@media(prefers-reduced-motion:reduce){.game-reaction{animation:none;display:none}}
+
+/* React to the existing game state; no timers, network or scoring changes. */
+[data-game-audio] :is(.game-scene-art,.rail-scene) .scene-motion{transform-box:fill-box;transform-origin:center}
+[data-game-audio][data-game-reaction="success"] .game-scene-art:not([data-scene-kind="rail"]) .scene-motion{animation:game-object-hop .45s ease-out}
+[data-game-audio][data-game-reaction="success"][data-game-reaction-cycle="1"] .game-scene-art:not([data-scene-kind="rail"]) .scene-motion{animation-name:game-object-hop-alt}
+[data-game-audio][data-game-reaction="success"] :is(.game-scene-art[data-scene-kind="rail"] .scene-motion,.rail-scene .rail-train){animation:game-train-slide .55s ease-out;transform-box:fill-box;transform-origin:center}
+[data-game-audio][data-game-reaction="success"][data-game-reaction-cycle="1"] :is(.game-scene-art[data-scene-kind="rail"] .scene-motion,.rail-scene .rail-train){animation-name:game-train-slide-alt}
+.kasus-dog[data-solved="true"] .game-dog-body{display:inline-block;animation:game-object-hop .55s ease-out}
+.a1-detective-object[data-found="true"]{animation:game-discovery .45s ease-out}
+.a1-scene-tray[data-ready="true"],[data-game-reaction="success"] .restaurant-tray{animation:game-discovery .55s ease-out}
+[data-game-audio] button:not(:disabled){transition:box-shadow .15s ease,filter .15s ease}
+[data-game-audio] button:not(:disabled):active{filter:brightness(.93)}
+@keyframes game-object-hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-8px)}}
+@keyframes game-object-hop-alt{0%,100%{transform:translateY(0)}45%{transform:translateY(-8px)}}
+@keyframes game-train-slide{0%{transform:translateX(-14px)}100%{transform:translateX(0)}}
+@keyframes game-train-slide-alt{0%{transform:translateX(-14px)}100%{transform:translateX(0)}}
+@keyframes game-discovery{50%{box-shadow:0 0 0 4px #eab30888}}
+@media(prefers-reduced-motion:reduce){
+[data-game-audio] :is(.scene-motion,.rail-train,.game-dog-body,.a1-detective-object,.a1-scene-tray,.restaurant-tray){animation:none!important;transition:none!important}
+[data-game-audio] button{transition:none!important}
+}
+
+/* Keep movement decorative: inputs remain usable while transitions run. */
+.game-step-enter{animation:game-step-enter .22s ease-out}
+@keyframes game-step-enter{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.game-progress{height:10px;background:#dce5ef;border-radius:99px;overflow:hidden;width:100%;display:block}
+.game-progress-fill{display:block;height:100%;width:100%;transform-origin:left center;transform:scaleX(var(--game-progress,0));transition:transform .3s ease-out;background:#347b68;border-radius:inherit}
+[dir="rtl"] .game-progress-fill{transform-origin:right center}
+[data-game-audio] button{touch-action:manipulation;overflow-wrap:anywhere}
+[data-game-audio] :is(.rail-board,.rail-platforms,.restaurant-quantity,.interview-documents,.topic-game-options) button{min-height:44px}
+[data-game-audio] :is(.interview-dialogue,.topic-game-options,.restaurant-tray){min-width:0;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.game-step-enter{animation:none}.game-progress-fill{transition:none}}
+
+/* Avoid running decorative animations while the document is hidden. */
+[data-game-audio][data-game-hidden="true"] *{animation-play-state:paused!important}
