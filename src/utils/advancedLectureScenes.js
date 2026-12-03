@@ -25,7 +25,7 @@ export function buildLectureScenes(slide, stages=[]) {
  const canonical=slide.canonicalLearnerLesson||{}, support=slide.teacherSupport||{};
  const foundation=stages.find(s=>s.id==="foundation")||{};
  const topic=canonical.title||String(slide.title||"").split(" · ").slice(1).join(" · ")||slide.topic;
- add("topic","Thema verstehen",[topic,canonical.foundationIntro||foundation.textDe||foundation.german||foundation.de||foundation.introDe||slide.knowledgeTextDe?.split("Auf Deutsch: ").at(-1),canonical.foundationExample||foundation.example,canonical.tension||foundation.tension],"Heute beschäftigen wir uns mit dem folgenden Thema.");
+ add("topic","Thema verstehen",[topic,canonical.foundationIntro||foundation.textDe||foundation.german||foundation.de||foundation.introDe||foundation.intro||slide.knowledgeTextDe?.split("Auf Deutsch: ").at(-1),canonical.foundationExample||foundation.example,canonical.tension||foundation.tension],"Heute beschäftigen wir uns mit dem folgenden Thema.");
  const vocab=slide.academicPractice?.vocabulary||[];
  const collocations=slide.course==="C1"?getC1TopicCollocations(slide.dayNumber):(slide.keyPhrasesDe||[]).slice(0,3);
  const grammarChecks=slide.academicPractice?.grammarChecks||[];

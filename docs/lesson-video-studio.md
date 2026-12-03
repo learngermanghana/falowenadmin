@@ -137,3 +137,7 @@ Before merge run the scoped teaching-video-export tests, classroom regression ch
 ### Visual teaching cards
 
 Preview, PNG and editable PPTX share the section labels, colour palette and card content from lectureVisualLayout.js. Grammar examples with explicit labels retain those labels. Reading, vocabulary, argumentation and writing use section-specific cards; this is not an automatic grammatical parser or a diagram generator. PNG checks rendered vertical space and stops on overflow. Verify PowerPoint/Vids import and browser viewport before release.
+
+### Advanced classroom presenter
+
+C1 and C2 use a compact responsive classroom shell with smaller headings, scrollable lesson content, section-accented cards and a collapsible Teacher tools disclosure. Existing session timer and student picker remain mounted; expanding tools restores the original actions and timer presets. The Teach full lesson control displays the same lecture scenes and visual specification as the export engine. Back to interactive slide restores the existing stage; the lecture scene arrows are local to that view, and main navigation remains the interactive lesson navigation. The final Video & Export stage is unchanged. Other levels retain their existing layouts. This does not replace all interactive stages with static export scenes or establish full curriculum parity. Verify both modes, timer/attendance controls, student picker, full screen, navigation and viewport clipping at desktop and tablet sizes before release.
