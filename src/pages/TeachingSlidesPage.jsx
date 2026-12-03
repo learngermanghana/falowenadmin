@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import TeachingSlidePresenter from "../components/TeachingSlidePresenter.jsx";
-import TeachingVideoExport from "../components/TeachingVideoExport.jsx";
-import { getVideoTeaching } from "../data/c1Day3VideoTeaching.js";
 import SwahiliTeachingSlides from "../components/SwahiliTeachingSlides.jsx";
 import A1GrammarPresenter from "../components/A1GrammarPresenter.jsx";
 import TeacherLessonBlocks from "../components/TeacherLessonBlocks.jsx";
@@ -134,7 +132,6 @@ function CourseSlidesIndex({ courseId }) {
 
 function SlideDetail({ slide, courseId }) {
   const [handoutMode, setHandoutMode] = useState(false);
-  const [videoExportMode, setVideoExportMode] = useState(false);
   const [songQuestionsMode, setSongQuestionsMode] = useState(false);
   // A1 resolves each canonical lesson day against the public music library.
   // Other levels retain their existing curated-only behavior.
@@ -162,7 +159,6 @@ function SlideDetail({ slide, courseId }) {
     ? `/teaching-slides/course/${encodeURIComponent(courseId)}/${encodeURIComponent(nextA1Block.id)}?${presenterQuery.toString()}`
     : "";
 
-  if (videoExportMode && getVideoTeaching(slide).length) return <TeachingVideoExport key={slide.id} slide={slide} onExit={() => setVideoExportMode(false)} />;
   if (songQuestionsMode && songQuestions) {
     return <main className="song-questions-slide">
       <div className="slide-actions no-print" style={{ padding: '18px 24px' }}>
@@ -196,7 +192,6 @@ function SlideDetail({ slide, courseId }) {
 
       <footer className="slide-actions no-print">
         <button type="button" className="slide-present-button" onClick={() => setPresenterMode(true)}>Start Presenter Mode</button>
-        {!handoutMode && getVideoTeaching(slide).length > 0 && <button type="button" onClick={() => setVideoExportMode(true)}>Video Export</button>}
         {songQuestions && <button type="button" onClick={() => setSongQuestionsMode(true)}>Present Falowen music + questions</button>}
         <button type="button" onClick={() => window.print()}>Print this teacher guide / Download PDF</button>
         <label className="handout-toggle">
