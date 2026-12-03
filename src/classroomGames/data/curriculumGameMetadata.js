@@ -1,3 +1,4 @@
+import {B2_DEBATE_WORLDS} from "./b2DebateWorlds.js";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
 import {DECISION_WORLDS,RIVER_WORLDS} from "./decisionWorlds.js";
 import {RIVER_ROUNDS} from "./topicGames.js";
@@ -17,6 +18,7 @@ export function readWorldBest(storageKey,id){
 }
 export function getDecisionWorld(id){
  if(DECISION_WORLDS[id])return DECISION_WORLDS[id];
+ if(B2_DEBATE_WORLDS[id])return B2_DEBATE_WORLDS[id];
  if(!RIVER_WORLDS.includes(id))return null;
  const level=id.split(":")[0];
  return {title:"Scham am Fluss",labels:["Fluss","Vertrauen"],intro:"Nach einem Fest liegt Müll am Fluss. Übernimm Verantwortung und plane die nächsten Maßnahmen.",rounds:RIVER_ROUNDS.map(r=>({title:r.title,prompt:r.situation,choices:r.choices.map(c=>[c.label,[c.river,c.trust],c.result])})),reflection:level==="B1"?"Es ist uns peinlich, dass … Deshalb werden wir …":level==="B2"?"Welche Daten brauchen wir, um Rückgabequote und Restabfall zu vergleichen?":"Formuliere eine Stellungnahme mit Eingeständnis, Wiedergutmachung und überprüfbarem Versprechen."};

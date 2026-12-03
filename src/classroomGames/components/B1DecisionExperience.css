@@ -1,0 +1,16 @@
+.b1-story{border:1px solid #bed0d8;background:#eef4f5;border-radius:14px;padding:12px;min-width:0}
+.b1-story ol{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.b1-story li{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;gap:10px;padding:8px;border-radius:9px;overflow-wrap:anywhere}
+.b1-story li>span{display:grid;place-items:center;background:#dce5e9;color:#365263;border-radius:50%;height:32px;font-weight:bold}
+.b1-story li[data-state="confirmed"]{background:#fff}.b1-story li[data-state="confirmed"]>span{background:#397363;color:white}
+.b1-story li[data-state="current"]{border:1px solid #7194ac;background:#fff}
+.b1-story li[data-state="waiting"]{opacity:.7}
+.b1-story p{margin:4px 0;font-size:.9rem}
+.b1-impact{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}
+.b1-impact span{padding:5px 9px;background:#e5edf2;color:#273d50;border-radius:7px;animation:b1-impact-in .28s ease-out}
+.b1-speaking-coach{border:1px solid #bacbd5;border-radius:10px;padding:12px;background:#f5f8fa}
+.b1-speaking-coach summary{cursor:pointer;font-weight:700}
+.decision-world[data-b1="true"] .decision-options button{min-height:44px;touch-action:manipulation;overflow-wrap:anywhere}
+.decision-world[data-b1="true"] .decision-meters>div{min-width:0;overflow-wrap:anywhere}
+@keyframes b1-impact-in{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.b1-impact span{animation:none}}
