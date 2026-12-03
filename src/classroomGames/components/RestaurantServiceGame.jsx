@@ -4,7 +4,7 @@ import React,{useState,useEffect,useRef} from "react";
 import "./CurriculumGames.css";
 import "./A2MissionScene.css";
 import A2Consequence from "./A2Consequence";
-import GameScene from "./GameScene";
+import AdvancedGameScene from "./AdvancedGameScene";
 import GameProgress from "./GameProgress";
 import GameConversation from "./GameConversation";
 import {saveGameStars,starsForErrors} from "../data/gameRewards";
@@ -41,7 +41,7 @@ export default function RestaurantServiceGame({storageKey}){
  function replay(){accepted.current=null;setSaveError(false);setVariant(n=>(n+1)%orders.length);setTable(0);setStage("order");setTray({});setBill("");setFeedback("");setErrors(0);setEarned(0);}
  return <section className="world-mission restaurant-service" aria-label="Im Restaurant" lang="de">
  <header><small>A2 · Tag 8 · Restaurant-Service</small><h2>Im Restaurant</h2><p>Bediene drei Tische: Nimm Bestellungen auf, stelle das Tablett zusammen und kassiere.</p><GameProgress value={table} max={orders.length} label="Bediente Tische"/></header>
- <GameScene kind="restaurant" active={stage==="paid"||done}/>
+ <AdvancedGameScene kind="restaurant" step={table+(stage==="order"?0:stage==="bill"?.4:.8)} total={orders.length} phase={done?"done":feedback&&!feedback.startsWith("Vielen Dank")?"retry":stage!=="order"||Object.values(tray).some(Boolean)?"selected":"ready"} item={stage==="bill"?"🍽️":stage==="paid"?"🧾":""} location={done?"Feierabend":stage==="order"?"Tisch "+(table+1)+" · Bestellung":stage==="bill"?"Rechnung":"Kasse"}/>
  <div className="restaurant-tables" aria-label="Restauranttische">{orders.map((o,i)=><div key={o.name} className={i<table?"served":i===table?"active":""}><span aria-hidden="true"> {i<table?"✓":i===table?"🍽️":"🪑"}</span><strong>Tisch {i+1}</strong><small>{i<table?"Bezahlt":i===table?"In Bedienung":"Wartet"}</small></div>)}</div>
  {!done&&<A2Consequence kind={stage==="order"?"basket":"table"} title={stage==="order"?"Tablett · Vorschau":"Serviert · Tisch "+(table+1)} items={menu.filter(m=>tray[m.id]>0).map(m=>({id:m.id+":"+tray[m.id],label:tray[m.id]+" × "+m.name,icon:m.icon}))}/>}
  {done?<div className="interview-result a2-finale" role="status"><span className="a2-finale-icon" aria-hidden="true">🍽️</span><h3>Mission abgeschlossen!</h3><p>Drei Tische bedient · Umsatz: {euro(earned)} · {errors===0?"★★★":errors<4?"★★☆":"★☆☆"}</p><p>Sag laut: Was darf es sein? Guten Appetit! Möchten Sie zusammen oder getrennt bezahlen?</p><button type="button" onClick={replay}>Erneut spielen</button></div>:<>
