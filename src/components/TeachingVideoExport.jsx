@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { narrationKey, restoreNarration, serializeNarration, googleVidsPrompt, validateLecture } from "../utils/lectureNarrationDrafts.js";
 import { buildLectureScenes, videoBrand, videoFilename } from "../utils/advancedLectureScenes.js";
 import { buildTeachingPptx, narrationText } from "../utils/teachingVideoExport.js";
 import { zipFiles } from "../utils/hoerenExamBundle.js";
@@ -21,11 +22,19 @@ function drawScene(s,index,total,brand){
  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("PNG export failed")),"image/png"));
 }
 export default function TeachingVideoExport({slide,stages}){
- const [scenes,setScenes]=useState(()=>buildLectureScenes(slide,stages).map(s=>({...s})));
+ const [defaults]=useState(()=>buildLectureScenes(slide,stages));
+ const key=narrationKey(slide);
+ const [scenes,setScenes]=useState(()=>{try{return restoreNarration(defaults,localStorage.getItem(key));}catch{return defaults;}});
+ const [saveStatus,setSaveStatus]=useState("");
+ const [copyStatus,setCopyStatus]=useState("");
+ const prompt=googleVidsPrompt(slide);
+ const issues=validateLecture(scenes);
+ function save(next){setScenes(next);try{localStorage.setItem(key,serializeNarration(defaults,next));setSaveStatus("Saved on this browser.");}catch{setSaveStatus("Browser storage unavailable. Download the narration before leaving.");}}
  const [index,setIndex]=useState(0);const [busy,setBusy]=useState(false);const [error,setError]=useState("");
  const brand=videoBrand(slide),filename=videoFilename(slide);
  const scene=scenes[index];if(!scene)return null;
  async function download(kind){
+  if(issues.length){setError(issues.join(" "));return;}
   setBusy(true);setError("");
   try{
    if(kind==="pptx")downloadLessonBlob(await buildTeachingPptx(scenes,brand),filename+".pptx");
@@ -38,19 +47,20 @@ export default function TeachingVideoExport({slide,stages}){
   }catch(err){setError(err.message||"Export failed");}finally{setBusy(false);}
  }
  return <section className="teaching-video-export">
- <div className="video-export-controls"><h1>Video &amp; Export</h1><p>{slide.title}</p><p>German narration draft · review before export. Edits apply to this export only. No AI calls.</p>
+ <div className="video-export-controls"><h1>Video &amp; Export</h1><p>{slide.title}</p><p>German narration draft · review before export. Edits are saved on this browser only. No AI calls.</p>
  <div className="video-export-actions">
- <button disabled={busy} onClick={()=>download("pptx")}>Export PowerPoint</button>
- <button disabled={busy} onClick={()=>download("txt")}>Sprechertexte (.txt)</button>
- <button disabled={busy} onClick={()=>download("png")}>Current slide PNG</button>
- <button disabled={busy} onClick={()=>download("zip")}>All PNGs + scripts ZIP</button>
- <button disabled={busy} onClick={()=>window.print()}>Print / Save PDF</button>
- </div>{error&&<p role="alert">{error}</p>}{busy&&<p role="status">Preparing export…</p>}
+ <button disabled={busy||issues.length>0} onClick={()=>download("pptx")}>Export PowerPoint</button>
+ <button disabled={busy||issues.length>0} onClick={()=>download("txt")}>Sprechertexte (.txt)</button>
+ <button disabled={busy||issues.length>0} onClick={()=>download("png")}>Current slide PNG</button>
+ <button disabled={busy||issues.length>0} onClick={()=>download("zip")}>All PNGs + scripts ZIP</button>
+ <button disabled={busy||issues.length>0} onClick={()=>window.print()}>Print / Save PDF</button>
+ </div>{issues.length>0&&<div role="alert"><strong>Export checks</strong><ul>{issues.map(issue=><li key={issue}>{issue}</li>)}</ul></div>}{error&&<p role="alert">{error}</p>}{busy&&<p role="status">Preparing export…</p>}
  <label>Scene <select value={index} onChange={e=>setIndex(Number(e.target.value))}>{scenes.map((s,i)=><option key={s.id} value={i}>{i+1}. {s.title}</option>)}</select></label>
  </div>
  <div className="video-export-preview"><small>{brand}</small><h2>{scene.title}</h2>{scene.lines.map((l,i)=><p key={i}>{l}</p>)}<footer>{index+1} / {scenes.length}</footer></div>
- <div className="video-export-controls"><label htmlFor="video-script">German narration</label><textarea id="video-script" rows={5} value={scene.narration} onChange={e=>setScenes(old=>old.map((s,i)=>i===index?{...s,narration:e.target.value}:s))}/>
- <div className="video-export-actions"><button disabled={!index} onClick={()=>setIndex(i=>i-1)}>Previous</button><button disabled={index===scenes.length-1} onClick={()=>setIndex(i=>i+1)}>Next</button></div><a href="https://vids.google.com" target="_blank" rel="noreferrer">Open Google Vids</a></div>
+ <div className="video-export-controls"><label htmlFor="video-script">German narration</label><textarea id="video-script" rows={5} value={scene.narration} maxLength={4000} onChange={e=>save(scenes.map((s,i)=>i===index?{...s,narration:e.target.value}:s))}/>
+ <p role="status">{saveStatus}</p><button type="button" onClick={()=>save(scenes.map((s,i)=>i===index?defaults[i]:s))}>Reset this narration</button>
+ <div className="video-export-actions"><button disabled={!index} onClick={()=>setIndex(i=>i-1)}>Previous</button><button disabled={index===scenes.length-1} onClick={()=>setIndex(i=>i+1)}>Next</button></div><label htmlFor="video-prompt">Google Vids prompt ({prompt.length}/400)</label><textarea id="video-prompt" readOnly value={prompt} rows={4}/><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(prompt);setCopyStatus("Copied.");}catch{setCopyStatus("Select and copy the prompt manually.");}}}>Copy Google Vids prompt</button><p role="status">{copyStatus}</p><a href="https://vids.google.com" target="_blank" rel="noreferrer">Open Google Vids</a></div>
  <div className="video-export-print">{scenes.map((s,i)=><article key={s.id}><small>{brand} · {i+1}/{scenes.length}</small><h2>{s.title}</h2>{s.lines.map((l,j)=><p key={j}>{l}</p>)}</article>)}</div>
  </section>;
 }
