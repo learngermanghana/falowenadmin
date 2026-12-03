@@ -152,6 +152,212 @@ function buildB1CorrectionTeacherGuide(questionDe = "", modelAnswerDe = "") {
 
 export default function TeachingSlidePresenter({ slide, topicLabel, onExit, nextLessonHref = "", nextLessonLabel = "" }) {
   const originalStages = useMemo(() => {
+    if (slide.id === "a1-tutorial") return [
+  {
+    "id": "orientation-1",
+    "type": "numbered-list",
+    "title": "Welcome to Falowen",
+    "kicker": "Willkommen!",
+    "items": [
+      "Your German learning journey starts here."
+    ],
+    "suggestedMinutes": 2
+  },
+  {
+    "id": "orientation-2",
+    "type": "numbered-list",
+    "title": "Meet our team",
+    "kicker": "Your academy and teachers",
+    "items": [
+      "Meet the people supporting your learning. Open the academy website for current staff profiles."
+    ],
+    "suggestedMinutes": 2
+  },
+  {
+    "id": "orientation-3",
+    "type": "numbered-list",
+    "title": "Introduce yourself",
+    "kicker": "Let's get to know each other",
+    "items": [
+      "What is your name?",
+      "Where are you from?",
+      "What do you do?",
+      "Why are you learning German?"
+    ],
+    "suggestedMinutes": 2
+  },
+  {
+    "id": "orientation-4",
+    "type": "numbered-list",
+    "title": "What is German A1?",
+    "kicker": "Four core skills",
+    "items": [
+      "Speaking: introduce yourself",
+      "Listening: understand simple conversations",
+      "Reading: understand short texts",
+      "Writing: complete forms and short messages"
+    ],
+    "suggestedMinutes": 2
+  },
+  {
+    "id": "orientation-5",
+    "type": "numbered-list",
+    "title": "Your learning journey",
+    "kicker": "From beginner to proficiency",
+    "items": [
+      "A1 · Beginner",
+      "A2 · Elementary",
+      "B1 · Intermediate",
+      "B2 · Upper intermediate",
+      "C1 · Advanced",
+      "C2 · Proficiency"
+    ],
+    "suggestedMinutes": 2
+  },
+  {
+    "id": "orientation-6",
+    "type": "numbered-list",
+    "title": "Your class information",
+    "kicker": "Your actual class schedule",
+    "items": [],
+    "suggestedMinutes": 2
+  },
+  {
+    "id": "orientation-7",
+    "type": "numbered-list",
+    "title": "Explore Falowen",
+    "kicker": "Your digital classroom",
+    "items": [
+      "Course Book",
+      "Music",
+      "Games",
+      "Books",
+      "Attendance",
+      "Results",
+      "Vocabulary",
+      "Class Members",
+      "Account"
+    ],
+    "suggestedMinutes": 2
+  },
+  {
+    "id": "orientation-8",
+    "type": "numbered-list",
+    "title": "Your daily lesson",
+    "kicker": "Build a routine",
+    "items": [
+      "Prepare with music and grammar",
+      "Attend class",
+      "Practise with games",
+      "Complete required assignments",
+      "Review feedback"
+    ],
+    "suggestedMinutes": 2
+  },
+  {
+    "id": "orientation-9",
+    "type": "numbered-list",
+    "title": "Live classroom",
+    "kicker": "Take an active part",
+    "items": [
+      "Join on time",
+      "Participate in speaking and reading",
+      "Ask questions",
+      "Respect your classmates"
+    ],
+    "suggestedMinutes": 2
+  },
+  {
+    "id": "orientation-10",
+    "type": "numbered-list",
+    "title": "Independent learning",
+    "kicker": "Practise outside class",
+    "items": [
+      "Study Buddy",
+      "ChatGPT",
+      "Vocabulary",
+      "Books",
+      "Optional music and games"
+    ],
+    "suggestedMinutes": 2
+  },
+  {
+    "id": "orientation-11",
+    "type": "numbered-list",
+    "title": "Assignments and feedback",
+    "kicker": "Learn from your mistakes",
+    "items": [
+      "Submit required work in the Course Book",
+      "Review feedback",
+      "Ask your teacher when you need help"
+    ],
+    "suggestedMinutes": 2
+  },
+  {
+    "id": "orientation-12",
+    "type": "numbered-list",
+    "title": "Attendance and progress",
+    "kicker": "Stay on track",
+    "items": [
+      "Attend scheduled lessons",
+      "Check Attendance and Results",
+      "Tell your teacher if you need support"
+    ],
+    "suggestedMinutes": 2
+  },
+  {
+    "id": "orientation-13",
+    "type": "numbered-list",
+    "title": "Exams Room",
+    "kicker": "Prepare for the examination",
+    "items": [
+      "Hören · Listening",
+      "Lesen · Reading",
+      "Schreiben · Writing",
+      "Sprechen · Speaking",
+      "Mock examinations"
+    ],
+    "suggestedMinutes": 2
+  },
+  {
+    "id": "orientation-14",
+    "type": "numbered-list",
+    "title": "Course completion",
+    "kicker": "Your next milestone",
+    "items": [
+      "Complete required coursework",
+      "Prepare for the final mock",
+      "Ask about certificate eligibility and progression"
+    ],
+    "suggestedMinutes": 2
+  },
+  {
+    "id": "orientation-15",
+    "type": "numbered-list",
+    "title": "Communication and support",
+    "kicker": "We are here to help",
+    "items": [
+      "Use the academy's established support channels",
+      "Ask your teacher about academic questions"
+    ],
+    "suggestedMinutes": 2
+  },
+  {
+    "id": "orientation-16",
+    "type": "numbered-list",
+    "title": "Ready to begin?",
+    "kicker": "Willkommen bei Falowen!",
+    "items": [
+      "I can log in",
+      "I know my class schedule",
+      "I can join class",
+      "I can open my Course Book",
+      "I know how to submit assignments",
+      "I know where to get help"
+    ],
+    "suggestedMinutes": 2
+  }
+];
     if (slide.classroomStages?.length) return applyB1GoethePractice(slide, slide.classroomStages);
     if (slide.id === A1_DAY2_LESSON_ID) return A1_DAY2_CLASSROOM_STAGES;
     const curriculumStages = applyB1GoethePractice(slide, buildTeachingPresenterStages(slide, topicLabel));
@@ -192,6 +398,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   const activityTimerMinutesRef = useRef(DEFAULT_ACTIVITY_TIMER_MINUTES);
   const presentationSessionsRef = useRef(new Map());
   const [rosterCount, setRosterCount] = useState(0);
+  const [orientationClass, setOrientationClass] = useState(null);
   const [warmupQuestionCount, setWarmupQuestionCount] = useState(4);
   const [warmupSupportOpen, setWarmupSupportOpen] = useState({});
   const [warmupAnswered, setWarmupAnswered] = useState({});
@@ -872,6 +1079,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
             responseContext={{ question: activeQuestion || stage.title, stageId: stage.id }}
           slide={slide}
           onRosterCountChange={setRosterCount}
+          onOrientationClassChange={a1Orientation ? setOrientationClass : undefined}
           responseTimerEnabled={!warmupPerStudent}
           readingShare={readingEligible ? {
             active: readingModeActive,
@@ -972,9 +1180,18 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
             <section className="a1-day6-page">
               <span className="a1-day6-eyebrow">{stage.kicker}</span>
               <h1>{stage.title}</h1>
-              {stage.type === "task"
+              {stage.id === "orientation-6" ? <A1ClassroomCards items={[
+                "Class: " + (orientationClass?.name || "Select your class"),
+                "Start date: " + (orientationClass?.startDate || "Not yet scheduled"),
+                "End date: " + (orientationClass?.endDate || "Not yet scheduled"),
+                "Weekly timetable: " + (orientationClass?.schedule || "Not yet scheduled"),
+                "Time zone: " + (orientationClass?.timezone || "Not yet scheduled"),
+                "Class members: " + (orientationClass?.count ?? "Loading or not selected"),
+              ]} /> : stage.type === "task"
                 ? <p className="presenter-task">{stage.body}</p>
                 : <A1ClassroomCards items={stage.items} ordered />}
+              {stage.id === "orientation-2" && <a href="https://www.falowen.app" target="_blank" rel="noreferrer">Open Falowen website</a>}
+              {stage.id === "orientation-7" && <a href="https://www.falowen.app/campus" target="_blank" rel="noreferrer">Open student Campus</a>}
             </section>
           ) : stage.type === "intro" ? (
             <>
