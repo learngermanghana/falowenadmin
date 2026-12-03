@@ -9,7 +9,7 @@ import SwahiliMarketGame from "./SwahiliMarketGame";
 import {Clock,Room,Week,Town} from "./SwahiliMissionControls";
 import GameConversation from "./GameConversation";
 import A1EnvironmentArt from "./A1EnvironmentArt";
-import {readCheckpoint,writeCheckpoint,validVisual,validMarket} from "../data/swahili/gameCheckpoint";
+import {readCheckpoint,writeCheckpoint,validVisual} from "../data/swahili/gameCheckpoint";
 const dragType="application/x-falowen-swahili-item";
 const dragModes=["basket","tray","recipe"];
 const specialModes=["calendar","clock","room","week","map"];
