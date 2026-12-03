@@ -19,7 +19,7 @@ const theme=decl+'<a:theme xmlns:a="'+a+'" name="Falowen"><a:themeElements><a:cl
 export function narrationText(scenes) {
  return scenes.map((s,i)=>"Szene "+(i+1)+" – "+s.title+"\n"+s.narration).join("\n\n");
 }
-export async function buildTeachingPptx(scenes) {
+export async function buildTeachingPptx(scenes, brand="FALOWEN") {
  if(!scenes.length || scenes.length>160) throw new Error("Invalid scene count");
  const entries=[], add=(path,xml)=>entries.push([path,xml]);
  const ct=[];
@@ -38,7 +38,7 @@ export async function buildTeachingPptx(scenes) {
  scenes.forEach((s,i)=>{
   const n=i+1;const file="ppt/slides/slide"+n+".xml",note="ppt/notesSlides/notesSlide"+n+".xml";
   type(file,"slide");type(note,"notesSlide");presR.push(["rId"+(n+2),"slide","slides/slide"+n+".xml"]);
-  const shapes=shape(2,"Brand",550000,320000,11000000,350000,[paragraph("FALOWEN  /  C1  /  TAG 3",1700,"5DE0B4",true)])+
+  const shapes=shape(2,"Brand",550000,320000,11000000,350000,[paragraph(brand,1700,"5DE0B4",true)])+
    shape(3,"Title",550000,1150000,11000000,1250000,[paragraph(s.title,3400,"FFFFFF",true)])+
    s.lines.map((line,j)=>shape(4+j,"Line "+j,650000,2600000+j*780000,10800000,750000,[paragraph(line,2600,"E1EDF3")])).join("")+
    shape(100,"Footer",550000,6350000,11000000,350000,[paragraph("FALOWEN  ·  "+n+" / "+scenes.length,1400,"5DE0B4")]);
