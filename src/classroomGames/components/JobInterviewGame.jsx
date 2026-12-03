@@ -1,4 +1,5 @@
 import { classroomStorage as localStorage } from "../classroomStorage.js";
+import AdvancedGameScene from "./AdvancedGameScene";
 import { playAnswer, playAdvance } from "./gameAudio.js";
 import React,{useEffect,useState,useRef} from "react";
 import "./CurriculumGames.css";
@@ -39,7 +40,7 @@ export default function JobInterviewGame({storageKey}){
  return <section className="interview-game" aria-label="Job Challenge">
   <header><small>A2 · Tag 13 · Vorstellungsgespräch</small><h2>Job Challenge</h2><p>Zeige deine Unterlagen und überzeuge die Interviewerin.</p><GameProgress value={round} max={stages.length} label="Interview progress"/></header>
   <div className="interview-track" aria-label="Interview progress">{stages.map((r,i)=><span key={r.title} className={i<round?"done":i===round?"active":""}>{i<round?"✓":i+1} · {r.title}</span>)}</div>
-  <div className="interview-scene world-scene" data-success={correct||done}>
+  <AdvancedGameScene kind="office" step={round} total={stages.length} phase={done?"done":correct?"selected":selected?"retry":"ready"} location={done?"Gespräch beendet":current.title}><div className="interview-scene world-scene" data-success={correct||done}>
    <svg viewBox="0 0 340 160" role="img" aria-label="Bewerber und Interviewerin im Büro">
     <rect width="340" height="160" rx="12" fill="#dbe9f4"/><rect x="15" y="15" width="90" height="75" rx="4" fill="#a7c9df" stroke="#fff" strokeWidth="4"/><path d="M60 15V90M15 52H105" stroke="#fff" strokeWidth="3"/>
     <rect x="266" y="17" width="56" height="91" rx="3" fill="#a6b9ca"/><path d="M271 40H317M271 62H317M271 84H317" stroke="#fff" strokeWidth="2"/>
@@ -47,7 +48,7 @@ export default function JobInterviewGame({storageKey}){
     <g><path d="M236 145V112Q236 87 268 87Q300 87 300 112V145" fill="#304e70"/><circle cx="268" cy="65" r="24" fill="#e0b092"/><path d="M244 64Q234 32 268 32Q301 33 292 64L279 46L244 64" fill="#633e2d"/><circle cx="260" cy="64" r="2" fill="#17202c"/></g>
     <rect x="92" y="106" width="154" height="15" rx="4" fill="#947452"/><path d="M107 120V151M231 120V151" stroke="#795b43" strokeWidth="9"/><rect x="148" y="93" width="39" height="24" rx="2" fill="#fff"/><path d="M152 100H183M152 105H183M152 110H174" stroke="#8ca2b6"/>
    </svg>
-  </div>
+  </div></AdvancedGameScene>
   <A2Consequence kind="desk" title="Vorgelegte Unterlagen" items={rounds.slice(0,Math.min(round+Number(correct),rounds.length)).map(r=>documents.find(d=>d.id===r.answer)).map(d=>({id:d.id,label:d.label,icon:d.icon}))}/>
   {done?<div className="interview-result a2-finale" role="status"><span className="a2-finale-icon" aria-hidden="true">💼</span><h3>Geschafft! Du hast eine Einladung zur nächsten Runde.</h3><p>Du hast passende Nachweise gezeigt und das Gespräch geführt. Fehlversuche: {attempts}.</p><p>{attempts===0?"★★★":attempts<3?"★★☆":"★☆☆"} · Freiwillige Übung</p><p>Erzähle jetzt frei von deiner Teamarbeit. Warum möchtest du bei dieser Firma arbeiten?</p><button type="button" onClick={restart}>Erneut spielen</button></div>:<>
    <div key={round} className="interview-dialogue game-step-enter"><GameConversation speaker="Interviewerin" text={current.speech} reaction={correct?"positive":selected?"retry":"neutral"}/></div>
