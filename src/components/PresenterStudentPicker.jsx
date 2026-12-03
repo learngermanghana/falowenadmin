@@ -236,6 +236,7 @@ export default function PresenterStudentPicker({
   questionContext = "",
   onQuestionChange,
   onRosterCountChange,
+  onOrientationClassChange,
   renderQuestionExternally = false,
   responseTimerEnabled = true,
   readingShare = null,
@@ -295,6 +296,22 @@ export default function PresenterStudentPicker({
   useEffect(() => {
     onRosterCountChange?.(roster.length);
   }, [roster.length, onRosterCountChange]);
+  useEffect(() => {
+    if (!onOrientationClassChange) return;
+    const formatDate = (value) => {
+      if (!value) return "";
+      const date = typeof value.toDate === "function" ? value.toDate() : new Date(value);
+      return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(date);
+    };
+    onOrientationClassChange(selectedClass ? {
+      name: selectedClass.name || selectedClassId,
+      startDate: formatDate(selectedClass.startDate),
+      endDate: formatDate(selectedClass.endDate),
+      timezone: selectedClass.timezone,
+      schedule: (selectedClass.scheduleRules || []).map(rule => [rule.day || rule.weekday, rule.startTime || rule.time].filter(Boolean).join(" ")).filter(Boolean).join(" · "),
+      count: loadingStudents || hydratedIdentity !== `${selectedClassId}|${assignmentId}|${sessionDate}` || error ? null : roster.length,
+    } : null);
+  }, [onOrientationClassChange, selectedClass, selectedClassId, loadingStudents, hydratedIdentity, assignmentId, sessionDate, error, roster.length]);
   const sessionIdentity = `${selectedClassId}|${assignmentId}|${sessionDate}`;
   const hasQuestionMode = Array.isArray(questions) && questions.length > 0;
   const questionSignature = useMemo(
