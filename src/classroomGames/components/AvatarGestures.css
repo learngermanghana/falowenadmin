@@ -1,0 +1,11 @@
+.avatar-art .avatar-arm-right{transform-box:fill-box;transform-origin:0 80%}
+.avatar-art[data-gesture=wave] .avatar-arm-right{animation:avatar-wave .32s ease-in-out 4 alternate}
+.avatar-art:is([data-gesture=pickup],[data-gesture=deliver]) .avatar-arm-right{animation:avatar-reach .38s ease-in-out 2 alternate}
+.avatar-mouth-talk{transform-box:fill-box;transform-origin:center;animation:avatar-talk .25s ease-in-out infinite alternate}
+.avatar-art[data-gesture=sit]{transform:translateY(2px)}
+.avatar-art[data-gesture=stand]{animation:avatar-stand .35s ease-out}
+@keyframes avatar-wave{to{transform:rotate(24deg)}}
+@keyframes avatar-reach{to{transform:rotate(-20deg)}}
+@keyframes avatar-talk{from{transform:scaleY(.45)}to{transform:scaleY(1.4)}}
+@keyframes avatar-stand{from{transform:translateY(2px)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.avatar-art,.avatar-art *{animation:none!important}}
