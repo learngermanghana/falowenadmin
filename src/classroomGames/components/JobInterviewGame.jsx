@@ -2,8 +2,10 @@ import { classroomStorage as localStorage } from "../classroomStorage.js";
 import { playAnswer, playAdvance } from "./gameAudio.js";
 import React,{useEffect,useState,useRef} from "react";
 import "./CurriculumGames.css";
+import "./A2MissionScene.css";
+import A2Consequence from "./A2Consequence";
 import GameProgress from "./GameProgress";
-import GameListen from "./GameListen";
+import GameConversation from "./GameConversation";
 import {saveGameStars,starsForErrors} from "../data/gameRewards";
 
 // Original fictional, ungraded A2 interview mission. Selecting a document
@@ -46,8 +48,9 @@ export default function JobInterviewGame({storageKey}){
     <rect x="92" y="106" width="154" height="15" rx="4" fill="#947452"/><path d="M107 120V151M231 120V151" stroke="#795b43" strokeWidth="9"/><rect x="148" y="93" width="39" height="24" rx="2" fill="#fff"/><path d="M152 100H183M152 105H183M152 110H174" stroke="#8ca2b6"/>
    </svg>
   </div>
-  {done?<div className="interview-result" role="status"><h3>Geschafft! Du hast eine Einladung zur nächsten Runde.</h3><p>Du hast passende Nachweise gezeigt und das Gespräch geführt. Fehlversuche: {attempts}.</p><p>{attempts===0?"★★★":attempts<3?"★★☆":"★☆☆"} · Freiwillige Übung</p><p>Erzähle jetzt frei von deiner Teamarbeit. Warum möchtest du bei dieser Firma arbeiten?</p><button type="button" onClick={restart}>Erneut spielen</button></div>:<>
-   <div key={round} className="interview-dialogue game-step-enter"><small>Interviewerin</small><p>„{current.speech}“</p><GameListen text={current.speech}/></div>
+  <A2Consequence kind="desk" title="Vorgelegte Unterlagen" items={rounds.slice(0,Math.min(round+Number(correct),rounds.length)).map(r=>documents.find(d=>d.id===r.answer)).map(d=>({id:d.id,label:d.label,icon:d.icon}))}/>
+  {done?<div className="interview-result a2-finale" role="status"><span className="a2-finale-icon" aria-hidden="true">💼</span><h3>Geschafft! Du hast eine Einladung zur nächsten Runde.</h3><p>Du hast passende Nachweise gezeigt und das Gespräch geführt. Fehlversuche: {attempts}.</p><p>{attempts===0?"★★★":attempts<3?"★★☆":"★☆☆"} · Freiwillige Übung</p><p>Erzähle jetzt frei von deiner Teamarbeit. Warum möchtest du bei dieser Firma arbeiten?</p><button type="button" onClick={restart}>Erneut spielen</button></div>:<>
+   <div key={round} className="interview-dialogue game-step-enter"><GameConversation speaker="Interviewerin" text={current.speech} reaction={correct?"positive":selected?"retry":"neutral"}/></div>
    <h3>{current.options?"Deine Antwort":"Deine Bewerbungsmappe"}</h3>
    <div className="interview-documents">{options.map(d=><button type="button" key={d.id} aria-pressed={selected===d.id} disabled={correct} onClick={()=>{playAnswer(d.id===current.answer);setSelected(d.id);if(d.id!==current.answer)setAttempts(n=>n+1);}}>{d.icon&&<span aria-hidden="true">{d.icon}</span>}<strong>{d.label}</strong>{d.detail&&<small>{d.detail}</small>}</button>)}</div>
    {selected&&<div role="status" className="interview-result"><p>{correct?current.good:current.hint}</p>{correct&&<button type="button" onClick={()=>{if(advanced.current===round)return;advanced.current=round;playAdvance(round===stages.length-1);setSelected(null);setRound(n=>n+1);}}>{round===stages.length-1?"Ergebnis ansehen":"Weiter zum Gespräch"}</button>}</div>}

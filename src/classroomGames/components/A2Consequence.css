@@ -1,0 +1,15 @@
+.a2-consequence{border:1px solid #b8cbd5;border-radius:12px;background:#edf4f2;padding:12px;min-width:0;overflow-wrap:anywhere}
+.a2-consequence-items{display:flex;flex-wrap:wrap;gap:8px}
+.a2-consequence-item{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #9bb9ad;border-radius:8px;padding:8px;animation:a2-consequence-arrive .45s ease-out}
+.a2-consequence-item>span{font-size:1.5rem}
+.a2-consequence[data-kind="table"]{background:#e7d3b7;border-color:#ad8c65}
+.a2-consequence[data-kind="desk"]{background:#e3d5c3;border-color:#b69a7b}
+.a2-consequence[data-kind="basket"]{background:#dce8ef;border:2px solid #7b9aad}
+.a2-chat-history{display:grid;gap:6px;background:#e4efe9;border-radius:12px;padding:12px}
+.a2-chat-history p{margin:0;max-width:90%;border-radius:12px;padding:8px 12px;background:white;overflow-wrap:anywhere}
+.a2-chat-history p[data-outgoing="true"]{justify-self:end;background:#cce7d4;animation:a2-consequence-arrive .3s ease-out}
+.a2-rail-journey-scene[data-step="2"] .rail-train{animation:a2-travel .65s ease-in-out}
+.a2-rail-journey-scene[data-step="4"] .rail-train{animation:a2-travel .65s ease-in-out}
+@keyframes a2-consequence-arrive{from{opacity:.4;transform:translateY(-9px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes a2-travel{from{transform:translateX(-90px)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.a2-consequence-item,.a2-chat-history p[data-outgoing="true"],.a2-rail-journey-scene[data-step] .rail-train{animation:none!important}}
