@@ -25,9 +25,9 @@ export function vocabularyHighlight({line, cue, nextStart, duration, time, objec
 }
 
 export function shoppingBeat(line) {
-  if (/\b(?:bezahl\p{L}*|zahl(?:e|en|st|t)|euro)\b/iu.test(line)) return "coins";
-  if (/\b(?:kostet|kosten|preis)\b/iu.test(line)) return "price";
-  if (vocabulary.apple.test(line.toLowerCase()) || /\b(?:nehme|kaufe|möchte|korb)\b/iu.test(line)) return "basket";
+  if (/\b(?:bezahl\p{L}*|zahl(?:e|en|st|t)|euro|kulipa|ninalipa|nalipa|tunalipa|nimelipa|shilingi)\b/iu.test(line)) return "coins";
+  if (/\b(?:kostet|kosten|preis|bei (?:ya|yake|gani|nafuu|ghali)|punguzo)\b/iu.test(line)) return "price";
+  if (vocabulary.apple.test(line.toLowerCase()) || /\b(?:nehme|kaufe|möchte|korb|kununua|ninanunua|nanunua|tunanunua|kikapu)\b/iu.test(line)) return "basket";
   return "";
 }
 
@@ -40,19 +40,26 @@ const vocabulary = {
   bread: /\b(?:brot|brote|brötchen|mkate|mikate)\b/u,
   coffee: /\b(?:kaffee|café|cafe|kahawa)\b/u,
   bench: /\b(?:bank am fluss|parkbank|sitzbank|uferbank)\b/u,
-  map: /\b(?:stadtplan|landkarte|wanderkarte|lageplan)\b/u,
-  parcel: /\b(?:paket\w*|karton\w*|schachtel\w*|lieferung\w*|paketbot\w*)\b/u,
-  form: /\b(?:formular\w*|antrag\w*|dokument\w*|briefkasten)\b/u,
-  chart: /\b(?:diagramm\w*|statistik\w*|messwert\w*|daten|kurve\w*|zahlen)\b/u,
-  ballot: /\b(?:stimmzettel|abstimm\w*|wahl\w*|mitbestimm\w*)\b/u,
-  tool: /\b(?:werkzeug\w*|schraubenzieher|hammer|handgriff\w*|reparier\w*)\b/u,
-  trophy: /\b(?:erfolg\w*|gewinn\w*|sieg\w*|pokal|erster preis)\b/u,
-  screen: /\b(?:bildschirm\w*|monitor\w*|display\w*)\b/u,
-  clock: /\b(?:uhrzeit|uhr|halb|viertel|mitternacht|mittags|mittag|minuten?)\b|\b(?:um|gegen|bis|ab)\s+\d{1,2}(?::\d{2})?\b/u,
-  meal: /\b(?:frühstück\w*|mittagessen|abendessen|mahlzeit|ess\w*|suppe|gericht|speise[n]?)\b/u,
-  menu: /\b(?:speisekarte|menü|menu)\b/u,
-  bankCard: /\b(?:bankkarte|ec-karte|debitkarte|kreditkarte|karten?(?: funktioniert| geht nicht)|pin)\b/u,
-  suitcase: /\b(?:koffer[n]?|reisekoffer[n]?|gepäck|sanduku|masanduku)\b/u,
+  map: /\b(?:stadtplan|landkarte|wanderkarte|lageplan|ramani)\b/u,
+  parcel: /\b(?:paket\w*|karton\w*|schachtel\w*|lieferung\w*|paketbot\w*|kifurushi|vifurushi)\b/u,
+  form: /\b(?:formular\w*|antrag\w*|dokument\w*|briefkasten|fomu|hati|nyaraka|wasifu)\b/u,
+  chart: /\b(?:diagramm\w*|statistik\w*|messwert\w*|daten|kurve\w*|zahlen|takwimu|grafu|chati|jedwali|majedwali)\b/u,
+  ballot: /\b(?:stimmzettel|abstimm\w*|wahl\w*|mitbestimm\w*|karatasi ya kura)\b/u,
+  tool: /\b(?:werkzeug\w*|schraubenzieher|hammer|handgriff\w*|reparier\w*|zana|nyundo|bisibisi)\b/u,
+  trophy: /\b(?:erfolg\w*|gewinn\w*|sieg\w*|pokal|erster preis|kombe|makombe|tuzo)\b/u,
+  screen: /\b(?:bildschirm\w*|monitor\w*|display\w*|skrini|runinga|televisheni)\b/u,
+  clock: /\b(?:uhrzeit|uhr|halb|viertel|mitternacht|mittags|mittag|minuten?|dakika|sekunde|saa (?:moja|mbili|tatu|nne|tano|sita|saba|nane|tisa|kumi|kamili))\b|\b(?:um|gegen|bis|ab)\s+\d{1,2}(?::\d{2})?\b/u,
+  meal: /\b(?:frühstück\w*|mittagessen|abendessen|mahlzeit|ess\w*|suppe|gericht|speise[n]?|mlo|milo|chakula cha (?:asubuhi|mchana|jioni))\b/u,
+  menu: /\b(?:speisekarte|menü|menu|orodha ya chakula|menyu)\b/u,
+  bankCard: /\b(?:bankkarte|ec-karte|debitkarte|kreditkarte|karten?(?: funktioniert| geht nicht)|pin|kadi za benki|kadi ya (?:benki|malipo|mkopo))\b/u,
+  calendar: /\b(?:kalenda|tarehe|jumatatu|jumanne|jumatano|alhamisi|ijumaa|jumamosi|jumapili)\b/u,
+  envelope: /\b(?:bahasha|barua pepe|barua rasmi|barua ya maombi)\b/u,
+  window: /\b(?:dirisha|madirisha)\b/u,
+  receipt: /\b(?:risiti|stakabadhi|ankara|bili)\b/u,
+  waste: /\b(?:pipa la taka|mapipa ya taka|takataka|taka ngumu|taka za plastiki|taka)\b/u,
+  solarPanel: /\b(?:paneli za jua|paneli ya jua|nishati ya jua|umeme wa jua)\b/u,
+  lock: /\b(?:kufuli|makufuli|nenosiri|manenosiri|neno la siri)\b/u,
+  suitcase: /\b(?:koffer[n]?|reisekoffer[n]?|gepäck|sanduku|masanduku|mizigo ya safari)\b/u,
 };
 
 export function vocabularyProps(line) {
@@ -99,6 +106,39 @@ export function drawVocabularyProps(ctx, props, time, aspect, highlights = [], s
       ellipse(0, 4, 57, 33, "#a66032", -.22);
       ellipse(-1, -2, 50, 25, "#d49952", -.22);
       for (const x of [-29, -3, 23]) ellipse(x, -6, 5, 15, "#f8cb83", -.6);
+    } else if (prop === "calendar") {
+      rect(-49,-41,98,88,"#fffaf0");
+      rect(-49,-41,98,20,"#c94d54");
+      for (const x of [-29,-10,9,28]) {
+        for (const y of [-9,7,23]) rect(x,y,9,8,"#789caa");
+      }
+    } else if (prop === "envelope") {
+      rect(-51,-33,102,66,"#f1dfbe");
+      ctx.strokeStyle="#8b705c";ctx.lineWidth=3;ctx.beginPath();
+      ctx.moveTo(-50,-31);ctx.lineTo(0,6);ctx.lineTo(50,-31);ctx.stroke();
+    } else if (prop === "window") {
+      rect(-43,-47,86,94,"#805841");rect(-35,-39,70,78,"#9ed0e1");
+      rect(-3,-39,6,78,"#805841");rect(-35,-3,70,6,"#805841");
+    } else if (prop === "receipt") {
+      rect(-32,-52,64,102,"#fffaf0");
+      for (const y of [-30,-16,-2,12]) rect(-21,y,42,4,"#81979a");
+      rect(3,28,18,5,"#49727a");
+    } else if (prop === "waste") {
+      rect(-28,-24,56,64,"#4b8172");
+      rect(-35,-34,70,12,"#355d54");
+      rect(-10,-43,20,9,"#355d54");
+      for (const x of [-13,0,13]) rect(x,-15,4,44,"#79a195");
+    } else if (prop === "solarPanel") {
+      rect(-47,-36,94,67,"#314d70");
+      for (const x of [-40,-18,4,26]) {
+        for (const y of [-28,-9,10]) rect(x,y,17,14,"#6594c1");
+      }
+      rect(-4,31,8,14,"#657983");
+      rect(-20,45,40,5,"#657983");
+    } else if (prop === "lock") {
+      ctx.strokeStyle="#526d7a";ctx.lineWidth=9;ctx.beginPath();ctx.arc(0,-18,23,Math.PI,0);ctx.stroke();
+      rect(-27,-18,54,55,"#dca94e");
+      ellipse(0,3,5,6,"#634e37");rect(-2,6,4,9,"#634e37");
     } else if (prop === "clock") {
       ellipse(0,0,43,43,"#f8f4e6");ctx.strokeStyle="#49616a";ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,43,0,Math.PI*2);ctx.stroke();
       for(let i=0;i<12;i++){const a=i*Math.PI/6;ellipse(Math.sin(a)*34,Math.cos(a)*34,2.5,2.5,"#49616a");}

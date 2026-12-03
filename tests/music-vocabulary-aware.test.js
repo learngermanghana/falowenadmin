@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { EXTRA_VOCABULARY, extraVocabularyMatches, drawExtraVocabulary, vocabularyAction } from "../src/utils/musicExtraVocabulary.js";
 import { vocabularyProps, vocabularyLabels, vocabularyHighlight, drawVocabularyProps } from "../src/utils/musicVocabularyProps.js";
-import { buildStoryPlan, resolveStoryBeat, storyAction, drawStoryScene } from "../src/utils/musicStoryAnimation.js";
+import { buildStoryPlan, chooseStoryScene, resolveStoryBeat, storyAction, drawStoryScene } from "../src/utils/musicStoryAnimation.js";
 import { actorPose } from "../src/utils/musicCharacterRig.js";
 
 test("German and Kiswahili concrete nouns share the same illustrated assets",()=>{
@@ -54,5 +54,51 @@ test("every new vocabulary item has a finite vector renderer in portrait and lan
     drawVocabularyProps(ctx,["dog","ball"],1,width/height,["dog"],"",0,{dog:"Hund",ball:"Ball"});
     assert.ok(labels.includes("Hund")&&labels.includes("Ball"));
     assert.doesNotThrow(()=>drawStoryScene(ctx,"abstract",1,"",{props:["dog","ball"],labels:{dog:"Hund",ball:"Ball"},action:"throw"}));
+  }
+});
+
+test("Kiswahili A1–B2 lessons select scenes and label only the matched lyric vocabulary", () => {
+  const cases = [
+    ["A1", "Angalia Kalenda", "Angalia kalenda, leo ni Jumatatu", "school", { calendar: "kalenda" }],
+    ["A1", "Salamu, Salamu", "Shikamoo mwalimu!", "school", { teacher: "mwalimu" }],
+    ["A2", "Mgahawani", "Mhudumu anatuletea orodha ya chakula", "restaurant", { menu: "orodha ya chakula" }],
+    ["A2", "Kupiga simu benki", "Ninalipa kwa kadi ya benki", "bank", { bankCard: "kadi ya benki" }],
+    ["B1", "Ununuzi mtandaoni", "Ninarudisha kifurushi na risiti", "market", { parcel: "kifurushi", receipt: "risiti" }],
+    ["B1", "Mawasiliano na maisha ya kidijitali", "Ninatuma barua pepe kwenye kompyuta", "technology", { envelope: "barua pepe", computer: "kompyuta" }],
+    ["B2", "Mazingira na usimamizi wa taka", "Tunatenganisha taka za plastiki", "nature", { waste: "taka za plastiki" }],
+    ["B2", "Faragha na mitandao ya kijamii", "Tunalinda nenosiri kwenye mitandao ya kijamii", "technology", { lock: "nenosiri" }],
+    ["B2", "Sayansi, nishati na uvumbuzi", "Tunalinganisha takwimu za nishati ya jua", "research", { chart: "takwimu", solarPanel: "nishati ya jua" }],
+  ];
+  for (const [level, title, line, scene, labels] of cases) {
+    const cue = { start: 2, end: 5 };
+    const [plan] = buildStoryPlan([{ start: 2, lines: [line], lineCues: [cue] }], { title });
+    const beat = resolveStoryBeat(plan, 3);
+    assert.equal(beat.key, scene, level + " " + title);
+    assert.deepEqual(beat.labels, labels, line);
+    assert.deepEqual(new Set(beat.props), new Set(Object.keys(labels)), line);
+    assert.deepEqual(vocabularyHighlight({ line, cue, time: 5 }), []);
+    assert.deepEqual(new Set(vocabularyHighlight({ line, cue, time: 3 })), new Set(beat.props));
+  }
+  assert.equal(storyAction("Shikamoo mwalimu!"), "greet");
+  assert.equal(storyAction("Ninaagiza wali na mboga"), "talk");
+  assert.equal(chooseStoryScene({ title: "Afya ya jamii na mtindo wa maisha" }), "health");
+  assert.equal(chooseStoryScene({ title: "Teknolojia kazini na mustakabali wa ajira" }), "technology");
+  assert.deepEqual(vocabularyProps("Ninataka kujifunza barua nyingine."), []);
+});
+
+test("Kiswahili additions draw their labeled props in both video orientations", () => {
+  const props = ["calendar", "envelope", "window", "receipt", "waste", "solarPanel", "lock"];
+  for (const [width, height] of [[1280, 720], [720, 1280]]) {
+    const labels = [];
+    const ctx = new Proxy({ canvas: { width, height }, fillText: label => labels.push(label) }, {
+      get: (target, key) => target[key] ?? ((...args) => {
+        for (const value of args) if (typeof value === "number") assert.ok(Number.isFinite(value));
+      }),
+      set: (target, key, value) => (target[key] = value, true),
+    });
+    for (const prop of props) {
+      drawVocabularyProps(ctx, [prop], 2, width / height, [prop], "", 0, { [prop]: prop });
+    }
+    for (const prop of props) assert.ok(labels.includes(prop));
   }
 });
