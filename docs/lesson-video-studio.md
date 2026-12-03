@@ -126,6 +126,10 @@ provider-quota-reset mechanism. A refresh of Falowen's own allowance only
 updates Falowen's budget, not Google's quota. Existing MP3/WAV upload and
 microphone recording remain available without Gemini.
 
-## Teaching Slides video export pilot
+## Teaching Slides · Video & Export
 
-Open C1 Day 3 in Teaching Slides (lesson detail, not fullscreen presenter) and select **Video Export**. This separate teaching storyboard covers topic, all 20 vocabulary expressions, grammar, collocations, reading, speaking, writing and review. Narration is teacher-editable in the current session; export PPTX with speaker notes, TXT, current PNG or all PNGs with scripts as ZIP. Print / Save PDF uses browser printing. No server calls or additional dependencies. Google Vids may ignore notes or generate English; import the supplied German TXT scripts in that case. The pilot is authored against the current learner content and is not an automatic cross-repo sync; review on curriculum changes. Existing classroom presenter and other days are unchanged. Before release, run node --test tests/teaching-video-export.test.js and verify an actual PPTX import and PDF print in the browser.
+For C1/C2, navigate to the optional final presenter page, **Video & Export**, using Next or the existing stage jump. The existing lesson report remains available without exporting. Export PPTX with German speaker notes, TXT, individual PNG, PNG ZIP with scripts, or Print / Save PDF. Open Google Vids separately to produce the video. No AI calls, new dependencies or backend services.
+
+C1 Day 3 retains its reviewed 19-scene teaching expansion; other C1/C2 lessons derive draft lecture scenes from existing Admin lesson and reading fields, with a common teaching sequence and editable narration. These drafts require teacher review; they are not a guarantee of full learner-workbook parity. Edits are session-only and reset when the export panel unmounts. Existing classroom stages are unchanged; other levels do not receive the final page. Google Vids may ignore embedded notes, so use the TXT export if needed.
+
+Before merge run the scoped teaching-video-export tests, classroom regression checks, production build, and verify PowerPoint/Google Vids import, PDF print and presenter navigation on a real browser.
