@@ -65,3 +65,12 @@
  .advanced-classroom-shell .presenter-footer button {font-size:.75rem;}
  .advanced-classroom-shell .presenter-warmup-question-list {grid-template-columns:minmax(0,1fr);}
 }
+
+.advanced-classroom-shell .advanced-lecture-switch{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;margin-bottom:.75rem}
+.advanced-classroom-shell .advanced-lecture-switch button{border:1px solid #b8c7da;border-radius:8px;background:#fff;color:#172a40;padding:.45rem .65rem;font:inherit;font-size:.85rem;font-weight:750;cursor:pointer}
+.advanced-classroom-shell .advanced-lecture-switch button:disabled{opacity:.5;cursor:default}
+.advanced-classroom-shell .advanced-classroom-lecture{background:#101e30;color:#e1edf3;padding:clamp(1rem,3vw,2.5rem);border-radius:14px;display:grid;gap:.75rem;min-width:0}
+.advanced-classroom-shell .advanced-classroom-lecture small,.advanced-classroom-shell .advanced-classroom-lecture article strong{color:var(--lecture-accent)}
+.advanced-classroom-shell .advanced-classroom-lecture h1{color:white}
+.advanced-classroom-shell .advanced-classroom-lecture article{padding:.8rem 1rem;border-left:4px solid var(--lecture-accent);background:var(--lecture-fill);min-width:0;border-radius:6px}
+.advanced-classroom-shell .advanced-classroom-lecture article p{font-size:clamp(1.1rem,2vw,1.7rem);line-height:1.35;color:#e1edf3;margin:.35rem 0 0}
