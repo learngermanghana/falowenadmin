@@ -1,7 +1,8 @@
-import { playAnswer, playAdvance } from "./gameAudio.js";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
-import React,{useEffect,useState} from "react";
+import { playAnswer, playAdvance } from "./gameAudio.js";
+import React,{useEffect,useState,useRef} from "react";
 import "./CurriculumGames.css";
+import GameProgress from "./GameProgress";
 import GameListen from "./GameListen";
 import {saveGameStars,starsForErrors} from "../data/gameRewards";
 
@@ -26,14 +27,15 @@ const dialogueRounds=[
 const stages=[...rounds,...dialogueRounds];
 export default function JobInterviewGame({storageKey}){
  const [round,setRound]=useState(0),[selected,setSelected]=useState(null),[attempts,setAttempts]=useState(0);
+ const advanced=useRef(null);
  const done=round===stages.length;
  useEffect(()=>{if(done&&storageKey)saveGameStars(storageKey,"A2:13",starsForErrors(attempts,3));},[done,storageKey,attempts]);
  const current=stages[round],correct=selected===current?.answer;
  useEffect(()=>{if(done&&storageKey)try{localStorage.setItem(storageKey+":A2:13:best","true");}catch{}},[done,storageKey]);
  const options=current?.options||documents;
- const restart=()=>{setRound(0);setSelected(null);setAttempts(0);};
+ const restart=()=>{advanced.current=null;setRound(0);setSelected(null);setAttempts(0);};
  return <section className="interview-game" aria-label="Job Challenge">
-  <header><small>A2 · Tag 13 · Vorstellungsgespräch</small><h2>Job Challenge</h2><p>Zeige deine Unterlagen und überzeuge die Interviewerin.</p></header>
+  <header><small>A2 · Tag 13 · Vorstellungsgespräch</small><h2>Job Challenge</h2><p>Zeige deine Unterlagen und überzeuge die Interviewerin.</p><GameProgress value={round} max={stages.length} label="Interview progress"/></header>
   <div className="interview-track" aria-label="Interview progress">{stages.map((r,i)=><span key={r.title} className={i<round?"done":i===round?"active":""}>{i<round?"✓":i+1} · {r.title}</span>)}</div>
   <div className="interview-scene world-scene" data-success={correct||done}>
    <svg viewBox="0 0 340 160" role="img" aria-label="Bewerber und Interviewerin im Büro">
@@ -45,10 +47,10 @@ export default function JobInterviewGame({storageKey}){
    </svg>
   </div>
   {done?<div className="interview-result" role="status"><h3>Geschafft! Du hast eine Einladung zur nächsten Runde.</h3><p>Du hast passende Nachweise gezeigt und das Gespräch geführt. Fehlversuche: {attempts}.</p><p>{attempts===0?"★★★":attempts<3?"★★☆":"★☆☆"} · Freiwillige Übung</p><p>Erzähle jetzt frei von deiner Teamarbeit. Warum möchtest du bei dieser Firma arbeiten?</p><button type="button" onClick={restart}>Erneut spielen</button></div>:<>
-   <div className="interview-dialogue"><small>Interviewerin</small><p>„{current.speech}“</p><GameListen text={current.speech}/></div>
+   <div key={round} className="interview-dialogue game-step-enter"><small>Interviewerin</small><p>„{current.speech}“</p><GameListen text={current.speech}/></div>
    <h3>{current.options?"Deine Antwort":"Deine Bewerbungsmappe"}</h3>
    <div className="interview-documents">{options.map(d=><button type="button" key={d.id} aria-pressed={selected===d.id} disabled={correct} onClick={()=>{playAnswer(d.id===current.answer);setSelected(d.id);if(d.id!==current.answer)setAttempts(n=>n+1);}}>{d.icon&&<span aria-hidden="true">{d.icon}</span>}<strong>{d.label}</strong>{d.detail&&<small>{d.detail}</small>}</button>)}</div>
-   {selected&&<div role="status" className="interview-result"><p>{correct?current.good:current.hint}</p>{correct&&<button type="button" onClick={()=>{playAdvance(round===stages.length-1);setSelected(null);setRound(n=>n+1);}}>{round===stages.length-1?"Ergebnis ansehen":"Weiter zum Gespräch"}</button>}</div>}
+   {selected&&<div role="status" className="interview-result"><p>{correct?current.good:current.hint}</p>{correct&&<button type="button" onClick={()=>{if(advanced.current===round)return;advanced.current=round;playAdvance(round===stages.length-1);setSelected(null);setRound(n=>n+1);}}>{round===stages.length-1?"Ergebnis ansehen":"Weiter zum Gespräch"}</button>}</div>}
   </>}
   <small>Fiktive Mission · freiwillig · ohne Bewertung</small>
  </section>;

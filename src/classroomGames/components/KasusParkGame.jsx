@@ -34,7 +34,7 @@ export default function KasusParkGame({ mission, round, onNext }) {
             <span>{icon}</span><small>{name}</small>
           </div>
         ))}
-        <span className="kasus-dog" aria-hidden="true" style={{ left: position.x + "%", top: position.y + "%" }}>🐕</span>
+        <span className="kasus-dog" data-solved={solved} aria-hidden="true" style={{ left: position.x + "%", top: position.y + "%" }}><span className="game-dog-body">🐕</span></span>
       </div>
       {step && <ParkRound key={round} step={step} round={round} solved={solved}
         onSolve={() => setSolvedRound(round)} onNext={value => {

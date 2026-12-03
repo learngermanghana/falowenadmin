@@ -1,4 +1,5 @@
 import { playAdvance, playGameSound } from "./gameAudio.js";
+import GameProgress from "./GameProgress";
 import React, { useState } from "react";
 import { RIVER_ROUNDS } from "../data/topicGames";
 import "./TopicGame.css";
@@ -33,9 +34,9 @@ function RiverGame({ game }) {
       </p>
       {round ? (
         <>
-          <progress value={decisions.length} max={RIVER_ROUNDS.length} aria-label="Spielrunde" />
-          <h3>{round.title}</h3>
-          <p>{round.situation}</p>
+          <GameProgress value={decisions.length} max={RIVER_ROUNDS.length} label="Spielrunde" />
+          <h3 key={decisions.length} className="game-step-enter">{round.title}</h3>
+          <p key={"situation:"+decisions.length} className="game-step-enter">{round.situation}</p>
           <div className="topic-game-options" role="group" aria-label="Deine Entscheidung">
             {round.choices.map((choice) => (
               <button key={choice.label} type="button" disabled={Boolean(result)} aria-pressed={result === choice} onClick={() => setResult(choice)}>{choice.label}</button>

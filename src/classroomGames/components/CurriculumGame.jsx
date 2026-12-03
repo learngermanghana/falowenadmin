@@ -48,5 +48,5 @@ export default function CurriculumGame({chapter,topic,storageKey}){
  else if(chapter&&storageKey)game=<A1ChapterGames storageKey={storageKey+":a1-chapters:v1"} character={character} initialChapter={chapter.id} initialVisual={Boolean(VISUAL_GAMES[chapter.id]&&["A1-2.3","A1-12.1"].includes(chapter.id))} embedded/>;
  else if(topic)game=<TopicGame game={topic}/>;
  else return null;
- return <GameSoundFrame className="curriculum-game-player city-games" key={storageKey+":"+identity}><GameLoadBoundary><Suspense fallback={<p role="status">Loading game…</p>}>{game}</Suspense></GameLoadBoundary></GameSoundFrame>;
+ return <GameSoundFrame className="curriculum-game-player city-games" level={topic?.level || (chapter ? "A1" : null)} day={chapter?.day || topic?.day} key={storageKey+":"+identity}><GameLoadBoundary><Suspense fallback={<p role="status">Loading game…</p>}>{game}</Suspense></GameLoadBoundary></GameSoundFrame>;
 }
