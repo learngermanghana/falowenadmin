@@ -109,3 +109,14 @@ test("all supported A1–B1 slides map to the Campus interactive engine",()=>{
  }
  const source=readFileSync(new URL("../src/components/ClassroomGame.jsx",import.meta.url),"utf8");assert.match(source,/<CurriculumGame/);assert.doesNotMatch(source,/<TopicRound|<RiverGame|<PilotMission/);
 });
+
+
+test("classroom game experience retains transient storage and approved public music",()=>{
+ const read=name=>readFileSync(new URL("../src/classroomGames/components/"+name,import.meta.url),"utf8");
+ const dispatcher=read("CurriculumGame.jsx"),frame=read("GameSoundFrame.jsx"),music=read("GameSoundtrack.jsx");
+ assert.match(dispatcher,/level=\{topic\?\.level/);
+ assert.match(frame,/GameSoundtrack/);assert.match(frame,/subscribeToGameReaction/);
+ assert.match(music,/https:\/\/www\.falowen\.app\/music\/catalog\.json/);
+ assert.match(music,/song\.approved===true/);assert.doesNotMatch(music,/autoPlay/);
+ for(const name of ["RailwayJourney.jsx","RestaurantServiceGame.jsx","JobInterviewGame.jsx"]){assert.match(read(name),/classroomStorage as localStorage/);assert.match(read(name),/GameProgress/);assert.doesNotMatch(read(name),/useGameCheckpoint/);}
+});
