@@ -106,7 +106,7 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
   mocks['../classroomGames/components/CurriculumGame.jsx'] = { __esModule: true, default: () => null };
   mocks['../classroomGames/components/gameAudio.js'] = { playGameSound() {} };
   mocks['../data/orientationPublicTeam.json'] = require('../src/data/orientationPublicTeam.json');
-  mocks['./TeachingVideoExport.jsx'] = { __esModule: true, default: () => null };
+  mocks['./TeachingVideoExport.jsx'] = { __esModule: true, default: () => React.createElement('section', {'aria-label':'Video & Export'}, 'Video & Export') };
   mocks['../utils/lectureVisualLayout.js'] = await import('../src/utils/lectureVisualLayout.js');
   mocks['../utils/advancedLectureScenes.js'] = await import('../src/utils/advancedLectureScenes.js');
   mocks['./ClassroomGame.jsx'] = await compile('src/components/ClassroomGame.jsx');
@@ -184,7 +184,7 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
       await click(button('Next question →'));
       assert.ok(document.querySelector('main').textContent.includes('Second question?'));
       const hasFinalGame = ['A2', 'B1'].includes(level);
-      await click(button(hasFinalGame ? 'Lesson report' : 'Finish lesson · report'));
+      await click(button('Lesson report'));
       assert.ok(document.querySelector('dialog').textContent.includes('First question?'), `${level} records the question marked for review`);
       assert.equal(document.querySelector('dialog a').href, `https://www.falowen.app/campus/course/${level}-lesson`);
       await click(button('Back to lesson'));
@@ -195,11 +195,15 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
         await click(button('Next question →'));
         await click(button('Next slide →'));
         assert.ok(document.querySelector('[aria-label="Classroom game"]'));
-        await click(button('Finish lesson · report'));
-        assert.ok(document.querySelector('dialog').textContent.includes('First question?'));
-        await click(button('Back to lesson'));
-        assert.ok(document.querySelector('[aria-label="Classroom game"]'));
+      } else {
+        await click(button('Next question →'));
       }
+      await click(button('Next slide →'));
+      assert.ok(document.querySelector('[aria-label="Video & Export"]'), `${level} opens the final export page`);
+      await click(button('Finish lesson · report'));
+      assert.ok(document.querySelector('dialog').textContent.includes('First question?'));
+      await click(button('Back to lesson'));
+      assert.ok(document.querySelector('[aria-label="Video & Export"]'));
     }
   } finally {
     await React.act(async () => root.unmount());
