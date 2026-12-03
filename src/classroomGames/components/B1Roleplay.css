@@ -1,0 +1,11 @@
+.b1-roleplay,.b1-outcome{border:1px solid #b9cdd3;border-radius:14px;background:#edf4f2;padding:12px;min-width:0;overflow-wrap:anywhere}
+.b1-roleplay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin-top:8px}
+.b1-roleplay-turn{min-width:0;animation:b1-turn-in .3s ease-out}
+.b1-roleplay-turn .game-conversation{grid-template-columns:64px minmax(0,1fr);gap:10px}
+.b1-compromise{margin-top:12px;padding:10px;border-radius:9px;background:white;border:1px solid #c8d7d2}
+.b1-compromise p,.b1-outcome p{margin:6px 0}
+.b1-outcome-values{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.b1-outcome-values span{background:white;border:1px solid #b8cbd3;border-radius:8px;padding:6px 9px}
+.b1-outcome{animation:b1-turn-in .4s ease-out}
+@keyframes b1-turn-in{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.b1-roleplay-turn,.b1-outcome{animation:none!important}}
