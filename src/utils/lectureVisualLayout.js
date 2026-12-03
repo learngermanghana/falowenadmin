@@ -12,8 +12,10 @@ const styles = {
 };
 export function lectureLayout(scene){
  const title=String(scene.title||"").toLowerCase();
- const kind=/^(wortschatz)/.test(title)?"vocabulary":/^(kollokationen)/.test(title)?"collocations":/^(grammatik anwenden|übung)/.test(title)?"practice":/^(grammatik|konjunktiv|ersatzformen|wortstellung)/.test(title)?"grammar":/^(lesen)/.test(title)?"reading":/^(sprechen|kritische nachfragen)/.test(title)?"speaking":/^(schreiben)/.test(title)?"writing":/^(wiederholung)/.test(title)?"review":"topic";
- const [label,accent,fill,itemLabel]=styles[kind];
+ const kind=/^(wortschatz|msamiati)/.test(title)?"vocabulary":/^(kollokationen)/.test(title)?"collocations":/^(grammatik anwenden|übung)/.test(title)?"practice":/^(grammatik|konjunktiv|ersatzformen|wortstellung|sarufi)/.test(title)?"grammar":/^(lesen|kusoma|soma)/.test(title)?"reading":/^(sprechen|kritische nachfragen|kuzungumza|uwasilishaji)/.test(title)?"speaking":/^(schreiben|kuandika|andika)/.test(title)?"writing":/^(wiederholung|hitimisho)/.test(title)?"review":"topic";
+ const [baseLabel,accent,fill,baseItemLabel]=styles[kind];
+ const swLabels={topic:["MADA","Muktadha"],vocabulary:["MSAMIATI","Neno"],grammar:["SARUFI","Muundo"],collocations:["MISAMIATI","Usemi"],practice:["MAZOEZI","Zoezi"],reading:["KUSOMA","Kifungu"],speaking:["KUZUNGUMZA","Hoja"],writing:["KUANDIKA","Kipengele"],review:["HITIMISHO","Jambo"]};
+ const [label,itemLabel]=scene.language==="sw"?swLabels[kind]:[baseLabel,baseItemLabel];
  const lines=scene.lines||[];
  const rows=lines.map((text,i)=>{
   const match=kind==="grammar"?String(text).match(/^([^:]{1,24}):\s*(.+)$/u):null;
