@@ -2,7 +2,7 @@ import React,{useState,useRef} from "react";
 import GameScene from "./GameScene";
 import GameProgress from "./GameProgress";
 import GameConversation from "./GameConversation";
-import {readCheckpoint,writeCheckpoint,validVisual,validMarket} from "../data/swahili/gameCheckpoint";
+import {readCheckpoint,writeCheckpoint,validMarket} from "../data/swahili/gameCheckpoint";
 const dragType="application/x-falowen-swahili-product";
 import {playAnswer,playAdvance} from "./gameAudio";
 import {saveGameStars,starsForErrors} from "../data/gameRewards";
