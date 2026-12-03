@@ -6,7 +6,7 @@ export function AvatarArt({character,walking=false,gesture="idle",expression="ne
  const c=getCharacter(character);
  return <g className="avatar-art" data-gesture={gesture} data-expression={expression}>
   <circle r="16" fill={c.accent} stroke="white" strokeWidth="2.5"/>
-  {(walking||gesture==="sit"||gesture==="stand")&&<g stroke="#2b3542" strokeWidth="3" strokeLinecap="round"><path className="city-leg-left" d={gesture==="sit"?"M-4 7 L-7 11 L-3 14":"M-4 7 L-4 14"}/><path className="city-leg-right" d={gesture==="sit"?"M4 7 L7 11 L3 14":"M4 7 L4 14"}/></g>}
+  {(walking||gesture==="sit"||gesture==="stand")&&<g stroke="#2b3542" strokeWidth="3" strokeLinecap="round"><path className="city-leg-left" d={gesture==="sit"?"M-4 7 L-7 11 L-3 14":"M-4 9 L-4 18"}/><path className="city-leg-right" d={gesture==="sit"?"M4 7 L7 11 L3 14":"M4 9 L4 18"}/></g>}
   <rect x="-7" y="1" width="14" height="11" rx="4" fill={c.shirt}/>
   {gesture!=="idle"&&<g stroke={c.skin} strokeWidth="2.6" strokeLinecap="round" fill="none"><path className="avatar-arm-left" d="M-6 3 L-10 8"/><path className="avatar-arm-right" d={gesture==="wave"?"M6 3 L10 0 L11 -5":gesture==="pickup"||gesture==="deliver"?"M6 3 L12 5":"M6 3 L10 8"}/></g>}
   <circle cy="-5" r="6.4" fill={c.skin}/>

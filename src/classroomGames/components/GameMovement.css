@@ -1,12 +1,13 @@
 .game-motion-track{position:relative;height:76px;overflow:hidden;border-radius:10px;background:linear-gradient(transparent 65%,#c4d8cb 65%,#e7eee8 100%);pointer-events:none}
-.game-motion-position{position:absolute;bottom:5px;transform:translateX(-50%);transition:left .65s ease-in-out}
+.game-motion-position{position:absolute;bottom:5px;transform:translateX(-50%);transition:left var(--game-travel-duration, .95s) cubic-bezier(.3,.05,.7,.95)}
 .game-motion-actor{position:relative;display:flex;align-items:center;justify-content:center}
-.game-motion-actor:is([data-action="walk"],[data-action="pickup"],[data-action="deliver"]){animation:game-motion-step .22s ease-in-out 3 alternate}
-.game-motion-actor:is([data-action="walk"],[data-action="pickup"],[data-action="deliver"]) .city-leg-left{transform-origin:center;animation:game-motion-leg .22s ease-in-out 3 alternate}
-.game-motion-actor:is([data-action="walk"],[data-action="pickup"],[data-action="deliver"]) .city-leg-right{transform-origin:center;animation:game-motion-leg .22s ease-in-out 3 alternate-reverse}
+/* Follow the actual left transition, including retargeting while in motion. */
+.game-motion-position[data-walking="true"] .game-motion-actor>svg{animation:game-motion-step .32s ease-in-out infinite}
+.game-motion-position[data-walking="true"] :is(.city-leg-left,.city-leg-right){transform-box:fill-box;transform-origin:center top;animation:game-motion-leg .32s ease-in-out infinite alternate}
+.game-motion-position[data-walking="true"] .city-leg-right{animation-direction:alternate-reverse}
 .game-motion-item{position:absolute;right:-8px;bottom:12px;font-size:1.3rem;animation:game-motion-item .8s ease-out both}
-@keyframes game-motion-step{to{transform:translateY(-4px)}}
-@keyframes game-motion-leg{to{transform:rotate(22deg)}}
+@keyframes game-motion-step{50%{transform:translateY(-4px)}}
+@keyframes game-motion-leg{from{transform:rotate(-42deg)}to{transform:rotate(42deg)}}
 @keyframes game-motion-item{0%,55%{opacity:0;transform:translateY(-12px)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.game-motion-position{transition:none}.game-motion-actor,.game-motion-actor *{animation:none!important}}
 

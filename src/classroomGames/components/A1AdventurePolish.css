@@ -72,7 +72,8 @@
 .a1-station-vehicle-door[data-open=true]{background:#354b59}
 .a1-station-vehicle>span{position:absolute;left:8%;bottom:4%;font-size:.55rem;font-weight:700}
 .a1-station-onboard{position:absolute;right:24%;top:12%;line-height:0}
-.a1-station-world[data-stage=done]~.game-motion-position{opacity:0;transition:left .65s ease-in-out,opacity .1s .65s}
+.a1-station-world~.game-motion-position{--game-travel-duration:.65s}
+.a1-station-world[data-stage=done]~.game-motion-position{opacity:0;transition-property:left,opacity;transition-duration:var(--game-travel-duration),.1s;transition-delay:0s,var(--game-travel-duration)}
 @media(prefers-reduced-motion:reduce){.a1-station-vehicle,.a1-station-world[data-stage=done]~.game-motion-position{transition:none}}
 
 .a1-scene-room,.a1-room-scene{position:relative}
