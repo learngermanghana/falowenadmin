@@ -14,6 +14,8 @@ let context;
 let volume;
 let revision = 0;
 const listeners = new Set();
+const reactions = new Set();
+export function subscribeToGameReaction(listener) { reactions.add(listener); return () => reactions.delete(listener); }
 
 export function getMuted() { return muted; }
 export function subscribeToMute(listener) {
@@ -31,6 +33,7 @@ export function getSoundRevision() { return revision; }
 
 export function playGameSound(name) {
   revision += 1;
+  if (["success", "retry", "complete"].includes(name)) reactions.forEach(listener => listener(name, revision));
   const AudioContext = globalThis.AudioContext || globalThis.webkitAudioContext;
   if (!AudioContext || muted) return;
   try {
