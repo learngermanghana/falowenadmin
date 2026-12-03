@@ -1,3 +1,5 @@
+import AdvancedGameScene from "./AdvancedGameScene";
+import {sceneKind} from "./GameScene";
 import { playAdvance, playGameSound } from "./gameAudio.js";
 import GameProgress from "./GameProgress";
 import React, { useState } from "react";
@@ -28,6 +30,7 @@ function RiverGame({ game }) {
   );
   return (
     <>
+      <AdvancedGameScene kind="river" level={game.level} step={decisions.length} total={RIVER_ROUNDS.length} phase={!round?"done":result?"selected":"ready"} location={round?.title||"Bilanz"}/>
       <p className="topic-game-scores" aria-live="polite">
         <span>Fluss {totals.river > 0 ? "+" : ""}{totals.river}</span>
         <span>Vertrauen {totals.trust > 0 ? "+" : ""}{totals.trust}</span>
@@ -108,6 +111,7 @@ function ScenarioGame({ game }) {
   const restart = () => { setReplay(replay + 1); setChoice(""); };
   return (
     <>
+      <AdvancedGameScene kind={sceneKind(game.level+":"+game.day+" "+game.title)} level={game.level} phase={success?"done":choice?"retry":"ready"}/>
       <p>{game.situation}</p>
       <div className="topic-game-options" role="group" aria-label="Deine Entscheidung">
         {options.map((option) => <button key={option} type="button" aria-pressed={choice === option} disabled={success} onClick={() => {
