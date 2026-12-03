@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { lectureLayout } from "../utils/lectureVisualLayout.js";
 import { narrationKey, restoreNarration, serializeNarration, googleVidsPrompt, validateLecture } from "../utils/lectureNarrationDrafts.js";
 import { buildLectureScenes, videoBrand, videoFilename } from "../utils/advancedLectureScenes.js";
 import { buildTeachingPptx, narrationText } from "../utils/teachingVideoExport.js";
@@ -10,14 +11,16 @@ import "./TeachingVideoExport.css";
 function drawScene(s,index,total,brand){
  const canvas=document.createElement("canvas");canvas.width=1920;canvas.height=1080;
  const ctx=canvas.getContext("2d");ctx.fillStyle="#101E30";ctx.fillRect(0,0,1920,1080);
- ctx.fillStyle="#5DE0B4";ctx.font="bold 28px Arial";ctx.fillText(brand,86,85);
+ const layout=lectureLayout(s);
+ ctx.fillStyle="#"+layout.accent;ctx.font="bold 28px Arial";ctx.fillText(brand+" · "+layout.label,86,85);
  function wrap(text,x,y,max,size,color,bold=false){
   ctx.font=(bold?"bold ":"")+size+"px Arial";ctx.fillStyle=color;
   let line="";for(const word of text.split(" ")){const next=line?line+" "+word:word;if(line&&ctx.measureText(next).width>max){ctx.fillText(line,x,y);y+=size*1.22;line=word;}else line=next;}
   if(line)ctx.fillText(line,x,y);return y+size*1.22;
  }
- wrap(s.title,86,235,1748,62,"#FFFFFF",true);
- let y=432;for(const line of s.lines){y=wrap(line,102,y,1716,44,"#E1EDF3")+45;}
+ wrap(s.title,86,190,1748,54,"#FFFFFF",true);
+ const rowHeight=Math.min(205,Math.floor(650/Math.max(1,layout.rows.length)));
+ layout.rows.forEach((row,i)=>{const y=320+i*rowHeight;ctx.fillStyle="#"+layout.fill;ctx.fillRect(86,y,1748,rowHeight-12);ctx.fillStyle="#"+layout.accent;ctx.fillRect(86,y,8,rowHeight-12);ctx.font="bold 23px Arial";ctx.fillText(row.label,118,y+34);const bottom=wrap(row.text,118,y+75,1680,layout.rows.length===4?30:36,"#E1EDF3");if(bottom>y+rowHeight+5)throw new Error("Slide text exceeds PNG layout: "+s.title);});
  ctx.font="26px Arial";ctx.fillStyle="#5DE0B4";ctx.fillText("FALOWEN · "+(index+1)+" / "+total,86,1020);
  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("PNG export failed")),"image/png"));
 }
@@ -33,6 +36,7 @@ export default function TeachingVideoExport({slide,stages}){
  const [index,setIndex]=useState(0);const [busy,setBusy]=useState(false);const [error,setError]=useState("");
  const brand=videoBrand(slide),filename=videoFilename(slide);
  const scene=scenes[index];if(!scene)return null;
+ const layout=lectureLayout(scene);
  async function download(kind){
   if(issues.length){setError(issues.join(" "));return;}
   setBusy(true);setError("");
@@ -57,7 +61,7 @@ export default function TeachingVideoExport({slide,stages}){
  </div>{issues.length>0&&<div role="alert"><strong>Export checks</strong><ul>{issues.map(issue=><li key={issue}>{issue}</li>)}</ul></div>}{error&&<p role="alert">{error}</p>}{busy&&<p role="status">Preparing export…</p>}
  <label>Scene <select value={index} onChange={e=>setIndex(Number(e.target.value))}>{scenes.map((s,i)=><option key={s.id} value={i}>{i+1}. {s.title}</option>)}</select></label>
  </div>
- <div className="video-export-preview"><small>{brand}</small><h2>{scene.title}</h2>{scene.lines.map((l,i)=><p key={i}>{l}</p>)}<footer>{index+1} / {scenes.length}</footer></div>
+ <div className={"video-export-preview lecture-layout-"+layout.kind} style={{"--lecture-accent":"#"+layout.accent,"--lecture-fill":"#"+layout.fill}}><small>{brand} · {layout.label}</small><h2>{scene.title}</h2><div className="lecture-rows">{layout.rows.map((row,i)=><article key={i}><strong>{row.label}</strong><p>{row.text}</p></article>)}</div><footer>{index+1} / {scenes.length}</footer></div>
  <div className="video-export-controls"><label htmlFor="video-script">German narration</label><textarea id="video-script" rows={5} value={scene.narration} maxLength={4000} onChange={e=>save(scenes.map((s,i)=>i===index?{...s,narration:e.target.value}:s))}/>
  <p role="status">{saveStatus}</p><button type="button" onClick={()=>save(scenes.map((s,i)=>i===index?defaults[i]:s))}>Reset this narration</button>
  <div className="video-export-actions"><button disabled={!index} onClick={()=>setIndex(i=>i-1)}>Previous</button><button disabled={index===scenes.length-1} onClick={()=>setIndex(i=>i+1)}>Next</button></div><label htmlFor="video-prompt">Google Vids prompt ({prompt.length}/400)</label><textarea id="video-prompt" readOnly value={prompt} rows={4}/><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(prompt);setCopyStatus("Copied.");}catch{setCopyStatus("Select and copy the prompt manually.");}}}>Copy Google Vids prompt</button><p role="status">{copyStatus}</p><a href="https://vids.google.com" target="_blank" rel="noreferrer">Open Google Vids</a></div>
