@@ -1,3 +1,5 @@
+import TeachingVideoExport from "./TeachingVideoExport.jsx";
+import { appendVideoExportStage } from "../utils/advancedLectureScenes.js";
 import A1ClassroomCards from "./A1ClassroomCards.jsx";
 import ClassroomGame from "./ClassroomGame.jsx";
 import { withClassroomGameFinale } from "../utils/classroomGameFinale.js";
@@ -588,7 +590,8 @@ export default function A1GrammarPresenter({
   lessonBlockPosition = 1,
   lessonBlockTotal = 1,
 }) {
-  const stages = useMemo(() => withClassroomGameFinale(slide, stageList(slide, topicLabel), { grammarPresenter: true }), [slide, topicLabel]);
+  const teachingStages = useMemo(() => withClassroomGameFinale(slide, stageList(slide, topicLabel), { grammarPresenter: true }), [slide, topicLabel]);
+  const stages = useMemo(() => appendVideoExportStage(slide, teachingStages), [slide, teachingStages]);
   const presenterShellRef = useRef(null);
   const [reportOpen, setReportOpen] = useState(false);
   useEffect(() => setReportOpen(false), [slide]);
@@ -971,7 +974,7 @@ export default function A1GrammarPresenter({
               </aside>
             </details>
           ) : null}
-          {stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game}/> : stage.type === "a1-day2" ? (
+          {stage.type === "video-export" ? <TeachingVideoExport key={slide.id} slide={slide} stages={teachingStages}/> : stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game}/> : stage.type === "a1-day2" ? (
             <A1Day2TeachingStage key={stage.id} step={stage.step} />
           ) : stage.type === "a1-day3" ? (
             <A1Day3TeachingStage key={stage.id} step={stage.step} />

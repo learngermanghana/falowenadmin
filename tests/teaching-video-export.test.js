@@ -44,7 +44,7 @@ test("every C1/C2 lesson has ordered export scenes and optional final page",()=>
   assert.ok(scenes.every(s=>s.narration&&s.lines.length<=4));
   assert.ok(videoBrand(slide).includes(slide.course));
  }
- const stages=[{id:"intro"}];assert.equal(appendVideoExportStage({course:"A2",dayNumber:3},stages),stages);
+ const stages=[{id:"intro"}];assert.equal(appendVideoExportStage({course:"A2",dayNumber:3},stages).at(-1).id,"video-export");
 });
 
 import { narrationKey, restoreNarration, serializeNarration, googleVidsPrompt, validateLecture } from "../src/utils/lectureNarrationDrafts.js";
@@ -73,4 +73,14 @@ test("teaching layouts preserve content and distinguish skill sections",()=>{
  const grammar=lectureLayout({title:"Konjunktiv I",lines:["Direkt: Er ist hier.","Indirekt: Er sei hier."]});
  assert.equal(grammar.kind,"grammar");assert.deepEqual(grammar.rows,[{label:"Direkt",text:"Er ist hier."},{label:"Indirekt",text:"Er sei hier."}]);
  for(const [title,kind] of [["Wortschatz","vocabulary"],["Lesen","reading"],["Sprechen","speaking"],["Schreiben","writing"],["Wiederholung","review"]]){const layout=lectureLayout({title,lines:["Beispiel"]});assert.equal(layout.kind,kind);assert.equal(layout.rows[0].text,"Beispiel");}
+});
+
+import { swahiliSlidePacks } from "../src/data/swahiliSlidePacks.js";
+import { buildSwahiliClassroomStages } from "../src/utils/swahiliClassroomStages.js";
+import { videoFilename } from "../src/utils/advancedLectureScenes.js";
+test("all existing Kiswahili packs have language-specific exports",()=>{
+ for(const [level,lessons] of Object.entries(swahiliSlidePacks))for(const lesson of lessons){const slide={...lesson,level};const stages=buildSwahiliClassroomStages(lesson);const scenes=buildLectureScenes(slide,stages);assert.ok(scenes.length>1);assert.ok(scenes.every(s=>s.language==="sw"));assert.match(videoFilename(slide),/Kiswahili/);assert.equal(appendVideoExportStage(slide,stages).at(-1).id,"video-export");assert.match(googleVidsPrompt(slide),/Kiswahili narration/);}
+});
+test("A1 to B2 exports retain teaching stages and omit answer fields",()=>{
+ for(const course of ["A1","A2","B1","B2"]){const slide={course,dayNumber:1,id:course+"-day-1",title:"Test lesson"};const stages=[{id:"grammar",type:"list",title:"Grammatik",items:[{prompt:"Beispiel",answer:"PRIVATE-KEY"}]}];const scenes=buildLectureScenes(slide,stages);assert.ok(scenes.some(s=>s.lines.includes("Beispiel")));assert.doesNotMatch(JSON.stringify(scenes),/PRIVATE-KEY/);assert.equal(appendVideoExportStage(slide,stages).at(-1).id,"video-export");assert.notEqual(narrationKey(slide,"target"),narrationKey(slide,"english"));}
 });

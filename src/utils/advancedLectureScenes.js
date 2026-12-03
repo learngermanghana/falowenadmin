@@ -1,9 +1,10 @@
+import { buildFoundationLecture, isSwahiliLecture, lectureLevel } from "./foundationLectureScenes.js";
 import { getC1TopicCollocations } from "../data/c1PresenterLanguage.js";
 import { day3VideoTeaching } from "../data/c1Day3VideoTeaching.js";
 import { getAdvancedPresenterReadingLesson } from "../data/advancedPresenterReadingLessons.js";
-export const supportsVideoExport = slide => ["C1","C2"].includes(slide?.course) && Number(slide?.dayNumber)>0;
-export const videoBrand = slide => "FALOWEN / "+slide.course+" / TAG "+slide.dayNumber;
-export const videoFilename = slide => "Falowen_"+slide.course+"_Tag"+slide.dayNumber;
+export const supportsVideoExport = slide => (isSwahiliLecture(slide)||["A1","A2","B1","B2","C1","C2"].includes(slide?.course)) && Boolean(slide?.id || Number(slide?.dayNumber)>0);
+export const videoBrand = slide => "FALOWEN / "+(isSwahiliLecture(slide)?"KISWAHILI / ":"")+lectureLevel(slide)+" / "+(isSwahiliLecture(slide)?"SOMO ":"TAG ")+(slide.dayNumber||slide.day||"");
+export const videoFilename = slide => "Falowen_"+(isSwahiliLecture(slide)?"Kiswahili_":"")+lectureLevel(slide)+"_"+(slide.dayNumber||slide.id||"Lesson");
 const clean = v => typeof v==="string" ? v.trim() : "";
 const texts = values => values.map(clean).filter(Boolean);
 function splitText(value) {
@@ -11,8 +12,9 @@ function splitText(value) {
  for(const word of words){if(line && (line+" "+word).length>120){out.push(line);line=word;}else line+=(line?" ":"")+word;}
  if(line)out.push(line);return out;
 }
-export function buildLectureScenes(slide, stages=[]) {
+export function buildLectureScenes(slide, stages=[], mode="target") {
  if(!supportsVideoExport(slide))return [];
+ if(isSwahiliLecture(slide)||["A1","A2","B1","B2"].includes(slide.course))return buildFoundationLecture(slide,stages,mode);
  if(slide.course==="C1"&&Number(slide.dayNumber)===3)return day3VideoTeaching;
  const scenes=[];
  function add(section,title,values,lead){
@@ -41,5 +43,5 @@ export function buildLectureScenes(slide, stages=[]) {
  return scenes;
 }
 export function appendVideoExportStage(slide,stages){
- return supportsVideoExport(slide)?[...stages,{id:"video-export",type:"video-export",title:"Video & Export",kicker:"Lehrkraft · Produktion",suggestedMinutes:0}]:stages;
+ return supportsVideoExport(slide)&&!stages.some(s=>s.id==="video-export")?[...stages,{id:"video-export",type:"video-export",title:"Video & Export",kicker:"Lehrkraft · Produktion",suggestedMinutes:0}]:stages;
 }
