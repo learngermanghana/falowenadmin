@@ -2,7 +2,7 @@ import React from "react";
 import GameListen from "./GameListen";
 import "./GameConversation.css";
 
-export default function GameConversation({speaker, text, reaction="neutral", variant="staff", children}){
+export default function GameConversation({speaker, text, reaction="neutral", variant="staff", language="de", children}){
  const positive=reaction==="positive", retry=reaction==="retry";
  return <div className="game-conversation" data-reaction={reaction}>
   <svg className="game-conversation-avatar" viewBox="0 0 96 100" aria-hidden="true" focusable="false">
@@ -16,6 +16,6 @@ export default function GameConversation({speaker, text, reaction="neutral", var
    <path d={positive?"M36 48Q48 63 60 48":retry?"M40 52Q48 47 56 52":"M42 49H54"} stroke="#744438" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
    </g>
   </svg>
-  <div className="game-conversation-bubble"><small>{speaker}</small><p>{text}</p><GameListen text={text}/>{children}</div>
+  <div className="game-conversation-bubble"><small>{speaker}</small><p>{text}</p><GameListen text={text} language={language}/>{children}</div>
  </div>;
 }
