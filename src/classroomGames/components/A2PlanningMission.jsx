@@ -32,7 +32,7 @@ export default function A2PlanningMission({id,storageKey}){
  function undo(){accepted.current=null;setPlan(old=>old.slice(0,-1));setSelected(null);setFeedback("");}
  return <section className="world-mission planning-mission" lang="de" aria-label={mission.title}>
  <header><small>A2 · Tag {id.split(":")[1]} · Planungsmission</small><h2>{mission.title}</h2><p>{mission.goal}</p><GameProgress value={plan.length} max={mission.steps.length} label="Missionsfortschritt"/></header>
- <A2MissionScene id={id} title={mission.title} items={plan.map(item=>[item[1],item[5]])} preview={selected?[selected[1],selected[5]]:null} complete={done}/>
+ <A2MissionScene id={id} title={mission.title} items={plan.map(item=>[item[1],item[5]])} preview={selected?[selected[1],selected[5]]:null} complete={done} step={plan.length} total={mission.steps.length} phase={done?"done":feedback?"retry":selected?"selected":"ready"}/>
  {id==="A2:9"&&done&&<A2Consequence kind="hotel" title="Buchung abgeschlossen (Spiel)" items={[{id:"key",label:"Zimmerschlüssel",icon:"🔑"}]}/>}
  {id==="A2:19"&&plan.length>0&&<A2Consequence kind="basket" title="Deine Auswahl" items={plan.filter(item=>item[0]==="a"||item[0]==="socks").map(item=>({id:item[0],label:item[1],icon:item[5]}))}/>}
  {id==="A2:27"&&plan.length>0&&<div className="a2-chat-history" aria-label="Bisheriger Chat">{plan.map((item,i)=><React.Fragment key={i}><p>{mission.steps[i].prompt}</p><p data-outgoing="true">{mission.steps[i].model}</p></React.Fragment>)}</div>}

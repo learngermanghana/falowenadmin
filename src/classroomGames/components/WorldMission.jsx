@@ -4,7 +4,8 @@ import React,{useState,useEffect,useRef} from "react";
 import "./CurriculumGames.css";
 import GameProgress from "./GameProgress";
 import GameConversation from "./GameConversation";
-import GameScene,{sceneKind} from "./GameScene";
+import {sceneKind} from "./GameScene";
+import AdvancedGameScene from "./AdvancedGameScene";
 import {saveGameStars,starsForErrors} from "../data/gameRewards";
 
 import {WORLDS} from "../data/curriculumGameMetadata";
@@ -18,7 +19,7 @@ export default function WorldMission({id,storageKey}){
  useEffect(()=>{if(done&&storageKey)try{localStorage.setItem(storageKey+":world:"+id+":best","true");}catch{setSaveError(true);}},[done,storageKey,id]);
  return <section className="world-mission" aria-label={world.title}>
  <header><small>A2 · {world.setting}</small><h2>{world.title}</h2><GameProgress label="Mission progress" value={step} max={world.rounds.length}/></header>
- <GameScene kind={sceneKind(id)} active={correct||done}/>
+ <AdvancedGameScene kind={sceneKind(id)} step={step} total={world.rounds.length} phase={done?"done":correct?"selected":choice!==null?"retry":"ready"} location={world.setting}/>
  {done?<div role="status"><h3>Mission geschafft!</h3><p>{mistakes===0?"★★★":mistakes<3?"★★☆":"★☆☆"} · 100 XP (best completion)</p><button onClick={()=>{advanced.current=null;setSaveError(false);setStep(0);setChoice(null);setMistakes(0);setHint(false);}}>Erneut spielen</button></div>:<>
  <div key={step} className="interview-dialogue game-step-enter"><GameConversation speaker={world.setting} text={r.ask} reaction={correct?"positive":choice!==null?"retry":"neutral"}/></div>
  <div className="world-options">{r.items.map((item,i)=><button type="button" key={item} aria-pressed={choice===i} disabled={correct} onClick={()=>{playAnswer(i===r.answer);setChoice(i);if(i!==r.answer)setMistakes(n=>n+1);}}>{item}</button>)}</div>

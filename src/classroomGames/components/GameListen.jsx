@@ -3,7 +3,7 @@ import React,{useEffect,useState} from "react";
 export function getLocalGermanVoice(voices=[]){
  return getLocalVoice(voices, "de");
 }
-function getLocalVoice(voices, language){
+export function getLocalVoice(voices, language){
  return voices.find(v=>v.localService===true&&v.lang?.toLowerCase().split(/[-_]/)[0]===language)||null;
 }
 export default function GameListen({text, language="de"}){

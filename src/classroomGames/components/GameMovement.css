@@ -1,0 +1,21 @@
+.game-motion-track{position:relative;height:76px;overflow:hidden;border-radius:10px;background:linear-gradient(transparent 65%,#c4d8cb 65%,#e7eee8 100%);pointer-events:none}
+.game-motion-position{position:absolute;bottom:5px;transform:translateX(-50%);transition:left .65s ease-in-out}
+.game-motion-actor{position:relative;display:flex;align-items:center;justify-content:center}
+.game-motion-actor:is([data-action="walk"],[data-action="pickup"],[data-action="deliver"]){animation:game-motion-step .22s ease-in-out 3 alternate}
+.game-motion-actor:is([data-action="walk"],[data-action="pickup"],[data-action="deliver"]) .city-leg-left{transform-origin:center;animation:game-motion-leg .22s ease-in-out 3 alternate}
+.game-motion-actor:is([data-action="walk"],[data-action="pickup"],[data-action="deliver"]) .city-leg-right{transform-origin:center;animation:game-motion-leg .22s ease-in-out 3 alternate-reverse}
+.game-motion-item{position:absolute;right:-8px;bottom:12px;font-size:1.3rem;animation:game-motion-item .8s ease-out both}
+@keyframes game-motion-step{to{transform:translateY(-4px)}}
+@keyframes game-motion-leg{to{transform:rotate(22deg)}}
+@keyframes game-motion-item{0%,55%{opacity:0;transform:translateY(-12px)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.game-motion-position{transition:none}.game-motion-actor,.game-motion-actor *{animation:none!important}}
+
+.game-motion-scene{height:auto;aspect-ratio:2.2;min-height:180px;background:none;isolation:isolate}
+.game-motion-scene .game-motion-position{bottom:18%;z-index:2}
+.game-motion-scene .game-motion-actor svg{width:clamp(42px,10vw,64px);height:auto}
+.game-motion-trolley{position:absolute;left:70%;bottom:0;font-size:1.65rem;line-height:1}
+.game-motion-scene .game-motion-item{right:auto;left:90%;bottom:26px;z-index:3}
+@media(max-width:480px){.game-motion-scene .game-motion-trolley{font-size:1.3rem}}
+
+.game-motion-position{pointer-events:none}.game-motion-scene{contain:layout paint;max-height:340px}.game-motion-scene .game-motion-actor{max-width:64px}.game-motion-scene .game-motion-item,.game-motion-trolley{white-space:nowrap}
+@media(max-width:480px){.game-motion-scene{min-height:160px;aspect-ratio:1.85}.game-motion-scene .game-motion-position{bottom:14%}.game-motion-scene .game-motion-item{font-size:1rem;left:75%;bottom:20px}.game-motion-trolley{left:60%}}
