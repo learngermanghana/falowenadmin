@@ -42,3 +42,7 @@ The classroom game audio frame, scene reactions and progress widgets follow lear
 ### A2 immersive visual parity
 
 The A2 planning, visual, restaurant, railway, interview and shared world components port learner revision `f7f262c048284619f9a42c421b21acad7a9ed114` (PR #3972), including conversation partners, simulated consequences, resource indicators and mission completion feedback. Classroom storage remains transient; no change to attendance, grades, slide sequence or teacher restart. A1 parity remains tracked separately in PR #1918. Verify both frontend checks and live presentation before release.
+
+### B2 classroom debate parity
+
+The decision component and B2 chapter scenarios port learner revision `ed9766937ddf77f578f7c98ce7d5f44653c14ea9` (PR #3978). Shared B1 dependencies are included because PR #1921 is still open; coordinate overlapping changes before merging. B2 notes, evidence and choices remain mounted state, and classroom rewards use the existing no-op storage adapter. Existing slide routing is unchanged; verify which B2 lessons actually mount the classroom game before claiming full slide coverage. No new backend or recording.
