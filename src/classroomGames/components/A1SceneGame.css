@@ -152,3 +152,64 @@
 @media (prefers-reduced-motion: reduce) {
   .a1-scene .a1-detective-object,.a1-street-door[data-delivered="true"] span:last-child,.a1-scene-tray[data-ready="true"] { animation: none; }
 }
+
+/* A1 immersive feedback: motion reflects the student's actual action. */
+.a1-scene button[data-missed="true"]{outline:2px solid #a66a37;animation:a1-missed .28s ease-out}
+.a1-detective-object[data-found="true"][data-object="lamp"]>span:first-child{box-shadow:0 0 24px 8px #ffdc76;animation:a1-lamp .5s ease-out}
+.a1-detective-object[data-found="true"][data-object="book"]>span:first-child{animation:a1-book .45s ease-out}
+.a1-detective-object[data-found="true"][data-object="bag"]>span:first-child{animation:a1-object-hop .45s ease-out}
+.a1-street-door[data-delivered="true"]{background:#274d43;border-color:#d4e8a9}
+.a1-street-door[data-delivered="true"] .a1-door-handle{animation:a1-parcel-land .5s ease-out}
+.a1-tray-slot[data-filled="true"]{border-style:solid;background:#f7dfb0;color:#49382e}
+.a1-tray-slot[data-filled="true"]>span{animation:a1-parcel-land .35s ease-out}
+.a1-scene-reward-icon{display:inline-block;font-size:1.4rem;animation:a1-object-hop .45s ease-out}
+.a1-family-target[data-filled="true"]{border-color:#43836a}
+.a1-family-target[data-filled="true"] svg{animation:a1-object-hop .35s ease-out}
+.a1-clothes-preview svg path{transition:fill .24s ease}
+.a1-clothes-preview[data-solved="true"] svg{animation:a1-object-hop .5s ease-out}
+.a1-room-object{transition:left .32s ease,top .32s ease}
+.a1-room-object[data-moved="true"]{z-index:2}
+@keyframes a1-missed{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes a1-lamp{from{filter:brightness(.9)}50%{filter:brightness(1.4)}to{filter:brightness(1)}}
+@keyframes a1-book{50%{transform:rotate(-9deg) translateY(-5px)}}
+@keyframes a1-object-hop{50%{transform:translateY(-7px)}}
+@keyframes a1-parcel-land{from{opacity:.5;transform:translateY(-12px) scale(.85)}70%{transform:translateY(2px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+.a1-scene button[data-missed],.a1-scene .a1-detective-object[data-found]>span:first-child,.a1-scene .a1-door-handle,.a1-tray-slot[data-filled]>span,.a1-scene-reward-icon,.a1-family-target[data-filled] svg,.a1-clothes-preview[data-solved] svg{animation:none!important}
+.a1-room-object,.a1-clothes-preview svg path{transition:none!important}
+}
+
+/* Adventure environments: decorative SVG below accessible native controls. */
+.a1-scene [data-environment]{position:relative;isolation:isolate;overflow:hidden}
+.a1-environment-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.a1-scene-room{min-height:clamp(220px,38vw,320px);padding-bottom:clamp(24px,6vw,48px)}
+.a1-scene-room::before{display:none}
+.a1-scene .a1-detective-object{min-height:80px;filter:drop-shadow(0 3px 2px #52381933)}
+.a1-scene .a1-detective-object:focus-visible,.a1-scene .a1-street-door:focus-visible{outline:3px solid #173e74;outline-offset:3px}
+.a1-scene-doors{padding-top:65px;gap:clamp(5px,3vw,24px)}
+.a1-scene .a1-street-door{min-height:132px;padding:7px 4px 0;background:#e6c59d;color:#273d43;border:3px solid #fff0d7;border-radius:4px;box-shadow:0 4px 0 #765d4944}
+.a1-scene .a1-street-door:nth-child(2){background:#deb7a3}
+.a1-scene .a1-street-door:nth-child(3){background:#c6d4b3}
+.a1-house-number{background:#fff8e8;border-radius:4px;padding:2px 8px;font-weight:800}
+.a1-door-recess{position:relative;display:block;width:min(68px,90%);height:76px;background:#403a35;border:3px solid #9a7958;border-bottom:0;perspective:220px}
+.a1-door-panel{position:absolute;inset:0;background:linear-gradient(90deg,#3d6678,#507e8e);border:2px solid #294f62;transform-origin:left center;transition:transform .4s ease;z-index:1}
+.a1-door-panel::before{content:"";position:absolute;inset:7px 6px 36px;border:2px solid #b8d3da;background:#86afbd}
+.a1-door-panel i{position:absolute;right:5px;top:55%;width:6px;height:6px;background:#f5d180;border-radius:50%}
+.a1-door-parcel{position:absolute;inset:auto 0 2px;text-align:center;font-size:1.4rem;line-height:1.2}
+.a1-street-door[data-delivered="true"] .a1-door-panel{transform:rotateY(-75deg)}
+.a1-street-door[data-delivered="true"] .a1-door-parcel{animation:a1-parcel-land .45s ease-out}
+.a1-scene-road{position:relative;min-height:64px;padding:8px 10px 8px 72px;background:linear-gradient(0deg,#44515a 0 45%,#e6d6a8 45% 48%,#44515a 48%);justify-items:start}
+.a1-delivery-character{position:absolute;left:clamp(28px,var(--delivery-position),calc(100% - 28px));top:50%;transform:translate(-50%,-50%);transition:left .55s ease-out;pointer-events:none}
+.a1-scene-road>span{position:relative;z-index:1;background:#33414b;padding:3px 7px;border-radius:7px;cursor:grab}
+.a1-scene-street[data-solved="true"] .a1-delivery-character svg{animation:a1-object-hop .45s ease-out}
+.a1-scene-counter{padding-top:50px;gap:10px;min-height:235px}
+.a1-cafe-customer{display:flex;align-items:center;gap:5px}
+.a1-cafe-customer>span{background:#fffaf0;padding:4px 10px;border-radius:14px;color:#315c48;font-weight:800}
+.a1-scene-counter[data-solved="true"] .a1-cafe-customer svg{animation:a1-object-hop .45s ease-out}
+.a1-scene-menu{width:100%;padding:8px;background:#724b36;border-radius:8px;box-sizing:border-box;box-shadow:0 5px 0 #4b3325}
+.a1-scene .a1-scene-menu button{min-width:58px;min-height:64px;box-shadow:0 3px 0 #c3a57a}
+.a1-scene .a1-scene-menu button:active .a1-cafe-product{transform:translateY(-4px)}
+.a1-scene .a1-scene-menu button:disabled{opacity:.8}
+.a1-environment-success{animation:a1-object-hop .5s ease-out}
+@media(max-width:380px){.a1-scene-doors{padding-inline:6px}.a1-scene-room{gap:2px;padding-inline:4px}.a1-scene .a1-detective-object{padding-inline:4px}.a1-scene .a1-scene-menu button{min-width:50px}}
+@media(prefers-reduced-motion:reduce){.a1-door-panel,.a1-delivery-character{transition:none!important}.a1-street-door[data-delivered] .a1-door-parcel,.a1-scene-street[data-solved] .a1-delivery-character svg,.a1-scene-counter[data-solved] .a1-cafe-customer svg,.a1-environment-success{animation:none!important}}
