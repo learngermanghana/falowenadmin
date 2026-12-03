@@ -1,3 +1,5 @@
+import SwahiliClassroomGame from "./SwahiliClassroomGame.jsx";
+import {withSwahiliGameFinale,gameOnlyLessons} from "../utils/swahiliGameFinale.js";
 import TeachingVideoExport from "./TeachingVideoExport.jsx";
 import { appendVideoExportStage } from "../utils/advancedLectureScenes.js";
 import { SWAHILI_DAY_TWELVE_ADMIN_LESSON, SWAHILI_DAY_THIRTEEN_ADMIN_LESSON } from "../data/swahiliDayTwelveThirteenTeachingSlides.js";
@@ -28,6 +30,8 @@ import "./TeachingSlidePresenter.css";
 import "./SwahiliTeachingSlides.css";
 
 import { swahiliCourseRoot as courseRoot, swahiliSlidePacks } from "../data/swahiliSlidePacks.js";
+const gameOnlyA1=gameOnlyLessons(swahiliSlidePacks.A1);
+const presenterPacks={...swahiliSlidePacks,A1:[...swahiliSlidePacks.A1,...gameOnlyA1].sort((a,b)=>a.dayNumber-b.dayNumber)};
 const learnerWorkbook = "https://www.falowen.app/swahili/day-1";
 // Keep the shared presenter identity stable across slide navigation, so its
 // roster and class clock never reload due to a new object on every render.
@@ -141,7 +145,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
   const navigate = useNavigate();
   const { search } = useLocation();
   const selectedLevel = new URLSearchParams(search).get("level");
-  const groups = Object.entries(swahiliSlidePacks);
+  const groups = Object.entries(presenterPacks);
   const lessonLevel = groups.find(([, lessons]) => lessons.some(entry => entry.id === slideId))?.[0];
   const backToPack = lessonLevel ? courseRoot + "?level=" + lessonLevel : courseRoot;
   const isDayFive = slideId === SWAHILI_DAY_FIVE_ADMIN_LESSON.id;
@@ -152,12 +156,12 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
   const isB1Day27 = slideId === swahiliB1Day27.id;
   const isB1Day28 = slideId === swahiliB1Day28.id;
   const existingPresenterSlide = isDaySix ? daySixPresenterSlide : presenterSlide;
-  const selectedPresenterSlide = calendarRoutinePresenters[slideId] || (isB1Day26 ? swahiliB1Day26 : isB1Day27 ? swahiliB1Day27 : slideId === SWAHILI_DAY_ELEVEN_ADMIN_LESSON.id ? dayElevenPresenterSlide : isB1Day28 ? b1Day28PresenterSlide : isDayTen ? dayTenPresenterSlide : isDayFive ? dayFivePresenterSlide : isDayTwo ? dayTwoPresenterSlide : existingPresenterSlide);
+  const selectedPresenterSlide = gameOnlyA1.find(entry=>entry.id===slideId) || calendarRoutinePresenters[slideId] || (isB1Day26 ? swahiliB1Day26 : isB1Day27 ? swahiliB1Day27 : slideId === SWAHILI_DAY_ELEVEN_ADMIN_LESSON.id ? dayElevenPresenterSlide : isB1Day28 ? b1Day28PresenterSlide : isDayTen ? dayTenPresenterSlide : isDayFive ? dayFivePresenterSlide : isDayTwo ? dayTwoPresenterSlide : existingPresenterSlide);
   const lesson = selectedPresenterSlide;
   const selectedWorkbook = selectedPresenterSlide.workbookConnection.workbookUrl;
-  const teachingStages = buildSwahiliClassroomStages(lesson);
+  const teachingStages = withSwahiliGameFinale(lesson,lesson.gameOnly?lesson.stages:buildSwahiliClassroomStages(lesson));
   const exportLesson = {...lesson, level:lessonLevel || lesson.level || "A1"};
-  const stages = appendVideoExportStage(exportLesson, teachingStages);
+  const stages = lesson.gameOnly ? teachingStages : appendVideoExportStage(exportLesson, teachingStages);
   const activityTimer = usePresenterActivityTimer(7);
   const [readingPhase,setReadingPhase] = useState("idle");
   const [readingAssignment,setReadingAssignment] = useState(null);
@@ -200,6 +204,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
     const onKeyDown = (event) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target;
+      if (target instanceof HTMLElement && target.closest(".sw-classroom-game")) return;
       if (target instanceof HTMLElement && target.closest('input, textarea, select, summary, [contenteditable="true"]')) return;
       if (event.key === " " && target instanceof HTMLElement && target.closest('button, a, [role="button"]')) return;
       const actions = {
@@ -236,7 +241,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
               </div>
               <h2>{entry.title}</h2><p>{entry.unavailable ? "Teaching slides not yet available." : entry.objective}</p>
               <div className="slide-card-actions">
-                {entry.unavailable ? <span>Not yet built</span> : <><Link to={href}>Open lesson</Link><Link to={href + "?present=1"}>Present</Link></>}
+                {entry.unavailable ? <span>Not yet built</span> : <><Link to={href}>{entry.gameOnly?"Open game":"Open lesson"}</Link><Link to={href + "?present=1"}>{entry.gameOnly?"Present game":"Present"}</Link></>}
               </div>
             </article>;
           })}
@@ -259,7 +264,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
             <strong>{lesson.title}</strong>
             <span>{lesson.day}</span>
           </div>
-          <PresenterSessionTimer
+          {!lesson.gameOnly && <PresenterSessionTimer
             slide={selectedPresenterSlide}
             stage={stage}
             toolbarActions={
@@ -269,7 +274,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
                 onReport={() => setReportOpen(true)}
               />
             }
-          />
+          />}
           <div className="presenter-v2-tools">
             <PresenterStageJump stages={stages} index={index} onChange={goTo} />
             <PresenterActivityTimer
@@ -290,21 +295,21 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
         </header>
       )}
 
-      <PresenterStudentPicker
+      {!lesson.gameOnly && <PresenterStudentPicker
         slide={selectedPresenterSlide}
         reportOpen={reportOpen}
         onReportClose={() => setReportOpen(false)}
         readingShare={stage.type==="classroom-reading" && readingPhase!=="idle" ? {active:true,language:"sw",level:lessonLevel,phase:readingPhase,text:stage.content,signature:lesson.id+":"+stage.id,chunks:readingParagraphChunks(stage.units||[])} : null}
         onReadingAssignmentChange={setReadingAssignment}
         responseContext={{ question: stageQuestion || stage.title, stageId: `${lesson.id}-${stage.id}${grammar ? `-${grammarPage + 1}` : ""}` }}
-      />
+      />}
 
       <div className="presenter-content swahili-a2-presenter__content" aria-live="polite">
         <div className="swahili-a2-presenter__meta">
           <span>{stage.kicker}</span>
           <span>{index + 1} / {stages.length}</span>
         </div>
-        {stage.type !== "classroom-listening" && <h1>{stage.title}</h1>}
+        {!["classroom-listening","classroom-game"].includes(stage.type) && <h1>{stage.title}</h1>}
         {stage.type === "grammar" && grammar && (
           <div className="swahili-a2-presenter__grammar-head">
             <span>Sarufi · {grammarPage + 1} / {stage.details.length}</span>
@@ -314,7 +319,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
             </div>
           </div>
         )}
-        {stage.type === "video-export" ? <TeachingVideoExport key={lesson.id} slide={exportLesson} stages={teachingStages}/> : stage.type === "classroom-reading" ? <SwahiliClassroomReading key={`${lesson.id}-${stage.id}`} stage={stage} readingPhase={readingPhase} onReadingPhase={setReadingPhase} assignment={readingAssignment}>{isDaySix ? <SwahiliA2LessonStage stage={{...stage,type:"reading"}} isDaySix={true} /> : null}</SwahiliClassroomReading> : stage.type === "classroom-roleplay" ? <SwahiliClassroomRoleplay key={`${lesson.id}-${stage.id}`} stage={stage} /> : stage.type === "classroom-presentation" ? <SwahiliClassroomPresentation key={`${lesson.id}-${stage.id}`} stage={stage}>{isDaySix && stage.scenarios ? <SwahiliA2LessonStage stage={{...stage,type:"scenario"}} isDaySix={true} /> : null}</SwahiliClassroomPresentation> : stage.type === "classroom-listening" ? <InteractiveLessonOpening key={`${lesson.id}-${stage.id}`} stage={stage} slide={lesson} /> : isDaySix && stage.type === "music" ? <SwahiliSlideMusic track={SWAHILI_MUSIC_TRACKS.find(track => track.id === "swahili-a1-day-06")} /> : (stage.audio || (isDayFive && stage.type === "day-five")) ? <section className="swahili-a2-presenter__media-stage">
+        {stage.type === "classroom-game" ? <SwahiliClassroomGame key={lesson.id+":"+stage.day} day={stage.day}/> : stage.type === "video-export" ? <TeachingVideoExport key={lesson.id} slide={exportLesson} stages={teachingStages}/> : stage.type === "classroom-reading" ? <SwahiliClassroomReading key={`${lesson.id}-${stage.id}`} stage={stage} readingPhase={readingPhase} onReadingPhase={setReadingPhase} assignment={readingAssignment}>{isDaySix ? <SwahiliA2LessonStage stage={{...stage,type:"reading"}} isDaySix={true} /> : null}</SwahiliClassroomReading> : stage.type === "classroom-roleplay" ? <SwahiliClassroomRoleplay key={`${lesson.id}-${stage.id}`} stage={stage} /> : stage.type === "classroom-presentation" ? <SwahiliClassroomPresentation key={`${lesson.id}-${stage.id}`} stage={stage}>{isDaySix && stage.scenarios ? <SwahiliA2LessonStage stage={{...stage,type:"scenario"}} isDaySix={true} /> : null}</SwahiliClassroomPresentation> : stage.type === "classroom-listening" ? <InteractiveLessonOpening key={`${lesson.id}-${stage.id}`} stage={stage} slide={lesson} /> : isDaySix && stage.type === "music" ? <SwahiliSlideMusic track={SWAHILI_MUSIC_TRACKS.find(track => track.id === "swahili-a1-day-06")} /> : (stage.audio || (isDayFive && stage.type === "day-five")) ? <section className="swahili-a2-presenter__media-stage">
           {stage.audio ? <SwahiliSlideMusic track={stage.audio} /> : <p style={{ whiteSpace: "pre-line" }}>{stage.content}</p>}
         </section> : <SwahiliA2LessonStage stage={stage} grammar={grammar} isDaySix={isDaySix} level={isB1Day26 || isB1Day27 || isB1Day28 ? "B1" : "A1"} />}
 
