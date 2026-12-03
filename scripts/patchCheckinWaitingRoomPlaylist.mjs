@@ -26,6 +26,16 @@ function upgradeOnce(before, after) {
   if (source.includes(before)) source = source.replace(before, after);
 }
 
+// Modern session-specific music already supersedes this legacy migration.
+// Still regenerate the bundled playlist above, but never rewrite modern playback.
+if (source.includes("import { pianoPlaylist as bundledWaitingPlaylist }") &&
+    source.includes("waitingRoomMusicPlaylistForSession") &&
+    source.includes("startWaitingMusicPlaylist(context, masterGain") &&
+    source.includes("musicStartGenerationRef.current !== startGeneration")) {
+  console.log("Modern session-specific waiting music is already configured.");
+  process.exit(0);
+}
+
 replaceOnce(
   'import { pianoPieces, pianoPlaylist } from "../data/pianoPlaylist.js";',
   'import { pianoPlaylist } from "../data/pianoPlaylist.js";',
