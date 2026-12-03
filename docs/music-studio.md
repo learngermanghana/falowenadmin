@@ -323,6 +323,13 @@ the lyrics readable. Seeking while paused redraws the selected frame.
 
 The published German and Kiswahili teaching-song players open on the animated listening step, including Kiswahili A1 Day 12. This step draws the existing adaptive story scenes against the same audio element. Teachers can turn on the lyric overlay when a complete matching cue pack is available; estimated cues are identified as such. Without complete matching timing the animation still plays and the lyric overlay is disabled. Scene selection is automatic; Music Studio browser-local edits and exported videos are not shared with slides. No new service, storage, or playback request is added.
 
+The shared animation matcher recognizes Kiswahili vocabulary from A1 through B2.
+Examples include greetings, dates and calendars at A1, orders, banking and
+receipts at A2, online shopping and digital communication at B1, and waste,
+research, solar energy and privacy at B2. Props use words from the active lyric
+line. The same matcher serves classroom animation and adaptive Studio previews
+and exports. B2 topic coverage also applies to new recordings added later.
+
 ## Teaching-slide listening questions
 
 Fragen and Maswali use the same listening quiz for published German and Kiswahili recordings. Opening the quiz and moving to another question start the selected excerpt automatically. The replay button also starts playback if the browser blocks autoplay. The three choices appear when the excerpt finishes. The other two lines fall outside the excerpt and are chosen for similar vocabulary and length. The correct choice changes position across questions. After a choice, the teacher can highlight the correct line and replay just that line. Admin Fragen uses the existing synced lyrics for the exact recording, including packs marked as estimates or references by the public lyrics catalogue. Recordings need matching timed lyrics and enough distinct lines before the quiz can show choices. Otherwise the quiz plays automatically selected clips as an oral listening exercise. Teachers do not need to enter timestamps or answer choices.

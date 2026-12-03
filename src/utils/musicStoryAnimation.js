@@ -20,38 +20,42 @@ export const STORY_SCENES = {
 export const STORY_ACTIONS = {idle:"Stand",walk:"Walk",dance:"Dance",call:"Phone call",eat:"Eat",drink:"Drink",work:"Work / study",talk:"Talk",wait:"Wait",sit:"Sit",rest:"Rest",ride:"Ride",headache:"Feel unwell",examine:"Examination",read:"Read",write:"Write",greet:"Greet / wave",throw:"Throw",pickup:"Pick up",search:"Search", "open-door":"Open door",carry:"Carry",give:"Give",look:"Look",buy:"Buy",cycle:"Cycle",run:"Run"};
 const retailScenes = new Set(["market", "bakery", "supermarket", "pharmacy"]);
 const terms = {
-  bakery: /(?:^|[^\p{L}])(?:bäckerei(?:en)?|baeckerei(?:en)?)(?![\p{L}])/u,
-  supermarket: /\b(?:supermarkt|supermärkte[n]?)\b/u,
-  pharmacy: /\bapotheke[n]?\b/u,
-  museum: /\b(?:museum|museen|kunstgalerie[n]?|kunstausstellung(?:en)?)\b/u,
-  beach: /\b(?:strand(?:bad|urlaub|korb|spaziergang)?|strände[n]?|am meer|sandstrand|sonnenschirm[e]?)\b/u,
-  holiday: /\b(?:urlaub(?:sreise|sort|stag[e]?)?|ferien(?:wohnung)?|hotel[s]?|sommerferien)\b/u,
-  football:/\b(fußball|fussball|football|chelsea|manchester|lieblingssport|tor(?:e|en)?)\b/u,
-  station:/\b(bahnhof\w*|bahnhöfe[n]?|fahrkarte[n]?|haltestelle\w*|verspät\w*|warten|station|kituoni|kituo|kusubiri|ninasubiri|inasubiri)\b/u,
-  transport:/\b(zug|züge|bahn|bus\w*|fahr\w*|auto\w*|reise\w*|verkehr|train|treni|gari|magari|safari|barabara|basi)\b/u,
+  bakery: /(?:^|[^\p{L}])(?:bäckerei(?:en)?|baeckerei(?:en)?|duka la mikate)(?![\p{L}])/u,
+  supermarket: /\b(?:supermarkt|supermärkte[n]?|duka kubwa|maduka makubwa)\b/u,
+  pharmacy: /\b(?:apotheke[n]?|duka la dawa|mfamasia|wafamasia|famasia)\b/u,
+  museum: /\b(?:museum|museen|kunstgalerie[n]?|kunstausstellung(?:en)?|makumbusho|maonyesho ya sanaa)\b/u,
+  beach: /\b(?:strand(?:bad|urlaub|korb|spaziergang)?|strände[n]?|am meer|sandstrand|sonnenschirm[e]?|ufukweni|ufukwe|pwani)\b/u,
+  holiday: /\b(?:urlaub(?:sreise|sort|stag[e]?)?|ferien(?:wohnung)?|hotel[s]?|sommerferien|hoteli|likizo|utalii|watalii)\b/u,
+  football:/\b(fußball|fussball|football|chelsea|manchester|lieblingssport|tor(?:e|en)?|mpira wa miguu)\b/u,
+  station:/\b(bahnhof\w*|bahnhöfe[n]?|fahrkarte[n]?|haltestelle\w*|verspät\w*|warten|station|kituoni|kituo cha basi|kituo cha treni|kituo|kusubiri|ninasubiri|inasubiri)\b/u,
+  transport:/\b(zug|züge|bahn|bus\w*|fahr\w*|auto\w*|reise\w*|verkehr|train|treni|gari|magari|safari|barabara|basi|mabasi|nauli|usafiri|safarini|viwanja vya ndege)\b/u,
   produce: /(?:^|[^\p{L}])(?:apfel|äpfel[n]?|gemüse|obst|karotte[n]?|möhr[e]n?|tomate[n]?|kartoffel[n]?)(?![\p{L}])/u,
-  home:/\b(zimmer|wohnung\w*|haus|hause|heim|häuser|möbel|bett\w*|schrank\w*|sofa|tisch\w*|nyumba|chumba|kitanda|meza|samani)\b/u,
-  family:/\b(familie\w*|mutter|vater|freund(?:e|en|es|s|in|innen)?|liebe|kind\w*|familia|rafiki|marafiki|mama|baba|watoto|upendo)\b/u,
-  school:/\b(schule\w*|lernen|lerne|unterricht|stud\w*|prüfung\w*|buch|bücher|shule|kusoma|nasoma|wanafunzi|mwalimu|kitabu|vitabu)\b/u,
-  work:/\b(arbeit\w*|beruf\w*|büro|kolleg\w*|vorstellungsgespräch|job\w*|kazi|ofisi|mfanyakazi|wafanyakazi|mahojiano)\b/u,
-  restaurant:/\b(restaurant\w*|kellner\w*|speisekarte|menü|bestell\w*|getränk\w*|essen|küche|mgahawa\w*|chakula|kupika|mpishi|water|wasser|wein|saft)\b/u,
-  bank:/\b(bank\w*|bankkarte|ec-karte|debitkarte|kreditkarte|konto|geldautomat|pin|überweis\w*|bezahlen|bezahl\w*|karte funktioniert|karte geht nicht|banku|akaunti)\b/u,
-  city:/\b(stadt\w*|viertel\w*|nachbarschaft|straße[n]?|strasse[n]?|wohnblock|altbau|neubau|gebäude|stadtentwicklung|ländlich)\b/u,
-  civic:/\b(demokratie|gemeinderat|mitbestimmung|stimmzettel|wahl\w*|abstimmung|versammlung|sitzung|teilhabe|verwaltung|formular|amt|bürger\w*|tagesordnung)\b/u,
-  research:/\b(studie[n]?|forschung|forscher\w*|quelle[n]?|bericht\w*|daten|these[n]?|beweis\w*|erkenntnis|information\w*|nachrichten|medien|statistik|messwert\w*|deutung\w*)\b/u,
-  community:/\b(nachbar\w*|zusammenhalt|ehrenamt|engagement|gemeinschaft|team\w*|fähigkeit\w*|generation\w*|integration|beziehung\w*|hilfe|zusammenarbeit)\b/u,
-  stage:/\b(theater\w*|vorhang|applaus|konzert\w*|publikum|bühne|saal\w*|sängerin|sänger)\b/u,
-  technology:/\b(algorithm\w*|bildschirm\w*|digital\w*|gerät\w*|maschine[n]?|technik\w*|app[s]?|netz\w*|automatisierung|roboter\w*|strom|verbindung|system\w*|ki)\b/u,
-  market:/\b(einkauf\w*|markt\w*|supermarkt\w*|kaufen|preis\w*|geld|paket\w*|karton\w*|konsum\w*|soko\w*|duka\w*|kununua|bei|matunda|pesa)\b/u,
-  health:/\b(arzt|ärzt\w*|termin|praxis|fieber|krankenhaus|krank\w*|apotheke\w*|gesund\w*|hospitali|daktari|afya|dawa|wagonjwa)\b/u,
-  nature:/\b(umwelt|natur|wald|bäum\w*|klima|meer|fluss|bach|wasserfall|ufer|wandern|wiesen|landschaft|recycling|nachhaltig\w*|grün\w*|verpackung\w*|reparatur|mazingira|miti|msitu|bahari|mto|hali ya hewa)\b/u,
-  world:/\b(kultur\w*|identität\w*|mehrsprach\w*|globalisierung|welt|sprache\w*|herkunft|utamaduni|dunia|lugha|ataifa|mataifa)\b/u
+  home:/\b(zimmer|wohnung\w*|haus|hause|heim|häuser|möbel|bett\w*|schrank\w*|sofa|tisch\w*|nyumba|chumba|kitanda|meza|samani|vyumba|nyumbani|sebuleni|makazi|mwenye nyumba|kupanga nyumba|shughuli za kila siku)\b/u,
+  family:/\b(familie\w*|mutter|vater|freund(?:e|en|es|s|in|innen)?|liebe|kind\w*|familia|rafiki|marafiki|mama|baba|watoto|upendo|ndugu|uhusiano|mahusiano|mazungumzo mafupi|utambulisho|salamu|kuelezea watu|kulinganisha vitu na watu|kuelezea hisia)\b/u,
+  school:/\b(schule\w*|lernen|lerne|unterricht|stud\w*|prüfung\w*|buch|bücher|shule|kusoma|nasoma|wanafunzi|mwalimu|kitabu|vitabu|shuleni|darasa|darasani|elimu|mtihani|mitihani|kujifunza|kalenda|ratiba ya kila siku|namba na umri|saa na siku)\b/u,
+  work:/\b(arbeit\w*|beruf\w*|büro|kolleg\w*|vorstellungsgespräch|job\w*|kazi|ofisi|mfanyakazi|wafanyakazi|mahojiano|usaili|wasifu|ajira|taaluma|kazini|mafunzo kazini|meneja|sifa za kitaaluma)\b/u,
+  restaurant:/\b(restaurant\w*|kellner\w*|speisekarte|menü|bestell\w*|getränk\w*|essen|küche|mgahawa\w*|mkahawa|mkahawani|mhudumu|orodha ya chakula|menyu|chakula|kupika|mpishi|water|wasser|wein|saft)\b/u,
+  bank:/\b(bank\w*|bankkarte|ec-karte|debitkarte|kreditkarte|konto|geldautomat|pin|überweis\w*|bezahlen|bezahl\w*|karte funktioniert|karte geht nicht|banku|benki|akaunti|kadi ya benki|kadi ya malipo)\b/u,
+  city:/\b(stadt\w*|viertel\w*|nachbarschaft|straße[n]?|strasse[n]?|wohnblock|altbau|neubau|gebäude|stadtentwicklung|ländlich|mji|miji|mjini|kijijini|jijini)\b/u,
+  civic:/\b(demokratie|gemeinderat|mitbestimmung|stimmzettel|wahl\w*|abstimmung|versammlung|sitzung|teilhabe|verwaltung|formular|amt|bürger\w*|tagesordnung|ushiriki wa raia|huduma za umma|mkutano wa hadhara|serikali ya mtaa|fomu|kupiga kura)\b/u,
+  research:/\b(studie[n]?|forschung|forscher\w*|quelle[n]?|bericht\w*|daten|these[n]?|beweis\w*|erkenntnis|information\w*|nachrichten|medien|statistik|messwert\w*|deutung\w*|utafiti|takwimu|ushahidi|ripoti|uvumbuzi|taarifa potofu|vyombo vya habari|sayansi)\b/u,
+  community:/\b(nachbar\w*|zusammenhalt|ehrenamt|engagement|gemeinschaft|team\w*|fähigkeit\w*|generation\w*|integration|beziehung\w*|hilfe|zusammenarbeit|ushirikiano|kujitolea|jamii|majirani|uhamiaji|timu|usawa wa kijamii|tungependa kukutana wapi)\b/u,
+  stage:/\b(theater\w*|vorhang|applaus|konzert\w*|publikum|bühne|saal\w*|sängerin|sänger|filamu|tamthilia|ukumbi wa michezo|hadhira|burudani)\b/u,
+  technology:/\b(algorithm\w*|bildschirm\w*|digital\w*|gerät\w*|maschine[n]?|technik\w*|app[s]?|netz\w*|automatisierung|roboter\w*|strom|verbindung|system\w*|ki|teknolojia|kidijitali|skrini|faragha|kompyuta|barua pepe|mitandao ya kijamii|mkutano wa video|nenosiri|nishati ya jua)\b/u,
+  market:/\b(einkauf\w*|markt\w*|supermarkt\w*|kaufen|preis\w*|geld|paket\w*|karton\w*|konsum\w*|soko\w*|duka\w*|kununua|bei|matunda|pesa|ununuzi|risiti|punguzo|bidhaa|biashara|shilingi|kuwasilisha malalamiko|matumizi ya fedha)\b/u,
+  health:/\b(arzt|ärzt\w*|termin|praxis|fieber|krankenhaus|krank\w*|apotheke\w*|gesund\w*|hospitali|daktari|afya|dawa|wagonjwa|hospitalini|kliniki|mgonjwa|homa|kikohozi)\b/u,
+  nature:/\b(umwelt|natur|wald|bäum\w*|klima|meer|fluss|bach|wasserfall|ufer|wandern|wiesen|landschaft|recycling|nachhaltig\w*|grün\w*|verpackung\w*|reparatur|mazingira|miti|msitu|bahari|mto|hali ya hewa|tabianchi|taka|takataka|kilimo|bustani|bustanini|mboji|nishati|uchafuzi|uendelevu|shughuli za mwisho wa wiki)\b/u,
+  world:/\b(kultur\w*|identität\w*|mehrsprach\w*|globalisierung|welt|sprache\w*|herkunft|utamaduni|dunia|lugha|ataifa|mataifa|historia|fasihi|urithi|mila|sherehe za jadi|kimataifa)\b/u
 };
 function match(text){
   const value=String(text||"").normalize("NFC").toLowerCase();
   // Whole-word matches, with explicitly permitted suffixes for German inflections.
   if (/\bbank\b.*\b(?:fluss|ufer|park|wiese)\b/u.test(value)) return "community";
   if (/\bquelle\b.*\b(?:bach|fluss|wasser|wald)\b/u.test(value)) return "nature";
+  // Specific Kiswahili topics take precedence over words shared with other scenes.
+  if (/\bafya ya jamii\b/u.test(value)) return "health";
+  if (/\bteknolojia kazini\b/u.test(value)) return "technology";
+  if (/\butambulisho wa kitamaduni\b/u.test(value)) return "world";
   const key = Object.keys(terms).find(key => terms[key].test(value));
   return key === "produce" ? "market" : key || "";
 }
@@ -93,17 +97,17 @@ export const STORY_CHARACTERS={
 export function storyAction(text=""){
   const v=String(text).toLowerCase();
   const rules=[
-    ["call",/telefon|anruf|anrufen|ruf\w*.*\ban\b|nampigia|simu/u],
-    ["give",/bezahl\w*|\bzahl(?:e|en|st|t)\b|\b(bar|mit karte|stimmzettel|stimm\w* ab|kreuz.*stimmzettel)\b/u],
+    ["call",/telefon|anruf|anrufen|ruf\w*.*\ban\b|nampigia|\b(?:kupiga|ninapiga|anapiga|alipiga|tunapiga) simu\b/u],
+    ["give",/bezahl\w*|\b(?:kulipa|ninalipa|nalipa|tunalipa|nimelipa)\b|\bzahl(?:e|en|st|t)\b|\b(bar|mit karte|stimmzettel|stimm\w* ab|kreuz.*stimmzettel)\b/u],
     ["cycle",/fahr\w*.*\b(?:rad|fahrrad|baiskeli)\b/u],
-    ["talk",/bestell\w*|möchte gern|ich hätte gern|diskut\w*|argumentier\w*|erklär\w*|präsentier\w*|vortrag|erzäh\w*|hör\w* zu/u],
+    ["talk",/bestell\w*|\b(?:kuagiza|ninaagiza|tunaagiza|tunajadili|kujadili|ninajadili|kueleza|ninaeleza)\b|möchte gern|ich hätte gern|diskut\w*|argumentier\w*|erklär\w*|präsentier\w*|vortrag|erzäh\w*|hör\w* zu/u],
     ["examine",/untersuch\w*|abhör\w*|chunguz\w*/u],
     ["headache",/kopf.*weh|kopfschmerz|hals.*weh|fieber|kichwa.*um\w*|homa/u],
     ["ride",/\b(bus|zug|treni|basi)\b/u],
-    ["eat",/\b(ess\w*|chakula|kula|nakula)\b/u],
+    ["eat",/\b(ess\w*|kula|nakula|ninakula|tunakula|anakula)\b/u],
     ["read",/\b(lese\w*|liest|gelesen)\b|(?:nasoma|kusoma).*\b(?:kitabu|vitabu)\b/u],
-    ["write",/\b(schreib\w*|geschrieben|kuandika|ninaandika)\b/u],
-    ["greet",/\b(wink\w*|begrüß\w*|salim\w*|ninasalimia|hallo|guten morgen|guten tag|guten abend|grüß dich)\b/u],
+    ["write",/\b(schreib\w*|geschrieben|kuandika|ninaandika|niliandika|tunaandika|ninaziandika|kujaza|ninajaza)\b/u],
+    ["greet",/\b(wink\w*|begrüß\w*|salim\w*|ninasalimia|hallo|guten morgen|guten tag|guten abend|grüß dich|salamu|shikamoo|marahaba|hujambo|hamjambo|habari za (?:asubuhi|mchana|jioni)|tunasalimiana)\b/u],
     ["rest",/ausruh|ruhe|schlaf|bett|pumzik|lala|kitanda/u],
     ["drink",/trink|tee|kunywa|chai/u],
     ["sit",/\b(sitz\w*|setzen|kukaa|nimekaa|nakaa)\b/u],
@@ -111,7 +115,8 @@ export function storyAction(text=""){
     ["dance",/\b(tanz\w*|tanzen|kucheza|nacheza)\b/u],
     ["talk",/\b(sprich\w*|sprech\w*|rede\w*|zungumza\w*|kuongea|naongea)\b/u],
     ["work",/\b(arbeit\w*|lern\w*|reparier\w*|umschul\w*|konzentrier\w*|prüf\w*|kusoma|nasoma|kufanya kazi)\b/u],
-    ["wait",/\b(wart\w*|kusubiri|ninasubiri)\b/u]
+    ["wait",/\b(wart\w*|kusubiri|ninasubiri|tunasubiri)\b/u],
+    ["call",/\bsimu\b/u]
   ];
   return rules.find(([,rule])=>rule.test(v))?.[0]||vocabularyAction(v)||"idle";
 }
