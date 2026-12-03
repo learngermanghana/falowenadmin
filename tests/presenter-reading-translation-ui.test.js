@@ -17,7 +17,7 @@ import {PRESENTER_READING_TRANSLATIONS} from '../src/data/presenterReadingTransl
 
 // Keep the real presenter, numbered reading, navigation and translation controls.
 // Unrelated media/roster widgets cannot contact external services during this test.
-const leaves=new Set(['LessonSongStage.jsx','C2GrammarTeaching.jsx','B1HousingChoicePractice.jsx','B1SustainabilityDecisions.jsx','A2SportMatchmaker.jsx','InteractiveLessonOpening.jsx','PresenterStudentPicker.jsx','PresenterSessionTimer.jsx']);
+const leaves=new Set(['LessonSongStage.jsx','C2GrammarTeaching.jsx','B1HousingChoicePractice.jsx','B1SustainabilityDecisions.jsx','A2SportMatchmaker.jsx','InteractiveLessonOpening.jsx','PresenterStudentPicker.jsx','PresenterSessionTimer.jsx','GameSoundtrack.jsx']);
 const bundle=await build({entryPoints:['src/components/TeachingSlidePresenter.jsx'],bundle:true,platform:'node',format:'cjs',packages:'external',jsx:'automatic',loader:{'.css':'empty'},define:{'import.meta.env':'{}'},write:false,plugins:[{name:'unrelated-presenter-widgets',setup(b){
  b.onResolve({filter:/\.jsx$/},args=>leaves.has(args.path.split('/').at(-1))?{path:args.path,namespace:'presenter-leaf'}:args.path.endsWith('MusicTeachingStages.jsx')?{path:args.path,namespace:'presenter-music'}:undefined);
  b.onLoad({filter:/.*/,namespace:'presenter-leaf'},()=>({contents:'export default function Widget(){return null;}',loader:'js'}));
