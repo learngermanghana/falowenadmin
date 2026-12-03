@@ -41,9 +41,13 @@ function SceneRound({ scene, step, round, character, onNext, finished }) {
   const [wrong, setWrong] = useState(false);
   const [attempted,setAttempted]=useState(null);
   const advancing=useRef(false);
+  const nextButton=useRef(null);
   const isCafe = scene === "cafe";
   const value = isCafe ? selected : selected[0];
   const solved = isCorrect(step, value);
+  useEffect(()=>{
+    if (solved) nextButton.current?.focus({preventScroll:true});
+  },[solved]);
   function tryTarget(item) {
     if (solved) return;
     setAttempted(item);
@@ -101,7 +105,7 @@ function SceneRound({ scene, step, round, character, onNext, finished }) {
             </button>
           ))}
         </div>
-        <div className="a1-scene-road"><div className="a1-delivery-character" aria-hidden="true" style={{"--delivery-position":solved ? `${(shuffledCards(step.options,60+round).findIndex(card=>card.text===selected[0])+.5)/step.options.length*100}%` : "50%"}}><CityAvatar character={character} size={52}/></div><span draggable={!solved} aria-label="Parcel" role="img"
+        <div className="a1-scene-road"><MovementActor character={character} position={solved?(shuffledCards(step.options,60+round).findIndex(card=>card.text===selected[0])+.5)/step.options.length*100:10} action={solved?"deliver":"idle"} expression={wrong?"retry":undefined} item={solved?"📦":""}/><span draggable={!solved} aria-label="Parcel" role="img"
           onDragStart={event => event.dataTransfer.setData(dragType, "parcel")}>{solved ? "✓" : "📦"}</span></div>
       </div>}
       {isCafe && <div className="a1-scene-counter" data-environment="cafe" data-solved={solved}>
@@ -131,7 +135,7 @@ function SceneRound({ scene, step, round, character, onNext, finished }) {
           isCafe ? "That item is not on this order. Read the customer's request again." :
             round < 2 ? "Listen for the ones before und and the tens after it." : "Fünfzehn has zehn in it. Look for fifteen, not fifty."
         ) : ""}</p>
-        {solved && <button type="button" autoFocus onClick={() => {if(advancing.current)return;advancing.current=true;onNext(value);}}>{finished ? "Finish game" : "Next round"}</button>}
+        {solved && <button type="button" ref={nextButton} onClick={() => {if(advancing.current)return;advancing.current=true;onNext(value);}}>{finished ? "Finish game" : "Next round"}</button>}
       </div>
     </>
   );

@@ -11,6 +11,7 @@ export const marketMatches=(products,quantities,target)=>products.every(p=>(quan
 export default function SwahiliMarketGame({mission,day,uid}){
  const [initial]=useState(()=>readCheckpoint(uid,day,v=>validMarket(v,mission)));
  const [quantities,setQuantities]=useState(initial?.quantities||{}),[phase,setPhase]=useState(initial?.phase||"basket"),[discount,setDiscount]=useState(initial?.discount||0),[payment,setPayment]=useState(""),[feedback,setFeedback]=useState(""),[errors,setErrors]=useState(initial?.errors||0),[saveFailed,setSaveFailed]=useState(false);
+ const [lastProduct,setLastProduct]=useState(null);
  const locked=useRef(false),errorsRef=useRef(initial?.errors||0);
  React.useEffect(()=>{if(!writeCheckpoint(uid,day,{quantities,phase,discount,errors}))setSaveFailed(true);},[uid,day,quantities,phase,discount,errors]);
  const total=marketTotal(mission.products,quantities),due=total-discount;
@@ -22,16 +23,24 @@ export default function SwahiliMarketGame({mission,day,uid}){
  React.useEffect(()=>{locked.current=false;},[phase]);
  function change(product,amount){
   if(phase!=="basket"||locked.current)return;
+  const quantity=(quantities[product.id]||0)+amount;
+  if(quantity<0||quantity>20||total+product.price*amount>mission.budget)return;
+  setLastProduct(product);
   setFeedback("");
   setQuantities(old=>{const next=Math.max(0,Math.min(20,(old[product.id]||0)+amount));const updated={...old,[product.id]:next};return marketTotal(mission.products,updated)>mission.budget?old:updated;});
  }
  function checkout(){if(locked.current)return;if(!marketMatches(mission.products,quantities,mission.target)){fail("Kagua idadi ya bidhaa kwenye orodha.");return;}move(mission.discount?"bargain":"pay");}
  function bargain(polite){if(locked.current)return;if(!polite){fail("Omba punguzo kwa heshima.");return;}setDiscount(mission.discount);move("pay");}
  function pay(){if(locked.current)return;if(!payment.trim()||Number(payment)!==due){fail("Kagua jumla ya bili.");return;}if(uid&&!saveGameStars("falowen:swahili-games:v1:"+uid,"A1:swahili:"+day,starsForErrors(errorsRef.current)))setSaveFailed(true);move("done");}
- function restart(){setSaveFailed(false);locked.current=false;errorsRef.current=0;setErrors(0);setQuantities({});setDiscount(0);setPayment("");setFeedback("");setPhase("basket");}
+ function restart(){setSaveFailed(false);locked.current=false;errorsRef.current=0;setErrors(0);setQuantities({});setLastProduct(null);setDiscount(0);setPayment("");setFeedback("");setPhase("basket");}
  return <section className="world-mission sw-immersive" lang="sw" aria-label={mission.title}>
  <header><small>A1 · Somo la {day}</small><h2>{mission.title}</h2><p>{mission.intro}</p><GameProgress label="Hatua za mchezo" value={step} max={stages.length-1}/></header>
- <div className="sw-immersive-layout"><div className="sw-immersive-stage"><AdvancedGameScene kind="shop" level="A1" language="sw" step={step} total={stages.length-1} phase={phase==="done"?"done":feedback?"retry":total>0?"selected":"ready"} location={{basket:"Kikapu",bargain:"Punguzo",pay:"Malipo",done:"Risiti"}[phase]}/><h3>🧺 Kikapu</h3>
+ <AdvancedGameScene kind="shop" level="A1" language="sw" step={step} total={stages.length-1}
+  stop={phase==="basket"?(lastProduct?24+45*mission.products.indexOf(lastProduct)/Math.max(1,mission.products.length-1):14):({bargain:76,pay:83,done:90})[phase]}
+  item={phase==="basket"?lastProduct?.icon:undefined}
+  phase={phase==="done"?"done":feedback?"retry":phase==="basket"&&lastProduct?"selected":"ready"}
+  location={{basket:"Kikapu",bargain:"Punguzo",pay:"Malipo",done:"Risiti"}[phase]}/>
+ <div className="sw-immersive-layout"><div className="sw-immersive-stage"><h3>🧺 Kikapu</h3>
  <div className="sw-stage-items" aria-label="Kikapu cha ununuzi" data-drop-ready={phase==="basket"} onDragOver={e=>{if(phase==="basket"&&e.dataTransfer.types.includes(dragType))e.preventDefault();}} onDrop={e=>{e.preventDefault();const p=mission.products.find(p=>p.id===e.dataTransfer.getData(dragType));if(p)change(p,1);}}>{mission.products.filter(p=>quantities[p.id]>0).map(p=><div key={p.id} className="sw-stage-item"><span aria-hidden="true">{p.icon}</span><strong>{quantities[p.id]} × {p.label}</strong></div>)}</div>
  <dl className="sw-market-ledger"><div><dt>Bajeti</dt><dd>{mission.budget.toLocaleString("en")} TSh</dd></div><div><dt>Jumla</dt><dd>{total.toLocaleString("en")} TSh</dd></div>{discount>0&&<div><dt>Punguzo</dt><dd>−{discount} TSh</dd></div>}<div><dt>Pesa inayobaki</dt><dd>{(mission.budget-due).toLocaleString("en")} TSh</dd></div></dl>
  </div><div className="sw-immersive-task">

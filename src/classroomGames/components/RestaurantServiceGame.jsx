@@ -26,6 +26,7 @@ const keyFor=k=>k+":A2:8:restaurant:v2";
 export function readRestaurantBest(k){if(!k)return false;try{return localStorage.getItem(keyFor(k))==="true";}catch{return false;}}
 export default function RestaurantServiceGame({storageKey}){
  const [table,setTable]=useState(0),[variant,setVariant]=useState(0),[stage,setStage]=useState("order"),[tray,setTray]=useState({}),[bill,setBill]=useState(""),[feedback,setFeedback]=useState(""),[errors,setErrors]=useState(0),[earned,setEarned]=useState(0),[saveError,setSaveError]=useState(false);
+ const [lastDish,setLastDish]=useState(-1);
  const accepted=useRef(null);
  const done=table===orders.length;
  useEffect(()=>{if(done&&storageKey)saveGameStars(storageKey,"A2:8",starsForErrors(errors,4));},[done,storageKey,errors]);
@@ -34,14 +35,14 @@ export default function RestaurantServiceGame({storageKey}){
  const match=menu.every(m=>(tray[m.id]||0)===(order.items[m.id]||0));
  useEffect(()=>{if(done&&storageKey)try{localStorage.setItem(keyFor(storageKey),"true");}catch{setSaveError(true);}},[done,storageKey]);
  function wrong(message){playAnswer(false);setErrors(n=>n+1);setFeedback(message);}
- function adjust(id,delta){setTray(old=>({...old,[id]:Math.min(5,Math.max(0,(old[id]||0)+delta))}));setFeedback("");}
+ function adjust(id,delta){setLastDish(menu.findIndex(dish=>dish.id===id));setTray(old=>({...old,[id]:Math.min(5,Math.max(0,(old[id]||0)+delta))}));setFeedback("");}
  function serve(){if(done||stage!=="order"||accepted.current===table+":order")return;if(!match){wrong("Prüfe die Gerichte, Getränke und Mengen auf dem Bestellzettel.");return;}accepted.current=table+":order";playAnswer(true);setStage("bill");setFeedback("Vielen Dank! Genau das haben wir bestellt.");}
  function pay(){if(done||stage!=="bill"||accepted.current===table+":bill")return;const value=bill.trim().replace(",",".");if(!/^\d{1,3}(\.\d{1,2})?$/.test(value)||Math.round(Number(value)*100)!==total){wrong("Addiere die Preise für alle bestellten Speisen und Getränke.");return;}accepted.current=table+":bill";playAnswer(true);setStage("paid");setEarned(n=>n+total);setFeedback("Vielen Dank. Das stimmt!");}
- function next(){if(done||stage!=="paid"||accepted.current===table+":paid")return;accepted.current=table+":paid";playAdvance(table===orders.length-1);setTable(n=>n+1);setStage("order");setTray({});setBill("");setFeedback("");}
- function replay(){accepted.current=null;setSaveError(false);setVariant(n=>(n+1)%orders.length);setTable(0);setStage("order");setTray({});setBill("");setFeedback("");setErrors(0);setEarned(0);}
+ function next(){if(done||stage!=="paid"||accepted.current===table+":paid")return;accepted.current=table+":paid";playAdvance(table===orders.length-1);setTable(n=>n+1);setStage("order");setTray({});setLastDish(-1);setBill("");setFeedback("");}
+ function replay(){accepted.current=null;setSaveError(false);setVariant(n=>(n+1)%orders.length);setTable(0);setStage("order");setTray({});setLastDish(-1);setBill("");setFeedback("");setErrors(0);setEarned(0);}
  return <section className="world-mission restaurant-service" aria-label="Im Restaurant" lang="de">
  <header><small>A2 · Tag 8 · Restaurant-Service</small><h2>Im Restaurant</h2><p>Bediene drei Tische: Nimm Bestellungen auf, stelle das Tablett zusammen und kassiere.</p><GameProgress value={table} max={orders.length} label="Bediente Tische"/></header>
- <AdvancedGameScene kind="restaurant" step={table+(stage==="order"?0:stage==="bill"?.4:.8)} total={orders.length} phase={done?"done":feedback&&!feedback.startsWith("Vielen Dank")?"retry":stage!=="order"||Object.values(tray).some(Boolean)?"selected":"ready"} item={stage==="bill"?"🍽️":stage==="paid"?"🧾":""} location={done?"Feierabend":stage==="order"?"Tisch "+(table+1)+" · Bestellung":stage==="bill"?"Rechnung":"Kasse"}/>
+ <AdvancedGameScene kind="restaurant" stop={done?90:stage==="order"?(lastDish<0?10:13+lastDish*6):stage==="bill"?28+table*26:88} step={table+(stage==="order"?0:stage==="bill"?.4:.8)} total={orders.length} phase={done?"done":feedback&&!feedback.startsWith("Vielen Dank")?"retry":stage==="order"&&lastDish>=0?"selected":"ready"} item={stage==="bill"?"🍽️":stage==="paid"?"🧾":menu[lastDish]?.icon} location={done?"Feierabend":stage==="order"?"Tisch "+(table+1)+" · Bestellung":stage==="bill"?"Rechnung":"Kasse"}/>
  <div className="restaurant-tables" aria-label="Restauranttische">{orders.map((o,i)=><div key={o.name} className={i<table?"served":i===table?"active":""}><span aria-hidden="true"> {i<table?"✓":i===table?"🍽️":"🪑"}</span><strong>Tisch {i+1}</strong><small>{i<table?"Bezahlt":i===table?"In Bedienung":"Wartet"}</small></div>)}</div>
  {!done&&<A2Consequence kind={stage==="order"?"basket":"table"} title={stage==="order"?"Tablett · Vorschau":"Serviert · Tisch "+(table+1)} items={menu.filter(m=>tray[m.id]>0).map(m=>({id:m.id+":"+tray[m.id],label:tray[m.id]+" × "+m.name,icon:m.icon}))}/>}
  {done?<div className="interview-result a2-finale" role="status"><span className="a2-finale-icon" aria-hidden="true">🍽️</span><h3>Mission abgeschlossen!</h3><p>Drei Tische bedient · Umsatz: {euro(earned)} · {errors===0?"★★★":errors<4?"★★☆":"★☆☆"}</p><p>Sag laut: Was darf es sein? Guten Appetit! Möchten Sie zusammen oder getrennt bezahlen?</p><button type="button" onClick={replay}>Erneut spielen</button></div>:<>
