@@ -35,7 +35,8 @@ function patchPresenter(path, label) {
     ? '<div className="presenter-shell" role="dialog" aria-modal="true" aria-label="A1 teaching presenter">'
     : '<div className="presenter-shell" role="dialog" aria-modal="true" aria-label="Teaching slide presenter">';
 
-  if (!source.includes(presentationShell)) {
+  const currentShell = label === "General" && source.includes('<div ref={presenterShellRef} className={`presenter-shell ${focusMode ? "is-presentation-mode" : ""} ${advancedDesign ? "advanced-classroom-shell" : ""}`} role="dialog" aria-modal="true" aria-label="Teaching slide presenter">');
+  if (!source.includes(presentationShell) && !currentShell) {
     if (source.includes(refShell)) {
       source = source.replace(refShell, presentationShell);
     } else if (source.includes(oldShell)) {

@@ -310,8 +310,9 @@ export default function PresenterStudentPicker({
       timezone: selectedClass.timezone,
       schedule: (selectedClass.scheduleRules || []).map(rule => [rule.day || rule.weekday, rule.startTime || rule.time].filter(Boolean).join(" ")).filter(Boolean).join(" · "),
       count: loadingStudents || hydratedIdentity !== `${selectedClassId}|${assignmentId}|${sessionDate}` || error ? null : roster.length,
+      names: loadingStudents || hydratedIdentity !== `${selectedClassId}|${assignmentId}|${sessionDate}` || error ? [] : roster.map(({student}) => normalize(student.name || student.fullName || student.displayName)).filter(Boolean),
     } : null);
-  }, [onOrientationClassChange, selectedClass, selectedClassId, loadingStudents, hydratedIdentity, assignmentId, sessionDate, error, roster.length]);
+  }, [onOrientationClassChange, selectedClass, selectedClassId, loadingStudents, hydratedIdentity, assignmentId, sessionDate, error, roster]);
   const sessionIdentity = `${selectedClassId}|${assignmentId}|${sessionDate}`;
   const hasQuestionMode = Array.isArray(questions) && questions.length > 0;
   const questionSignature = useMemo(
