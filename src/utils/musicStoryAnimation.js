@@ -44,7 +44,7 @@ const terms = {
   technology:/\b(algorithm\w*|bildschirm\w*|digital\w*|gerät\w*|maschine[n]?|technik\w*|app[s]?|netz\w*|automatisierung|roboter\w*|strom|verbindung|system\w*|ki|teknolojia|kidijitali|skrini|faragha|kompyuta|barua pepe|mitandao ya kijamii|mkutano wa video|nenosiri|nishati ya jua)\b/u,
   market:/\b(einkauf\w*|markt\w*|supermarkt\w*|kaufen|preis\w*|geld|paket\w*|karton\w*|konsum\w*|soko\w*|duka\w*|kununua|bei|matunda|pesa|ununuzi|risiti|punguzo|bidhaa|biashara|shilingi|kuwasilisha malalamiko|matumizi ya fedha)\b/u,
   health:/\b(arzt|ärzt\w*|termin|praxis|fieber|krankenhaus|krank\w*|apotheke\w*|gesund\w*|hospitali|daktari|afya|dawa|wagonjwa|hospitalini|kliniki|mgonjwa|homa|kikohozi)\b/u,
-  nature:/\b(umwelt|natur|wald|bäum\w*|klima|meer|fluss|bach|wasserfall|ufer|wandern|wiesen|landschaft|recycling|nachhaltig\w*|grün\w*|verpackung\w*|reparatur|mazingira|miti|msitu|bahari|mto|hali ya hewa|tabianchi|taka|takataka|kilimo|bustani|bustanini|mboji|nishati|uchafuzi|uendelevu|shughuli za mwisho wa wiki)\b/u,
+  nature:/(?<![\p{L}\p{N}])(?:umwelt|natur|wald|bäum\w*|klima|meer|fluss|bach|wasserfall|ufer|wandern|wiesen|landschaft|recycling|nachhaltig\w*|grün\w*|verpackung\w*|reparatur|mazingira|miti|msitu|bahari|mto|hali ya hewa|tabianchi|taka|takataka|kilimo|bustani|bustanini|mboji|nishati|uchafuzi|uendelevu|shughuli za mwisho wa wiki)(?![\p{L}\p{N}])/u,
   world:/\b(kultur\w*|identität\w*|mehrsprach\w*|globalisierung|welt|sprache\w*|herkunft|utamaduni|dunia|lugha|ataifa|mataifa|historia|fasihi|urithi|mila|sherehe za jadi|kimataifa)\b/u
 };
 function match(text){
