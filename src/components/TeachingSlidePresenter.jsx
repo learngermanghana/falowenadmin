@@ -1,3 +1,4 @@
+import orientationPublicTeam from "../data/orientationPublicTeam.json";
 import TeachingVideoExport from "./TeachingVideoExport.jsx";
 import { lectureLayout } from "../utils/lectureVisualLayout.js";
 import { appendVideoExportStage, buildLectureScenes } from "../utils/advancedLectureScenes.js";
@@ -399,6 +400,9 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   const presentationSessionsRef = useRef(new Map());
   const [rosterCount, setRosterCount] = useState(0);
   const [orientationClass, setOrientationClass] = useState(null);
+  const [orientationTeamIndex, setOrientationTeamIndex] = useState(0);
+  const [orientationStudentIndex, setOrientationStudentIndex] = useState(0);
+  useEffect(() => setOrientationStudentIndex(0), [orientationClass?.name]);
   const [warmupQuestionCount, setWarmupQuestionCount] = useState(4);
   const [warmupSupportOpen, setWarmupSupportOpen] = useState({});
   const [warmupAnswered, setWarmupAnswered] = useState({});
@@ -1180,7 +1184,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
             <section className="a1-day6-page">
               <span className="a1-day6-eyebrow">{stage.kicker}</span>
               <h1>{stage.title}</h1>
-              {stage.id === "orientation-6" ? <A1ClassroomCards items={[
+              {stage.id === "orientation-2" ? <div style={{display:"grid",gridTemplateColumns:"minmax(100px, 25%) 1fr",gap:"clamp(12px, 2vw, 28px)",alignItems:"center"}}><img src={orientationPublicTeam[orientationTeamIndex].image} alt={orientationPublicTeam[orientationTeamIndex].name} style={{width:"100%",maxHeight:"28vh",objectFit:"contain",borderRadius:16}}/><div><h2>{orientationPublicTeam[orientationTeamIndex].name}</h2><strong>{orientationPublicTeam[orientationTeamIndex].role}</strong><p style={{fontSize:"clamp(14px, 1.5vw, 22px)"}}>{orientationPublicTeam[orientationTeamIndex].bio}</p><button type="button" onClick={() => setOrientationTeamIndex(i => Math.max(0,i-1))} disabled={orientationTeamIndex===0}>Previous</button> {orientationTeamIndex+1}/{orientationPublicTeam.length} <button type="button" onClick={() => setOrientationTeamIndex(i => Math.min(orientationPublicTeam.length-1,i+1))} disabled={orientationTeamIndex===orientationPublicTeam.length-1}>Next</button></div></div> : stage.id === "orientation-3" ? <div><h2>{orientationClass?.names?.[orientationStudentIndex] || "Select a class to introduce students"}</h2><A1ClassroomCards items={stage.items} ordered/><button type="button" onClick={() => setOrientationStudentIndex(i => Math.max(0,i-1))} disabled={orientationStudentIndex===0}>Previous student</button> <button type="button" onClick={() => setOrientationStudentIndex(i => Math.min((orientationClass?.names?.length || 1)-1,i+1))} disabled={orientationStudentIndex+1 >= (orientationClass?.names?.length || 0)}>Next student</button></div> : stage.id === "orientation-6" ? <A1ClassroomCards items={[
                 "Class: " + (orientationClass?.name || "Select your class"),
                 "Start date: " + (orientationClass?.startDate || "Not yet scheduled"),
                 "End date: " + (orientationClass?.endDate || "Not yet scheduled"),
