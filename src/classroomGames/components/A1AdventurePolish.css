@@ -1,0 +1,90 @@
+.a1-shop-aisle{padding:12px;border:1px solid #c4b18d;border-radius:14px;background:linear-gradient(#e2eddc,#f3e5c8);min-width:0}
+.a1-shop-sign{text-align:center;font-size:.8rem;font-weight:800;letter-spacing:.12em;background:#376a56;color:white;border-radius:6px;padding:8px;margin-bottom:12px}
+.a1-shop-shelves .city-product{background:#fff9e9;border-bottom:5px solid #ad835a;min-width:0}
+.a1-shop-shelves .city-product[data-in-basket="true"]{border-color:#44876c}
+.a1-shopping-basket{display:flex;align-items:center;gap:12px;padding:12px;background:#e2edf0;border:2px solid #7896a3;border-radius:14px;min-width:0}
+.a1-shopping-basket>span{font-size:2rem}
+.a1-shopping-basket>div{min-width:0;flex:1}
+.a1-basket-items{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.a1-basket-item{display:inline-flex;align-items:center;padding:4px 8px;background:white;border-radius:8px;animation:a1-basket-arrive .35s ease-out}
+.a1-park-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.kasus-landmark[data-visited="true"] small{background:#285d46;color:white}
+.kasus-dog[data-solved="true"] .game-dog-body{display:inline-block;animation:a1-park-walk .65s ease-in-out}
+.a1-family-album{padding:12px;background:linear-gradient(#f8eedb,#e9dbc3);border:2px solid #c4a77f;border-radius:16px}
+.a1-family-album[data-connected="true"] :is(.a1-family-join,.a1-family-branch){background:#428769}
+.a1-family-album[data-complete="true"] .a1-family-self svg{animation:a1-basket-arrive .45s ease-out}
+.a1-family-target[data-filled="true"] svg{animation:a1-basket-arrive .35s ease-out}
+.a1-fitting-room{background:#eee1ca;border-radius:14px;padding:10px}
+.a1-wardrobe-rack{background:#faf3e5;border-color:#bca17c;border-bottom:4px solid #bca17c;border-radius:8px}
+.a1-wardrobe-rack[data-selected="true"]{border-color:#47826a}
+.a1-clock-hand{transform-origin:60px 60px;transition:transform .22s ease-out}
+.a1-station-scene{position:relative;overflow:hidden;border-radius:14px;background:#dceaf0}
+.a1-station-scene svg{display:block;width:100%;max-height:220px}
+.a1-station-scene>span{position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:4px 10px;background:#2d4658;color:white;border-radius:5px;white-space:nowrap;font-size:.8rem}
+.a1-station-scene[data-departed="true"] .a1-station-train{transform:translateX(520px);transition:transform .9s ease-in}
+@keyframes a1-basket-arrive{from{opacity:.55;transform:translateY(-9px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes a1-park-walk{25%,75%{transform:translateY(-4px) rotate(-4deg)}50%{transform:translateY(0) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.a1-basket-item,.kasus-dog[data-solved="true"] .game-dog-body,.a1-family-target[data-filled="true"] svg,.a1-family-album[data-complete="true"] .a1-family-self svg{animation:none!important}.a1-clock-hand,.a1-station-scene[data-departed="true"] .a1-station-train{transition:none!important}}
+
+.a1-mission-finale{border-color:#86ac94;background:#edf6e9;text-align:center}.a1-finale-icon{display:inline-block;font-size:2.6rem;animation:a1-basket-arrive .5s ease-out}.a1-starter-world,.a1-visual-game,.a1-scene,.kasus-park{min-width:0;overflow-wrap:anywhere}.a1-starter-world button,.a1-visual-game button,.kasus-park button{min-height:44px;touch-action:manipulation}.a1-starter-world .visual-mission-object svg{width:100%;max-width:150px;height:auto}.a1-mission-finale[data-finale="clocks"] .a1-finale-icon{animation:a1-clock-finale .55s ease-out}@keyframes a1-clock-finale{50%{transform:rotate(12deg) scale(1.12)}}
+@media(max-width:480px){.a1-family-album,.a1-fitting-room,.a1-shop-aisle{padding:6px}.a1-shopping-basket{gap:6px}.a1-starter-world .visual-mission-object{min-width:0;padding:5px}}
+@media(prefers-reduced-motion:reduce){.a1-mission-finale .a1-finale-icon{animation:none!important}}
+
+.a1-market-world{position:absolute;inset:0;overflow:hidden;border-radius:12px;border:1px solid #acb9ad;background:linear-gradient(#dce9df 0 56%,#e6d7ba 56% 100%);color:#234739}
+.a1-market-wall{position:absolute;top:4%;left:4%;right:4%;display:flex;justify-content:space-between;align-items:center;font-size:clamp(.62rem,2vw,.85rem);font-weight:800;letter-spacing:.08em}
+.a1-market-wall span:first-child{background:#376a56;color:#fff;border-radius:4px;padding:4px 8px}
+.a1-market-shelf{position:absolute;top:25%;left:0;right:0;height:32%;background:linear-gradient(to right,transparent 20%,#ad835a 20% 70%,transparent 70%) bottom/100% 7px no-repeat}
+.a1-market-stock{position:absolute;bottom:7px;transform:translateX(-50%);display:grid;justify-items:center;gap:2px;white-space:nowrap}
+.a1-market-stock>span{font-size:clamp(1.15rem,4.4vw,2rem);line-height:1}
+.a1-market-stock small{font-size:clamp(.48rem,1.7vw,.72rem);font-weight:700;background:#fff8e9;padding:1px 2px;border-radius:2px}
+.a1-market-stock[data-picked=true] small{background:#d5efda}
+.a1-market-entrance{position:absolute;left:3%;bottom:43%;font-size:clamp(.5rem,1.8vw,.8rem);background:#eef9f2;border:2px solid #7a9b8b;border-radius:4px 4px 0 0;padding:15px 3px 3px}
+.a1-market-register{position:absolute;right:4%;bottom:43%;display:grid;justify-items:center;gap:2px;font-size:clamp(.6rem,2vw,.8rem);z-index:1}
+.a1-market-register>span:first-child{font-size:clamp(1.4rem,4vw,2.2rem);line-height:1}
+.a1-market-counter{background:#755c45;color:white;padding:2px 12px;border-radius:4px;font-size:1rem}
+.a1-market-floor{position:absolute;inset:57% 0 0;background:repeating-linear-gradient(90deg,transparent 0 19%,#b7a88d55 19% 19.5%,transparent 19.5% 20%);border-top:2px solid #b5a584;z-index:-1}
+
+.a1-restaurant-world{position:absolute;inset:0;border:1px solid #c5aa8b;border-radius:12px;overflow:hidden;background:linear-gradient(#f3e8d4 0 58%,#d4b69a 58%);color:#503c32}
+.a1-restaurant-sign{position:absolute;top:5%;left:5%;background:#805344;color:white;padding:4px 9px;border-radius:4px;font-size:.75rem;font-weight:800;letter-spacing:.08em}
+.a1-restaurant-door{position:absolute;left:4%;bottom:43%;padding:20px 4px 4px;border:3px solid #9a785f;background:#ead5b8;border-radius:6px 6px 0 0;font-size:.65rem}
+.a1-restaurant-table{position:absolute;left:40%;bottom:41%;transform:translateX(-50%);width:24%;height:24%;border-radius:45%;background:#fff8eb;border:4px solid #9d7656;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.a1-restaurant-plate{display:flex;gap:3px;font-size:clamp(1rem,4vw,1.8rem);line-height:1}
+.a1-restaurant-table small{font-size:.65rem}
+.a1-restaurant-kitchen{position:absolute;right:4%;bottom:44%;background:#eadac4;border:2px solid #a9886c;border-radius:5px;padding:5px;display:grid;text-align:center;font-size:.65rem}
+.a1-restaurant-kitchen span{font-size:clamp(1.2rem,4vw,1.8rem)}
+.a1-restaurant-waiter{position:absolute;bottom:19%;transform:translateX(-50%);display:flex;align-items:center;transition:left .65s ease-in-out;z-index:3}
+.a1-restaurant-waiter svg{width:clamp(34px,8vw,48px);height:auto}
+.a1-restaurant-waiter>span{position:absolute;left:74%;bottom:12%;font-size:1.1rem}
+@media(prefers-reduced-motion:reduce){.a1-restaurant-waiter{transition:none}}
+
+.a1-station-world{position:absolute;inset:0;overflow:hidden;border:1px solid #9aadb9;border-radius:12px;background:linear-gradient(#e0ebf2 0 60%,#c9cbd0 60% 83%,#9a9fa7 83%);color:#263e4b}
+.a1-station-board{position:absolute;top:5%;left:50%;transform:translateX(-50%);padding:5px 10px;background:#263e4b;color:#fff;border-radius:4px;font-size:clamp(.6rem,2vw,.85rem);white-space:nowrap}
+.a1-station-ticket-office{position:absolute;left:13%;bottom:40%;width:25%;height:38%;background:#f0f5f7;border:3px solid #728a99;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.a1-station-ticket-office small,.a1-station-platform small{font-size:.68rem;font-weight:700}
+.a1-station-platform{position:absolute;left:60%;bottom:43%;padding:3px 8px;background:#365774;color:white;border-radius:3px}
+.a1-station-rails{position:absolute;inset:83% 0 0;background:repeating-linear-gradient(90deg,#646c74 0 5px,transparent 5px 25px);border-top:3px solid #4a525a;border-bottom:3px solid #4a525a}
+.a1-station-vehicle{position:absolute;left:42%;bottom:19%;width:55%;height:32%;border:2px solid #718895;border-radius:8px 22px 5px 5px;background:linear-gradient(#f7fafb 0 68%,#b34b44 68% 79%,#e6eef1 79%);transform:translateX(120%);transition:transform .85s ease-in-out;z-index:3}
+.a1-station-vehicle[data-arrived=true]{transform:translateX(0)}
+.a1-station-vehicle[data-departed=true]{transform:translateX(125%);transition-delay:.7s}
+.a1-station-vehicle-windows{display:flex;gap:4%;padding:7% 33% 0 7%}
+.a1-station-vehicle-windows i{flex:1;height:clamp(10px,3vw,20px);background:#6f9cb5;border-radius:3px}
+.a1-station-vehicle-door{position:absolute;right:22%;top:10%;bottom:4%;width:15%;border:2px solid #708894;background:#b9cbd4;border-radius:3px}
+.a1-station-vehicle-door[data-open=true]{background:#354b59}
+.a1-station-vehicle>span{position:absolute;left:8%;bottom:4%;font-size:.55rem;font-weight:700}
+.a1-station-onboard{position:absolute;right:24%;top:12%;line-height:0}
+.a1-station-world[data-stage=done]~.game-motion-position{opacity:0;transition:left .65s ease-in-out,opacity .1s .65s}
+@media(prefers-reduced-motion:reduce){.a1-station-vehicle,.a1-station-world[data-stage=done]~.game-motion-position{transition:none}}
+
+.a1-scene-room,.a1-room-scene{position:relative}
+.a1-scene-room>.game-motion-position,.a1-room-scene>.game-motion-position{bottom:3%;z-index:1;pointer-events:none}
+.a1-cafe-motion-lane,.a1-family-motion-lane,.a1-fitting-motion-lane{position:relative;min-height:64px;overflow:hidden;isolation:isolate}
+.a1-cafe-motion-lane{grid-column:1/-1;background:linear-gradient(transparent 80%,#b89670 80%);border-radius:6px}
+.a1-family-motion-lane{background:linear-gradient(transparent 82%,#c7bba5 82%);border-radius:6px}
+.a1-fitting-motion-lane{width:100%;background:linear-gradient(#e8dfd3 0 72%,#bc9b81 72%);border-radius:8px;text-align:center;padding-top:3px}
+.a1-fitting-motion-lane>span{font-size:1.1rem}
+:is(.a1-cafe-motion-lane,.a1-family-motion-lane,.a1-fitting-motion-lane,.a1-scene-room,.a1-room-scene) .game-motion-position{pointer-events:none}
+:is(.a1-cafe-motion-lane,.a1-family-motion-lane,.a1-fitting-motion-lane,.a1-scene-room,.a1-room-scene) .game-motion-actor svg{width:clamp(36px,9vw,52px);height:auto}
+.city-games .a1-room-object[data-moved=true]{transition:left .3s ease,top .3s ease}
+@media(prefers-reduced-motion:reduce){.city-games .a1-room-object[data-moved=true]{transition:none}}
+
+@media(max-width:480px){.a1-market-stock small{font-size:clamp(.48rem,1.8vw,.65rem)}.a1-market-register{right:2%}.a1-station-board{max-width:94%;white-space:normal;text-align:center}.a1-station-ticket-office svg{width:30px;height:30px}.a1-restaurant-table{width:27%}.a1-restaurant-kitchen{right:2%}.a1-station-onboard svg{width:18px;height:18px}}
