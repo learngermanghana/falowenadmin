@@ -1,3 +1,5 @@
+import TeachingVideoExport from "./TeachingVideoExport.jsx";
+import { appendVideoExportStage } from "../utils/advancedLectureScenes.js";
 import { applyB1GoethePractice } from "../utils/b1GoethePresenter.js";
 import A1ClassroomCards from "./A1ClassroomCards.jsx";
 import A2GrammarTools from "./A2GrammarTools.jsx";
@@ -163,7 +165,8 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
       { ...existingSong, id: "music-finale", mode: "all", title: existingSong.song.title, suggestedMinutes: 9 },
     ];
   }, [slide, topicLabel]);
-  const stages = useMemo(() => withClassroomGameFinale(slide, originalStages), [slide, originalStages]);
+  const teachingStages = useMemo(() => withClassroomGameFinale(slide, originalStages), [slide, originalStages]);
+  const stages = useMemo(() => appendVideoExportStage(slide, teachingStages), [slide, teachingStages]);
   const presenterShellRef = useRef(null);
   const presenterV2 = Boolean(slide.classroomStages?.length) || isTeachingPresenterV2Slide(slide);
   const advancedClassroom = ["B2", "C1"].includes(String(slide.course || "").toUpperCase());
@@ -917,7 +920,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
               </div>
             </aside>
           ) : null}
-          {stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game}/> : stage.type === "a1-day2" ? (
+          {stage.type === "video-export" ? <TeachingVideoExport key={slide.id} slide={slide} stages={teachingStages} /> : stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game}/> : stage.type === "a1-day2" ? (
             <A1Day2TeachingStage key={stage.id} step={stage.step} />
           ) : ["b1-goethe-practice", "a2-curriculum-practice"].includes(stage.type) ? (
             <section className="presenter-knowledge" lang="de">
