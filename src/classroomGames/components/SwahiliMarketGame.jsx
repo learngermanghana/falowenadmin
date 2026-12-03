@@ -1,5 +1,5 @@
 import React,{useState,useRef} from "react";
-import GameScene from "./GameScene";
+import AdvancedGameScene from "./AdvancedGameScene";
 import GameProgress from "./GameProgress";
 import GameConversation from "./GameConversation";
 import {readCheckpoint,writeCheckpoint,validMarket} from "../data/swahili/gameCheckpoint";
@@ -31,7 +31,7 @@ export default function SwahiliMarketGame({mission,day,uid}){
  function restart(){setSaveFailed(false);locked.current=false;errorsRef.current=0;setErrors(0);setQuantities({});setDiscount(0);setPayment("");setFeedback("");setPhase("basket");}
  return <section className="world-mission sw-immersive" lang="sw" aria-label={mission.title}>
  <header><small>A1 · Somo la {day}</small><h2>{mission.title}</h2><p>{mission.intro}</p><GameProgress label="Hatua za mchezo" value={step} max={stages.length-1}/></header>
- <div className="sw-immersive-layout"><div className="sw-immersive-stage"><GameScene kind="shop" active={total>0}/><h3>🧺 Kikapu</h3>
+ <div className="sw-immersive-layout"><div className="sw-immersive-stage"><AdvancedGameScene kind="shop" level="A1" language="sw" step={step} total={stages.length-1} phase={phase==="done"?"done":feedback?"retry":total>0?"selected":"ready"} location={{basket:"Kikapu",bargain:"Punguzo",pay:"Malipo",done:"Risiti"}[phase]}/><h3>🧺 Kikapu</h3>
  <div className="sw-stage-items" aria-label="Kikapu cha ununuzi" data-drop-ready={phase==="basket"} onDragOver={e=>{if(phase==="basket"&&e.dataTransfer.types.includes(dragType))e.preventDefault();}} onDrop={e=>{e.preventDefault();const p=mission.products.find(p=>p.id===e.dataTransfer.getData(dragType));if(p)change(p,1);}}>{mission.products.filter(p=>quantities[p.id]>0).map(p=><div key={p.id} className="sw-stage-item"><span aria-hidden="true">{p.icon}</span><strong>{quantities[p.id]} × {p.label}</strong></div>)}</div>
  <dl className="sw-market-ledger"><div><dt>Bajeti</dt><dd>{mission.budget.toLocaleString("en")} TSh</dd></div><div><dt>Jumla</dt><dd>{total.toLocaleString("en")} TSh</dd></div>{discount>0&&<div><dt>Punguzo</dt><dd>−{discount} TSh</dd></div>}<div><dt>Pesa inayobaki</dt><dd>{(mission.budget-due).toLocaleString("en")} TSh</dd></div></dl>
  </div><div className="sw-immersive-task">
