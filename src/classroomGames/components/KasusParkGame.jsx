@@ -2,6 +2,7 @@ import { playAnswer, playGameSound } from "./gameAudio.js";
 import React, { useState } from "react";
 import { isCorrect, shuffledCards } from "../data/a1ChapterGames";
 import "./KasusParkGame.css";
+import "./A1AdventurePolish.css";
 
 const checkpoints = [
   { name: "Gate", icon: "🚪", x: 12, y: 66 },
@@ -27,10 +28,11 @@ export default function KasusParkGame({ mission, round, onNext }) {
         <strong>{Math.min(round + Number(solved), mission.steps.length)} / {mission.steps.length}</strong>
       </header>
       <div className="kasus-map" aria-label={`Dog at the ${position.name}`} role="img">
+        <svg className="a1-park-art" viewBox="0 0 600 260" preserveAspectRatio="none" aria-hidden="true" focusable="false"><g fill="#73965c">{[20,82,170,290,400,550,590].map((x,i)=><g key={x}><path d={`M${x} ${i%2?35:210}v32`} stroke="#94734e" strokeWidth="7"/><circle cx={x} cy={i%2?32:205} r="20"/><circle cx={x-12} cy={i%2?40:214} r="12"/></g>)}</g><g fill="#f5d77a">{[110,180,410,485].map(x=><circle key={x} cx={x} cy="235" r="4"/>)}</g></svg>
         <div className="kasus-water" aria-hidden="true" />
         <div className="kasus-trail" aria-hidden="true" />
-        {checkpoints.map(({ name, icon, x, y }) => (
-          <div className="kasus-landmark" key={name} aria-hidden="true" style={{ left: x + "%", top: y + "%" }}>
+        {checkpoints.map(({ name, icon, x, y },index) => (
+          <div className="kasus-landmark" data-visited={index<=round+Number(solved)} key={name} aria-hidden="true" style={{ left: x + "%", top: y + "%" }}>
             <span>{icon}</span><small>{name}</small>
           </div>
         ))}
