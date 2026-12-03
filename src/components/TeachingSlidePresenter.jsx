@@ -1,5 +1,6 @@
 import TeachingVideoExport from "./TeachingVideoExport.jsx";
-import { appendVideoExportStage } from "../utils/advancedLectureScenes.js";
+import { lectureLayout } from "../utils/lectureVisualLayout.js";
+import { appendVideoExportStage, buildLectureScenes } from "../utils/advancedLectureScenes.js";
 import { applyB1GoethePractice } from "../utils/b1GoethePresenter.js";
 import A1ClassroomCards from "./A1ClassroomCards.jsx";
 import A2GrammarTools from "./A2GrammarTools.jsx";
@@ -167,6 +168,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     ];
   }, [slide, topicLabel]);
   const teachingStages = useMemo(() => withClassroomGameFinale(slide, originalStages), [slide, originalStages]);
+  const lectureScenes = useMemo(() => buildLectureScenes(slide, teachingStages), [slide, teachingStages]);
   const stages = useMemo(() => appendVideoExportStage(slide, teachingStages), [slide, teachingStages]);
   const presenterShellRef = useRef(null);
   const presenterV2 = Boolean(slide.classroomStages?.length) || isTeachingPresenterV2Slide(slide);
@@ -206,6 +208,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   const [contentPageSize, setContentPageSize] = useState(0);
   const [focusMode, setFocusMode] = useState(false);
   const [advancedToolsOpen, setAdvancedToolsOpen] = useState(false);
+  const [lecturePage, setLecturePage] = useState(null);
   const [classTimeState, setClassTimeState] = useState({
     remainingSeconds: 0,
     durationSeconds: 0,
@@ -359,6 +362,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   }
 
   function goTo(index) {
+    setLecturePage(null);
     setShowSpeakingHint(false);
     setShowSpeakingFeedback(false);
     setRevealedFlowRole("");
@@ -730,6 +734,8 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   const atStart = stageIndex === 0 && questionIndex === 0 && c2AnalysisStep === 0;
   const atEnd = stageIndex === stages.length - 1 && (stage.type !== "question-reveal" || questionIndex === stage.items.length - 1) && (stage.type !== "c2-analysis" || c2AnalysisStep === 2);
   const stagePhoto = getPresenterSlidePhoto(slide, stage);
+  const lectureScene = lecturePage == null ? null : lectureScenes[lecturePage];
+  const lectureStyle = lectureScene ? lectureLayout(lectureScene) : null;
   const activeQuestion = stage.type === "question-reveal" ? stage.items[questionIndex] : "";
   const activeQuestionLevel = stage.type === "question-reveal" && Array.isArray(stage.questionLevels)
     ? String(stage.questionLevels[questionIndex] || "")
@@ -924,7 +930,8 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
               </div>
             </aside>
           ) : null}
-          {stage.type === "video-export" ? <TeachingVideoExport key={slide.id} slide={slide} stages={teachingStages} /> : stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game}/> : stage.type === "a1-day2" ? (
+          {advancedDesign && stage.type !== "video-export" && lectureScenes.length > 0 && <div className="advanced-lecture-switch"><button type="button" aria-pressed={lecturePage != null} onClick={() => setLecturePage(value => value == null ? 0 : null)}>{lecturePage == null ? "Teach full lesson" : "Back to interactive slide"}</button>{lectureScene && <><button type="button" onClick={() => setLecturePage(i => Math.max(0,i-1))} disabled={lecturePage===0}>←</button><span>{lecturePage+1} / {lectureScenes.length}</span><button type="button" onClick={() => setLecturePage(i => Math.min(lectureScenes.length-1,i+1))} disabled={lecturePage===lectureScenes.length-1}>→</button></>}</div>}
+          {lectureScene && stage.type !== "video-export" ? <section className="advanced-classroom-lecture" style={{"--lecture-accent":"#"+lectureStyle.accent,"--lecture-fill":"#"+lectureStyle.fill}} lang="de"><small>FALOWEN · {slide.course} · {slide.day} · {lectureStyle.label}</small><h1>{lectureScene.title}</h1>{lectureStyle.rows.map((row,i)=><article key={i}><strong>{row.label}</strong><p>{row.text}</p></article>)}</section> : stage.type === "video-export" ? <TeachingVideoExport key={slide.id} slide={slide} stages={teachingStages} /> : stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game}/> : stage.type === "a1-day2" ? (
             <A1Day2TeachingStage key={stage.id} step={stage.step} />
           ) : ["b1-goethe-practice", "a2-curriculum-practice"].includes(stage.type) ? (
             <section className="presenter-knowledge" lang="de">
