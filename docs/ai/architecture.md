@@ -46,3 +46,7 @@ The A2 planning, visual, restaurant, railway, interview and shared world compone
 ### B2 classroom debate parity
 
 The decision component and B2 chapter scenarios port learner revision `ed9766937ddf77f578f7c98ce7d5f44653c14ea9` (PR #3978). Shared B1 dependencies are included because PR #1921 is still open; coordinate overlapping changes before merging. B2 notes, evidence and choices remain mounted state, and classroom rewards use the existing no-op storage adapter. Existing slide routing is unchanged; verify which B2 lessons actually mount the classroom game before claiming full slide coverage. No new backend or recording.
+
+### C1 academic classroom parity
+
+Ports the C1 academic lab, research map, defense and focused presentation components from learner revision `15e52006cd58b142c6402a7619b51770009bd729` (PR #3982). Notes and evidence annotations remain mounted state; the classroom reward adapter and teacher restart remain unchanged. This port does not change slide routing or assert that every C1 lesson mounts the game. Verify live classroom entry points and projection before release. No recording or additional backend infrastructure.
