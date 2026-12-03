@@ -14,3 +14,5 @@
  .video-export-print article:last-child{break-after:auto}
  .video-export-print h2{font-size:26pt}.video-export-print p{font-size:18pt}
 }
+
+.video-export-preview{overflow:hidden;gap:0}.video-export-preview small,.video-export-preview footer{color:var(--lecture-accent,#5de0b4)}.video-export-preview h2{font-size:3.2cqw;margin:3% 0;line-height:1.12}.lecture-rows{display:grid;gap:1cqw;flex:1;min-height:0}.lecture-rows article{background:var(--lecture-fill,#18394a);border-left:0.5cqw solid var(--lecture-accent,#5de0b4);padding:0.7cqw 1.6cqw;display:flex;flex-direction:column;justify-content:center;min-height:0}.lecture-rows strong{font-size:1.25cqw;color:var(--lecture-accent,#5de0b4)}.lecture-rows p{font-size:2cqw;line-height:1.15;margin:0.4cqw 0 0}.video-export-preview footer{margin-top:1cqw}
