@@ -16,7 +16,10 @@ import { getSlidesByCourse, getTeachingSlideByAssignmentId } from "../data/teach
 import { learnerLessonUrl } from "../utils/teacherLessonDashboard.js";
 import { buildTeachingPresenterStages } from "../utils/teachingPresenter.js";
 import { splitWarmupQuestionSegments } from "../utils/warmupText.js";
-import { pianoPlaylist } from "../data/pianoPlaylist.js";
+import { pianoPlaylist as bundledWaitingPlaylist } from "../data/pianoPlaylist.js";
+import { orientationWelcomeTrack } from "../utils/orientationWelcomeMusic.js";
+
+const pianoPlaylist = bundledWaitingPlaylist.filter(track => track.src !== "/Welcome%20to%20Falowen.mp3");
 import { waitingRoomMusicPlaylistForSession, waitingRoomPublishedCatalogTrack, waitingRoomDiscoveredMusicTrack } from "../utils/waitingRoomDayMusic.js";
 import { skipWaitingMusicPlaylist, startWaitingMusicPlaylist, stopWaitingMusicPlaylist } from "../utils/pianoAudio.js";
 import { checkinSessionDateKey, parseCheckinSessionDate } from "../utils/checkinSessionDate.js";
@@ -743,9 +746,10 @@ export default function CheckinDisplayPage() {
 
   // Read one small public JSON catalog when the teacher changes the class/day.
   // No background polling, Firebase reads, or automatic music generation.
-  const lessonSong = getLessonSong({ level: waitingClassLevel, day: presenterCurriculumDay });
+  const orientationTrack = orientationWelcomeTrack(effectiveAssignmentId);
+  const lessonSong = orientationTrack ? null : getLessonSong({ level: waitingClassLevel, day: presenterCurriculumDay });
   // The explicit Day 11 assignment in a check-in link takes precedence over an inferred schedule day.
-  const curatedDayMusic = (effectiveAssignmentId.toUpperCase()==="A2-4.11" ? getCuratedMusicByAssignment(effectiveAssignmentId) : null) || getCuratedMusicForSession({
+  const curatedDayMusic = orientationTrack ? null : (effectiveAssignmentId.toUpperCase()==="A2-4.11" ? getCuratedMusicByAssignment(effectiveAssignmentId) : null) || getCuratedMusicForSession({
     level: waitingClassLevel, day: presenterCurriculumDay, assignmentKey: effectiveAssignmentId,
   });
   const [publishedDayMusic, setPublishedDayMusic] = useState(null);
@@ -753,7 +757,7 @@ export default function CheckinDisplayPage() {
   useEffect(() => {
     const controller = new AbortController();
     setPublishedDayMusic(null);
-    if (lessonSong || curatedDayMusic || !waitingClassLevel || !presenterCurriculumDay) return () => controller.abort();
+    if (orientationTrack || lessonSong || curatedDayMusic || !waitingClassLevel || !presenterCurriculumDay) return () => controller.abort();
     fetch(WAITING_ROOM_MUSIC_CATALOG_URL, { signal: controller.signal, cache: "no-cache" })
       .then(response => {
         if (!response.ok) throw new Error("Music catalog unavailable");
@@ -768,7 +772,7 @@ export default function CheckinDisplayPage() {
       })
       .catch(() => {}); // Missing catalog must never stop the existing waiting-room playlist.
     return () => controller.abort();
-  }, [waitingClassLevel, presenterCurriculumDay, musicSessionKey, lessonSong, curatedDayMusic]);
+  }, [waitingClassLevel, presenterCurriculumDay, musicSessionKey, lessonSong, curatedDayMusic, orientationTrack]);
 
   const waitingSessionPlaylist = useMemo(() => {
     // Current approved songs are always picked first and loop alone. They
@@ -776,6 +780,7 @@ export default function CheckinDisplayPage() {
     // playlist if a lesson song is unavailable.
     // A1 Day 13 is approved but its uploaded filename is discovered, not hardcoded.
     // Only a validated public Music track may enter the waiting-room player.
+    if (orientationTrack) return [orientationTrack];
     if (curatedDayMusic?.discover && publishedDayMusic?.key === musicSessionKey)
       return [{ ...publishedDayMusic.track, nativePlayback:true }];
     if (curatedDayMusic?.discover) return [];
@@ -795,7 +800,7 @@ export default function CheckinDisplayPage() {
       publicBaseUrl: WAITING_ROOM_R2_PUBLIC_BASE_URL,
       fallbackPlaylist: pianoPlaylist,
     });
-  }, [waitingClassLevel, presenterCurriculumDay, musicSessionKey, publishedDayMusic, lessonSong, curatedDayMusic]);
+  }, [waitingClassLevel, presenterCurriculumDay, musicSessionKey, publishedDayMusic, lessonSong, curatedDayMusic, orientationTrack]);
   const dayMusicConfigured = Boolean(waitingSessionPlaylist[0]?.repeat);
 
   const presenterLessonUrl = useMemo(() => {
@@ -1320,7 +1325,7 @@ export default function CheckinDisplayPage() {
       let playlist = lessonSong && !curatedDayMusic
         ? [{ ...waitingSessionPlaylist[0], src: await prepareLessonSong(lessonSong) }]
         : waitingSessionPlaylist;
-      if (!lessonSong && (!curatedDayMusic || curatedDayMusic.discover)
+      if (!orientationTrack && !lessonSong && (!curatedDayMusic || curatedDayMusic.discover)
           && (curatedDayMusic?.discover || publishedDayMusic?.key !== musicSessionKey)
           && waitingClassLevel && presenterCurriculumDay) {
         const uploadedDay = Boolean(curatedDayMusic?.discover)
@@ -1385,7 +1390,7 @@ export default function CheckinDisplayPage() {
       setMusicError(error?.message || "Waiting room music could not start. Raise the device media volume and try again.");
     }
   }, [musicPlaying, musicVolume, stopWaitingMusic, waitingSessionPlaylist, lessonSong, curatedDayMusic,
-    publishedDayMusic, musicSessionKey, waitingClassLevel, presenterCurriculumDay, effectiveAssignmentId]);
+    publishedDayMusic, musicSessionKey, waitingClassLevel, presenterCurriculumDay, effectiveAssignmentId, orientationTrack]);
 
   // Reset audio on a different class/day, not merely when an asynchronously
   // discovered song populates the playlist for the *same* class. Otherwise
@@ -2282,7 +2287,7 @@ export default function CheckinDisplayPage() {
                 <span aria-hidden="true">♫</span> Waiting room music
               </div>
               <div className="checkin-display-music-note">
-                {curatedDayMusic ? `${curatedDayMusic.title} · ${curatedDayMusic.assignmentKey} · Cloudflare. Repeats for this class. A playback failure is shown rather than playing the old song.` : lessonSong ? `${lessonSong.title} · ${lessonSong.assignmentId} · Cloudflare. Repeats until class starts.` : dayMusicConfigured ? `${waitingClassLevel} Day ${presenterCurriculumDay} music repeats for this class.` : waitingClassLevel === "A2" && [19, 20].includes(presenterCurriculumDay) ? `Press Start to load today's uploaded A2 Day ${presenterCurriculumDay} song from Falowen Music.` : "General Falowen music plays on days without an approved lesson song."} {musicPlaying ? `Now playing: ${currentMusicTrack}.` : ""}
+                {orientationTrack ? "Welcome to Falowen · Day 0 orientation. Repeats while students check in." : curatedDayMusic ? `${curatedDayMusic.title} · ${curatedDayMusic.assignmentKey} · Cloudflare. Repeats for this class. A playback failure is shown rather than playing the old song.` : lessonSong ? `${lessonSong.title} · ${lessonSong.assignmentId} · Cloudflare. Repeats until class starts.` : dayMusicConfigured ? `${waitingClassLevel} Day ${presenterCurriculumDay} music repeats for this class.` : waitingClassLevel === "A2" && [19, 20].includes(presenterCurriculumDay) ? `Press Start to load today's uploaded A2 Day ${presenterCurriculumDay} song from Falowen Music.` : "General Falowen music plays on days without an approved lesson song."} {musicPlaying ? `Now playing: ${currentMusicTrack}.` : ""}
               </div>
             </div>
             <div className="checkin-display-music-visual" aria-hidden="true">
