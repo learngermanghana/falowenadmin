@@ -7,3 +7,16 @@
 .game-location-shell[data-world=station]:is([data-location=entrance],[data-location=tickets]) .a1-station-world{background:linear-gradient(#e5edf2 0 62%,#c5c9ce 62%)}.game-location-shell[data-world=station]:is([data-location=entrance],[data-location=tickets]) .a1-station-rails{visibility:hidden}
 
 @media(max-width:480px){.game-location-progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.game-location-progress li{min-width:0;line-height:1.35}.game-location-caption{flex-wrap:wrap;gap:4px 8px}}
+
+/* Keep the supermarket floor visible while players use controls below it. */
+.game-location-shell[data-world=shop]{
+ position:sticky;
+ top:env(safe-area-inset-top, 0px);
+ pointer-events:none;
+ z-index:3;
+ background:#f8fafc;
+ border-radius:12px;
+}
+[data-game-focus="true"] .game-location-shell[data-world=shop]{top:56px}
+.game-location-shell[data-world=shop] .game-motion-scene{max-height:clamp(160px,26dvh,220px)}
+.game-location-shell[data-world=shop] .game-location-transition{animation:none}
