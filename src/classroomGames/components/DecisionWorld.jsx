@@ -133,7 +133,7 @@ export default function DecisionWorld({ id, storageKey, world = getDecisionWorld
         <p>{world.intro}</p>
         {(immersive || advancedDebate) ? <GameProgress label={copy.round} value={history.length} max={world.rounds.length}/> : <progress aria-label={copy.round} value={history.length} max={world.rounds.length} />}
       </header>
-      <AdvancedGameScene kind={world.scene || sceneKind(id+" "+world.title)} level={id.split(":")[0]} language={language} step={history.length} total={world.rounds.length} phase={done?"done":selected?"selected":"ready"} location={done?copy.summary:round.title}/>
+      <AdvancedGameScene kind={world.scene || sceneKind(id+" "+world.title)} level={id.split(":")[0]} language={language} step={history.length} total={world.rounds.length} phase={done?"done":selected?"selected":"ready"} location={done?undefined:round.title}/>
       {advancedDebate && <B2Dashboard labels={world.labels} confirmed={decisionTotals(history,world.labels.length)} preview={totals} history={history} rounds={world.rounds} kind={world.scene||sceneKind(id+" "+world.title)} done={done}/>}
       {immersive && <B1Story world={world} history={history} selected={selected}/>}
       {advancedDebate && !done && <B2Evidence world={world} chosen={chosenEvidence} onToggle={toggleEvidence}/>}
