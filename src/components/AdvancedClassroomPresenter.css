@@ -1,0 +1,67 @@
+/* C1/C2 classroom: preserve the existing interaction components and timer
+   instances. The tools disclosure changes visibility only, not session state. */
+.advanced-classroom-shell { box-sizing:border-box; padding:clamp(6px,1.2vw,20px); }
+.advanced-classroom-shell .presenter-stage:not(.is-focus-mode) {
+ width:min(100%,1600px); height: min(94dvh,100%); max-height:94dvh;
+ aspect-ratio:auto; min-width:0; grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto auto minmax(0,1fr) auto; background:#101e30;
+}
+.advanced-classroom-shell .presenter-topbar {
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1.4fr);
+ align-items:start;gap:.55rem;padding:.65rem .85rem;min-width:0;
+}
+.advanced-classroom-shell .presenter-topbar > div:first-child {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;}
+.advanced-classroom-shell .presenter-kicker {font-size:1rem;line-height:1.25;}
+.advanced-classroom-shell .presenter-lesson-label {font-size:.8rem;}
+.advanced-classroom-shell .advanced-tools-toggle {border:1px solid #b8c7da;background:#fff;color:#172a40;border-radius:8px;padding:.45rem .65rem;font:inherit;font-size:.78rem;font-weight:750;cursor:pointer;}
+.advanced-classroom-shell .presenter-session-timer {min-width:0;width:100%;max-width:100%;display:flex;flex-wrap:wrap;gap:.4rem;box-sizing:border-box;}
+.advanced-classroom-shell .presenter-session-timer-copy {min-width:0;flex:1 1 170px;}
+.advanced-classroom-shell .presenter-session-timer-actions,.advanced-classroom-shell .presenter-v2-tools,.advanced-classroom-shell .presenter-timer-presets {min-width:0;flex-wrap:wrap;gap:.3rem;}
+.advanced-classroom-shell .presenter-v2-tools {margin:0;width:100%;align-items:start;flex-direction:column;}
+.advanced-classroom-shell .presenter-stage-jump,.advanced-classroom-shell .presenter-stage-jump select {width:100%;max-width:100%;min-width:0;}
+.advanced-classroom-shell .presenter-timer {width:100%;box-sizing:border-box;min-width:0;}
+.advanced-classroom-shell .advanced-tools-collapsed .presenter-session-budget,
+.advanced-classroom-shell .advanced-tools-collapsed .presenter-session-timer-copy small,
+.advanced-classroom-shell .advanced-tools-collapsed .presenter-session-timer-actions,
+.advanced-classroom-shell .advanced-tools-collapsed .presenter-timer-presets {display:none;}
+.advanced-classroom-shell .presenter-topbar.advanced-tools-collapsed .presenter-session-timer {padding:.25rem .6rem;align-self:center;}
+.advanced-classroom-shell .presenter-topbar.advanced-tools-collapsed .presenter-session-timer-copy {display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;}
+.advanced-classroom-shell .presenter-topbar.advanced-tools-collapsed .presenter-v2-tools {flex-direction:row;align-items:center;flex-wrap:wrap;}
+.advanced-classroom-shell .presenter-topbar.advanced-tools-collapsed .presenter-stage-jump {flex:1 1 125px;}
+.advanced-classroom-shell .presenter-topbar.advanced-tools-collapsed .presenter-timer {flex:1 1 120px;}
+.advanced-classroom-shell .presenter-stage:not(.is-focus-mode) > .presenter-content {
+ display:block;min-height:0;min-width:0;width:100%;max-width:100%;box-sizing:border-box;
+ overflow:auto;overscroll-behavior:contain;padding:clamp(.8rem,2vw,1.6rem);
+ background:#f1f5f9;color:#101e30;scrollbar-gutter:stable;
+}
+.advanced-classroom-shell .presenter-content > * {min-width:0;max-width:100%;box-sizing:border-box;}
+.advanced-classroom-shell .presenter-content h1 {font-size:clamp(1.55rem,3vw,2.75rem);line-height:1.13;max-width:100%;margin:.2rem 0 .8rem;overflow-wrap:anywhere;}
+.advanced-classroom-shell .presenter-content h2 {font-size:clamp(1.15rem,2vw,1.8rem);line-height:1.2;overflow-wrap:anywhere;}
+.advanced-classroom-shell .presenter-content p,.advanced-classroom-shell .presenter-content li {overflow-wrap:anywhere;}
+.advanced-classroom-shell .presenter-content .presenter-question {font-size:clamp(1.3rem,2.5vw,2.2rem);max-width:100%;}
+.advanced-classroom-shell .presenter-warmup-question-list,.advanced-classroom-shell .presenter-vocabulary-grid,.advanced-classroom-shell .presenter-foundation-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));width:100%;min-width:0;}
+.advanced-classroom-shell .presenter-warmup-question-heading {flex-wrap:wrap;min-width:0;gap:.4rem;}
+.advanced-classroom-shell .presenter-warmup-question-heading p {flex:1 1 180px;min-width:0;font-size:clamp(1rem,1.5vw,1.3rem);}
+.advanced-classroom-shell .presenter-warmup-controls {gap:.45rem;margin:.3rem 0 .75rem;}
+.advanced-classroom-shell .presenter-warmup-question-card,.advanced-classroom-shell .presenter-vocabulary-card,.advanced-classroom-shell .presenter-foundation-card,.advanced-classroom-shell .presenter-flow-card,.advanced-classroom-shell .presenter-c1-grammar-rules article,.advanced-classroom-shell .presenter-c2-grammar-rules article {
+ min-width:0;max-width:100%;border-radius:12px;border:1px solid #d5e0ea;border-left:4px solid var(--advanced-accent,#16856f);background:#fff;box-shadow:none;color:#101e30;
+}
+.advanced-classroom-shell .presenter-stage-phrases {--advanced-accent:#b88721;}
+.advanced-classroom-shell .presenter-stage-grammar {--advanced-accent:#357db8;}
+.advanced-classroom-shell .presenter-stage-writing {--advanced-accent:#357db8;}
+.advanced-classroom-shell .presenter-stage-warmup .presenter-warmup-keyword {background:#d7f1e8;color:#164e41;box-shadow:none;}
+.advanced-classroom-shell .presenter-stage:not(.is-focus-mode) > .presenter-footer {min-width:0;display:flex;flex-wrap:wrap;gap:.4rem;padding:.5rem .85rem;justify-content:space-between;}
+.advanced-classroom-shell .presenter-footer .presenter-progress-wrap {min-width:80px;flex:1 1 100px;}
+.advanced-classroom-shell .presenter-footer .presenter-next-lesson {max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:.78rem;}
+.advanced-classroom-shell .presenter-stage.is-focus-mode .presenter-content {min-width:0;max-width:100%;overflow-y:auto;overflow-x:hidden;box-sizing:border-box;}
+@media(max-width:900px){
+ .advanced-classroom-shell .presenter-topbar {grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+ .advanced-classroom-shell .presenter-v2-tools {grid-column:1/-1;}
+ .advanced-classroom-shell .presenter-stage:not(.is-focus-mode) > .presenter-content {padding:.8rem;}
+}
+@media(max-width:560px){
+ .advanced-classroom-shell .presenter-topbar {grid-template-columns:minmax(0,1fr);}
+ .advanced-classroom-shell .presenter-stage:not(.is-focus-mode) {height:96dvh;max-height:96dvh;}
+ .advanced-classroom-shell .presenter-footer button {font-size:.75rem;}
+ .advanced-classroom-shell .presenter-warmup-question-list {grid-template-columns:minmax(0,1fr);}
+}
