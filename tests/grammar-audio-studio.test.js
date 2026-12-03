@@ -49,9 +49,10 @@ test("grammar script generation uses an existing constrained CEFR and language s
 test("grammar audio is language-aware without changing the existing German Hören request", () => {
   const turns = [{ speaker: "A", text: "The more I practise, the better I become." }];
   const grammar = validateSceneRequest({ turns, engine: "lite", style: "grammar", language: "en-GB" });
-  assert.deepEqual(grammar, { turns, engine: "lite", style: "grammar", language: "en-GB" });
+  assert.deepEqual(grammar, { turns: turns.map(turn => ({ ...turn, voice: "Kore" })), engine: "lite", style: "grammar", language: "en-GB" });
   const payload = buildSpeechPayload(grammar);
   assert.equal(payload.generation_config.speech_config[0].language, "en-GB");
+  assert.equal(payload.generation_config.speech_config[0].voice, "Kore");
   assert.match(payload.input[0].content[0].annotations[0].style, /language teacher/);
   const legacy = buildSpeechPayload(validateSceneRequest({ turns, engine: "lite" }));
   assert.equal(legacy.generation_config.speech_config[0].language, "de-DE");

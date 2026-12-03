@@ -1,3 +1,4 @@
+import { lectureLayout } from "./lectureVisualLayout.js";
 import { zipFiles } from "./hoerenExamBundle.js";
 
 const p="http://schemas.openxmlformats.org/presentationml/2006/main";
@@ -9,8 +10,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const rels=items=>decl+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+items.map(([id,type,target])=>'<Relationship Id="'+id+'" Type="'+r+'/'+type+'" Target="'+target+'"/>').join("")+'</Relationships>';
 const group='<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
 const paragraph=(text,size,color,bold=false)=>'<a:p><a:pPr marL="0"/><a:r><a:rPr lang="de-DE" sz="'+size+'" b="'+(bold?1:0)+'"><a:solidFill><a:srgbClr val="'+color+'"/></a:solidFill><a:latin typeface="Arial"/></a:rPr><a:t>'+esc(text)+'</a:t></a:r><a:endParaRPr lang="de-DE"/></a:p>';
-function shape(id,name,x,y,w,h,paragraphs,placeholder=""){
- return '<p:sp><p:nvSpPr><p:cNvPr id="'+id+'" name="'+name+'"/><p:cNvSpPr txBox="1"/><p:nvPr>'+placeholder+'</p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+w+'" cy="'+h+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" rIns="0" tIns="0" bIns="0"/><a:lstStyle/>'+paragraphs.join("")+'</p:txBody></p:sp>';
+function shape(id,name,x,y,w,h,paragraphs,placeholder="",fill=""){
+ return '<p:sp><p:nvSpPr><p:cNvPr id="'+id+'" name="'+name+'"/><p:cNvSpPr txBox="1"/><p:nvPr>'+placeholder+'</p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+w+'" cy="'+h+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'+(fill?'<a:solidFill><a:srgbClr val="'+fill+'"/></a:solidFill>':'<a:noFill/>')+'<a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" rIns="0" tIns="0" bIns="0"/><a:lstStyle/>'+(paragraphs.length?paragraphs.join(""):"<a:p/>")+'</p:txBody></p:sp>';
 }
 const tree=shapes=>'<p:spTree>'+group+shapes+'</p:spTree>';
 const colorMap='<p:clrMap accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" bg1="lt1" bg2="lt2" folHlink="folHlink" hlink="hlink" tx1="dk1" tx2="dk2"/>';
@@ -19,7 +20,7 @@ const theme=decl+'<a:theme xmlns:a="'+a+'" name="Falowen"><a:themeElements><a:cl
 export function narrationText(scenes) {
  return scenes.map((s,i)=>"Szene "+(i+1)+" – "+s.title+"\n"+s.narration).join("\n\n");
 }
-export async function buildTeachingPptx(scenes) {
+export async function buildTeachingPptx(scenes, brand="FALOWEN") {
  if(!scenes.length || scenes.length>160) throw new Error("Invalid scene count");
  const entries=[], add=(path,xml)=>entries.push([path,xml]);
  const ct=[];
@@ -38,10 +39,16 @@ export async function buildTeachingPptx(scenes) {
  scenes.forEach((s,i)=>{
   const n=i+1;const file="ppt/slides/slide"+n+".xml",note="ppt/notesSlides/notesSlide"+n+".xml";
   type(file,"slide");type(note,"notesSlide");presR.push(["rId"+(n+2),"slide","slides/slide"+n+".xml"]);
-  const shapes=shape(2,"Brand",550000,320000,11000000,350000,[paragraph("FALOWEN  /  C1  /  TAG 3",1700,"5DE0B4",true)])+
-   shape(3,"Title",550000,1150000,11000000,1250000,[paragraph(s.title,3400,"FFFFFF",true)])+
-   s.lines.map((line,j)=>shape(4+j,"Line "+j,650000,2600000+j*780000,10800000,750000,[paragraph(line,2600,"E1EDF3")])).join("")+
-   shape(100,"Footer",550000,6350000,11000000,350000,[paragraph("FALOWEN  ·  "+n+" / "+scenes.length,1400,"5DE0B4")]);
+  const layout=lectureLayout(s), rowH=Math.min(1300000,Math.floor(4100000/Math.max(1,layout.rows.length)));
+  const shapes=shape(2,"Brand",550000,320000,11000000,350000,[paragraph(brand+" · "+layout.label,1700,layout.accent,true)])+
+   shape(3,"Title",550000,850000,11000000,1050000,[paragraph(s.title,2900,"FFFFFF",true)])+
+   layout.rows.map((row,j)=>{
+    const y=2030000+j*rowH,id=10+j*3;
+    return shape(id,"Card "+j,550000,y,11000000,rowH-65000,[],"",layout.fill)
+      +shape(id+1,"Label "+j,720000,y+100000,10600000,220000,[paragraph(row.label,1300,layout.accent,true)])
+      +shape(id+2,"Text "+j,720000,y+360000,10600000,rowH-390000,[paragraph(row.text,layout.rows.length===4?1700:2100,"E1EDF3")]);
+   }).join("")+
+   shape(100,"Footer",550000,6350000,11000000,350000,[paragraph("FALOWEN  ·  "+n+" / "+scenes.length,1400,layout.accent)]);
   add(file,decl+'<p:sld '+ns+'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="101E30"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>'+tree(shapes)+'</p:cSld>'+override+'</p:sld>');
   add("ppt/slides/_rels/slide"+n+".xml.rels",rels([["rId1","slideLayout","../slideLayouts/slideLayout1.xml"],["rId2","notesSlide","../notesSlides/notesSlide"+n+".xml"]]));
   add(note,decl+'<p:notes '+ns+'><p:cSld>'+tree(shape(2,"Narration",600000,4000000,5500000,4000000,[paragraph(s.narration,1600,"101E30")],'<p:ph type="body" idx="1"/>'))+'</p:cSld>'+override+'</p:notes>');
