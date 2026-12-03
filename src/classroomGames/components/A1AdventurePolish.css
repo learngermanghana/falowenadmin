@@ -1,0 +1,31 @@
+.a1-shop-aisle{padding:12px;border:1px solid #c4b18d;border-radius:14px;background:linear-gradient(#e2eddc,#f3e5c8);min-width:0}
+.a1-shop-sign{text-align:center;font-size:.8rem;font-weight:800;letter-spacing:.12em;background:#376a56;color:white;border-radius:6px;padding:8px;margin-bottom:12px}
+.a1-shop-shelves .city-product{background:#fff9e9;border-bottom:5px solid #ad835a;min-width:0}
+.a1-shop-shelves .city-product[data-in-basket="true"]{border-color:#44876c}
+.a1-shopping-basket{display:flex;align-items:center;gap:12px;padding:12px;background:#e2edf0;border:2px solid #7896a3;border-radius:14px;min-width:0}
+.a1-shopping-basket>span{font-size:2rem}
+.a1-shopping-basket>div{min-width:0;flex:1}
+.a1-basket-items{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.a1-basket-item{display:inline-flex;align-items:center;padding:4px 8px;background:white;border-radius:8px;animation:a1-basket-arrive .35s ease-out}
+.a1-park-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.kasus-landmark[data-visited="true"] small{background:#285d46;color:white}
+.kasus-dog[data-solved="true"] .game-dog-body{display:inline-block;animation:a1-park-walk .65s ease-in-out}
+.a1-family-album{padding:12px;background:linear-gradient(#f8eedb,#e9dbc3);border:2px solid #c4a77f;border-radius:16px}
+.a1-family-album[data-connected="true"] :is(.a1-family-join,.a1-family-branch){background:#428769}
+.a1-family-album[data-complete="true"] .a1-family-self svg{animation:a1-basket-arrive .45s ease-out}
+.a1-family-target[data-filled="true"] svg{animation:a1-basket-arrive .35s ease-out}
+.a1-fitting-room{background:#eee1ca;border-radius:14px;padding:10px}
+.a1-wardrobe-rack{background:#faf3e5;border-color:#bca17c;border-bottom:4px solid #bca17c;border-radius:8px}
+.a1-wardrobe-rack[data-selected="true"]{border-color:#47826a}
+.a1-clock-hand{transform-origin:60px 60px;transition:transform .22s ease-out}
+.a1-station-scene{position:relative;overflow:hidden;border-radius:14px;background:#dceaf0}
+.a1-station-scene svg{display:block;width:100%;max-height:220px}
+.a1-station-scene>span{position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:4px 10px;background:#2d4658;color:white;border-radius:5px;white-space:nowrap;font-size:.8rem}
+.a1-station-scene[data-departed="true"] .a1-station-train{transform:translateX(520px);transition:transform .9s ease-in}
+@keyframes a1-basket-arrive{from{opacity:.55;transform:translateY(-9px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes a1-park-walk{25%,75%{transform:translateY(-4px) rotate(-4deg)}50%{transform:translateY(0) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.a1-basket-item,.kasus-dog[data-solved="true"] .game-dog-body,.a1-family-target[data-filled="true"] svg,.a1-family-album[data-complete="true"] .a1-family-self svg{animation:none!important}.a1-clock-hand,.a1-station-scene[data-departed="true"] .a1-station-train{transition:none!important}}
+
+.a1-mission-finale{border-color:#86ac94;background:#edf6e9;text-align:center}.a1-finale-icon{display:inline-block;font-size:2.6rem;animation:a1-basket-arrive .5s ease-out}.a1-starter-world,.a1-visual-game,.a1-scene,.kasus-park{min-width:0;overflow-wrap:anywhere}.a1-starter-world button,.a1-visual-game button,.kasus-park button{min-height:44px;touch-action:manipulation}.a1-starter-world .visual-mission-object svg{width:100%;max-width:150px;height:auto}.a1-mission-finale[data-finale="clocks"] .a1-finale-icon{animation:a1-clock-finale .55s ease-out}@keyframes a1-clock-finale{50%{transform:rotate(12deg) scale(1.12)}}
+@media(max-width:480px){.a1-family-album,.a1-fitting-room,.a1-shop-aisle{padding:6px}.a1-shopping-basket{gap:6px}.a1-starter-world .visual-mission-object{min-width:0;padding:5px}}
+@media(prefers-reduced-motion:reduce){.a1-mission-finale .a1-finale-icon{animation:none!important}}
