@@ -38,3 +38,7 @@ Curriculum games share five browser-generated sound cues for controls, correct a
 ### Classroom game experience 2.4
 
 The classroom game audio frame, scene reactions and progress widgets follow learner revision `dda176e346462f8bd240eb2173d41d2881e1b8f1`, with hidden-tab and audio lifecycle improvements selected from learner PR #3963 (`c8334cbfe1589b8c239676bda7c72ebb9f24f2e2`). Optional music uses the learner public catalog, selecting approved slide-enabled recordings for the corresponding level/day. No autoplay or listening credit. Classroom mission progress remains transient; the no-op storage adapter and teacher restart remain authoritative. No persistent learner checkpoints are copied to shared screens.
+
+### A1 adventure visual parity
+
+The A1 classroom scene, starter, visual, park, shopping and station components use the learner A1 visual update at `a53322640d2085843cdc8c07360081f9a45d6eb1` (PR #3966). Classroom storage remains transient, teacher restart and slide sequence are unchanged. Verify the pinned learner revision and both frontend checks before release.

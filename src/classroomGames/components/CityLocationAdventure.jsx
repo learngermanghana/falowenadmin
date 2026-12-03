@@ -1,6 +1,7 @@
-import { playAnswer, playAdvance } from "./gameAudio.js";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
+import { playAnswer, playAdvance } from "./gameAudio.js";
 import React,{useEffect,useState} from "react";
+import "./A1AdventurePolish.css";
 import CityAvatar from "./CityAvatar";
 import {euros,getCharacter} from "../data/falowenSupermarket";
 import {MENU,TRAINS,RESTAURANT_BUDGET,TRAIN_BUDGET,restaurantTotal,newAdventure,restoreAdventure,selectAdventure,confirmAdventure,dialogueFor,answerAdventure} from "../data/falowenCityAdventures";
@@ -22,6 +23,7 @@ export default function CityLocationAdventure({kind,storageKey,character,onBack,
  return <section className="city-shop" aria-label={restaurant?"Restaurant mission":"Train station mission"}>
   <header className="city-shop-header"><div><span className="city-eyebrow">A1–A2 · {restaurant?"IM RESTAURANT":"AM BAHNHOF"}</span><h2>{restaurant?"Restaurant-Abenteuer":"Bahnhof-Abenteuer"}</h2><p>Help {getCharacter(character).name} {restaurant?"order a meal and ask for the bill.":"choose a train, buy a ticket and find the right platform."}</p></div><CityAvatar character={character} size={68}/></header>
   <div className="city-shop-summary"><div><small>Budget</small><strong>{euros(budget)}</strong></div><div><small>Gesamt</small><strong>{euros(total)}</strong></div><div><small>Restbudget</small><strong>{euros(budget-total)}</strong></div></div>
+  {!restaurant&&<div className="a1-station-scene" data-departed={state.stage==="done"} aria-hidden="true"><svg viewBox="0 0 500 150"><rect width="500" height="150" fill="#dceaf0"/><path d="M0 48H500L465 19H35Z" fill="#456575"/><path d="M30 48V115M470 48V115" stroke="#76919a" strokeWidth="9"/><rect y="116" width="500" height="34" fill="#a1abb1"/><path d="M0 130H500M0 144H500" stroke="#53616b" strokeWidth="4"/><g className="a1-station-train"><rect x="24" y="57" width="410" height="63" rx="17" fill="#fcfaf2" stroke="#68818d" strokeWidth="2"/><path d="M27 103H431" stroke="#b84b47" strokeWidth="8"/>{[50,111,172,233,294,355].map(x=><rect key={x} x={x} y="67" width="46" height="24" rx="4" fill="#779fb3"/>)}<circle cx="85" cy="122" r="9" fill="#36444f"/><circle cx="385" cy="122" r="9" fill="#36444f"/></g></svg><span>{train?`Gleis ${train.platform} · ${train.destination}`:"BAHNHOF"}</span></div>}
   {task&&<div className="city-dialogue"><div className="city-npc"><span aria-hidden="true">{restaurant?"👨‍🍳":"🚉"}</span><div><strong>{task.speaker}</strong><p lang="de">{task.line}</p></div></div><h3 lang="de">{task.prompt}</h3>
   {task.choices.map((option,i)=><button type="button" key={i} className={"city-option "+(choice===i?(correct?"correct":"incorrect"):"")} disabled={!!correct} onClick={()=>{playAnswer(i===task.correct);setChoice(i);}}>{option}</button>)}
   {choice!==null&&<p role="status">{correct?"Richtig! "+task.feedback:"Nicht ganz richtig. Versuch es noch einmal!"}</p>}

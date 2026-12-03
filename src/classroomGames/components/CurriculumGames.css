@@ -33,3 +33,14 @@
 .starter-letter{position:relative;min-height:130px;padding:20px 24px;background:#fffdf5;color:#263b50;border:1px solid #d6cdb7;border-radius:12px;box-shadow:0 4px 12px #0000000c}.starter-letter p{white-space:pre-wrap;line-height:1.7}.starter-letter>span{position:absolute;right:12px;top:8px;color:#8ca3b4}.starter-shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 20px 10px;border-bottom:12px solid #a17b56;background:#eaf1f5;border-radius:12px;align-items:center;text-align:center;font-size:clamp(30px,9vw,65px)}.starter-empty{border:2px dashed #8499aa;border-radius:10px;color:#627b8d}.a1-starter-world .visual-mission-object[aria-pressed=true]{border:2px solid #2d659a!important}
 
 .decision-history{margin:10px 0;padding:10px 12px;border:1px solid #ccd9e6;border-radius:10px;background:#f4f7fa;color:#23394d}.decision-history summary{cursor:pointer;font-weight:600;min-height:36px;display:list-item}.decision-history li{margin:8px 0;overflow-wrap:anywhere}
+
+.a1-starter-world .visual-mission-object[data-correct="true"]{border-color:#39846a;box-shadow:0 0 0 2px #39846a55}
+.a1-starter-world .visual-mission-object[data-correct="true"] :is(svg,.visual-object-symbol){animation:a1-starter-pop .45s ease-out}
+.a1-starter-world .visual-mission-object[data-object-kind="rain"][data-correct="true"] svg{animation:a1-starter-rain .45s ease-out}
+.a1-starter-world .visual-mission-object[data-object-kind="sun"][data-correct="true"] svg{animation:a1-starter-sun .45s ease-out}
+.a1-starter-world .starter-clock-workshop[data-solved="true"] svg{animation:a1-starter-pop .45s ease-out}
+.a1-starter-world[data-world-kind="letter"][data-solved="true"] .starter-letter>span{display:inline-block;animation:a1-starter-pop .45s ease-out}
+@keyframes a1-starter-pop{50%{transform:translateY(-5px) scale(1.06)}}
+@keyframes a1-starter-rain{50%{transform:translateY(5px)}}
+@keyframes a1-starter-sun{50%{filter:brightness(1.25);transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.a1-starter-world .visual-mission-object[data-correct] :is(svg,.visual-object-symbol),.a1-starter-world .starter-clock-workshop[data-solved] svg,.a1-starter-world .starter-letter>span{animation:none!important}}

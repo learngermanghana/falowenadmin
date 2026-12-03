@@ -1,6 +1,7 @@
 import { playAnswer, playGameSound } from "./gameAudio.js";
 import React, { useEffect, useRef, useState } from "react";
 import CityAvatar from "./CityAvatar";
+import A1EnvironmentArt from "./A1EnvironmentArt";
 import { localGermanVoice } from "./A1SpeakingStudio";
 import { isCorrect, shuffledCards } from "../data/a1ChapterGames";
 import "./A1SceneGame.css";
@@ -37,11 +38,14 @@ export default function A1SceneGame({ mission, round, character, onNext }) {
 function SceneRound({ scene, step, round, character, onNext, finished }) {
   const [selected, setSelected] = useState([]);
   const [wrong, setWrong] = useState(false);
+  const [attempted,setAttempted]=useState(null);
+  const advancing=useRef(false);
   const isCafe = scene === "cafe";
   const value = isCafe ? selected : selected[0];
   const solved = isCorrect(step, value);
   function tryTarget(item) {
     if (solved) return;
+    setAttempted(item);
     if (item !== step.answer) {
       playAnswer(false);
       setWrong(true);
@@ -53,6 +57,7 @@ function SceneRound({ scene, step, round, character, onNext, finished }) {
   }
   function addItem(item) {
     if (solved || selected.includes(item) || !step.options.includes(item)) return;
+    setAttempted(item);
     if (!step.answer.includes(item)) {
       playAnswer(false);
       setWrong(true);
@@ -73,34 +78,38 @@ function SceneRound({ scene, step, round, character, onNext, finished }) {
         </div>
         {scene !== "room" && <ReadClue text={step.prompt} />}
       </div>
-      {scene === "room" && <div className="a1-scene-room">
+      {scene === "room" && <div className="a1-scene-room" data-environment="room" data-solved={solved}>
+        <A1EnvironmentArt kind="room" solved={solved} />
         {objects.map(({ id, label, icon, color }) => (
-          <button className="a1-detective-object" data-object={id} data-found={selected.includes(id)}
+          <button className="a1-detective-object" data-object={id} data-found={selected.includes(id)} data-missed={wrong && attempted===id}
             disabled={solved} key={id} type="button" aria-label={`${label}, ${color}`} onClick={() => tryTarget(id)}>
             <span aria-hidden="true">{icon}</span><span lang="de">{label}</span>
           </button>
         ))}
       </div>}
-      {scene === "street" && <div className="a1-scene-street">
+      {scene === "street" && <div className="a1-scene-street" data-environment="street" data-solved={solved}>
+        <A1EnvironmentArt kind="street" solved={solved} />
         <div className="a1-scene-doors">
           {shuffledCards(step.options, 60 + round).map(({ text }) => (
             <button className="a1-street-door" key={text} type="button" disabled={solved}
-              data-delivered={selected.includes(text)} aria-label={`Door ${text}`} onClick={() => tryTarget(text)}
+              data-delivered={selected.includes(text)} data-missed={wrong && attempted===text} aria-label={`Door ${text}`} onClick={() => tryTarget(text)}
               onDragOver={event => { if (event.dataTransfer.types.includes(dragType)) event.preventDefault(); }}
               onDrop={event => { event.preventDefault(); if (event.dataTransfer.getData(dragType) === "parcel") tryTarget(text); }}>
-              <span>{text}</span><span aria-hidden="true">{selected.includes(text) ? "📦" : "●"}</span>
+              <span className="a1-house-number">{text}</span><span className="a1-door-recess" aria-hidden="true"><span className="a1-door-panel"><i /></span><span className="a1-door-parcel">{selected.includes(text) ? "📦" : ""}</span></span>
             </button>
           ))}
         </div>
-        <div className="a1-scene-road"><span draggable={!solved} aria-label="Parcel" role="img"
+        <div className="a1-scene-road"><div className="a1-delivery-character" aria-hidden="true" style={{"--delivery-position":solved ? `${(shuffledCards(step.options,60+round).findIndex(card=>card.text===selected[0])+.5)/step.options.length*100}%` : "50%"}}><CityAvatar character={character} size={52}/></div><span draggable={!solved} aria-label="Parcel" role="img"
           onDragStart={event => event.dataTransfer.setData(dragType, "parcel")}>{solved ? "✓" : "📦"}</span></div>
       </div>}
-      {isCafe && <div className="a1-scene-counter">
+      {isCafe && <div className="a1-scene-counter" data-environment="cafe" data-solved={solved}>
+        <A1EnvironmentArt kind="cafe" solved={solved} />
+        <div className="a1-cafe-customer" aria-hidden="true"><CityAvatar character={character} size={56}/><span>{solved?"✓":"…"}</span></div>
         <div className="a1-scene-menu" aria-label="Menu">
           {step.options.map(item => (
-            <button key={item} type="button" disabled={solved || selected.includes(item)} draggable={!solved && !selected.includes(item)}
+            <button key={item} type="button" data-missed={wrong && attempted===item} disabled={solved || selected.includes(item)} draggable={!solved && !selected.includes(item)}
               onDragStart={event => event.dataTransfer.setData(dragType, item)} onClick={() => addItem(item)}>
-              <span aria-hidden="true">{menu[item]}</span><span lang="de">{item}</span>
+              <span className="a1-cafe-product" aria-hidden="true">{menu[item]}</span><span lang="de">{item}</span>
             </button>
           ))}
         </div>
@@ -108,17 +117,18 @@ function SceneRound({ scene, step, round, character, onNext, finished }) {
           onDragOver={event => { if (event.dataTransfer.types.includes(dragType)) event.preventDefault(); }}
           onDrop={event => { event.preventDefault(); addItem(event.dataTransfer.getData(dragType)); }}>
           {Array.from({ length: step.answer.length }, (_, index) => (
-            <span key={index} className="a1-tray-slot" aria-label={selected[index] || "Empty tray slot"}>{menu[selected[index]] || "＋"}</span>
+            <span key={index} className="a1-tray-slot" data-filled={Boolean(selected[index])} aria-label={selected[index] || "Empty tray slot"}><span key={selected[index]||"empty"}>{menu[selected[index]] || "＋"}</span></span>
           ))}
         </div>
       </div>}
-      <div className="a1-scene-footer">
+      <div className="a1-scene-footer" data-solved={solved}>
+        {solved && <span className="a1-scene-reward-icon" aria-hidden="true">{scene==="room"?"🔎":isCafe?"🍽️":"📦"} ✓</span>}
         <p role="status">{solved ? step.feedback : wrong ? (
           scene === "room" ? "Check both the object and its colour." :
           isCafe ? "That item is not on this order. Read the customer's request again." :
             round < 2 ? "Listen for the ones before und and the tens after it." : "Fünfzehn has zehn in it. Look for fifteen, not fifty."
         ) : ""}</p>
-        {solved && <button type="button" autoFocus onClick={() => onNext(value)}>{finished ? "Finish game" : "Next round"}</button>}
+        {solved && <button type="button" autoFocus onClick={() => {if(advancing.current)return;advancing.current=true;onNext(value);}}>{finished ? "Finish game" : "Next round"}</button>}
       </div>
     </>
   );
@@ -149,6 +159,7 @@ function ReadClue({ text }) {
       if (speaking.current === utterance) speaking.current = null;
     };
     speaking.current = utterance;
+    document.dispatchEvent(new Event("falowen:game-listen"));
     window.speechSynthesis.speak(utterance);
   }}>Listen</button>;
 }

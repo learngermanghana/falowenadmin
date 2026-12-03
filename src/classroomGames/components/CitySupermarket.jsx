@@ -1,7 +1,8 @@
-import { playAnswer, playAdvance } from "./gameAudio.js";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
+import { playAnswer, playAdvance } from "./gameAudio.js";
 import React,{useEffect,useState} from "react";
 import {BUDGET,PRODUCTS,SHOPPING_LIST,DIALOGUES,basketTotal,basketMatches,euros,newShop,restoreShop,changeBasket,goCheckout,answerDialogue,getCharacter} from "../data/falowenSupermarket";
+import "./A1AdventurePolish.css";
 import CityAvatar from "./CityAvatar";
 
 export default function CitySupermarket({storageKey,character,onBack,onBest}){
@@ -16,6 +17,7 @@ export default function CitySupermarket({storageKey,character,onBack,onBest}){
  useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{setStorageFailed(true);}},[state,storageKey]);
  useEffect(()=>{if(state.best)onBest?.("shop");},[state.best,onBest]);
  function next(){
+  if(!correct)return;
   playAdvance(state.stage==="payment");
   setState(s=>answerDialogue(s,choice));setChoice(null);setNotice("");
  }
@@ -25,7 +27,7 @@ export default function CitySupermarket({storageKey,character,onBack,onBest}){
  }
  function reset(){
   if(state.stage!=="done"&&!window.confirm("Restart the shopping mission?"))return;
-  setState(newShop(state.best));setChoice(null);setNotice("");
+  setStorageFailed(false);setState(newShop(state.best));setChoice(null);setNotice("");
  }
  return <section className="city-shop" aria-label="Supermarket mission">
   <header className="city-shop-header">
@@ -42,12 +44,13 @@ export default function CitySupermarket({storageKey,character,onBack,onBest}){
   </div>}
   {state.stage==="basket"&&<>
    <div className="city-list"><strong>Einkaufsliste</strong><p lang="de">{SHOPPING_LIST}</p><small>Du hast 20,00 Euro.</small></div>
-   <div className="city-shelves" aria-label="Supermarket shelves">
-    {PRODUCTS.map((p,i)=><article key={p.id} className="city-product">
+   <div className="a1-shop-aisle"><div className="a1-shop-sign" aria-hidden="true">SUPERMARKT</div><div className="city-shelves a1-shop-shelves" aria-label="Supermarket shelves">
+    {PRODUCTS.map((p,i)=><article key={p.id} className="city-product" data-in-basket={state.items[i]>0}>
      <span aria-hidden="true" className="city-product-icon">{p.icon}</span><strong>{p.name}</strong><small>{p.unit} · {euros(p.price)}</small>
      <div className="city-quantity"><button type="button" className="city-secondary" aria-label={p.name+" entfernen"} disabled={state.items[i]===0} onClick={()=>{setState(s=>changeBasket(s,i,-1));setNotice("");}}>−</button><span aria-label={p.name+" Menge"}>{state.items[i]}</span><button type="button" className="city-secondary" aria-label={p.name+" hinzufügen"} disabled={total+p.price>BUDGET} onClick={()=>{setState(s=>changeBasket(s,i,1));setNotice("");}}>+</button></div>
     </article>)}
-   </div>
+   </div></div>
+   <div className="a1-shopping-basket" aria-label="Shopping basket"><span aria-hidden="true">🛒</span><div><strong>Warenkorb</strong><div className="a1-basket-items">{PRODUCTS.map((p,i)=>state.items[i]>0?<span key={p.id+":"+state.items[i]} className="a1-basket-item" aria-label={state.items[i]+" × "+p.name}><span aria-hidden="true">{p.icon} × {state.items[i]}</span></span>:null)}{!state.items.some(n=>n>0)&&<small>Leer</small>}</div></div></div>
    <button type="button" onClick={checkout}>Zur Kasse gehen</button>
    {notice&&<p role="alert">{notice}</p>}
   </>}
