@@ -40,6 +40,7 @@ import A1Day2TeachingStage from "./A1Day2TeachingStage.jsx";
 import { A1_DAY2_LESSON_ID, A1_DAY2_CLASSROOM_STAGES } from "../data/a1Day2Classroom.js";
 import PresenterSessionTimer from "./PresenterSessionTimer.jsx";
 import "./TeachingSlidePresenter.css";
+import "./AdvancedClassroomPresenter.css";
 
 const FALOWEN_BASE_URL = "https://www.falowen.app";
 const A2_B1_ACTIVITY_TIMER_PRESETS = [7, 5, 3, 2, 1, 0.5];
@@ -204,6 +205,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   const [contentPage, setContentPage] = useState(0);
   const [contentPageSize, setContentPageSize] = useState(0);
   const [focusMode, setFocusMode] = useState(false);
+  const [advancedToolsOpen, setAdvancedToolsOpen] = useState(false);
   const [classTimeState, setClassTimeState] = useState({
     remainingSeconds: 0,
     durationSeconds: 0,
@@ -256,6 +258,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   }, [interactiveOpening, slide?.assignmentId, stage?.id]);
   const a1Orientation = slide.id === "a1-tutorial";
   const presenterLevel = String(slide.course || "").trim().toUpperCase();
+  const advancedDesign = ["C1", "C2"].includes(presenterLevel);
   const readingEligible = (["A2", "B1"].includes(presenterLevel) || (["A1", "B2", "C1", "C2"].includes(presenterLevel) && stage?.variant === "lesson-reading"))
     && stage?.type === "knowledge"
     && stage?.variant !== "interactive-listening" && stage?.variant !== "interactive-music" && !isMusicReadingStage && stage?.type !== "lesson-song"
@@ -766,7 +769,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     : "";
 
   return (
-    <div ref={presenterShellRef} className={`presenter-shell ${focusMode ? "is-presentation-mode" : ""}`} role="dialog" aria-modal="true" aria-label="Teaching slide presenter">
+    <div ref={presenterShellRef} className={`presenter-shell ${focusMode ? "is-presentation-mode" : ""} ${advancedDesign ? "advanced-classroom-shell" : ""}`} role="dialog" aria-modal="true" aria-label="Teaching slide presenter">
       <div className={`presenter-stage ${focusMode ? "is-focus-mode" : ""} ${focusMode && showPresenterTimer ? "presenter-has-focus-stage-timer" : ""} ${interactiveOpening ? "presenter-has-interactive-opening" : ""} ${isMusicVideoStage ? "presenter-has-music-video" : ""} ${isDay25ScenarioStage ? "presenter-has-day25-scenario" : ""} ${stage?.examMode ? "is-c2-exam-mode" : ""} ${String(stage.title || "").length > 58 ? "presenter-title-long" : String(stage.title || "").length > 38 ? "presenter-title-medium" : ""}`}>
         {focusMode && showPresenterTimer ? (
           <div
@@ -816,10 +819,11 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
           <PresenterControls focus index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
             onPrevious={previous} onNext={next} onRestore={exitPresentationView} onReport={() => setReportOpen(true)} nextLabel={stage.type === "c2-analysis" && c2AnalysisStep < 2 ? (c2AnalysisStep === 0 ? "Check →" : "Decide →") : stage.type === "question-reveal" && questionIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"} />
         ) : null}
-        <header className="presenter-topbar">
+        <header className={`presenter-topbar ${advancedDesign && !advancedToolsOpen ? "advanced-tools-collapsed" : ""}`}>
           <div>
             <span className="presenter-kicker">{stage.kicker}</span>
             <span className="presenter-lesson-label">{slide.course} · {slide.day}</span>
+            {advancedDesign && <button type="button" className="advanced-tools-toggle" aria-expanded={advancedToolsOpen} onClick={() => setAdvancedToolsOpen(value => !value)}>{advancedToolsOpen ? "Hide teacher tools" : "Teacher tools"}</button>}
           </div>
 
           <PresenterSessionTimer
