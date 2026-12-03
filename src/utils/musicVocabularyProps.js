@@ -49,7 +49,7 @@ const vocabulary = {
   trophy: /\b(?:erfolg\w*|gewinn\w*|sieg\w*|pokal|erster preis|kombe|makombe|tuzo)\b/u,
   screen: /\b(?:bildschirm\w*|monitor\w*|display\w*|skrini|runinga|televisheni)\b/u,
   clock: /\b(?:uhrzeit|uhr|halb|viertel|mitternacht|mittags|mittag|minuten?|dakika|sekunde|saa (?:moja|mbili|tatu|nne|tano|sita|saba|nane|tisa|kumi|kamili))\b|\b(?:um|gegen|bis|ab)\s+\d{1,2}(?::\d{2})?\b/u,
-  meal: /\b(?:frühstück\w*|mittagessen|abendessen|mahlzeit|ess\w*|suppe|gericht|speise[n]?|mlo|milo|chakula cha (?:asubuhi|mchana|jioni))\b/u,
+  meal: /\b(?:frühstück\w*|mittagessen|abendessen|mahlzeit|das essen|suppe|gericht|speise[n]?|mlo|milo|chakula cha (?:asubuhi|mchana|jioni))\b/u,
   menu: /\b(?:speisekarte|menü|menu|orodha ya chakula|menyu)\b/u,
   bankCard: /\b(?:bankkarte|ec-karte|debitkarte|kreditkarte|karten?(?: funktioniert| geht nicht)|pin|kadi za benki|kadi ya (?:benki|malipo|mkopo))\b/u,
   calendar: /\b(?:kalenda|tarehe|jumatatu|jumanne|jumatano|alhamisi|ijumaa|jumamosi|jumapili)\b/u,
