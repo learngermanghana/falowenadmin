@@ -125,3 +125,7 @@ has been checked. This state is scoped to the open page; it is not a
 provider-quota-reset mechanism. A refresh of Falowen's own allowance only
 updates Falowen's budget, not Google's quota. Existing MP3/WAV upload and
 microphone recording remain available without Gemini.
+
+## Teaching Slides video export pilot
+
+Open C1 Day 3 in Teaching Slides (lesson detail, not fullscreen presenter) and select **Video Export**. This separate teaching storyboard covers topic, all 20 vocabulary expressions, grammar, collocations, reading, speaking, writing and review. Narration is teacher-editable in the current session; export PPTX with speaker notes, TXT, current PNG or all PNGs with scripts as ZIP. Print / Save PDF uses browser printing. No server calls or additional dependencies. Google Vids may ignore notes or generate English; import the supplied German TXT scripts in that case. The pilot is authored against the current learner content and is not an automatic cross-repo sync; review on curriculum changes. Existing classroom presenter and other days are unchanged. Before release, run node --test tests/teaching-video-export.test.js and verify an actual PPTX import and PDF print in the browser.

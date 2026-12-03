@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { getVideoTeaching, day3VideoTeaching } from "../src/data/c1Day3VideoTeaching.js";
+import { buildTeachingPptx, narrationText } from "../src/utils/teachingVideoExport.js";
+
+test("C1 Day 3 pilot has complete ordered teaching scenes, not only speaking",()=>{
+ const scenes=getVideoTeaching({course:"C1",dayNumber:3});
+ assert.equal(scenes.length,19);assert.equal(new Set(scenes.map(s=>s.id)).size,19);
+ for(const s of scenes){assert.ok(s.narration.length>30);assert.ok(s.lines.length<=4);}
+ const index=term=>scenes.findIndex(s=>s.title.includes(term));
+ assert.ok(index("Konjunktiv I")<index("Lesen"));assert.ok(index("Lesen")<index("Sprechen"));assert.ok(index("Sprechen")<index("Schreiben"));
+ assert.deepEqual(getVideoTeaching({course:"C2",dayNumber:3}),[]);
+ assert.deepEqual(getVideoTeaching({course:"C1",dayNumber:4}),[]);
+});
+test("export produces real stored OPC entries and edited German narration",async()=>{
+ const scenes=[{...day3VideoTeaching[0],narration:"Überprüfen Sie die Quelle & den Beleg."}];
+ const blob=await buildTeachingPptx(scenes);
+ assert.equal(blob.type,"application/vnd.openxmlformats-officedocument.presentationml.presentation");
+ const bytes=new Uint8Array(await blob.arrayBuffer());const view=new DataView(bytes.buffer);const dec=new TextDecoder();const files=new Map();
+ let pos=0;
+ while(view.getUint32(pos,true)===0x04034b50){
+  const len=view.getUint16(pos+26,true),extra=view.getUint16(pos+28,true),size=view.getUint32(pos+18,true),start=pos+30+len+extra;
+  files.set(dec.decode(bytes.slice(pos+30,pos+30+len)),dec.decode(bytes.slice(start,start+size)));pos=start+size;
+ }
+ assert.ok(files.has("[Content_Types].xml"));assert.ok(files.has("_rels/.rels"));
+ assert.match(files.get("ppt/presentation.xml"),/cx="12192000" cy="6858000"/);
+ assert.match(files.get("ppt/notesSlides/notesSlide1.xml"),/Quelle &amp; den Beleg/);
+ assert.match(narrationText(scenes),/Quelle & den Beleg/);
+ assert.ok(files.has("ppt/slides/_rels/slide1.xml.rels"));
+});

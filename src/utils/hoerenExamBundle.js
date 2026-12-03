@@ -10,7 +10,7 @@ export async function zipFiles(entries) {
   if (!Array.isArray(entries)||!entries.length) throw new Error("Nothing to export.");
   const records=[];const central=[];let offset=0;
   for(const [name,source] of entries){
-    if(!/^[\w\-.\/]+$/.test(name)||name.includes(".."))throw new Error("Unsafe ZIP filename");
+    if((name!=="[Content_Types].xml"&&!/^[\w\-.\/]+$/.test(name))||name.includes(".."))throw new Error("Unsafe ZIP filename");
     const payload=source instanceof Blob ? new Uint8Array(await source.arrayBuffer()) : bytes(source);
     const filename=enc.encode(name),header=new Uint8Array(30+filename.length);
     u32(header,0,0x04034b50);u16(header,4,20);u16(header,6,0x800);u16(header,8,0);
