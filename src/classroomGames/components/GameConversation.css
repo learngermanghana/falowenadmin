@@ -1,0 +1,12 @@
+.game-conversation{display:grid;grid-template-columns:clamp(64px,15vw,96px) minmax(0,1fr);gap:14px;align-items:center;min-width:0}
+.game-conversation-avatar{display:block;width:100%;height:auto}
+.game-conversation-bubble{position:relative;background:#fff;border:1px solid #b6cbd6;border-radius:12px;padding:12px;min-width:0;overflow-wrap:anywhere;color:#203b4a}
+.game-conversation-bubble::before{content:"";position:absolute;left:-7px;top:22px;width:12px;height:12px;background:#fff;border-left:1px solid #b6cbd6;border-bottom:1px solid #b6cbd6;transform:rotate(45deg)}
+.game-conversation-bubble p{margin:6px 0}
+.game-conversation[data-reaction="positive"] .game-conversation-person{animation:game-partner-nod .48s ease-out;transform-origin:center 65px}
+.game-conversation[data-reaction="positive"] .game-conversation-bubble{border-color:#4b9674}
+.game-conversation[data-reaction="retry"] .game-conversation-person{animation:game-partner-think .4s ease-out;transform-origin:center 65px}
+.game-conversation[data-reaction="retry"] .game-conversation-bubble{border-color:#b38a59}
+@keyframes game-partner-nod{40%{transform:translateY(3px) rotate(3deg)}75%{transform:translateY(-2px)}}
+@keyframes game-partner-think{50%{transform:rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){.game-conversation .game-conversation-person{animation:none!important}}
