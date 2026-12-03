@@ -102,6 +102,13 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
   mocks['./PresenterControls.jsx'] = await compile('src/components/PresenterControls.jsx');
   mocks['./PresenterStudentPicker.jsx'] = await compile('src/components/PresenterStudentPicker.jsx');
   mocks['./PilotMission.jsx'] = await compile('src/components/PilotMission.jsx');
+  // Keep the real classroom wrapper and navigation; isolate the unrelated game engine.
+  mocks['../classroomGames/components/CurriculumGame.jsx'] = { __esModule: true, default: () => null };
+  mocks['../classroomGames/components/gameAudio.js'] = { playGameSound() {} };
+  mocks['../data/orientationPublicTeam.json'] = require('../src/data/orientationPublicTeam.json');
+  mocks['./TeachingVideoExport.jsx'] = { __esModule: true, default: () => null };
+  mocks['../utils/lectureVisualLayout.js'] = await import('../src/utils/lectureVisualLayout.js');
+  mocks['../utils/advancedLectureScenes.js'] = await import('../src/utils/advancedLectureScenes.js');
   mocks['./ClassroomGame.jsx'] = await compile('src/components/ClassroomGame.jsx');
   const Presenter = (await compile('src/components/A1GrammarPresenter.jsx')).default;
   const root = createRoot(document.getElementById('root'));
