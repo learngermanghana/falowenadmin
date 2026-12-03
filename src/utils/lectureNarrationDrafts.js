@@ -1,6 +1,7 @@
+import { isSwahiliLecture, lectureLevel } from "./foundationLectureScenes.js";
 // Browser-only narration drafts. Bind edits to the original scene content so
 // a curriculum revision cannot silently reuse an unrelated script.
-export const narrationKey = slide => "falowen:lecture-narration:v1:"+slide.course+":"+slide.dayNumber;
+export const narrationKey = (slide,mode="target") => ["C1","C2"].includes(slide.course)&&!isSwahiliLecture(slide)&&mode==="target"?"falowen:lecture-narration:v1:"+slide.course+":"+slide.dayNumber:["falowen:lecture-narration:v2",isSwahiliLecture(slide)?"sw":"de",lectureLevel(slide),slide.id||slide.dayNumber,mode].join(":");
 const signature = scene => JSON.stringify([scene.title,scene.lines,scene.narration]);
 export function restoreNarration(defaults, raw) {
  let saved;try{saved=JSON.parse(raw||"{}");}catch{return defaults;}
@@ -17,8 +18,10 @@ export function serializeNarration(defaults,scenes){
   return original&&s.narration!==original.narration?[[s.id,{source:signature(original),text:s.narration}]]:[];
  })));
 }
-export function googleVidsPrompt(slide){
+export function googleVidsPrompt(slide,mode="target"){
  const topic=String(slide.canonicalLearnerLesson?.title||slide.title||"").replace(/^[BC][12] Day \d+ · /,"").slice(0,110);
+ if(isSwahiliLecture(slide))return ("Create a complete Kiswahili "+lectureLevel(slide)+" lesson: "+topic+". Follow all slides in order, teach vocabulary and grammar with examples, then practice and review. "+(mode==="target"?"Use natural Kiswahili narration and Kiswahili subtitles only.":"Explain in English with clearly pronounced Kiswahili examples.")).slice(0,400);
+ if(mode!=="target")return ("Create a complete German "+lectureLevel(slide)+" lesson: "+topic+". Follow all slides in order, teach grammar and vocabulary with examples, then practice and review. Explain in English with clear German examples and subtitles matching the speech.").slice(0,400);
  return ("Erstelle ein vollständiges "+slide.course+"-Lehrvideo: "+topic+". Erkläre Thema, Wortschatz, Grammatik mit Beispielen und Kollokationen. Danach Übungen, Lesen, Sprechen, Schreiben und Wiederholung. Nutze alle Folien und deutsche Sprechertexte. Ausschließlich Deutsch, auch für Untertitel. Keine englische Übersetzung.").slice(0,400);
 }
 export function validateLecture(scenes){
