@@ -11,6 +11,10 @@ import { branchFor, B1Branch, B1AdventureReflection } from "./B1Branch";
 import { B1Roleplay, B1Outcome } from "./B1Roleplay";
 import { strategyChallenge, B2StrategyChallenge, B2ArgumentBoard, B2StrategyOutcome, B2Dashboard } from "./B2Strategy";
 import { B2DebateTable, B2Argument, B2Evidence, B2Comparison } from "./B2DebateExperience";
+import { C1ResearchDashboard, C1FocusedPresentation } from "./C1ResearchDashboard";
+import C1AcademicDefense from "./C1AcademicDefense";
+import { C1ResearchLab, C1NewFinding, C1ResearchSummary } from "./C1ResearchLab";
+import { C1EvidenceLab, C1ExpertPanel, C1Presentation } from "./C1AcademicLab";
 import { B1Story, B1Impact, B1SpeakingCoach } from "./B1DecisionExperience";
 
 const COPY = {
@@ -62,6 +66,14 @@ export default function DecisionWorld({ id, storageKey, world = getDecisionWorld
   const copy = COPY[language];
   const immersive = language === "de" && id.startsWith("B1:");
   const advancedDebate = language === "de" && id.startsWith("B2:");
+  const academic = language === "de" && id.startsWith("C1:");
+  const [annotations,setAnnotations]=useState({});
+  const [researchClaim,setResearchClaim]=useState("");
+  const [researchLinks,setResearchLinks]=useState({});
+  const [researchChecks,setResearchChecks]=useState({});
+  const [findingResponse,setFindingResponse]=useState(null);
+  function toggleResearchCheck(i,key){setResearchChecks(old=>{const list=old[i]||[];return {...old,[i]:list.includes(key)?list.filter(x=>x!==key):[...list,key]};});}
+  function annotate(index,value){setAnnotations(old=>({...old,[index]:value}));}
   const advanced = useRef(null);
   const [history, setHistory] = useState([]);
   const [chosenEvidence,setChosenEvidence]=useState([]);
@@ -112,6 +124,11 @@ export default function DecisionWorld({ id, storageKey, world = getDecisionWorld
   function replay() {
     advanced.current = null;
     setHistory([]);
+    setAnnotations({});
+    setResearchClaim("");
+    setResearchLinks({});
+    setResearchChecks({});
+    setFindingResponse(null);
     setChosenEvidence([]);
     setStrategyReplies([]);
     setStrategyAnswer(null);
@@ -125,12 +142,12 @@ export default function DecisionWorld({ id, storageKey, world = getDecisionWorld
   }
 
   return (
-    <section className="world-mission decision-world" data-b1={immersive} data-b2={advancedDebate} aria-label={world.title} lang={language}>
+    <section className="world-mission decision-world" data-b1={immersive} data-b2={advancedDebate} data-c1={academic} aria-label={world.title} lang={language}>
       <header>
         <small>{id.split(":")[0]} · {copy.kind}</small>
         <h2>{world.title}</h2>
         <p>{world.intro}</p>
-        {(immersive || advancedDebate) ? <GameProgress label={copy.round} value={history.length} max={world.rounds.length}/> : <progress aria-label={copy.round} value={history.length} max={world.rounds.length} />}
+        {(immersive || advancedDebate || academic) ? <GameProgress label={copy.round} value={history.length} max={world.rounds.length}/> : <progress aria-label={copy.round} value={history.length} max={world.rounds.length} />}
       </header>
       <GameScene kind={world.scene || sceneKind(id + " " + world.title)} active={Boolean(selected) || done} />
       {advancedDebate && <B2Dashboard labels={world.labels} confirmed={decisionTotals(history,world.labels.length)} preview={totals} history={history} rounds={world.rounds} kind={world.scene||sceneKind(id+" "+world.title)} done={done}/>}
@@ -142,6 +159,9 @@ export default function DecisionWorld({ id, storageKey, world = getDecisionWorld
           <ul>{world.evidence.map(item => <li key={item}>{item}</li>)}</ul>
         </details>
       )}
+      {academic && <C1ResearchDashboard world={world} history={history} annotations={annotations} links={researchLinks} claim={researchClaim} response={findingResponse} kind={world.scene||sceneKind(id+" "+world.title)} done={done}/>}
+      {academic && !done && <C1EvidenceLab world={world} annotations={annotations} onAnnotate={annotate}/>}
+      {academic && !done && <C1ResearchLab world={world} claim={researchClaim} links={researchLinks} checks={researchChecks} onClaim={setResearchClaim} onLink={(i,value)=>setResearchLinks(old=>({...old,[i]:value}))} onCheck={toggleResearchCheck}/>}
       <div className="decision-meters" aria-label={copy.consequences}>
         {world.labels.map((label, i) => (
           <div key={label}>
@@ -154,6 +174,7 @@ export default function DecisionWorld({ id, storageKey, world = getDecisionWorld
       {advancedDebate && <B2ArgumentBoard notes={notes} onNote={(id,value)=>setNotes(old=>({...old,[id]:value}))} history={history} evidence={chosenEvidence} finished={done}/>}
       {done ? <>
         <h3>{copy.summary}</h3>
+        {academic && <C1ResearchSummary world={world} claim={researchClaim} links={researchLinks} checks={researchChecks} response={findingResponse}/>}
         {advancedDebate && <B2StrategyOutcome labels={world.labels} totals={totals} responses={strategyReplies}/>}
         {immersive && <B1Outcome labels={world.labels} totals={totals}/> }
         <p>{copy.compare}</p>
@@ -162,10 +183,12 @@ export default function DecisionWorld({ id, storageKey, world = getDecisionWorld
         ))}</ol>
         <div className="interview-dialogue">
           <strong>{copy.reflection}</strong>
-          {advancedDebate ? <B2Argument world={world} history={history} evidence={chosenEvidence}/> : <p>{world.reflection}</p>}
+          {advancedDebate ? <B2Argument world={world} history={history} evidence={chosenEvidence}/> : academic ? <C1Presentation world={world} history={history} annotations={annotations}/> : <p>{world.reflection}</p>}
           {immersive && <><B1SpeakingCoach/><B1AdventureReflection history={history} branches={branches}/></>}
           <small>{copy.recording}</small>
         </div>
+        {academic && <C1FocusedPresentation world={world} history={history} claim={researchClaim} links={researchLinks} response={findingResponse}/>}
+        {academic && <C1AcademicDefense id={id} world={world} history={history} claim={researchClaim} links={researchLinks} response={findingResponse}/>}
         <p role="status">{copy.complete}</p>
         <button type="button" onClick={replay}>{copy.replay}</button>
       </> : <>
@@ -186,6 +209,8 @@ export default function DecisionWorld({ id, storageKey, world = getDecisionWorld
         {advancedDebate && revision>0 && <small>Überarbeitungen in diesem Spiel: {revision}</small>}
         {advancedDebate && challenge && <B2StrategyChallenge key={strategyVersion+":"+history.length} challenge={challenge} value={strategyAnswer} onChange={setStrategyAnswer}/>}
         {advancedDebate && <B2DebateTable world={world} round={round} selected={selected}/>}
+        {academic && history.length>=1 && <C1NewFinding id={id} response={findingResponse} onResponse={setFindingResponse}/>}
+        {academic && <C1ExpertPanel world={world} selected={selected}/>}
         <div className="decision-options">
           {round.choices.map(choice => (
             <button type="button" key={choice[0]} aria-pressed={selected === choice} disabled={Boolean(selected)}
