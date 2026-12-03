@@ -1,0 +1,48 @@
+[
+  {
+    "name": "Felix Asadu",
+    "role": "German Language Instructor",
+    "image": "https://www.falowen.app/classes/media/felix-asadu.png",
+    "bio": "German Language Instructor, founder of Learn Language Education Academy and founder/software developer of Falowen. He holds a degree in International Management from IUBH in Germany, a Goethe-Institut B2 German certificate, and a TEFL certificate in Teaching English as a Foreign Language.",
+    "credentials": [
+      "International Management · IUBH Germany",
+      "Goethe-Institut B2 · German",
+      "TEFL Certificate"
+    ]
+  },
+  {
+    "name": "Sabina Michel",
+    "role": "Student Support & Administrative Coordinator",
+    "image": "https://www.falowen.app/classes/media/sabina-michel.png",
+    "bio": "Sabina supports the academy's daily administrative activities, including student communication, email correspondence, enquiries, and coordination of academic information. She helps ensure students receive timely updates and assistance throughout their learning journey."
+  },
+  {
+    "name": "Dr. Ruth Ndekiro Shao",
+    "role": "Kiswahili Language Instructor & Researcher",
+    "image": "https://www.falowen.app/classes/media/ruth-ndekiro-shao.webp",
+    "bio": "Dr. Ruth Ndekiro Shao is a Kiswahili language instructor and researcher with over eight years of experience, including teaching at the University of Ghana and the University of Hamburg in Germany. She holds a PhD in Kiswahili from the University of Dar es Salaam and teaches learners from beginner to advanced levels. Her expertise spans linguistics, translation, second language acquisition, and curriculum development. She combines interactive digital tools with culturally rich, learner-centered teaching to help students communicate confidently in Kiswahili.",
+    "imagePosition": "center 14%",
+    "credentials": [
+      "PhD in Kiswahili · University of Dar es Salaam",
+      "8+ years teaching experience",
+      "University of Ghana & University of Hamburg"
+    ]
+  },
+  {
+    "name": "Catherine Agbleze Etornam",
+    "role": "Academic Assistant",
+    "image": "https://raw.githubusercontent.com/learngermanghana/falowenexamtrainer/main/photos/Catherine.jpeg",
+    "bio": "University of Ghana graduate in Philosophy with Political Science and holder of a Goethe A2 German certificate. She supports prospective and current students with enquiries, onboarding and academic guidance.",
+    "credentials": [
+      "Philosophy with Political Science · University of Ghana",
+      "Goethe German A2 Certificate"
+    ]
+  },
+  {
+    "name": "Hana",
+    "role": "Consulting Agency Partner · Global Mobility Specialist & Education Advisor (Germany)",
+    "image": "https://www.falowen.app/classes/media/hana.webp",
+    "bio": "Hana works with our team as a consulting agency partner. Based in Germany, she supports students and families with global mobility guidance, education pathways, and practical travel planning support.",
+    "relationship": "Consulting agency partner"
+  }
+]
