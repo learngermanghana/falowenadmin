@@ -74,7 +74,7 @@ test("authenticated classroom responses are scoped to the session, editable and 
 });
 test("presentation requests are explicit, no polling or grading writes",()=>{
  const ui=readFileSync(new URL("../src/components/A2LivePresentation.jsx",import.meta.url),"utf8");
- assert.match(ui,/QRCodeCanvas/);assert.match(ui,/Refresh answers/);assert.match(ui,/Copy Zoom link/);
+ assert.match(ui,/QRCodeCanvas/);assert.match(ui,/Refresh answers/);assert.match(ui,/Copy student link/);assert.match(ui,/navigator\.clipboard\.writeText\(link\)/);
  assert.doesNotMatch(ui,/setInterval|onSnapshot/);
  const backend=readFileSync(new URL("../functions/classPresentationApi.js",import.meta.url),"utf8");
  assert.doesNotMatch(backend,/collection\("(scores|submissions|classParticipationRecords)"\)/);
