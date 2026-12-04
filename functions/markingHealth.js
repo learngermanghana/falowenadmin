@@ -49,9 +49,10 @@ async function recoverA1Day16Marking(db, admin, submissionId) {
   const { idForPath, eligible } = require("./automaticCourseMarking");
   const submissionRef = db.collection("submissions").doc(submissionId);
   const jobRef = db.collection("markingJobs").doc(idForPath(submissionRef.path));
+  const reviewRef = db.collection("markingResults").doc(submissionId);
   return db.runTransaction(async tx => {
-    const [submissionSnap, jobSnap] = await Promise.all([
-      tx.get(submissionRef), tx.get(jobRef),
+    const [submissionSnap, jobSnap, reviewSnap] = await Promise.all([
+      tx.get(submissionRef), tx.get(jobRef), tx.get(reviewRef),
     ]);
     if (!submissionSnap.exists) return { ok: false, status: "not_found" };
     const data = submissionSnap.data() || {};
@@ -63,6 +64,7 @@ async function recoverA1Day16Marking(db, admin, submissionId) {
       return { ok: false, status: "not_eligible" };
     }
     if (jobSnap.exists) return { ok: true, status: "already_queued", jobStatus: String(jobSnap.data()?.status || "") };
+    if (reviewSnap.exists) return { ok: false, status: "existing_mark_or_review" };
     if (["marked", "needs_review", "marking"].includes(markingState) ||
         data.automaticMarking === true || data.finalScore !== undefined) {
       return { ok: false, status: "existing_mark_or_review" };
