@@ -94,8 +94,8 @@ const PUBLISHED_B1_SPORT_RULES = [
 const RULES = {
   "B1-1.1": [
     opinionPosition,
-    makeRule(/\b(?:pers[oö]nlicher?\s+kontakt|kontakt\s+mit|kollegen|kunden|menschen|homeoffice|zu\s+hause\s+arbeiten)\b/i),
-    disadvantage,
+    makeRule(/(?:traum|träum|interess|spaß|freude|leidenschaft|talent|stärken)/i),
+    makeRule(/(?:geld|gehalt|einkommen|arbeitsmarkt|berufschanc|jobchanc|sicherheit|stellen|verdien)/i),
     makeRule(/\b(?:weil|denn|deshalb|daher|zum\s+beispiel|beispielsweise)\b/i),
   ],
   "B1-1.2": [
