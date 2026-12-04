@@ -1,3 +1,4 @@
+import { isGreetingSong, greetingBeat, drawGreetingStory } from "./musicGreetingStory.js";
 import { isInterviewSong, interviewStep, drawInterviewStory } from "./musicInterviewStory.js";
 import { friendSongKey } from "./musicFriendGrammar.js";
 import { isRadZugTrack, transportBeat, illustrativeTransportBeat, drawRadZug } from "./musicRadZugStory.js";
@@ -11,7 +12,7 @@ import { drawVocabularyProps, shoppingBeat, vocabularyProps, vocabularyLabels } 
 import { backgroundId } from "./musicAnimationBackgrounds.js";
 // Local, deterministic scene matching. No network, generated images or paid services.
 export const STORY_SCENES = {
-  interview:"Job interview / A2 Day 13", friendGrammar:"Mein Bester Freund / grammar", dogCases:"Garden / dog and ball", radZug:"Bike / train journey", weatherAppointment:"Weather / appointments", homeSearch:"Home / object search", directions:"City directions / public signs", football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport / commute", station:"Station / waiting", bank:"Bank / card payment", city:"City / housing", research:"Research / information", civic:"Public meeting / participation", community:"Neighborhood / teamwork", stage:"Theater / performance", technology:"Technology / digital life",
+  greetings:"Greetings / A1 Day 1", interview:"Job interview / A2 Day 13", friendGrammar:"Mein Bester Freund / grammar", dogCases:"Garden / dog and ball", radZug:"Bike / train journey", weatherAppointment:"Weather / appointments", homeSearch:"Home / object search", directions:"City directions / public signs", football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport / commute", station:"Station / waiting", bank:"Bank / card payment", city:"City / housing", research:"Research / information", civic:"Public meeting / participation", community:"Neighborhood / teamwork", stage:"Theater / performance", technology:"Technology / digital life",
   home:"Home / furniture", family:"Family / relationships", school:"School / learning",
   work:"Work / office", restaurant:"Restaurant", market:"Market / shopping", bakery:"Bakery", supermarket:"Supermarket", pharmacy:"Pharmacy",
   beach:"Beach / seaside", holiday:"Holiday / hotel", museum:"Museum / gallery",
@@ -65,7 +66,7 @@ export function chooseStoryScene({line="",screen="",title="",topic="",override="
   if(/\bein abend zu zweit\b/u.test(named))return "restaurant";
   if(/\bdie karte funktioniert nicht\b/u.test(named))return "bank";
   if(/\bfahrrad zur schule\b/u.test(named))return "radZug";
-  if(/\bhallo,? wie geht.s\b/u.test(named))return "family";
+  if(isGreetingSong({title,objectKey}))return "greetings";
   if(/\bdie bank am fluss\b/u.test(named))return "community";
   if(/\bzwischen stadt und land\b|\bdie stadt aus schichten\b/u.test(named))return "city";
   if(/\bwir gewinnen zusammen\b|\ban einem gemeinsamen tisch\b|\bdie hände am samstag\b|\bdas band im treppenhaus\b|\bwas bleibt, wenn wir gehen\b/u.test(named))return "community";
@@ -147,7 +148,8 @@ function explicitLocation(line,appointment,travelDream){
 export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={},objectKey=""}={}){
   const repeated=new Map();
   let lastLocation="", interviewLocation="prepare";
-  let routePosition, searchState, weatherState, dogState, transportState="bike";
+  let greetingState, routePosition, searchState, weatherState, dogState, transportState="bike";
+  const greetingSong=isGreetingSong({title,objectKey});
   const interviewSong=isInterviewSong({title,objectKey});
   const friendGrammar=objectKey===friendSongKey;
   const dogCases=isDogCasesSong({title,objectKey});
@@ -163,13 +165,14 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
     const override=overrides[index];
     const manual=override&&override!=="auto"&&Object.hasOwn(STORY_SCENES,override);
     const firstExplicit=scene.lines.map(line=>explicitLocation(line,appointment,travelDream)).find(Boolean);
-    const automatic=interviewSong?"interview":friendGrammar?"friendGrammar":dogCases?"dogCases":radZug?"radZug":weatherAppointment?"weatherAppointment":objectSearch?"homeSearch":directions?"directions":repeated.get(signature)||firstExplicit||lastLocation||chooseStoryScene({screen,title,topic});
+    const automatic=greetingSong?"greetings":interviewSong?"interview":friendGrammar?"friendGrammar":dogCases?"dogCases":radZug?"radZug":weatherAppointment?"weatherAppointment":objectSearch?"homeSearch":directions?"directions":repeated.get(signature)||firstExplicit||lastLocation||chooseStoryScene({screen,title,topic});
     repeated.set(signature,automatic);
     let location=manual?override:(lastLocation||automatic);
     const beats=scene.lines.map((line,i)=>{
       const next=explicitLocation(line,appointment,travelDream);
       const contextualMarket = next === "market" && !/\b(?:wochen)?markt\b/iu.test(line);
       if (manual) location=override;
+      else if (greetingSong) location="greetings";
       else if (interviewSong) location="interview";
       else if (friendGrammar) location="friendGrammar";
       else if (dogCases) location="dogCases";
@@ -187,13 +190,15 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
       if(search)searchState=search.after;
       const weather=location==="weatherAppointment"?weatherAppointmentStep(line,weatherState):undefined;
       if(weather)weatherState=weather.after;
+      const greeting=location==="greetings"?greetingBeat(line,greetingState):undefined;
+      if(greeting)greetingState=greeting;
       const dog=location==="dogCases"?dogCasesStep(line,dogState):undefined;
       if(dog)dogState=dog.after;
       const journey=location==="radZug"?transportBeat(line,transportState):undefined;
       if(journey)transportState=journey;
       const interview=location==="interview"?interviewStep(line,interviewLocation):undefined;
       if(interview)interviewLocation=interview.stage;
-      return {key:location,interview,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props:vocabularyProps(line),labels:vocabularyLabels(line),shopping,route,search,weather,journey,dog};
+      return {key:location,greeting,interview,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props:vocabularyProps(line),labels:vocabularyLabels(line),shopping,route,search,weather,journey,dog};
     });
     lastLocation=location;
     return {key:manual?override:automatic,start:scene.start,beats,objectKey};
@@ -222,6 +227,16 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   // Keep the camera fixed within a shot. Character and environmental animation
   // still use t, but mouth cues must never cause visible reframing or drift.
   const zoom=1.02;ctx.translate(500,500);ctx.scale(zoom,zoom);ctx.translate(-500,-500);
+  if(key==="greetings"){
+    const aspect=w/h;
+    drawGreetingStory(ctx,options.greeting,time,aspect,(x,y,action,who,mood)=>{
+      const character=STORY_CHARACTERS[who==="mia"?"ama":who==="ben"?"lukas":(options.character||"kwame")]||STORY_CHARACTERS.kwame;
+      const fit=Math.min(1.05,aspect*1.7);
+      ctx.save();ctx.translate(x,y);ctx.scale(fit/aspect,fit);
+      drawIllustratedActor(ctx,character,{time:t,action,mood:mood||"neutral",mouthShape:"X"});
+      ctx.restore();
+    });ctx.restore();return;
+  }
   if(key==="interview"){
     const aspect=w/h, lead=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.kwame;
     const partner=STORY_CHARACTERS[options.character==="ama"?"amina":"ama"];
