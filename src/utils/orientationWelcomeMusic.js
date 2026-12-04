@@ -7,6 +7,6 @@ const WELCOME_TRACK = Object.freeze({
 
 // Day 0 has a canonical assignment ID; an unknown day must not count as orientation.
 export function orientationWelcomeTrack(assignmentId) {
-  return String(assignmentId || "").trim().toUpperCase() === "A1-TUTORIAL"
+  return ["A1-TUTORIAL", "A2-ORIENTATION", "B1-ORIENTATION"].includes(String(assignmentId || "").trim().toUpperCase())
     ? WELCOME_TRACK : null;
 }
