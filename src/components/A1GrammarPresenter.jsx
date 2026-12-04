@@ -180,15 +180,21 @@ export function stageList(slide, topicLabel) {
     const checks = getA1PresenterUnderstandingChecks(slide.assignmentId, getA1GrammarChecks(slide.assignmentId, slide), { slide, support });
     const song = getA1PresenterMusicStage(slide.assignmentId, slide.dayNumber);
     const reading = getA1PresenterReadingLesson(slide.assignmentId);
+    const speaking = getA1EverydaySpeaking(slide.assignmentId);
     return [
       ...A1_DAY1_PAGES.map(([step,kicker,title],index)=>({
-        id:step==="intro"?"intro":"a1-day1-"+step, type:"a1-day1", step, kicker,title,
+        id:step==="intro"?"intro":"a1-day1-"+step, type:step==="intro"?"intro":"a1-day1", day1VisualIntro:step==="intro", step, kicker,title,
         items:A1_DAY1_EXPORT_LINES[step], classroomLayout:index===0, grammarTeaching:["greetings","farewells","register","feelings"].includes(step),
         suggestedMinutes:step==="practice"?5:3,
       })),
       {id:"grammar-check",type:"check",kicker:"Live-Quiz",title:"Eine Frage pro Student",items:checks.slice(0,Math.max(1,checks.length-1))},
       ...(song?[song]:[]),
       ...(reading?[{id:"reading",type:"reading",kicker:"Lesen",title:reading.title,reading,items:reading.checks}]:[]),
+      ...(speaking ? [
+        {id:"mini-mission",type:"speaking-activity",kind:"mission",kicker:"Sprechen · Alltagssituation",words:speaking.words,...speaking.mission,items:[speaking.mission]},
+        {id:"listen-respond",type:"speaking-activity",kind:"reaction",kicker:"Sprechen · Reagieren",...speaking.reaction,items:[speaking.reaction]},
+      ] : []),
+      {id:"exit-check",type:"check",kicker:"Abschluss",title:"Eine letzte Frage",items:checks.slice(-1),exitCheck:true},
     ];
   }
   if (slide?.id === A1_DAY2_LESSON_ID) return A1_DAY2_CLASSROOM_STAGES;
@@ -992,7 +998,7 @@ export default function A1GrammarPresenter({
               </aside>
             </details>
           ) : null}
-          {stage.type === "video-export" ? <TeachingVideoExport key={slide.id} slide={slide} stages={teachingStages}/> : stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game}/> : stage.type === "a1-day1" ? (
+          {stage.type === "video-export" ? <TeachingVideoExport key={slide.id} slide={slide} stages={teachingStages}/> : stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game}/> : (stage.type === "a1-day1" || stage.day1VisualIntro) ? (
             <A1Day1TeachingStage key={stage.id} step={stage.step} />
           ) : stage.type === "a1-day2" ? (
             <A1Day2TeachingStage key={stage.id} step={stage.step} />
