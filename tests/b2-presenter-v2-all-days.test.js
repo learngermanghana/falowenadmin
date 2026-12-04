@@ -44,7 +44,7 @@ const TOPICS = [
 ];
 
 const REQUIRED_STAGES = [
-  "intro", "warmup", "foundation", "phrases", "reading", "grammar",
+  "intro", "warmup", "foundation", "phrases", "grammar", "reading",
   "focus", "questions", "workbook", "lesson-summary",
 ];
 

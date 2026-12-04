@@ -2176,7 +2176,9 @@ export function buildTeachingPresenterStages(slide = {}, topicLabel = "") {
     ? standardizeA2B1Stages(prepared, slide)
     : presenterV2 && ['B2', 'C1', 'C2'].includes(level)
       ? prepared.flatMap((stage) => {
-          if (stage.id !== 'phrases') return [stage];
+          // B2 and C1 follow B1's grammar-first reading sequence.
+          const readingAnchor = level === 'C2' ? 'phrases' : 'grammar';
+          if (stage.id !== readingAnchor) return [stage];
           const reading = getAdvancedPresenterReadingLesson(slide);
           return [stage, {
             id: 'reading', type: 'knowledge', variant: 'lesson-reading', kicker: 'Lesen',
@@ -2218,8 +2220,8 @@ export function buildTeachingPresenterStages(slide = {}, topicLabel = "") {
       suggestedMinutes: 10,
       teacherPurpose: { student: academic.instruction, teacher: "Bearbeiten lassen, anschließend Muster und Selbstcheck aufdecken. Keine neue Bewertung." },
     };
-    const grammarIndex = classroomStages.findIndex(item => item.id === "grammar");
-    if (grammarIndex >= 0) classroomStages.splice(grammarIndex + 1, 0, stage);
+    const readingIndex = classroomStages.findIndex(item => item.id === "reading");
+    if (readingIndex >= 0) classroomStages.splice(readingIndex + 1, 0, stage);
   }
   const teacherVideoId = String(slide.teacherLectureVideoId || "").trim();
   const withTeacherLecture = /^[A-Za-z0-9_-]{11}$/.test(teacherVideoId)
