@@ -10,6 +10,8 @@ test("Day 0 uses the uploaded welcome song on repeat", () => {
   assert.equal(track.src, "/Welcome%20to%20Falowen.mp3");
   assert.ok(fs.existsSync(new URL("../public/Welcome%20to%20Falowen.mp3", import.meta.url)));
   assert.equal(orientationWelcomeTrack(" a1-tutorial "), track);
+  assert.equal(orientationWelcomeTrack(" a2-orientation "), track);
+  assert.equal(orientationWelcomeTrack("B1-ORIENTATION"), track);
 });
 
 test("unknown and regular lesson IDs never select the orientation song", () => {

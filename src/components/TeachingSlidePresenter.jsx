@@ -153,14 +153,14 @@ function buildB1CorrectionTeacherGuide(questionDe = "", modelAnswerDe = "") {
 
 export default function TeachingSlidePresenter({ slide, topicLabel, onExit, nextLessonHref = "", nextLessonLabel = "" }) {
   const originalStages = useMemo(() => {
-    if (slide.id === "a1-tutorial") return [
+    if (["a1-tutorial", "a2-orientation", "b1-orientation"].includes(slide.id)) return [
   {
     "id": "orientation-1",
     "type": "numbered-list",
     "title": "Welcome to Falowen",
     "kicker": "Willkommen!",
     "items": [
-      "Your German learning journey starts here."
+      slide.course === "A1" ? "Your German learning journey starts here." : `Welcome back! Continue your German learning journey at ${slide.course}.`
     ],
     "suggestedMinutes": 2
   },
@@ -190,13 +190,10 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   {
     "id": "orientation-4",
     "type": "numbered-list",
-    "title": "What is German A1?",
+    "title": `What is German ${slide.course}?`,
     "kicker": "Four core skills",
     "items": [
-      "Speaking: introduce yourself",
-      "Listening: understand simple conversations",
-      "Reading: understand short texts",
-      "Writing: complete forms and short messages"
+      ...(slide.course === "B1" ? ["Speaking: discuss experiences, express opinions and give reasons", "Listening: understand main points of clear everyday speech", "Reading: understand everyday and work-related texts", "Writing: produce connected texts and structured messages"] : slide.course === "A2" ? ["Speaking: exchange everyday information and describe experiences", "Listening: understand short everyday announcements and conversations", "Reading: find information in everyday texts", "Writing: compose short personal and practical messages"] : ["Speaking: introduce yourself", "Listening: understand simple conversations", "Reading: understand short texts", "Writing: complete forms and short messages"])
     ],
     "suggestedMinutes": 2
   },
@@ -248,6 +245,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     "kicker": "Build a routine",
     "items": [
       "Prepare with music and grammar",
+      ...(slide.course === "A1" ? [] : ["Prepare Teil 1 (Group Practice) in the workbook before class; save your speaking points for the classroom presentation"]),
       "Attend class",
       "Practise with games",
       "Complete required assignments",
@@ -289,6 +287,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     "kicker": "Learn from your mistakes",
     "items": [
       "Submit required work in the Course Book",
+      ...(slide.course === "A1" ? [] : ["Teil 1 is classroom practice, not a graded submission", "Complete the required assignment parts and review AI or tutor feedback as indicated"]),
       "Review feedback",
       "Ask your teacher when you need help"
     ],
@@ -302,6 +301,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     "items": [
       "Attend scheduled lessons",
       "Check Attendance and Results",
+      ...(slide.course === "A1" ? [] : ["Review your weekly progress email"]),
       "Tell your teacher if you need support"
     ],
     "suggestedMinutes": 2
@@ -470,7 +470,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     // class controls even when the safe-top layout padding is correct.
     if (interactiveOpening && contentRef.current) contentRef.current.scrollTop = 0;
   }, [interactiveOpening, slide?.assignmentId, stage?.id]);
-  const a1Orientation = slide.id === "a1-tutorial";
+  const a1Orientation = ["a1-tutorial", "a2-orientation", "b1-orientation"].includes(slide.id);
   const presenterLevel = String(slide.course || "").trim().toUpperCase();
   const advancedDesign = ["C1", "C2"].includes(presenterLevel);
   const readingEligible = (["A2", "B1"].includes(presenterLevel) || (["A1", "B2", "C1", "C2"].includes(presenterLevel) && stage?.variant === "lesson-reading"))
