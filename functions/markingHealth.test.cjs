@@ -43,7 +43,7 @@ test('missing timestamps are unknown, never silently treated as overdue', async 
   assert.equal(health.rows[0].overdue, false);
 });
 
-function recoveryHarness(submission, job) {
+function recoveryHarness(submission, job, review) {
   const writes = [];
   const submissionRef = {path: "submissions/existingA1Day16", id: "existingA1Day16"};
   const mockDb = {
@@ -54,7 +54,9 @@ function recoveryHarness(submission, job) {
     runTransaction: async fn => fn({
       get: async ref => ref.path.startsWith("submissions/")
         ? {exists: Boolean(submission), id: ref.id, data: () => submission}
-        : {exists: Boolean(job), data: () => job},
+        : ref.path.startsWith("markingResults/")
+          ? {exists: Boolean(review), data: () => review}
+          : {exists: Boolean(job), data: () => job},
       create: (ref, data) => writes.push({kind:"create", path:ref.path, data}),
       set: (ref, data, options) => writes.push({kind:"set", path:ref.path, data, options}),
     }),
@@ -82,6 +84,9 @@ test("owner recovery cannot repeat a job or override an existing score or tutor 
   const existing = recoveryHarness(base, {status:"pending"});
   assert.equal((await recoverA1Day16Marking(existing.mockDb,existing.admin,"existingA1Day16")).status,"already_queued");
   assert.equal(existing.writes.length,0);
+  const reviewed = recoveryHarness(base, null, {status:"needs_review"});
+  assert.equal((await recoverA1Day16Marking(reviewed.mockDb, reviewed.admin, "existingA1Day16")).status, "existing_mark_or_review");
+  assert.equal(reviewed.writes.length, 0);
   for(const changed of [{markingStatus:"needs_review"},{markingStatus:"marked"},{finalScore:72}]) {
     const harness = recoveryHarness({...base,...changed});
     assert.equal((await recoverA1Day16Marking(harness.mockDb,harness.admin,"existingA1Day16")).status,"existing_mark_or_review");
