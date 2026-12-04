@@ -81,7 +81,8 @@ export default function InteractiveLessonOpening({ stage, slide }) {
       const isB1Day28Classroom = lesson.listening.level === "B1"
         && lesson.listening.day === 28
         && lesson.listening.audioKey === "b1/day-28/klimafreundlich-leben.mp3";
-      const isB1Classroom = isB1Day25Classroom || isB1Day26Classroom || isB1Day27Classroom || isB1Day28Classroom;
+      const isB1Day1Classroom = lesson.listening.level === "B1" && lesson.listening.day === 1 && lesson.listening.audioKey === "b1/day-01/falowen-b1-hoeren-traumwelten.mp3";
+      const isB1Classroom = isB1Day1Classroom || isB1Day25Classroom || isB1Day26Classroom || isB1Day27Classroom || isB1Day28Classroom;
       const isSwahiliClassroom = swahili && lesson.listening.level === "B1" && (
         (lesson.listening.day === 27 && lesson.listening.audioKey === "swahili/B1/day-27/kuntunza.mp3")
         || (lesson.listening.day === 28 && lesson.listening.audioKey === "swahili/B1/day-28/swahili-listening kuntasa.mp3")
