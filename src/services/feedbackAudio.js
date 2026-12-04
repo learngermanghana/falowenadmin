@@ -21,6 +21,7 @@ let context;
 let bus;
 let pending;
 let resumeAttempt;
+let replacedStalledContext = false;
 let active;
 let lastTyping = -Infinity;
 let bindings = 0;
@@ -126,6 +127,7 @@ function schedule(cue, name) {
 
 function flushPending(current) {
   if (current !== context || current.state !== "running") return;
+  replacedStalledContext = false;
   const request = pending;
   pending = undefined;
   if (request && Date.now() - request.at <= maxPendingAge && canPlay()) {
@@ -140,7 +142,7 @@ function resume(current, gesture = false) {
   }
   // A browser can leave a resume promise pending until a later user gesture.
   if (resumeAttempt && !gesture) return;
-  const attempt = {};
+  const attempt = { since: resumeAttempt?.since ?? Date.now() };
   resumeAttempt = attempt;
   try {
     // Call synchronously inside the trusted gesture. Awaiting first can lose activation.
@@ -178,6 +180,16 @@ function trustedActivation(event) {
   if (!event.isTrusted || muted || document.hidden || event.repeat) return;
   if (event.type === "keydown" && (event.metaKey || event.ctrlKey || event.altKey || event.key === "Escape")) return;
   try {
+    // Some WebKit resumes stay pending even after a subsequent activation.
+    // Retire that context once. The fresh context must also unlock inside this gesture.
+    if (context && context.state !== "running" && resumeAttempt &&
+        Date.now() - resumeAttempt.since > maxPendingAge && !replacedStalledContext) {
+      replacedStalledContext = true;
+      clearFeedback();
+      const stalled = context;
+      context = undefined;
+      try { Promise.resolve(stalled.close()).catch(() => {}); } catch {}
+    }
     const current = getContext();
     if (current) resume(current, true);
   } catch {}
