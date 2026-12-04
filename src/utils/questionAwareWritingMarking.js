@@ -662,7 +662,7 @@ function markingContradictions({
       && reportedCompleted >= reportedTotal && missingTaskPoints.length > 0) {
     issues.push("AI taskCompletion reports complete work while canonical task evidence shows missing points.");
   }
-  if (task.register === "informal" && /(?:maintain|keep|use).{0,30}formal (?:tone|register)|formal tone/.test(feedbackText)) {
+  if (task.register === "informal" && /\bformal\s+(?:tone|register)\b/.test(feedbackText)) {
     issues.push("Feedback asks for a formal tone although this assignment requires informal register.");
   }
   if (wrongRegister && /register.{0,30}(?:correct|appropriate)|appropriate register/.test(feedbackText)) {
