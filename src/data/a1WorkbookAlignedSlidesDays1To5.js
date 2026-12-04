@@ -13,6 +13,7 @@ export const a1WorkbookAlignedSlidesDays1To5 = [
     dayNumber: 1,
     assignmentId: "A1-0.1",
     title: "A1 Day 1 · Begrüßungen und Wohlbefinden",
+    teacherLectureVideoId: "jZUBwUUtzJw",
     topic: "0.1 Greetings and Asking About Well-being",
     objective: "Students choose greetings and farewells for the time and situation, distinguish informal du from formal Sie, and answer the Day 1 reading/question workbook confidently.",
     estimatedDuration: "45–60 minutes",
