@@ -2466,9 +2466,11 @@
   "b1WritingTasks": {
     "B1-1.1": {
       "assignmentKey": "B1-1.1",
-      "title": "Ist persönlicher Kontakt im Traumberuf wichtiger als flexible Arbeit im Homeoffice?",
-      "situation": "Bearbeiten Sie alle drei Punkte und begründen Sie Ihre Meinung zu persönlichem Kontakt und Homeoffice.",
-      "points": [],
+      "title": "Traumberuf vs. Realität – Wie findet man den passenden Beruf?",
+      "situation": "Sie haben im Fernsehen eine Diskussionssendung zum Thema „Traumberuf vs. Realität – Orientierung auf dem Arbeitsmarkt“ gesehen. Im Online-Gästebuch der Sendung finden Sie folgende Meinung:\n\nKommentar von Stefan: „Meiner Meinung nach sollte man bei der Berufswahl nur seinen eigenen Träumen folgen. Wenn man das macht, was einem wirklich Spaß bringt, wird man im Leben auch erfolgreich sein. Man sollte nicht nur auf das Geld oder die aktuelle Arbeitsmarktlage schauen!“",
+      "points": [
+        "Schreiben Sie einen Diskussionsbeitrag für das Gästebuch."
+      ],
       "submissionNote": "Write approximately 80 words and submit the finished text through the Submit tab."
     },
     "B1-1.2": {

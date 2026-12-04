@@ -7,11 +7,11 @@ const rows = [
     "opinion_essay",
     "neutral",
     "general_audience",
-    "Write an approximately 80-word opinion on whether personal contact in a dream job is more important than flexible Homeoffice work.",
+    "Write an approximately 80-word guestbook discussion responding to Stefan's view that career choice should follow dreams rather than money or labour-market conditions.",
     [
-      "State a clear position on personal contact versus Homeoffice",
-      "Discuss at least one advantage of personal contact or Homeoffice",
-      "Discuss at least one disadvantage or limitation",
+      "State a clear position on Stefan's view",
+      "Discuss personal interests or enjoyment in career choice",
+      "Discuss practical considerations such as income or job prospects",
       "Justify your position with a reason or example"
     ]
   ],
