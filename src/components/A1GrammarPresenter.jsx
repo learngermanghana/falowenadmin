@@ -36,7 +36,7 @@ import A1Day20ClassroomStage from "./A1Day20ClassroomStage.jsx";
 import A1Day21ClassroomStage from "./A1Day21ClassroomStage.jsx";
 import A1Day22ClassroomStage from "./A1Day22ClassroomStage.jsx";
 import A1Day1TeachingStage from "./A1Day1TeachingStage.jsx";
-import { A1_DAY1_ASSIGNMENT, A1_DAY1_PAGES } from "../data/a1Day1Classroom.js";
+import { A1_DAY1_ASSIGNMENT, A1_DAY1_PAGES, A1_DAY1_EXPORT_LINES } from "../data/a1Day1Classroom.js";
 import A1Day2TeachingStage from "./A1Day2TeachingStage.jsx";
 import A1Day3TeachingStage from "./A1Day3TeachingStage.jsx";
 import A1Day4TeachingStage from "./A1Day4TeachingStage.jsx";
@@ -183,7 +183,7 @@ export function stageList(slide, topicLabel) {
     return [
       ...A1_DAY1_PAGES.map(([step,kicker,title],index)=>({
         id:step==="intro"?"intro":"a1-day1-"+step, type:"a1-day1", step, kicker,title,
-        classroomLayout:index===0, grammarTeaching:["greetings","farewells","register","feelings"].includes(step),
+        items:A1_DAY1_EXPORT_LINES[step], classroomLayout:index===0, grammarTeaching:["greetings","farewells","register","feelings"].includes(step),
         suggestedMinutes:step==="practice"?5:3,
       })),
       {id:"grammar-check",type:"check",kicker:"Live-Quiz",title:"Eine Frage pro Student",items:checks.slice(0,Math.max(1,checks.length-1))},
