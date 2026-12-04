@@ -8,6 +8,7 @@ export default function GameSoundFrame({ as: Element = "div", children, language
   const swahili = language === "sw";
   const muted = useSyncExternalStore(subscribeToMute, getMuted, () => false);
   const clickRevision = useRef(null);
+  const clickSound = useRef("click");
   const frame = useRef(null);
   const interaction = useRef(false);
   const [hidden,setHidden]=useState(false);
@@ -21,14 +22,15 @@ export default function GameSoundFrame({ as: Element = "div", children, language
     interaction.current = true;
     queueMicrotask(() => { interaction.current = false; });
     clickRevision.current = null;
-    const button = event.target.closest?.("button, summary");
+    const button = event.target.closest?.("button, summary, input[type=checkbox], input[type=radio]");
     if (!button || button.matches(":disabled, [aria-disabled=true], [data-game-silent]")) return;
     if (button.closest("[data-game-audio]") !== event.currentTarget) return;
+    clickSound.current = button.closest(".c1-evidence-card,.b2-evidence-grid,.c1-research-map") ? "evidence" : button.closest(".decision-options,.visual-mission-grid,.b1-roleplay,.b2-strategy") ? "select" : "click";
     clickRevision.current = getSoundRevision();
   }
 
   function handleClick() {
-    if (clickRevision.current === getSoundRevision()) playGameSound("click");
+    if (clickRevision.current === getSoundRevision()) playGameSound(clickSound.current);
   }
 
   return (

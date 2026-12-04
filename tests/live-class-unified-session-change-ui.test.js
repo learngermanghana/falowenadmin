@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const liveClassesPath = new URL("../src/pages/LiveClassesPageV2.jsx", import.meta.url);
+const editorPath = new URL("../src/components/LiveClassSessionEditor.jsx", import.meta.url);
 const compatibilityPath = new URL("../src/pages/LiveClassesPageCompat.jsx", import.meta.url);
 const attendancePath = new URL("../src/pages/CanonicalAttendancePage.jsx", import.meta.url);
 const schedulePath = new URL("../src/pages/ClassScheduleSetupPage.jsx", import.meta.url);
@@ -11,15 +12,15 @@ async function source(path) {
   return readFile(path, "utf8");
 }
 
-test("Live Classes exposes one Change session workflow for move and cancel", async () => {
-  const text = await source(liveClassesPath);
-  assert.match(text, /Change session/);
-  assert.match(text, /Move to another date or time/);
-  assert.match(text, /Cancel without a new date/);
-  assert.match(text, /<option value="following">Recalculate from this lesson onward<\/option>/);
-  assert.match(text, /Move only this session/);
-  assert.match(text, /cancelSession\(/);
-  assert.match(text, /rescheduleSession\(/);
+test("Live Classes opens the same editor for rescheduling and cancelling", async () => {
+  const [page, editor] = await Promise.all([source(liveClassesPath), source(editorPath)]);
+  assert.match(page, /onClick=\{\(\) => openSessionChange\(session\)\}/);
+  assert.match(page, /onClick=\{\(\) => openSessionChange\(session, "cancel"\)\}/);
+  assert.match(page, /<LiveClassSessionEditor[\s\S]*?initialAction=\{sessionChange\.action\}/);
+  assert.match(editor, /<option value="following">Recalculate from this lesson onward<\/option>/);
+  assert.match(editor, /<option value="single">Move only this session<\/option>/);
+  assert.match(editor, /await cancelSession\(/);
+  assert.match(editor, /await rescheduleSession\(/);
 });
 
 test("legacy compatibility page delegates to the safe unified workflow", async () => {

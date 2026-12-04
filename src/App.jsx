@@ -199,10 +199,10 @@ function TopBar() {
 function ToastViewport() {
   const { toasts, dismissToast } = useToast();
   return (
-    <div className="toast-viewport" aria-live="polite" aria-atomic="true">
+    <div className="toast-viewport" role="status" aria-live="polite" aria-relevant="additions">
       {toasts.map((toast) => (
-        <div key={toast.id} className={`toast-item toast-item-${toast.type}`}>
-          <span>{toast.message}</span>
+        <div key={toast.id} className={`toast-item toast-item-${toast.type} feedback-appearance`}>
+          <span>{toast.type === "success" && <span aria-hidden="true">✓ </span>}{toast.message}</span>
           <button className="toast-dismiss" onClick={() => dismissToast(toast.id)} aria-label="Dismiss notification">×</button>
         </div>
       ))}

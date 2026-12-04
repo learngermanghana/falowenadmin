@@ -1,10 +1,11 @@
+@import "./FeedbackMotion.css";
+
 [data-game-audio]{position:relative}
 .game-soundtrack{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-block-end:.75rem;font-size:.85rem}
 .game-soundtrack button{min-height:44px}
-.game-reaction{position:absolute;inset-block-start:3rem;inset-inline-end:1rem;pointer-events:none;z-index:2;font-size:1.8rem;color:#c38b16;opacity:0;animation:game-reward .65s ease-out}
+.game-reaction{position:absolute;inset-block-start:3rem;inset-inline-end:1rem;pointer-events:none;z-index:2;font-size:1.8rem;color:#c38b16;opacity:0;animation:falowen-feedback-confirm .65s ease-out}
 .game-reaction-retry{color:#64748b;animation:game-retry .45s ease-out}
-.game-reaction-complete{font-size:2rem;animation:game-reward 1s ease-out}
-@keyframes game-reward{0%{opacity:0;transform:translateY(10px) scale(.6)}25%{opacity:1;transform:translateY(-8px) scale(1.2)}70%{opacity:1}100%{opacity:0;transform:translateY(-24px) scale(1)}}
+.game-reaction-complete{font-size:2rem;animation:falowen-feedback-confirm 1s ease-out}
 @keyframes game-retry{0%,100%{opacity:0}25%,75%{opacity:1;transform:translateX(3px)}50%{opacity:1;transform:translateX(-3px)}}
 @media(prefers-reduced-motion:reduce){.game-reaction{animation:none;display:none}}
 

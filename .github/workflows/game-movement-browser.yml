@@ -4,6 +4,8 @@ on:
     paths:
       - 'src/classroomGames/**'
       - 'src/components/**'
+      - 'src/services/**'
+      - 'src/context/**'
       - 'browser-tests/**'
       - 'package*.json'
       - 'vite.config.js'

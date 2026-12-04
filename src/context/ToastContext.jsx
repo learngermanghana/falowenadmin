@@ -1,5 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+
+import { installFeedbackAudio } from "../services/feedbackAudio.js";
 
 const ToastContext = createContext(null);
 
@@ -14,6 +16,7 @@ function buildToast(toast) {
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
+  useEffect(installFeedbackAudio, []);
 
   const dismissToast = useCallback((id) => {
     setToasts((current) => current.filter((item) => item.id !== id));
