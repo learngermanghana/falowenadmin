@@ -8,6 +8,7 @@ export const b1WorkbookAlignedSlidesDays1To10 = [
     dayNumber: 1,
     assignmentId: "B1-1.1",
     title: "B1 Day 1 · Traumwelten",
+    teacherLectureVideoId: "vStrXxfGBEs",
     topic: "1.1 Traumwelten",
     objective: "Students distinguish Präsens from Perfekt while discussing dream jobs, future wishes and past experiences, then transfer that language into the workbook speaking, opinion-writing and dream-comprehension tasks.",
     estimatedDuration: "45–60 minutes",
