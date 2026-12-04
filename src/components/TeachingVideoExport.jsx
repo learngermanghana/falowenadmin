@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { isSwahiliLecture, lectureLevel } from "../utils/foundationLectureScenes.js";
 import { lectureLayout } from "../utils/lectureVisualLayout.js";
 import { narrationKey, restoreNarration, serializeNarration, googleVidsPrompt, validateLecture } from "../utils/lectureNarrationDrafts.js";
 import { buildLectureScenes, videoBrand, videoFilename } from "../utils/advancedLectureScenes.js";
 import { buildTeachingPptx, narrationText } from "../utils/teachingVideoExport.js";
 import { zipFiles } from "../utils/hoerenExamBundle.js";
-import { downloadLessonBlob } from "../utils/lessonVideoStudio.js";
+
 import "./TeachingVideoExport.css";
 
 
@@ -29,7 +29,7 @@ export default function TeachingVideoExport({slide,stages}){
  const [mode,setMode]=useState("target");
  const sw=isSwahiliLecture(slide);
  const selectable=sw||["A1","A2","B1","B2"].includes(lectureLevel(slide));
- return <><div className="video-export-controls">{selectable&&<label>Narration language <select value={mode} onChange={e=>setMode(e.target.value)}><option value="target">{sw?"Kiswahili":"German"} teaching draft</option><option value="english">English guidance with {sw?"Kiswahili":"German"} examples</option></select></label>}</div><ExportPanel key={narrationKey(slide,mode)} slide={slide} stages={stages} mode={mode}/></>;
+ return <div className="video-export-workspace"><div className="video-export-controls">{selectable&&<label>Narration language <select value={mode} onChange={e=>setMode(e.target.value)}><option value="target">{sw?"Kiswahili":"German"} teaching draft</option><option value="english">English guidance with {sw?"Kiswahili":"German"} examples</option></select></label>}</div><ExportPanel key={narrationKey(slide,mode)} slide={slide} stages={stages} mode={mode}/></div>;
 }
 function ExportPanel({slide,stages,mode}){
  const sw=isSwahiliLecture(slide);
@@ -42,31 +42,37 @@ function ExportPanel({slide,stages,mode}){
  const issues=validateLecture(scenes);
  function save(next){setScenes(next);try{localStorage.setItem(key,serializeNarration(defaults,next));setSaveStatus("Saved on this browser.");}catch{setSaveStatus("Browser storage unavailable. Download the narration before leaving.");}}
  const [index,setIndex]=useState(0);const [busy,setBusy]=useState(false);const [error,setError]=useState("");
+ const [prepared,setPrepared]=useState(null);
+ useEffect(()=>()=>{if(prepared)URL.revokeObjectURL(prepared.url);},[prepared]);
+ useEffect(()=>{setPrepared(null);},[scenes,index]);
  const brand=videoBrand(slide),filename=videoFilename(slide);
  const scene=scenes[index];if(!scene)return null;
  const layout=lectureLayout(scene);
  async function download(kind){
   if(issues.length){setError(issues.join(" "));return;}
-  setBusy(true);setError("");
+  setBusy(true);setError("");setPrepared(null);
   try{
-   if(kind==="pptx")downloadLessonBlob(await buildTeachingPptx(scenes,brand),filename+".pptx");
-   if(kind==="txt")downloadLessonBlob(new Blob([narrationText(scenes)],{type:"text/plain;charset=utf-8"}),filename+"_Narration.txt");
-   if(kind==="png")downloadLessonBlob(await drawScene(scene,index,scenes.length,brand),filename+"_"+(index+1)+".png");
+   let blob,name;
+   if(kind==="pptx"){blob=await buildTeachingPptx(scenes,brand);name=filename+".pptx";}
+   if(kind==="txt"){blob=new Blob([narrationText(scenes)],{type:"text/plain;charset=utf-8"});name=filename+"_Narration.txt";}
+   if(kind==="png"){blob=await drawScene(scene,index,scenes.length,brand);name=filename+"_"+(index+1)+".png";}
    if(kind==="zip"){
     const entries=[];for(let i=0;i<scenes.length;i++)entries.push(["slide-"+String(i+1).padStart(2,"0")+".png",await drawScene(scenes[i],i,scenes.length,brand)]);
-    entries.push(["Narration.txt",narrationText(scenes)]);downloadLessonBlob(await zipFiles(entries),filename+".zip");
+    entries.push(["Narration.txt",narrationText(scenes)]);blob=await zipFiles(entries);name=filename+".zip";
    }
+   if(!blob?.size)throw new Error("The export file is empty.");
+   setPrepared({url:URL.createObjectURL(blob),name});
   }catch(err){setError(err.message||"Export failed");}finally{setBusy(false);}
  }
  return <section className="teaching-video-export">
  <div className="video-export-controls"><h1>Video &amp; Export</h1><p>{slide.title}</p><p>Lesson narration draft · review language and content before export. Edits are saved on this browser only. No AI calls.</p>
  <div className="video-export-actions">
- <button disabled={busy||issues.length>0} onClick={()=>download("pptx")}>Export PowerPoint</button>
+ <button disabled={busy||issues.length>0} onClick={()=>download("pptx")}>Prepare PowerPoint</button>
  <button disabled={busy||issues.length>0} onClick={()=>download("txt")}>Narration (.txt)</button>
  <button disabled={busy||issues.length>0} onClick={()=>download("png")}>Current slide PNG</button>
  <button disabled={busy||issues.length>0} onClick={()=>download("zip")}>All PNGs + scripts ZIP</button>
- <button disabled={busy||issues.length>0} onClick={()=>window.print()}>Print / Save PDF</button>
- </div>{issues.length>0&&<div role="alert"><strong>Export checks</strong><ul>{issues.map(issue=><li key={issue}>{issue}</li>)}</ul></div>}{error&&<p role="alert">{error}</p>}{busy&&<p role="status">Preparing export…</p>}
+ <button disabled={busy||issues.length>0} onClick={async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();window.print();}catch(err){setError(err.message||"Print failed");}}}>Print / Save PDF</button>
+ </div>{issues.length>0&&<div role="alert"><strong>Export checks</strong><ul>{issues.map(issue=><li key={issue}>{issue}</li>)}</ul></div>}{error&&<p role="alert">{error}</p>}{busy&&<p role="status">Preparing export…</p>}{prepared&&<div className="video-export-ready" role="status"><strong>File ready</strong><a href={prepared.url} download={prepared.name}>Download {prepared.name}</a><small>Click the download link to save the file to your device.</small></div>}
  <label>Scene <select value={index} onChange={e=>setIndex(Number(e.target.value))}>{scenes.map((s,i)=><option key={s.id} value={i}>{i+1}. {s.title}</option>)}</select></label>
  </div>
  <div className={"video-export-preview lecture-layout-"+layout.kind} style={{"--lecture-accent":"#"+layout.accent,"--lecture-fill":"#"+layout.fill}}><small>{brand} · {layout.label}</small><h2>{scene.title}</h2><div className="lecture-rows">{layout.rows.map((row,i)=><article key={i}><strong>{row.label}</strong><p>{row.text}</p></article>)}</div><footer>{index+1} / {scenes.length}</footer></div>
