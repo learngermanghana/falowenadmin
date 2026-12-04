@@ -73,7 +73,7 @@ function SlideCoursesIndex() {
       ) : language === "german" ? (
       <div className="slide-card-grid">
         {courses.map((courseId) => {
-          const slides = getSlidesByCourse(courseId);
+          const slides = getSlidesByCourse(courseId, { includeOrientation: true });
           return (
             <article key={courseId} className="slide-card">
               <p className="slide-meta">{courseId}</p>
@@ -91,7 +91,7 @@ function SlideCoursesIndex() {
 }
 
 function CourseSlidesIndex({ courseId }) {
-  const slides = useMemo(() => getSlidesByCourse(courseId), [courseId]);
+  const slides = useMemo(() => getSlidesByCourse(courseId, { includeOrientation: true }), [courseId]);
 
   if (!slides.length) {
     return (
@@ -148,7 +148,7 @@ function SlideDetail({ slide, courseId }) {
   const a1GrammarLesson = String(slide.course || "").trim().toUpperCase() === "A1"
     && String(slide.assignmentId || "").trim().toUpperCase() !== "A1-TUTORIAL";
   const a1DayBlocks = a1GrammarLesson
-    ? getSlidesByCourse(courseId)
+    ? getSlidesByCourse(courseId, { includeOrientation: true })
         .filter((item) => Number(item.dayNumber || 0) === Number(slide.dayNumber || 0))
     : [];
   const a1BlockIndex = a1DayBlocks.findIndex((item) => item.id === slide.id);
@@ -281,7 +281,7 @@ function SlideEmailShare({ courseId }) {
 }
 
 function SlidePrintPack({ courseId, publicView = false }) {
-  const slides = getSlidesByCourse(courseId);
+  const slides = getSlidesByCourse(courseId, { includeOrientation: true });
   const [classOptions, setClassOptions] = useState([]);
   const [selectedClassId, setSelectedClassId] = useState("");
   const [recipientEmails, setRecipientEmails] = useState([]);
