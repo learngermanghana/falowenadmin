@@ -30,7 +30,7 @@ export const b1WorkbookAlignedSlidesDays1To10 = [
       "Welche Fähigkeiten sind für diesen Beruf wichtig?",
       "Was möchtest du tun, um dieses Ziel zu erreichen?",
       "Welche Erfahrung hast du schon gemacht, die zu deinem Traum passt?",
-      "Ist persönlicher Kontakt im Traumberuf wichtiger als flexible Arbeit im Homeoffice? Warum?",
+      "Sollte man bei der Berufswahl nur seinen Träumen folgen? Warum?",
     ],
     speakingModels: [
       {
@@ -51,14 +51,14 @@ export const b1WorkbookAlignedSlidesDays1To10 = [
       },
       {
         "questionDe": "Ist persönlicher Kontakt im Traumberuf wichtiger als flexible Arbeit im Homeoffice? Warum?",
-        "modelAnswerDe": "Für mich ist persönlicher Kontakt als Lehrer wichtiger, weil ich die Reaktionen der Lernenden direkt sehe. So kann ich schneller auf Fragen eingehen. Homeoffice ist zwar flexibel, aber ich würde es vor allem für die Unterrichtsvorbereitung nutzen."
+        "modelAnswerDe": "Ich finde, dass persönliche Interessen wichtig sind, weil sie uns motivieren. Trotzdem sollte man auch auf das Gehalt und die Chancen auf dem Arbeitsmarkt achten. Ein Praktikum kann helfen, den passenden Beruf zu finden."
       }
     ],
     teacherNotesEn: [
       "Teach the actual Day 1 contrast: Präsens for current/general habits and future plans with a time marker; Perfekt for completed past experience.",
       "Keep haben/sein + Partizip II visible and contrast Ich habe geträumt / gesehen with Ich bin gereist.",
       "Use the speaking task as the main production target: dream job → two reasons → skills → plan to reach the goal.",
-      "Bridge into the opinion-writing task about personal contact versus Homeoffice rather than turning the lesson into a generic dream-vocabulary lesson.",
+      "Bridge into the guestbook discussion about career dreams versus income and labour-market realities rather than turning the lesson into a generic dream-vocabulary lesson.",
       "Treat the Freud/Jung dream-reading and the creativity/nightmare/lucid-dream listening as separate comprehension applications of the chapter theme.",
     ],
     interactionFlow: [
@@ -66,7 +66,7 @@ export const b1WorkbookAlignedSlidesDays1To10 = [
       { phase: "Time contrast", detailEn: "10 min: sort statements into Präsens or Perfekt and explain why each tense is needed." },
       { phase: "Perfekt builder", detailEn: "10 min: practise haben/sein + Partizip II with dream, learning and travel experiences." },
       { phase: "Speaking rehearsal", detailEn: "12 min: 60–90 second dream-job answer using reasons, skills and a future plan." },
-      { phase: "Workbook bridge", detailEn: "7 min: plan the Homeoffice opinion paragraph and preview the separate dream-reading/listening focus." },
+      { phase: "Workbook bridge", detailEn: "7 min: plan the guestbook discussion about career choice and preview the separate dream-reading/listening focus." },
     ],
     wrapUpTaskDe: "Sprich 5–6 Sätze über deinen Traumberuf. Nutze Präsens für deinen Plan und mindestens einen Perfekt-Satz für eine Erfahrung, die du schon gemacht hast.",
     workbookConnection: {
@@ -75,13 +75,13 @@ export const b1WorkbookAlignedSlidesDays1To10 = [
       parts: [
         { label: "Grammar", detailEn: "Präsens for now, habits and future plans with time markers; Perfekt for completed experience with haben/sein + Partizip II." },
         { label: "Teil 1 · Sprechen", detailEn: "Answer ‘Was ist dein Traumberuf und warum?’ for 60–90 seconds: name the job, give at least two reasons, describe required skills and explain how you want to reach the goal. Practice only." },
-        { label: "Teil 2 · Schreiben", detailEn: "Write an approximately 80-word opinion on whether personal contact in a dream job is more important than flexible Homeoffice work; discuss advantages/disadvantages and justify your position." },
+        { label: "Teil 2 · Schreiben", detailEn: "Write an approximately 80-word guestbook discussion responding to Stefan's opinion on following career dreams versus income and labour-market conditions; justify your position." },
         { label: "Teil 3 · Lesen", detailEn: "Separate dream-interpretation comprehension: antiquity, Freud, Jung, the collective unconscious and modern scientific views of dreams." },
         { label: "Teil 4 · Hören", detailEn: "Separate dream/science comprehension: Kekulé, Mary Shelley, nightmares, lucid dreaming and the REM phase." },
       ],
     },
     teacherSupport: {
-      lessonOverviewEn: "Day 1 introduces B1 production through a meaningful tense contrast. Students talk about future goals in Präsens, add completed experiences in Perfekt and then move into an opinion task about work arrangements, while Lesen and Hören broaden the chapter into dream interpretation and dream science.",
+      lessonOverviewEn: "Day 1 introduces B1 production through a meaningful tense contrast. Students talk about future goals in Präsens, add completed experiences in Perfekt and then move into a guestbook discussion about career dreams and practical job prospects, while Lesen and Hören broaden the chapter into dream interpretation and dream science.",
       grammarFocusEn: [
         "Präsens covers current actions, habits, general statements and future plans when a time expression makes the future clear.",
         "Perfekt = conjugated haben or sein in position 2 + Partizip II at the end.",
