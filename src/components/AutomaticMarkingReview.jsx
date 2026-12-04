@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { filterMarkingInbox, markingInboxCategory } from '../utils/markingInbox.js';
 import './AutomaticMarkingReview.css';
-import { closeAutomaticMarkingReview, loadAutomaticMarkingPage, loadMarkingHealth, openAutomaticMarking, saveAutomaticMarkingReview } from '../services/automaticMarkingReviewService.js';
+import { closeAutomaticMarkingReview, loadAutomaticMarkingPage, loadMarkingHealth, recoverA1Day16Marking, openAutomaticMarking, saveAutomaticMarkingReview } from '../services/automaticMarkingReviewService.js';
 import { assignmentTitle } from '../utils/assignmentTitle.js';
 import { markingReviewCopy } from '../utils/markingReviewCopy.js';
 import { auth } from '../firebase.js';
@@ -32,11 +32,31 @@ export default function AutomaticMarkingReview() {
   const [health, setHealth] = useState(null);
   const [healthBusy, setHealthBusy] = useState(false);
   const [healthError, setHealthError] = useState('');
+  const [recoverySubmissionId, setRecoverySubmissionId] = useState('');
+  const [recoveryBusy, setRecoveryBusy] = useState(false);
+  const [recoveryMessage, setRecoveryMessage] = useState('');
+  const [recoveryError, setRecoveryError] = useState('');
   async function refreshHealth() {
     setHealthBusy(true); setHealthError('');
     try { setHealth(await loadMarkingHealth()); }
     catch (err) { setHealthError(err.message); }
     finally { setHealthBusy(false); }
+  }
+
+  async function recoverMissingMarking(event) {
+    event.preventDefault();
+    setRecoveryBusy(true);
+    setRecoveryError('');
+    setRecoveryMessage('');
+    try {
+      const result = await recoverA1Day16Marking(recoverySubmissionId);
+      setRecoveryMessage(result.status === 'queued'
+        ? 'The saved A1-9 submission was queued for automatic marking. Check marking health for updates.'
+        : 'A marking job already exists; no duplicate job was created.');
+      await refreshHealth();
+    } catch (err) {
+      setRecoveryError(err.message || 'Could not recover automatic marking.');
+    } finally { setRecoveryBusy(false); }
   }
   async function load(more = false) {
     setBusy(true); setError('');
@@ -109,6 +129,16 @@ export default function AutomaticMarkingReview() {
       <p>Check queued, delayed, review-required and Sheet sync jobs without scanning all student submissions.</p>
       <button type="button" disabled={healthBusy} onClick={refreshHealth}>{healthBusy ? 'Checking…' : 'Check marking health'}</button>
       {healthError && <p role="alert">{healthError}</p>}
+      <form onSubmit={recoverMissingMarking} style={{ display: 'grid', gap: 8, marginTop: 12 }}>
+        <strong>Recover missing A1 Day 16 automatic marking</strong>
+        <p style={{ margin: 0 }}>Use only when a student has already submitted A1-9 but no marking job was created. Find the exact submission document ID in the saved submission receipt. Existing marks and tutor reviews are protected.</p>
+        <label>Saved submission document ID
+          <input type="text" value={recoverySubmissionId} onChange={event => setRecoverySubmissionId(event.target.value)} placeholder="Submission document ID" maxLength={160} required />
+        </label>
+        <button type="submit" disabled={recoveryBusy || !recoverySubmissionId.trim()}>{recoveryBusy ? 'Checking saved submission…' : 'Check and recover marking'}</button>
+        {recoveryError && <p role="alert">{recoveryError}</p>}
+        {recoveryMessage && <p role="status">{recoveryMessage}</p>}
+      </form>
       {health && <div>
         <p role="status">Checked {new Date(health.checkedAt).toLocaleString()}. These are bounded samples, not system-wide totals.</p>
         <p>Marking pending: {health.samples.pending.sampled}{health.samples.pending.capped ? '+' : ''} · Running: {health.samples.marking.sampled}{health.samples.marking.capped ? '+' : ''} · Tutor review: {health.samples.needs_review.sampled}{health.samples.needs_review.capped ? '+' : ''}</p>
