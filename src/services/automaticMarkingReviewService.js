@@ -222,3 +222,30 @@ export async function loadMarkingHealth() {
     throw new Error(body?.error || 'Could not check marking health.');
   return body;
 }
+
+/** Explicit owner action; uses the server's idempotent A1-9 recovery gate. */
+export async function recoverA1Day16Marking(submissionId) {
+  const id = String(submissionId || '').trim();
+  if (!/^[A-Za-z0-9_-]{1,160}$/.test(id)) throw new Error('Enter the saved submission document ID, not a student ID.');
+  const user = auth.currentUser;
+  if (!user) throw new Error('Sign in before recovering automatic marking.');
+  const response = await fetch('/api/admin/marking-health/recover-a1-day16', {
+    method: 'POST', cache: 'no-store',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + await user.getIdToken(),
+    },
+    body: JSON.stringify({ submissionId: id }),
+  });
+  const body = await response.json().catch(() => null);
+  if (!response.ok || body?.ok !== true) {
+    const explanations = {
+      invalid_submission_id: 'Enter a valid submission document ID.',
+      not_found: 'No saved submission matches that ID.',
+      not_eligible: 'This is not a submitted A1 Day 16 Chapter 9 assignment.',
+      existing_mark_or_review: 'A mark or tutor-review record already exists; recovery is blocked to protect it.',
+    };
+    throw new Error(body?.error || explanations[body?.status] || 'Automatic marking recovery could not be verified.');
+  }
+  return body;
+}
