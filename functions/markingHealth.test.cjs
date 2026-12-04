@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { markingHealth, STATUS_LIMIT } = require('./markingHealth');
+const { markingHealth, recoverA1Day16Marking, STATUS_LIMIT } = require('./markingHealth');
 
 function fakeDb(data) {
   return { collection: collection => ({
@@ -41,4 +41,64 @@ test('missing timestamps are unknown, never silently treated as overdue', async 
     markingJobs: [{ id: 'j', data: { automatic: true, status: 'pending' } }],
   }), 1000000000000);
   assert.equal(health.rows[0].overdue, false);
+});
+
+function recoveryHarness(submission, job) {
+  const writes = [];
+  const submissionRef = {path: "submissions/existingA1Day16", id: "existingA1Day16"};
+  const mockDb = {
+    collection: name => ({
+      doc: id => name === "submissions" ? {...submissionRef, id, path: "submissions/" + id}
+        : {id, path: name + "/" + id},
+    }),
+    runTransaction: async fn => fn({
+      get: async ref => ref.path.startsWith("submissions/")
+        ? {exists: Boolean(submission), id: ref.id, data: () => submission}
+        : {exists: Boolean(job), data: () => job},
+      create: (ref, data) => writes.push({kind:"create", path:ref.path, data}),
+      set: (ref, data, options) => writes.push({kind:"set", path:ref.path, data, options}),
+    }),
+  };
+  const admin = {firestore: {FieldValue: {serverTimestamp: () => "timestamp"}}};
+  return {mockDb, admin, writes};
+}
+
+test("owner recovery queues a missing A1-9 marking job without modifying student answers", async () => {
+  const harness = recoveryHarness({
+    level:"A1", assignmentKey:"A1-9", status:"submitted",
+    studentId:"student-1", submissionText:"Teil 1: Antwort A",
+  });
+  const result = await recoverA1Day16Marking(harness.mockDb, harness.admin, "existingA1Day16");
+  assert.deepEqual(result, {ok:true,status:"queued"});
+  assert.equal(harness.writes.length, 2);
+  assert.equal(harness.writes[0].kind, "create");
+  assert.equal(harness.writes[0].data.automatic, true);
+  assert.equal(harness.writes[0].data.assignmentKey, "A1-9");
+  assert.deepEqual(harness.writes[1].data, {markingStatus:"pending",markingJobCreatedAt:"timestamp"});
+});
+
+test("owner recovery cannot repeat a job or override an existing score or tutor review", async () => {
+  const base = {level:"A1",assignmentKey:"A1-9",status:"submitted",studentId:"student-1"};
+  const existing = recoveryHarness(base, {status:"pending"});
+  assert.equal((await recoverA1Day16Marking(existing.mockDb,existing.admin,"existingA1Day16")).status,"already_queued");
+  assert.equal(existing.writes.length,0);
+  for(const changed of [{markingStatus:"needs_review"},{markingStatus:"marked"},{finalScore:72}]) {
+    const harness = recoveryHarness({...base,...changed});
+    assert.equal((await recoverA1Day16Marking(harness.mockDb,harness.admin,"existingA1Day16")).status,"existing_mark_or_review");
+    assert.equal(harness.writes.length,0);
+  }
+});
+
+test("recovery refuses unrelated, draft, or invalid submission identifiers", async () => {
+  for (const submission of [
+    {level:"A1",assignmentKey:"A1-4",status:"submitted"},
+    {level:"A1",assignmentKey:"A1-9",status:"draft"},
+    {level:"A2",assignmentKey:"A2-9",status:"submitted"},
+  ]) {
+    const harness = recoveryHarness(submission);
+    assert.equal((await recoverA1Day16Marking(harness.mockDb,harness.admin,"existingA1Day16")).status,"not_eligible");
+    assert.equal(harness.writes.length,0);
+  }
+  const harness = recoveryHarness({level:"A1",assignmentKey:"A1-9",status:"submitted"});
+  assert.equal((await recoverA1Day16Marking(harness.mockDb,harness.admin,"../other")).status,"invalid_submission_id");
 });
