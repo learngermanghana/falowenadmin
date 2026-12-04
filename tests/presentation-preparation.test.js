@@ -30,16 +30,16 @@ test("class resolution fails closed for language, level or stale explicit IDs",(
   assert.equal(classMatches({id:"class1",level:"A2"}, "B1",placement),false);
 });
 
-test("preparations can be loaded, saved, edited and read only by matching authorized class",async()=>{
- const task=getTask("B1",1,"default");
- const row={id:"one",name:"One",program:"german",level:"B1",status:"active",classId:"class1"};
+for (const level of ["A2","B1"]) test(`${level} workbook preparation reaches matching teacher session`,async()=>{
+ const task=getTask(level,1,"default");
+ const row={id:"one",name:"One",program:"german",level:level,status:"active",classId:"class1"};
  const other={...row,id:"two",name:"Two",classId:"class2"};
  const data=new Map([
   ["students/one",row],["students/two",other],
-  ["classes/class1",{name:"B1 Berlin",level:"B1",tutorId:"tutor"}],
-  ["classes/class2",{name:"B1 Hamburg",level:"B1",tutorId:"other"}],
-  ["classSessions/session1",{classRecordId:"class1",assignmentIds:["B1-1.1"]}],
-  ["classSessions/B1 Berlin_2026-12-02_1900",{classRecordId:"class1",assignmentIds:["B1-1.1"]}],
+  ["classes/class1",{name:"B1 Berlin",level:level,tutorId:"tutor"}],
+  ["classes/class2",{name:"B1 Hamburg",level:level,tutorId:"other"}],
+  ["classSessions/session1",{classRecordId:"class1",assignmentIds:[`${level}-1.1`]}],
+  ["classSessions/B1 Berlin_2026-12-02_1900",{classRecordId:"class1",assignmentIds:[`${level}-1.1`]}],
   ["falowenStaffAccess/tutor",{active:true,pages:["teaching-slides"],languages:["german"]}],
  ]);
  const snap=p=>({id:p.split("/").at(-1),exists:data.has(p),data:()=>data.get(p)});
@@ -48,23 +48,23 @@ test("preparations can be loaded, saved, edited and read only by matching author
  const db={collection};
  const teacherRole=u=>u.staff?"staff":"";
  const handlers=createPreparationHandlers({db,findStudent:async(_,u)=>{const student=data.get("students/"+u.uid);assert.ok(student,"Student account must be linked");return student;},teacherRole,validateResponse:v=>{if(!v?.trim())throw Error("Empty");return v.trim();}});
- const request=(uid,action,extra={})=>handlers.learner({body:{level:"B1",day:1,choice:"default",action,...extra}},{uid,staff:true});
+ const request=(uid,action,extra={})=>handlers.learner({body:{level:level,day:1,choice:"default",action,...extra}},{uid,staff:true});
  await assert.rejects(request("unlinked","load"), /Student account must be linked/);
  assert.equal((await request("one","load")).answer,"");
  assert.equal((await request("one","save",{answer:"Erster Entwurf"})).saved,true);
  assert.equal((await request("one","load")).answer,"Erster Entwurf");
- await request("one","save",{answer:"Zweiter Entwurf"});
+ await request("one","save",level==="A2"?{answers:["Zweiter Entwurf","Zweiter Punkt","",""]}:{answer:"Zweiter Entwurf"});
  assert.equal((await request("two","load")).answer,"");
  await request("two","save",{answer:"Andere Klasse"});
- const session={classId:"class1",sessionId:"session1",assignmentId:"B1-1.1",choice:"default",prompt:task.prompt};
+ const session={classId:"class1",sessionId:"session1",assignmentId:`${level}-1.1`,choice:"default",prompt:task.prompt};
  const tutor={uid:"tutor",staff:true,staffLanguages:["german"]};
  assert.equal(sessionTask({...session,prompt:"Different question"}),null);
- assert.equal(await canReadSession(db,tutor,{...session,assignmentId:"B1-1.2"},"staff"),false);
+ assert.equal(await canReadSession(db,tutor,{...session,assignmentId:`${level}-1.2`},"staff"),false);
  assert.deepEqual(await handlers.teacherRows({uid:"other",staff:true,staffLanguages:["german"]},session),[]);
  assert.equal((await handlers.teacherRows(tutor,{...session,sessionId:"B1 Berlin_2026-12-02_1900"})).length,1);
  assert.equal(await canReadSession(db,tutor,{...session,sessionId:"bad/path"},"staff"),false);
  const rows=await handlers.teacherRows(tutor,session);
- assert.equal(rows.length,1);assert.equal(rows[0].answer,"Zweiter Entwurf");
+ assert.equal(rows.length,1);assert.equal(rows[0].answer,level==="A2"?"Zweiter Entwurf\n\nZweiter Punkt":"Zweiter Entwurf"); if(level==="A2") assert.deepEqual(rows[0].answers,["Zweiter Entwurf","Zweiter Punkt","",""]);
  assert.equal(rows[0].studentId,undefined);assert.equal(rows[0].preparedBeforeClass,true);
  data.set("students/one",{...row,classId:"class2"});
  assert.deepEqual(await handlers.teacherRows(tutor,session),[]);
