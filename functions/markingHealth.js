@@ -87,7 +87,7 @@ function registerMarkingHealthRoutes(app, { admin, db }) {
   app.post("/admin/marking-health/recover-a1-day16", async (req, res) => {
     res.set("Cache-Control", "private, no-store");
     try {
-      const match = trim(req.headers.authorization).match(/^Bearer (\\S+)$/);
+      const match = trim(req.headers.authorization).match(/^Bearer (\S+)$/);
       if (!match) return res.status(401).json({ ok: false, error: "Sign in to review marking." });
       const user = await admin.auth().verifyIdToken(match[1], true);
       if (user.email_verified !== true || lower(user.email) !== "moxflex@gmail.com")
