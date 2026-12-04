@@ -16,3 +16,41 @@
 }
 
 .video-export-preview{overflow:hidden;gap:0}.video-export-preview small,.video-export-preview footer{color:var(--lecture-accent,#5de0b4)}.video-export-preview h2{font-size:3.2cqw;margin:3% 0;line-height:1.12}.lecture-rows{display:grid;gap:1cqw;flex:1;min-height:0}.lecture-rows article{background:var(--lecture-fill,#18394a);border-left:0.5cqw solid var(--lecture-accent,#5de0b4);padding:0.7cqw 1.6cqw;display:flex;flex-direction:column;justify-content:center;min-height:0}.lecture-rows strong{font-size:1.25cqw;color:var(--lecture-accent,#5de0b4)}.lecture-rows p{font-size:2cqw;line-height:1.15;margin:0.4cqw 0 0}.video-export-preview footer{margin-top:1cqw}
+
+/* Export is a scrollable teacher workspace, not a vertically centred classroom slide. */
+.presenter-stage > .presenter-content.presenter-content-video-export,
+.presenter-stage.is-focus-mode > .presenter-content.presenter-content-video-export,
+.presenter-shell[aria-label="A1 teaching presenter"]:not(.is-presentation-mode) .presenter-stage > .presenter-content.presenter-content-video-export {
+ display:block; width:100%; max-width:100%; min-width:0; min-height:0;
+ box-sizing:border-box; overflow-y:auto; overflow-x:hidden;
+ align-content:start; justify-content:start; padding:16px clamp(12px,3vw,32px);
+}
+.presenter-stage.is-focus-mode > .presenter-content.presenter-content-video-export {
+ padding-top:var(--focus-safe-top,6rem); padding-bottom:var(--focus-safe-bottom,5rem);
+}
+.video-export-workspace{width:min(100%,1100px);min-width:0;margin:0 auto;box-sizing:border-box;display:block;text-align:left}
+.video-export-workspace .teaching-video-export{width:100%;max-width:none;min-width:0;padding:12px 0;box-sizing:border-box;grid-template-columns:minmax(0,1fr);align-content:start}
+.video-export-workspace .video-export-controls{min-width:0;grid-template-columns:minmax(0,1fr)}
+.video-export-workspace .video-export-actions{justify-content:flex-start;align-items:center}
+.video-export-workspace button,.video-export-ready a{font:inherit;font-size:1rem;padding:10px 14px;white-space:normal;overflow-wrap:anywhere}
+.video-export-workspace select{max-width:100%;min-width:0}
+.video-export-workspace .video-export-preview{width:100%;max-width:100%;min-width:0}
+.video-export-ready{display:grid;gap:6px;border:1px solid #88b7a0;background:#eef8f2;color:#163b2a;padding:12px;border-radius:8px;overflow-wrap:anywhere}
+.video-export-ready a{display:block;color:#154bb0;font-weight:700;text-decoration:underline}
+@media print{
+ body:has(.teaching-video-export) .presenter-shell,
+ body:has(.teaching-video-export) .presenter-stage,
+ body:has(.teaching-video-export) .presenter-content-video-export,
+ body:has(.teaching-video-export) .video-export-workspace,
+ body:has(.teaching-video-export) .teaching-video-export {
+  display:block!important;position:static!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;overflow:visible!important;transform:none!important;margin:0!important;padding:0!important;aspect-ratio:auto!important;
+ }
+ body:has(.teaching-video-export) .presenter-topbar,
+ body:has(.teaching-video-export) .presenter-footer,
+ body:has(.teaching-video-export) .presenter-participation-dock,
+ body:has(.teaching-video-export) .presenter-student-picker,
+ body:has(.teaching-video-export) .video-export-controls,
+ body:has(.teaching-video-export) .video-export-preview{display:none!important}
+ body:has(.teaching-video-export) .video-export-print{position:static!important;display:block!important}
+ @page{size:landscape;margin:10mm}
+}
