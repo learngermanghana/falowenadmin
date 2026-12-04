@@ -18,3 +18,14 @@ export const A1_DAY1_QUIZ = [
  ["Wie geht es dir?",["Mir geht es gut, danke.","Auf Wiedersehen!"],0,"Mir geht es gut beantwortet die Frage."],
  ["Du verabschiedest dich von einem Freund.",["Guten Tag!","Tschüss!"],1,"Tschüss ist ein informeller Abschiedsgruß."],
 ];
+
+ // Static teaching content for the shared lecture export. Interactive quiz solutions stay in the presenter.
+export const A1_DAY1_EXPORT_LINES = {
+ intro: ["Hallo! — Hello!", "Wie geht es dir? — How are you?", "Tschüss! — Bye!"],
+ greetings: ["07:00 · Guten Morgen!", "14:00 · Guten Tag!", "19:00 · Guten Abend!", "Hallo! · informell", "Gute Nacht ist ein Abschiedsgruß, keine normale Begrüßung am Abend."],
+ farewells: ["Tschüss! · informell", "Auf Wiedersehen! · neutral oder formell", "Gute Nacht! · vor dem Schlafen"],
+ register: ["Informell: Hallo! Wie geht es dir?", "Formell: Guten Tag! Wie geht es Ihnen?", "du → dir · Sie → Ihnen"],
+ feelings: ["Sehr gut!", "Mir geht es gut, danke.", "Es geht.", "Mir geht es nicht so gut.", "Ich bin müde."],
+ dialogue: ["A: Hallo! Wie geht es dir? B: Gut, danke. Und dir? A: Sehr gut. Tschüss!", "A: Guten Tag! Wie geht es Ihnen? B: Gut, danke. Und Ihnen? A: Sehr gut. Auf Wiedersehen!"],
+ practice: A1_DAY1_QUIZ.map(([prompt,options]) => prompt+" "+options.join(" / ")),
+};
