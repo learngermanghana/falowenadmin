@@ -120,9 +120,7 @@ function ruleForPoint(label = "", assignmentKey = "") {
     if (/name the city or neighbourhood and explain why/i.test(value)) {
       return /\b(?:entdeck\w*|kennenlern\w*|besuch\w*|stadt|viertel|ort)\b[\s\S]{0,180}\bweil\b/i;
     }
-    if (/suggest two activities or places/i.test(value)) {
-      return /\bzuerst\b[\s\S]{0,200}\bdanach\b/i;
-    }
+
     if (/give a concrete day and meeting point and ask what the friend prefers/i.test(value)) {
       return [
         /\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|morgen|wochenende)\b/i,
@@ -512,6 +510,36 @@ function a2VacationInvitationEvidence(assignmentKey, label, source, index) {
   };
 }
 
+function a2CityActivitiesEvidence(assignmentKey, label, source, index) {
+  if (String(assignmentKey || "").trim().toUpperCase() !== "A2-4.10"
+    || !/suggest two activities or places/i.test(label)) return null;
+  const places = /\b(?:caf[eé]s?|parks?|muse(?:um|en)|märkte|markt|altstadt|kino|restaurant[s]?|sehenswürdigkeit(?:en)?|theater|zoo|schloss|kirche|galerie|strand|hafen|garten|bibliothek|ausstellung|schwimmbad|eisdiele)\b/gi;
+  const activities = /\b(?:spazieren(?:\s+gehen)?|wandern|shoppen|einkaufen|schwimmen|rad\s+fahren|fahrrad\s+fahren|(?:kaffee|tee|etwas)\s+trinken|(?:eis|pizza|etwas)\s+essen|fotos?\s+machen|eine\s+(?:stadtführung|rundfahrt|bootstour)\s+machen|ins\s+konzert\s+gehen|tanzen)\b/gi;
+  const proposal = /\b(?:wir\s+(?:können|könnten|wollen|möchten|sollten|werden|besuchen|gehen|machen|essen|trinken|fahren)|lass\s+uns|ich\s+schlage\s+vor|wie\s+wäre\s+es|hast\s+du\s+lust|zuerst|danach|anschließend|außerdem)\b/i;
+  const negated = /\b(?:nicht|kein(?:e|en|em|er|es)?)\b/i;
+  const found = new Map();
+  for (const line of sentences(source)) {
+    if (!proposal.test(line) || negated.test(line)) continue;
+    for (const match of line.matchAll(places)) {
+      const key = match[0].toLowerCase().replace(/^(caf[eé])s?$/, "cafe").replace(/^parks?$/, "park").replace(/^muse(?:um|en)$/, "museum").replace(/^(märkte|markt)$/, "markt");
+      if (!found.has(key)) found.set(key,line);
+    }
+    // A place and its natural activity in one clause (e.g. coffee at a cafe)
+    // are one proposal, not two. Count separate activities in other clauses.
+    for (const clause of line.split(/\s+(?:und|danach|anschließend|außerdem)\s+|[,;]/i)) {
+      if ([...clause.matchAll(places)].length) continue;
+      for (const match of clause.matchAll(activities)) {
+        const key = match[0].toLowerCase().replace(/^spazieren(?:\s+gehen)?$/, "spazieren");
+        if (!found.has(key)) found.set(key,line);
+      }
+    }
+  }
+  const met = found.size >= 2;
+  return { index, label, status:met ? "met" : "missing",
+    evidence:met ? [...new Set([...found.values()].slice(0,2))].join(" | ") : "",
+    reason:met ? "Two distinct proposed places or activities are present." : "Two distinct proposed places or activities were not verified." };
+}
+
 export function evaluateWritingTaskEvidence(task = {}, source = "") {
   const text = String(source || "");
   return (Array.isArray(task.taskPoints) ? task.taskPoints : []).map((rawPoint, index) => {
@@ -520,6 +548,8 @@ export function evaluateWritingTaskEvidence(task = {}, source = "") {
     if (apartmentEvidence) return apartmentEvidence;
     const vacationInvitation = a2VacationInvitationEvidence(task.assignmentKey, label, text, index);
     if (vacationInvitation) return vacationInvitation;
+    const cityActivities = a2CityActivitiesEvidence(task.assignmentKey, label, text, index);
+    if (cityActivities) return cityActivities;
     const pattern = ruleForPoint(label, task.assignmentKey);
     if (!pattern) {
       return {
