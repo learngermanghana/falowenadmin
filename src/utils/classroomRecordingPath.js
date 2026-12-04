@@ -8,6 +8,7 @@ export const CLASSROOM_RECORDING_KEYS=Object.freeze({
   "SWAHILI-B1-28": "swahili/B1/day-28/swahili-listening kuntasa.mp3",
   "SWAHILI-B1-27": "swahili/B1/day-27/kuntunza.mp3",
   "SWAHILI-B1-26": "swahili/B1/day-26/swahili-listening matitizo.mp3",
+  "B1-1": "b1/day-01/falowen-b1-hoeren-traumwelten.mp3",
   "B1-28": "b1/day-28/klimafreundlich-leben.mp3",
   "B1-27": "b1/day-27/umweltfreundlich-im-alltag.mp3",
   "B1-26": "a2/day-26/reiseprobleme-und-losungen.mp3",
