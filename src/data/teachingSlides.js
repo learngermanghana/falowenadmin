@@ -403,7 +403,14 @@ const a1Slides = [...buildLevelSlides("A1"), ...buildLevelSlides("A1", retiredCo
 const generatedA2Slides = buildLevelSlides("A2").map((slide) => curatedSlidesByAssignment[slide.assignmentId] || slide);
 const b1Slides = buildLevelSlides("B1").map((slide) => curatedSlidesByAssignment[slide.assignmentId] || slide);
 
-export const teachingSlides = [...a1Slides, ...generatedA2Slides, ...b1Slides, ...b2PresenterSlides, ...c1PresenterSlides, ...c2PresenterSlides];
+const higherOrientationSlides = ["A2", "B1"].map(course => ({
+  ...a1Slides.find(slide => slide.id === "a1-tutorial"),
+  id: `${course.toLowerCase()}-orientation`, course, day: "Day 0", dayNumber: 0,
+  assignmentId: `${course}-ORIENTATION`, title: `${course} Day 0 · Orientation`,
+  topic: "0 Einführung und Orientierung", objective: `Get ready for the ${course} course and learn how to use Falowen.`,
+}));
+
+export const teachingSlides = [...a1Slides, ...higherOrientationSlides, ...generatedA2Slides, ...b1Slides, ...b2PresenterSlides, ...c1PresenterSlides, ...c2PresenterSlides];
 
 export const teachingSlideIdAliases = Object.freeze({
   "a2-day-10-tourismus-feste": "a2-day-10-stadt-entdecken",
@@ -425,16 +432,17 @@ export function getTeachingSlideByAssignmentId(assignmentId) {
   return teachingSlides.find((slide) => String(slide.assignmentId || "").trim().toUpperCase() === normalized) || null;
 }
 
-export function getSlidesByCourse(courseId) {
+export function getSlidesByCourse(courseId, { includeOrientation = false } = {}) {
   const normalized = String(courseId || "").trim().toUpperCase();
   return teachingSlides
     .filter((slide) => String(slide.course || "").trim().toUpperCase() === normalized)
+    .filter((slide) => includeOrientation || !["A2-ORIENTATION", "B1-ORIENTATION"].includes(slide.assignmentId))
     .filter((slide) => !(normalized === "A1" && slide.assignmentId === "A1-12.2"))
     .sort((a, b) => Number(a.dayNumber || 0) - Number(b.dayNumber || 0));
 }
 
 export function getSlideNavigation(id, courseId) {
-  const courseSlides = courseId ? getSlidesByCourse(courseId) : teachingSlides;
+  const courseSlides = courseId ? getSlidesByCourse(courseId, { includeOrientation: true }) : teachingSlides;
   const index = courseSlides.findIndex((slide) => slide.id === id);
   if (index < 0) return { previous: null, next: null };
   return {
