@@ -35,6 +35,7 @@ export default function A1SpeakingStudio({step,onNext}){
    utterance.current=u;setSpeaking(true);
    u.onend=()=>{if(utterance.current===u){utterance.current=null;setSpeaking(false);}};
    u.onerror=()=>{if(utterance.current===u){utterance.current=null;setSpeaking(false);setVoiceNotice("Voice playback is unavailable. Read the question instead.");}};
+   document.dispatchEvent(new Event("falowen:game-listen"));
    window.speechSynthesis.speak(u);
   }catch{setSpeaking(false);setVoiceNotice("Voice playback is unavailable. Read the question instead.");}
  }

@@ -1,3 +1,5 @@
+@import "./classroomGames/components/FeedbackMotion.css";
+
 #root {
   min-height: 100vh;
 }
@@ -102,15 +104,17 @@
 
 .toast-viewport {
   position: fixed;
-  right: 1rem;
-  bottom: 1rem;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   z-index: 200;
+  pointer-events: none;
   display: grid;
   gap: 0.6rem;
   width: min(360px, calc(100vw - 2rem));
 }
 
 .toast-item {
+  pointer-events: auto;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -141,6 +145,8 @@
   line-height: 1;
   padding: 0;
   font-size: 1.1rem;
+  min-width: 32px;
+  min-height: 32px;
 }
 
 

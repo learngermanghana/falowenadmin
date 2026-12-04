@@ -1,0 +1,16 @@
+@keyframes falowen-feedback-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes falowen-feedback-confirm {
+  0% { opacity: 0; transform: translateY(6px); }
+  18%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
+.feedback-appearance { animation: falowen-feedback-enter .2s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback-appearance { animation: none; }
+}

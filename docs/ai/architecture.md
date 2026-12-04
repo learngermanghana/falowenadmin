@@ -52,3 +52,5 @@ The existing German classroom finale and Kiswahili immersive A1 presenter reuse 
 
 The classroom browser audit mounts the registered finale components with transient classroom storage. The Kiswahili markets use distinct product, negotiation, payment and exit stops. The shared advanced scenes keep longer decision prompts and their movement in view, and animated previews follow the current round. Browser fixtures exercise desktop clicks and emulated mobile taps without classroom authentication.
 See the [per-game classroom animation coverage](../game-animation-audit.md) for the registry, fixes and browser results.
+
+Classroom game feedback uses the shared browser cue engine and the existing mute preference. See the [classroom sound audit](../sound-feedback-audit.md) for scope and browser verification.
