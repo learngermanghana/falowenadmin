@@ -44,7 +44,6 @@ function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,t
  },[showQr,answer]);
  async function open(){await action("open",async()=>{
   const result=await api("open",{...context,...prompt});
-  await syncTimer(result.session.id);
   rememberSession(result);
   setSession(result.session);setCanEmail(result.canEmail===true);setShowQr(true);
   const data=await api("teacher/"+result.session.id);
