@@ -203,9 +203,7 @@
 .a1-street-door[data-delivered="true"] .a1-door-panel{transform:rotateY(-75deg)}
 .a1-street-door[data-delivered="true"] .a1-door-parcel{animation:a1-parcel-land .45s ease-out}
 .a1-scene-road{position:relative;min-height:64px;padding:8px 10px 8px 72px;background:linear-gradient(0deg,#44515a 0 45%,#e6d6a8 45% 48%,#44515a 48%);justify-items:start}
-.a1-delivery-character{position:absolute;left:clamp(28px,var(--delivery-position),calc(100% - 28px));top:50%;transform:translate(-50%,-50%);transition:left .55s ease-out;pointer-events:none}
 .a1-scene-road>span{position:relative;z-index:1;background:#33414b;padding:3px 7px;border-radius:7px;cursor:grab}
-.a1-scene-street[data-solved="true"] .a1-delivery-character svg{animation:a1-object-hop .45s ease-out}
 .a1-scene-counter{padding-top:50px;gap:10px;min-height:235px}
 .a1-cafe-customer{display:flex;align-items:center;gap:5px}
 .a1-cafe-customer>span{background:#fffaf0;padding:4px 10px;border-radius:14px;color:#315c48;font-weight:800}
@@ -216,4 +214,7 @@
 .a1-scene .a1-scene-menu button:disabled{opacity:.8}
 .a1-environment-success{animation:a1-object-hop .5s ease-out}
 @media(max-width:380px){.a1-scene-doors{padding-inline:6px}.a1-scene-room{gap:2px;padding-inline:4px}.a1-scene .a1-detective-object{padding-inline:4px}.a1-scene .a1-scene-menu button{min-width:50px}}
-@media(prefers-reduced-motion:reduce){.a1-door-panel,.a1-delivery-character{transition:none!important}.a1-street-door[data-delivered] .a1-door-parcel,.a1-scene-street[data-solved] .a1-delivery-character svg,.a1-scene-counter[data-solved] .a1-cafe-customer svg,.a1-environment-success{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.a1-door-panel{transition:none!important}.a1-street-door[data-delivered] .a1-door-parcel,.a1-scene-counter[data-solved] .a1-cafe-customer svg,.a1-environment-success{animation:none!important}}
+
+.a1-scene-road>.game-motion-position{bottom:0;z-index:2}
+.a1-scene-road .game-motion-actor svg{width:clamp(36px,9vw,52px);height:auto}
