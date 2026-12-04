@@ -1,3 +1,4 @@
+import { isTravelDreamSong, travelDreamVocabulary, drawTravelDreamVocabulary } from "./musicTravelDreamVocabulary.js";
 import { isGreetingSong, greetingBeat, drawGreetingStory } from "./musicGreetingStory.js";
 import { isInterviewSong, interviewStep, drawInterviewStory } from "./musicInterviewStory.js";
 import { friendSongKey } from "./musicFriendGrammar.js";
@@ -158,7 +159,7 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
   const objectSearch=isObjectSearchSong({title,topic,objectKey});
   const directions=isDirectionsSong({title,topic,objectKey});
   const appointment=/ich brauche einen termin/i.test(title);
-  const travelDream=objectKey==="music/b1/day-01/Ein Traum geht nicht verloren.mp3";
+  const travelDream=isTravelDreamSong({title,objectKey});
   return scenes.map((scene,index)=>{
     const screen=scene.lines.join(" ");
     const signature=screen.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
@@ -198,7 +199,7 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
       if(journey)transportState=journey;
       const interview=location==="interview"?interviewStep(line,interviewLocation):undefined;
       if(interview)interviewLocation=interview.stage;
-      return {key:location,greeting,interview,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props:vocabularyProps(line),labels:vocabularyLabels(line),shopping,route,search,weather,journey,dog};
+      return {key:location,travelVocabulary:travelDream?travelDreamVocabulary(line):null,greeting,interview,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props:vocabularyProps(line),labels:vocabularyLabels(line),shopping,route,search,weather,journey,dog};
     });
     lastLocation=location;
     return {key:manual?override:automatic,start:scene.start,beats,objectKey};
@@ -487,6 +488,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   const props=options.props?.length ? options.props : key==="holiday" ? ["suitcase"] : [];
   if(props.length || options.shopping)drawVocabularyProps(ctx,props,t,w/h,options.highlights,options.shopping,Math.max(0,time-(options.beatStart ?? time)),options.labels);
   if(options.rain)for(let i=0;i<32;i++){const x=(i*83+t*60)%1000,y=(i*137+t*340)%1000;line(x,y,x-10,y+30,"rgba(185,220,240,.45)",3);}
+  if(options.travelVocabulary)drawTravelDreamVocabulary(ctx,options.travelVocabulary,t,w/h);
   if(!image)for(let i=0;i<5;i++)circle(80+i*215+12*Math.sin(t*.35+i),950,48,mid);
 
   ctx.restore();
