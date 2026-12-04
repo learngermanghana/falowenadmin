@@ -614,7 +614,14 @@ export default function A1GrammarPresenter({
   lessonBlockPosition = 1,
   lessonBlockTotal = 1,
 }) {
-  const teachingStages = useMemo(() => withClassroomGameFinale(slide, stageList(slide, topicLabel), { grammarPresenter: true }), [slide, topicLabel]);
+  const teachingStages = useMemo(() => {
+    const original = stageList(slide, topicLabel);
+    const videoId = String(slide.teacherLectureVideoId || "").trim();
+    const withLecture = /^[A-Za-z0-9_-]{11}$/.test(videoId) && !original.some(stage => stage.type === "teacher-lecture")
+      ? original.flatMap((stage, index) => index === 0 ? [stage, { id:"teacher-lecture", type:"teacher-lecture", kicker:"Lehrervideo", title:"Teacher Lecture", videoId, items:[], suggestedMinutes:0 }] : [stage])
+      : original;
+    return withClassroomGameFinale(slide, withLecture, { grammarPresenter: true });
+  }, [slide, topicLabel]);
   const stages = useMemo(() => appendVideoExportStage(slide, teachingStages), [slide, teachingStages]);
   const presenterShellRef = useRef(null);
   const [reportOpen, setReportOpen] = useState(false);
@@ -998,7 +1005,13 @@ export default function A1GrammarPresenter({
               </aside>
             </details>
           ) : null}
-          {stage.type === "video-export" ? <TeachingVideoExport key={slide.id} slide={slide} stages={teachingStages}/> : stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game}/> : (stage.type === "a1-day1" || stage.day1VisualIntro) ? (
+          {stage.type === "video-export" ? <TeachingVideoExport key={slide.id} slide={slide} stages={teachingStages}/> : stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game}/> : stage.type === "teacher-lecture" ? (
+            <section aria-label="Teacher lecture video" style={{width:"min(100%,900px)",margin:"auto",display:"grid",gap:12}}>
+              <h1>{stage.title}</h1>
+              <iframe title="Teacher lecture video" src={"https://www.youtube-nocookie.com/embed/"+stage.videoId+"?rel=0&playsinline=1"} style={{width:"100%",aspectRatio:"16 / 9",maxHeight:"55dvh",border:0,borderRadius:12}} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/>
+              <a href={"https://youtu.be/"+stage.videoId} target="_blank" rel="noreferrer">Open on YouTube</a>
+            </section>
+          ) : (stage.type === "a1-day1" || stage.day1VisualIntro) ? (
             <A1Day1TeachingStage key={stage.id} step={stage.step} />
           ) : stage.type === "a1-day2" ? (
             <A1Day2TeachingStage key={stage.id} step={stage.step} />
