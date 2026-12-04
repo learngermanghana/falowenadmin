@@ -151,7 +151,7 @@ for(const level of ['A2','B1'])test(level+' all 28 real reading slides reveal on
    if(stages.at(-1).type==='classroom-game'){
     await click(button('Next slide →'));
     assert.ok(document.querySelector('[aria-label="Classroom game"]'),slide.assignmentId+' game follows presentation');
-    assert.ok(button('Finish lesson · report'));
+    assert.ok(button('Next slide →'), 'the classroom game is not the final presenter stage');
    }else await navigate('lesson-summary');
    assert.equal(document.querySelector('[aria-label="B1 workbook presentation"]'),null);
    await navigate('workbook-presentation');assert.equal(tab('Aufgabe').getAttribute('aria-selected'),'true','navigation resets the panel');
@@ -193,7 +193,7 @@ for(const level of ['A2','B1'])test(level+' all 28 real reading slides reveal on
    if(stages.at(-1).type==='classroom-game'){
     await click(button('Next slide →'));
     assert.ok(document.querySelector('[aria-label="Classroom game"]'),slide.assignmentId+' game follows presentation');
-    assert.ok(button('Finish lesson · report'));
+    assert.ok(button('Next slide →'), 'the classroom game is not the final presenter stage');
    }else await navigate('lesson-summary');
    assert.equal(document.querySelector('[aria-label="Workbook presentation"]'),null);
    await navigate('workbook-presentation');
