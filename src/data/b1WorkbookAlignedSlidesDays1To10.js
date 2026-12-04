@@ -50,7 +50,7 @@ export const b1WorkbookAlignedSlidesDays1To10 = [
         "modelAnswerDe": "Ich habe schon einem Freund beim Deutschlernen geholfen. Wir haben gemeinsam Grammatik geübt und kurze Gespräche geführt. Dabei habe ich gemerkt, dass mir das Erklären Spaß macht."
       },
       {
-        "questionDe": "Ist persönlicher Kontakt im Traumberuf wichtiger als flexible Arbeit im Homeoffice? Warum?",
+        "questionDe": "Sollte man bei der Berufswahl nur seinen Träumen folgen? Warum?",
         "modelAnswerDe": "Ich finde, dass persönliche Interessen wichtig sind, weil sie uns motivieren. Trotzdem sollte man auch auf das Gehalt und die Chancen auf dem Arbeitsmarkt achten. Ein Praktikum kann helfen, den passenden Beruf zu finden."
       }
     ],
