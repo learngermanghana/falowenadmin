@@ -35,6 +35,8 @@ import A1Day19ClassroomStage from "./A1Day19ClassroomStage.jsx";
 import A1Day20ClassroomStage from "./A1Day20ClassroomStage.jsx";
 import A1Day21ClassroomStage from "./A1Day21ClassroomStage.jsx";
 import A1Day22ClassroomStage from "./A1Day22ClassroomStage.jsx";
+import A1Day1TeachingStage from "./A1Day1TeachingStage.jsx";
+import { A1_DAY1_ASSIGNMENT, A1_DAY1_PAGES } from "../data/a1Day1Classroom.js";
 import A1Day2TeachingStage from "./A1Day2TeachingStage.jsx";
 import A1Day3TeachingStage from "./A1Day3TeachingStage.jsx";
 import A1Day4TeachingStage from "./A1Day4TeachingStage.jsx";
@@ -173,6 +175,22 @@ function a1TeacherPurpose(stage = {}) {
 export function stageList(slide, topicLabel) {
   // A1 lessons are rendered by A1GrammarPresenter, not TeachingSlidePresenter.
   // Route the combined Day 2 page to its actual twelve teaching stages here.
+  if (String(slide?.assignmentId || "").trim().toUpperCase() === A1_DAY1_ASSIGNMENT) {
+    const support = buildTeacherSlideSupport(slide);
+    const checks = getA1PresenterUnderstandingChecks(slide.assignmentId, getA1GrammarChecks(slide.assignmentId, slide), { slide, support });
+    const song = getA1PresenterMusicStage(slide.assignmentId, slide.dayNumber);
+    const reading = getA1PresenterReadingLesson(slide.assignmentId);
+    return [
+      ...A1_DAY1_PAGES.map(([step,kicker,title],index)=>({
+        id:step==="intro"?"intro":"a1-day1-"+step, type:"a1-day1", step, kicker,title,
+        classroomLayout:index===0, grammarTeaching:["greetings","farewells","register","feelings"].includes(step),
+        suggestedMinutes:step==="practice"?5:3,
+      })),
+      {id:"grammar-check",type:"check",kicker:"Live-Quiz",title:"Eine Frage pro Student",items:checks.slice(0,Math.max(1,checks.length-1))},
+      ...(song?[song]:[]),
+      ...(reading?[{id:"reading",type:"reading",kicker:"Lesen",title:reading.title,reading,items:reading.checks}]:[]),
+    ];
+  }
   if (slide?.id === A1_DAY2_LESSON_ID) return A1_DAY2_CLASSROOM_STAGES;
   if (String(slide?.assignmentId || "").trim().toUpperCase() === A1_DAY3_ASSIGNMENT) {
     const musicStage = getA1PresenterMusicStage(A1_DAY3_MUSIC_ASSIGNMENT, slide.dayNumber);
@@ -974,7 +992,9 @@ export default function A1GrammarPresenter({
               </aside>
             </details>
           ) : null}
-          {stage.type === "video-export" ? <TeachingVideoExport key={slide.id} slide={slide} stages={teachingStages}/> : stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game}/> : stage.type === "a1-day2" ? (
+          {stage.type === "video-export" ? <TeachingVideoExport key={slide.id} slide={slide} stages={teachingStages}/> : stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game}/> : stage.type === "a1-day1" ? (
+            <A1Day1TeachingStage key={stage.id} step={stage.step} />
+          ) : stage.type === "a1-day2" ? (
             <A1Day2TeachingStage key={stage.id} step={stage.step} />
           ) : stage.type === "a1-day3" ? (
             <A1Day3TeachingStage key={stage.id} step={stage.step} />
