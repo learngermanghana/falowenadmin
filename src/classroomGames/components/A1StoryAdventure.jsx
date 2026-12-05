@@ -5,11 +5,12 @@ import {getMuted,subscribeToMute,subscribeToGameReaction} from "./gameAudio.js";
 // The existing game owns all challenges, feedback, movement and practice rewards.
 export default function A1StoryAdventure({episode,characters,children}){
  const [stage,setStage]=useState("intro"),[english,setEnglish]=useState(false),[run,setRun]=useState(0),[muted,setMuted]=useState(getMuted);
- const gameRef=useRef(null);
+ const gameRef=useRef(null),interacting=useRef(false);
+ const capture=()=>{interacting.current=true;queueMicrotask(()=>{interacting.current=false;});};
  useEffect(()=>subscribeToMute(()=>setMuted(getMuted())),[]);
  useEffect(()=>{if(muted)try{window.speechSynthesis?.cancel();}catch{}},[muted]);
  useEffect(()=>subscribeToGameReaction(kind=>{
-   if(kind==="complete"&&gameRef.current?.contains(document.activeElement))setStage("closing");
+   if(kind==="complete"&&(interacting.current||gameRef.current?.contains(document.activeElement)))setStage("closing");
  }),[]);
  const stop=()=>{try{window.speechSynthesis?.cancel();}catch{}};
  const begin=()=>{stop();setStage("mission");};
@@ -22,7 +23,7 @@ export default function A1StoryAdventure({episode,characters,children}){
   </header>
   {stage==="intro"&&<div className="city-dialogue"><p>{episode.intro}</p><p><strong>{speaker}:</strong> {episode.dialogue.text}</p>{!muted&&<GameListen text={episode.intro+" "+episode.dialogue.text}/>}<button type="button" onClick={stop}>Audio stoppen</button><button type="button" onClick={begin}>Abenteuer starten</button><button type="button" onClick={begin}>Intro überspringen</button></div>}
   <p><strong>Mission:</strong> {episode.mission}</p>{english&&<p lang="en">{episode.missionEn}</p>}
-  {stage!=="intro"&&<div ref={gameRef} key={run}>{children}</div>}
+  {stage!=="intro"&&<div ref={gameRef} key={run} onClickCapture={capture} onKeyDownCapture={capture} onDropCapture={capture}>{children}</div>}
   {stage==="closing"&&<section className="city-receipt" role="status"><h3>{episode.day===22?"🎉 A1-Abenteuer abgeschlossen!":"Mission abgeschlossen!"}</h3><p>{episode.closing}</p><h4>Wichtige Wörter</h4><ul>{episode.vocabulary.map(word=><li key={word}>{word}</li>)}</ul><button type="button" onClick={restart}>Abenteuer erneut spielen</button><p>{episode.next?"Weiterlernen: Folge "+(episode.day+1):"Bis bald in A2!"}</p><small>Freiwillige Übung · keine Prüfungsbewertung</small></section>}
  </section>;
 }
