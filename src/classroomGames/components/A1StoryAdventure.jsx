@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from "react";
+import "./A1StoryAdventure.css";
 import GameMovement from "./GameMovement.jsx";
 import GameListen from "./GameListen.jsx";
 import {getMuted,subscribeToMute,subscribeToGameReaction} from "./gameAudio.js";
@@ -23,18 +24,17 @@ export default function A1StoryAdventure({episode,characters,children}){
  const restart=()=>{stop();setRun(n=>n+1);setReaction(null);setSteps(0);setChoice(null);setStage("intro");};
  const speaker=characters[episode.dialogue.speaker]?.name;
  return <section className="a1-story-adventure" aria-label="Lukas lernt Deutsch" lang="de">
-  <header><small>Lukas lernt Deutsch · Folge {episode.day} / 22</small><h2>{episode.title}</h2><p>{episode.location} · {episode.characters.map(id=>characters[id]?.name).join(" · ")}</p>
-   <progress aria-label="Story progress" value={stage==="intro"?0:stage==="mission"?1:2} max={2}/>
-   <button type="button" aria-pressed={english} onClick={()=>setEnglish(v=>!v)}>English help</button>
+  <header className="story-header"><small className="story-kicker">Lukas lernt Deutsch · Folge {episode.day} / 22</small><h2>{episode.title}</h2><p className="story-location">{episode.location}</p>
+   <div className="story-toolbar"><progress aria-label="Story progress" value={stage==="intro"?0:stage==="decision"?1:stage==="mission"?2:3} max={3}/><button type="button" className="story-secondary" aria-pressed={english} onClick={()=>setEnglish(v=>!v)}>{english?"Hide English":"English help"}</button></div>
   </header>
-  {stage==="intro"&&<div className="city-dialogue"><p>{episode.intro}</p><p><strong>{speaker}:</strong> {episode.dialogue.text}</p>{!muted&&<GameListen text={episode.intro+" "+episode.dialogue.text}/>}<button type="button" onClick={stop}>Audio stoppen</button><button type="button" onClick={begin}>Geschichte starten</button><button type="button" onClick={()=>{stop();setStage(scene?"decision":"mission");}}>Intro überspringen</button></div>}
-  <p><strong>Mission:</strong> {episode.mission}</p>{english&&<p lang="en">{episode.missionEn}</p>}
-  {stage==="decision"&&scene&&<section className="city-dialogue" aria-label="Story decision">
+  <div className="story-mission"><p><strong>Mission:</strong> {episode.mission}</p>{english&&<p className="story-translation" lang="en">{episode.missionEn}</p>}</div>
+  {stage==="intro"&&<div className="story-card"><p>{episode.intro}</p>{english&&<p className="story-translation" lang="en">{episode.introEn}</p>}<div className="story-dialogue"><p><strong>{speaker}:</strong> {episode.dialogue.text}</p>{english&&<p className="story-translation" lang="en">{episode.dialogue.textEn}</p>}</div>{!muted&&<div className="story-audio"><GameListen text={episode.intro+" "+episode.dialogue.text}/></div>}<div className="story-actions"><button type="button" className="story-primary" onClick={begin}>Geschichte starten</button><button type="button" className="story-secondary" onClick={begin}>Intro überspringen</button></div></div>}
+  {stage==="decision"&&scene&&<section className="story-card" aria-label="Story decision">
     <p>{scene.location} · {characters[scene.dialogue.speaker]?.name}</p>
-    <p>{scene.dialogue.text}</p>{!muted&&<GameListen text={scene.dialogue.text}/>}
-    <h3>{scene.prompt}</h3>
+    <div className="story-dialogue"><p>{scene.dialogue.text}</p>{english&&<p className="story-translation" lang="en">{scene.dialogue.textEn}</p>}</div>{!muted&&<GameListen text={scene.dialogue.text}/>}
+    <h3>{scene.prompt}</h3>{english&&<p className="story-translation" lang="en">{scene.promptEn}</p>}
     <GameMovement character="lukas" position={choice===scene.correct?80:20} action={choice===scene.correct?scene.action:choice===null?"idle":"retry"} item={choice===scene.correct?scene.item:""} expression={choice===scene.correct?"happy":choice===null?"neutral":"retry"} revision={choice??-1}/>
-    <div className="game-completion-actions">{scene.options.map((option,i)=><button type="button" key={option} disabled={choice===scene.correct} onClick={()=>setChoice(i)}>{option}</button>)}</div>
+    <div className="story-options">{scene.options.map((option,i)=><button type="button" key={option} disabled={choice===scene.correct} onClick={()=>setChoice(i)}>{option}</button>)}</div>
     {choice!==null&&<p role="status">{choice===scene.correct?scene.outcome:episode.reactions.retry}</p>}
     {choice===scene.correct&&<button type="button" onClick={()=>{stop();setStage("mission");}}>Weiter zur Mission</button>}
   </section>}
