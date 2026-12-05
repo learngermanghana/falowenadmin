@@ -305,6 +305,7 @@ async function applyEnrollmentCheckout({transaction:tx,paymentRef,payment,eventD
  const stamp=admin.firestore.FieldValue.serverTimestamp(),date=paymentDate(String(eventData.paid_at||eventData.paidAt||new Date().toISOString()).slice(0,10));
  const amount=moneyCents(payment.tuitionCredit)/100;
  const checkoutAmount=moneyCents(payment.checkoutAmount)/100;
+ if(!(amount>0)||checkoutAmount<amount)fail("Invalid verified tuition credit or checkout surcharge");
  const record={studentId,enrollmentId,reference,amount,receivedDate:date,method:"paystack",source:"enrollment_checkout",checkoutAmount,processingSurcharge:Math.round((checkoutAmount-amount)*100)/100,currency:"GHS"};
  let patch;
  try{if(!student.exists||!enrollment.exists||student.data().partialTuitionTermination?.state==="pending_purge")fail("Enrollment unavailable",409);patch=paymentPatch(enrollment.data(),amount,date);}catch(e){
