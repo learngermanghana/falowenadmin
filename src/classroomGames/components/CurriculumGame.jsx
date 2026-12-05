@@ -1,4 +1,4 @@
-import storyCatalog from "../data/a1StoryCatalog.json";
+import storyCatalog from "../data/a1StoryCatalog.js";
 import A1StoryAdventure from "./A1StoryAdventure.jsx";
 import GameSoundFrame from "./GameSoundFrame.jsx";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
