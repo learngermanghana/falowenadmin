@@ -70,18 +70,21 @@ export default {
       "lessonId": "A1-0.1",
       "aliases": [],
       "title": "Lukas' erster Schultag",
-      "location": "Schule",
+      "location": "Zu Hause → Schule",
       "characters": [
         "lukas",
-        "hoffmann"
+        "frauWeber",
+        "becker",
+        "hoffmann",
+        "anna"
       ],
-      "intro": "Lukas ist neu im Deutschkurs. Es ist acht Uhr.",
+      "intro": "Lukas wacht auf. Heute ist sein erster Schultag. Er geht zum Deutschkurs.",
       "dialogue": {
-        "speaker": "hoffmann",
-        "text": "Guten Morgen! Wie geht es dir?"
+        "speaker": "frauWeber",
+        "text": "Guten Morgen, Lukas!"
       },
       "mission": "Begrüße die Menschen im Deutschkurs.",
-      "closing": "Lukas hat neue Freunde.",
+      "closing": "Lukas sagt auf Wiedersehen. Morgen bekommt er sein Namensschild.",
       "vocabulary": [
         "Guten Morgen",
         "Wie geht es dir?",
@@ -99,11 +102,29 @@ export default {
       "scenes": [
         {
           "id": "intro",
-          "location": "Schule",
+          "location": "Zu Hause",
           "dialogue": {
-            "speaker": "hoffmann",
-            "text": "Guten Morgen! Wie geht es dir?"
+            "speaker": "frauWeber",
+            "text": "Guten Morgen, Lukas!"
           }
+        },
+        {
+          "id": "story-decision",
+          "location": "Zu Hause",
+          "dialogue": {
+            "speaker": "frauWeber",
+            "text": "Guten Morgen, Lukas!"
+          },
+          "prompt": "Was sagt Lukas?",
+          "options": [
+            "Guten Morgen!",
+            "Gute Nacht!",
+            "Guten Abend!"
+          ],
+          "correct": 0,
+          "outcome": "Lukas steht auf und geht zur Schule.",
+          "action": "wave",
+          "item": "☀️"
         },
         {
           "id": "mission",
@@ -112,7 +133,7 @@ export default {
         },
         {
           "id": "closing",
-          "text": "Lukas hat neue Freunde."
+          "text": "Lukas sagt auf Wiedersehen. Morgen bekommt er sein Namensschild."
         }
       ],
       "reactions": {
@@ -161,6 +182,24 @@ export default {
             "speaker": "hoffmann",
             "text": "Wie schreibt man deinen Namen?"
           }
+        },
+        {
+          "id": "story-decision",
+          "location": "Schulbüro",
+          "dialogue": {
+            "speaker": "hoffmann",
+            "text": "Wie schreibt man deinen Namen?"
+          },
+          "prompt": "Wähle den richtigen Namen.",
+          "options": [
+            "L-U-K-A-S",
+            "L-U-S-A-K",
+            "L-A-K-U-S"
+          ],
+          "correct": 0,
+          "outcome": "Das Namensschild ist richtig.",
+          "action": "pickup",
+          "item": "🪪"
         },
         {
           "id": "mission",
@@ -219,6 +258,24 @@ export default {
           }
         },
         {
+          "id": "story-decision",
+          "location": "Schule",
+          "dialogue": {
+            "speaker": "anna",
+            "text": "Ich lerne Deutsch. David auch."
+          },
+          "prompt": "Was sagt Lukas über David?",
+          "options": [
+            "Er lernst Deutsch.",
+            "Er lernt Deutsch.",
+            "Er lernen Deutsch."
+          ],
+          "correct": 1,
+          "outcome": "David kommt zur Gruppe.",
+          "action": "wave",
+          "item": ""
+        },
+        {
           "id": "mission",
           "engine": "existing-curriculum-game",
           "lessonId": "A1-1.2"
@@ -238,19 +295,19 @@ export default {
       "day": 4,
       "lessonId": "A1-2",
       "aliases": [],
-      "title": "Die falsche Telefonnummer",
+      "title": "Die falschen Hausnummern",
       "location": "Straße",
       "characters": [
         "lukas",
         "david"
       ],
-      "intro": "Lukas hat falsche Zahlen auf seinem Zettel. Er hilft David auch mit drei Paketen.",
+      "intro": "David hat drei Pakete. Die Hausnummern auf seinem Zettel sind falsch. Lukas hilft ihm.",
       "dialogue": {
         "speaker": "david",
         "text": "Welche Nummer ist richtig?"
       },
       "mission": "Finde die richtigen Hausnummern für die Pakete.",
-      "closing": "Alle Pakete sind am richtigen Ort.",
+      "closing": "Alle Pakete sind am richtigen Ort. Lukas geht zurück zur Schule.",
       "vocabulary": [
         "fünfzehn",
         "siebenundzwanzig",
@@ -275,13 +332,31 @@ export default {
           }
         },
         {
+          "id": "story-decision",
+          "location": "Straße",
+          "dialogue": {
+            "speaker": "david",
+            "text": "Das Paket ist für Nummer siebenundzwanzig."
+          },
+          "prompt": "Wähle das Haus.",
+          "options": [
+            "72",
+            "17",
+            "27"
+          ],
+          "correct": 2,
+          "outcome": "Lukas bringt das Paket zum Haus.",
+          "action": "deliver",
+          "item": "📦"
+        },
+        {
           "id": "mission",
           "engine": "existing-curriculum-game",
           "lessonId": "A1-2"
         },
         {
           "id": "closing",
-          "text": "Alle Pakete sind am richtigen Ort."
+          "text": "Alle Pakete sind am richtigen Ort. Lukas geht zurück zur Schule."
         }
       ],
       "reactions": {
@@ -329,6 +404,24 @@ export default {
             "speaker": "anna",
             "text": "Wie heißt du? Ist das deine Tasche?"
           }
+        },
+        {
+          "id": "story-decision",
+          "location": "Klassenzimmer",
+          "dialogue": {
+            "speaker": "anna",
+            "text": "Ist das deine Tasche?"
+          },
+          "prompt": "Wähle den richtigen Artikel: … Tasche.",
+          "options": [
+            "der",
+            "die",
+            "das"
+          ],
+          "correct": 1,
+          "outcome": "Lukas nimmt seine Tasche.",
+          "action": "pickup",
+          "item": "🎒"
         },
         {
           "id": "mission",
@@ -387,6 +480,24 @@ export default {
           }
         },
         {
+          "id": "story-decision",
+          "location": "Wohnzimmer",
+          "dialogue": {
+            "speaker": "lisa",
+            "text": "Das ist meine Mutter. Sie singt gern."
+          },
+          "prompt": "Was macht die Mutter gern?",
+          "options": [
+            "Sie singt.",
+            "Sie schwimmt.",
+            "Sie liest."
+          ],
+          "correct": 0,
+          "outcome": "Lukas zeigt das Familienfoto.",
+          "action": "deliver",
+          "item": "🖼️"
+        },
+        {
           "id": "mission",
           "engine": "existing-curriculum-game",
           "lessonId": "A1-2.3"
@@ -410,7 +521,8 @@ export default {
       "location": "Supermarkt",
       "characters": [
         "lukas",
-        "becker"
+        "becker",
+        "fischer"
       ],
       "intro": "Lukas plant eine kleine Party. Er hat eine Einkaufsliste.",
       "dialogue": {
@@ -443,6 +555,24 @@ export default {
           }
         },
         {
+          "id": "story-decision",
+          "location": "Supermarkt",
+          "dialogue": {
+            "speaker": "fischer",
+            "text": "Das Brot kostet drei Euro. Der Saft kostet zwei Euro."
+          },
+          "prompt": "Wie viel kostet beides?",
+          "options": [
+            "4 Euro",
+            "6 Euro",
+            "5 Euro"
+          ],
+          "correct": 2,
+          "outcome": "Lukas legt die Sachen in den Korb.",
+          "action": "pickup",
+          "item": "🛒"
+        },
+        {
           "id": "mission",
           "engine": "existing-curriculum-game",
           "lessonId": "A1-3"
@@ -466,7 +596,8 @@ export default {
       "location": "Schule",
       "characters": [
         "lukas",
-        "david"
+        "david",
+        "anna"
       ],
       "intro": "In der Schule gibt es ein internationales Fest.",
       "dialogue": {
@@ -500,6 +631,24 @@ export default {
           }
         },
         {
+          "id": "story-decision",
+          "location": "Fest",
+          "dialogue": {
+            "speaker": "anna",
+            "text": "Ich komme aus Spanien. Ich spreche Spanisch."
+          },
+          "prompt": "Welche Sprache spricht Anna?",
+          "options": [
+            "Deutsch",
+            "Spanisch",
+            "Italienisch"
+          ],
+          "correct": 1,
+          "outcome": "Lukas begrüßt Anna am Stand.",
+          "action": "wave",
+          "item": ""
+        },
+        {
           "id": "mission",
           "engine": "existing-curriculum-game",
           "lessonId": "A1-4"
@@ -523,7 +672,8 @@ export default {
       "location": "Park",
       "characters": [
         "lukas",
-        "becker"
+        "becker",
+        "hoffmann"
       ],
       "intro": "Ein Hund ist im Park. Lukas hilft bei der Suche.",
       "dialogue": {
@@ -556,6 +706,24 @@ export default {
           }
         },
         {
+          "id": "story-decision",
+          "location": "Schule",
+          "dialogue": {
+            "speaker": "hoffmann",
+            "text": "Der Mann sieht den Hund."
+          },
+          "prompt": "Wer sieht den Hund?",
+          "options": [
+            "Der Mann",
+            "Der Hund",
+            "Die Frau"
+          ],
+          "correct": 0,
+          "outcome": "Lukas folgt dem richtigen Hinweis.",
+          "action": "walk",
+          "item": "🔎"
+        },
+        {
           "id": "mission",
           "engine": "existing-curriculum-game",
           "lessonId": "A1-5"
@@ -579,7 +747,8 @@ export default {
       "location": "Ausstellung",
       "characters": [
         "lukas",
-        "fischer"
+        "fischer",
+        "hoffmann"
       ],
       "intro": "Für die Ausstellung fehlen einige Gegenstände.",
       "dialogue": {
@@ -611,6 +780,24 @@ export default {
             "speaker": "fischer",
             "text": "Wo ist die rote Lampe?"
           }
+        },
+        {
+          "id": "story-decision",
+          "location": "Ausstellung",
+          "dialogue": {
+            "speaker": "hoffmann",
+            "text": "Bring bitte das rote Buch."
+          },
+          "prompt": "Welches Buch braucht sie?",
+          "options": [
+            "📗 grünes Buch",
+            "📘 blaues Buch",
+            "📕 rotes Buch"
+          ],
+          "correct": 2,
+          "outcome": "Lukas bringt das Buch zur Ausstellung.",
+          "action": "deliver",
+          "item": "📕"
         },
         {
           "id": "mission",
@@ -669,6 +856,24 @@ export default {
           }
         },
         {
+          "id": "story-decision",
+          "location": "Schule",
+          "dialogue": {
+            "speaker": "anna",
+            "text": "Der Kurs beginnt um neun Uhr."
+          },
+          "prompt": "Wann beginnt der Kurs?",
+          "options": [
+            "8:00",
+            "9:00",
+            "10:00"
+          ],
+          "correct": 1,
+          "outcome": "Lukas geht rechtzeitig los.",
+          "action": "walk",
+          "item": ""
+        },
+        {
           "id": "mission",
           "engine": "existing-curriculum-game",
           "lessonId": "A1-7"
@@ -692,7 +897,8 @@ export default {
       "location": "Bahnhof",
       "characters": [
         "lukas",
-        "becker"
+        "becker",
+        "david"
       ],
       "intro": "Lukas möchte mit seinen Freunden fahren.",
       "dialogue": {
@@ -723,6 +929,24 @@ export default {
             "speaker": "becker",
             "text": "Wann fährt der Zug?"
           }
+        },
+        {
+          "id": "story-decision",
+          "location": "Bahnhof",
+          "dialogue": {
+            "speaker": "david",
+            "text": "Unser Zug fährt um 14:30 Uhr."
+          },
+          "prompt": "Wähle die Abfahrt.",
+          "options": [
+            "04:30",
+            "12:30",
+            "14:30"
+          ],
+          "correct": 2,
+          "outcome": "Lukas geht zum richtigen Zug.",
+          "action": "walk",
+          "item": "🚆"
         },
         {
           "id": "mission",
@@ -781,6 +1005,24 @@ export default {
           }
         },
         {
+          "id": "story-decision",
+          "location": "Stadt",
+          "dialogue": {
+            "speaker": "fischer",
+            "text": "Du brauchst eine Fahrkarte."
+          },
+          "prompt": "Welche Frage passt?",
+          "options": [
+            "Was kostet die Fahrkarte?",
+            "Die Fahrkarte kostet was.",
+            "Was die Fahrkarte kostet?"
+          ],
+          "correct": 0,
+          "outcome": "Lukas fragt am Schalter.",
+          "action": "talk",
+          "item": "🎫"
+        },
+        {
           "id": "mission",
           "engine": "existing-curriculum-game",
           "lessonId": "A1-3.5"
@@ -835,6 +1077,24 @@ export default {
             "speaker": "david",
             "text": "Was wollen wir machen?"
           }
+        },
+        {
+          "id": "story-decision",
+          "location": "Freizeitzentrum",
+          "dialogue": {
+            "speaker": "david",
+            "text": "Das Schwimmbad ist heute geschlossen."
+          },
+          "prompt": "Was passt?",
+          "options": [
+            "Wir können schwimmen.",
+            "Wir können nicht schwimmen.",
+            "Wir schwimmen müssen."
+          ],
+          "correct": 1,
+          "outcome": "Lukas plant eine andere Aktivität.",
+          "action": "walk",
+          "item": ""
         },
         {
           "id": "mission",
@@ -892,6 +1152,24 @@ export default {
             "speaker": "hoffmann",
             "text": "Stellen Sie sich bitte vor."
           }
+        },
+        {
+          "id": "story-decision",
+          "location": "Schule",
+          "dialogue": {
+            "speaker": "hoffmann",
+            "text": "Stellen Sie sich bitte vor."
+          },
+          "prompt": "Was sagt Lukas?",
+          "options": [
+            "Ich heiße Lukas Weber.",
+            "Wie heißen Sie?",
+            "Auf Wiedersehen."
+          ],
+          "correct": 0,
+          "outcome": "Lukas beginnt die Sprechübung.",
+          "action": "talk",
+          "item": ""
         },
         {
           "id": "mission",
@@ -953,6 +1231,24 @@ export default {
           }
         },
         {
+          "id": "story-decision",
+          "location": "Café",
+          "dialogue": {
+            "speaker": "fischer",
+            "text": "Hier ist Ihr Tee."
+          },
+          "prompt": "Lukas hat Kaffee bestellt. Was sagt er?",
+          "options": [
+            "Das ist ein Kaffee.",
+            "Das ist kein Tee.",
+            "Das ist kein Kaffee."
+          ],
+          "correct": 2,
+          "outcome": "Lukas erklärt den Fehler.",
+          "action": "talk",
+          "item": "☕"
+        },
+        {
           "id": "mission",
           "engine": "existing-curriculum-game",
           "lessonId": "A1-9"
@@ -1008,6 +1304,24 @@ export default {
             "speaker": "becker",
             "text": "Entschuldigung, wo ist der Bahnhof?"
           }
+        },
+        {
+          "id": "story-decision",
+          "location": "Stadt",
+          "dialogue": {
+            "speaker": "becker",
+            "text": "Gehen Sie nach links."
+          },
+          "prompt": "Wohin geht Lukas?",
+          "options": [
+            "← links",
+            "↑ geradeaus",
+            "→ rechts"
+          ],
+          "correct": 0,
+          "outcome": "Lukas geht nach links.",
+          "action": "walk",
+          "item": "←"
         },
         {
           "id": "mission",
@@ -1066,6 +1380,24 @@ export default {
           }
         },
         {
+          "id": "story-decision",
+          "location": "Wohnung",
+          "dialogue": {
+            "speaker": "lisa",
+            "text": "Der Schlüssel liegt auf dem Tisch."
+          },
+          "prompt": "Wo ist der Schlüssel?",
+          "options": [
+            "unter dem Tisch",
+            "auf dem Tisch",
+            "neben dem Tisch"
+          ],
+          "correct": 1,
+          "outcome": "Lukas nimmt den Schlüssel.",
+          "action": "pickup",
+          "item": "🔑"
+        },
+        {
           "id": "mission",
           "engine": "existing-curriculum-game",
           "lessonId": "A1-12.1"
@@ -1120,6 +1452,24 @@ export default {
             "speaker": "anna",
             "text": "Kann ich dir helfen?"
           }
+        },
+        {
+          "id": "story-decision",
+          "location": "Schule",
+          "dialogue": {
+            "speaker": "anna",
+            "text": "Du brauchst einen Stift."
+          },
+          "prompt": "Welche Bitte passt?",
+          "options": [
+            "Ich bin ein Stift.",
+            "Wo wohnst du?",
+            "Gib mir bitte einen Stift."
+          ],
+          "correct": 2,
+          "outcome": "Anna gibt Lukas einen Stift.",
+          "action": "pickup",
+          "item": "🖊️"
         },
         {
           "id": "mission",
@@ -1178,6 +1528,24 @@ export default {
           }
         },
         {
+          "id": "story-decision",
+          "location": "Wohnung",
+          "dialogue": {
+            "speaker": "hoffmann",
+            "text": "Schreiben Sie mir bitte eine E-Mail."
+          },
+          "prompt": "Welche Anrede ist formell?",
+          "options": [
+            "Liebe Anna,",
+            "Sehr geehrte Frau Hoffmann,",
+            "Hallo David,"
+          ],
+          "correct": 1,
+          "outcome": "Lukas beginnt seine E-Mail.",
+          "action": "talk",
+          "item": "✉️"
+        },
+        {
           "id": "mission",
           "engine": "existing-curriculum-game",
           "lessonId": "A1-12.3"
@@ -1234,6 +1602,24 @@ export default {
           }
         },
         {
+          "id": "story-decision",
+          "location": "Park",
+          "dialogue": {
+            "speaker": "david",
+            "text": "Es regnet heute."
+          },
+          "prompt": "Was braucht Lukas?",
+          "options": [
+            "einen Regenschirm",
+            "eine Sonnenbrille",
+            "einen Badeanzug"
+          ],
+          "correct": 0,
+          "outcome": "Lukas nimmt den Regenschirm.",
+          "action": "pickup",
+          "item": "☂️"
+        },
+        {
           "id": "mission",
           "engine": "existing-curriculum-game",
           "lessonId": "A1-13"
@@ -1288,6 +1674,24 @@ export default {
             "speaker": "wagner",
             "text": "Wie kann ich Ihnen helfen?"
           }
+        },
+        {
+          "id": "story-decision",
+          "location": "Arztpraxis",
+          "dialogue": {
+            "speaker": "wagner",
+            "text": "Was fehlt Ihnen?"
+          },
+          "prompt": "Lukas hat Kopfschmerzen. Was sagt er?",
+          "options": [
+            "Ich habe Durst.",
+            "Ich habe einen Termin.",
+            "Ich habe Kopfschmerzen."
+          ],
+          "correct": 2,
+          "outcome": "Lukas erklärt seine Beschwerden.",
+          "action": "talk",
+          "item": ""
         },
         {
           "id": "mission",
