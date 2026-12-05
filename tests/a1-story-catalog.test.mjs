@@ -17,3 +17,18 @@ test("A1 story has exactly 22 unique chronological episodes and valid character 
  assert.deepEqual(catalog.episodes[15].aliases,["A1-10"]);
  assert.match(catalog.episodes[21].closing,/A2/);
 });
+
+test("each A1 story has a playable contextual decision before the existing mission",()=>{
+ for(const episode of catalog.episodes){
+  const scene=episode.scenes.find(s=>s.id==="story-decision");
+  assert.ok(scene,episode.title);
+  assert.ok(episode.scenes.indexOf(scene)<episode.scenes.findIndex(s=>s.id==="mission"));
+  assert.ok(episode.characters.includes(scene.dialogue.speaker));
+  assert.ok(scene.dialogue.text&&scene.prompt&&scene.outcome);
+  assert.equal(new Set(scene.options).size,3);
+  assert.ok(Number.isInteger(scene.correct)&&scene.correct>=0&&scene.correct<scene.options.length);
+  assert.ok(["walk","wave","pickup","deliver","talk"].includes(scene.action));
+ }
+ assert.match(catalog.episodes[0].intro,/wacht auf/);
+ assert.match(catalog.episodes[3].title,/Hausnummern/);
+});
