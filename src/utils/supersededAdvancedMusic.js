@@ -1,5 +1,6 @@
 // Signatures of the retired B2 curriculum drafts. Custom teacher edits are preserved.
 const retired = {
+  "C1 5": "680:1548f036",
   "C1 1": "707:9f90c263",
   "B2-1.1": "716:58bfba66",
   "B2-1.2": "682:43b33920",
