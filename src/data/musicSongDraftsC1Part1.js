@@ -39,11 +39,11 @@ export const MUSIC_SONG_DRAFTS_C1_PART1 = defineAdvancedSongDrafts([
   },
   {
     "key": "C1 5",
-    "title": "Kein gerader Aufstieg",
-    "genre": "Modern Afro-Funk",
-    "tempo": 102,
-    "arrangement": "Precise Afro-funk guitar, dry bass groove, soft brass, clipped piano chords and dynamic vocal phrasing.",
-    "lyrics": "[Verse 1]\nDie Stelle trägt den Titel Zukunft,\nim Vertrag steht eine neue Stadt.\nMein Lebenslauf wirkt wie eine Linie,\ndoch hinter jeder Station liegt eine Wahl.\n\n[Chorus]\nKein gerader Aufstieg,\nkein Weg ohne Seitentüren.\nIch will nicht nur schneller werden,\nich will den Sinn nicht verlieren.\n\n[Verse 2]\nDer Abteilungsleiter nennt es Förderung,\nmein Kalender nennt es Überstunden.\nIch frage nach Zeit für Weiterbildung\nund danach, wer die Kosten trägt.\nZum ersten Mal verlasse ich das Zimmer\nnicht mit einem Ja, sondern mit Bedingungen.\n\n[Bridge]\nEin Schritt zurück kann manchmal\ndie Richtung deutlicher zeigen.\n\n[Outro]\nIch schicke die Antwort morgen.\nHeute gehört der Abend mir.",
+    "title": "Was morgen zählt",
+    "genre": "Deep Soul Trap × Afro-Soul",
+    "tempo": 92,
+    "arrangement": "Warm Rhodes piano, atmospheric synth pads, deep melodic sub-bass, soft trap percussion, subtle African rhythmic textures and soulful male German vocals. Catchy uplifting chorus with subtle vocal harmonies. No rap, trumpets, guitar solos or excessive vocal effects.",
+    "lyrics": "[Verse 1]\nDie Stellen bleiben unbesetzt,\nder Arbeitsmarkt gerät unter Druck.\nWer heute auf Weiterbildung setzt,\nblickt morgen voller Mut zurück.\n\n[Chorus]\nWas morgen zählt, ist, was wir lernen.\nNeue Wege, neue Perspektiven.\nWas morgen zählt, ist unser Wissen.\nWir dürfen keine Chance missen.\n\n[Verse 2]\nWährend die Nachfrage weiter steigt,\nfehlt es an qualifiziertem Personal.\nDer demografische Wandel zeigt,\nWeiterbildung ist zentral.\n\nAnstatt nur auf Nachwuchs zu warten,\nsollten Betriebe Chancen schaffen.\nWer gezielt in Bildung investiert,\nprofitiert von dem, was daraus wird.\n\n[Chorus]\nWas morgen zählt, ist, was wir lernen.\nNeue Wege, neue Perspektiven.\nWas morgen zählt, ist unser Wissen.\nWir dürfen keine Chance missen.\n\nOb Umschulung oder Qualifikation,\nBildung bleibt die beste Investition.\nWas morgen zählt, liegt in unserer Hand.\nGemeinsam stärken wir das Land.\n\n[Outro]\nLebenslang lernen, bereit für den Wandel.\nDie Zukunft entsteht durch unser Handeln.",
     "curriculumTopic": "Berufliche Entwicklung"
   },
   {
