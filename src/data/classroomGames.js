@@ -207,7 +207,7 @@ function getLegacyClassroomGame(slide = {}) {
 }
 
 // Shared Campus source snapshot: 8a04765d0b5e2d67fdbbcd69ee8885404cec3cc4.
-import storyCatalog from "../classroomGames/data/a1StoryCatalog.json";
+import storyCatalog from "../classroomGames/data/a1StoryCatalog.js";
 import { missionById } from "../classroomGames/data/a1ChapterGames.js";
 import { A1_STARTER } from "../classroomGames/data/a1StarterWorlds.js";
 import { A2_VISUAL } from "../classroomGames/data/a2VisualMissions.js";
