@@ -4,8 +4,9 @@ import GameMovement from "./GameMovement.jsx";
 import GameListen from "./GameListen.jsx";
 import {getMuted,subscribeToMute,subscribeToGameReaction} from "./gameAudio.js";
 
-// The existing game owns all challenges, feedback, movement and practice rewards.
-export default function A1StoryAdventure({episode,characters,children}){
+export default function StoryAdventure({episode,characters,series,children}){
+ const number=episode.number??episode.day;
+ const isFinal=!episode.next;
  const [stage,setStage]=useState("intro"),[english,setEnglish]=useState(false),[run,setRun]=useState(0),[muted,setMuted]=useState(getMuted);
  const [reaction,setReaction]=useState(null),[steps,setSteps]=useState(0);
  const [choice,setChoice]=useState(null);
@@ -23,8 +24,8 @@ export default function A1StoryAdventure({episode,characters,children}){
  const begin=()=>{stop();setStage(scene?"decision":"mission");};
  const restart=()=>{stop();setRun(n=>n+1);setReaction(null);setSteps(0);setChoice(null);setStage("intro");};
  const speaker=characters[episode.dialogue.speaker]?.name;
- return <section className="a1-story-adventure" aria-label="Lukas lernt Deutsch" lang="de">
-  <header className="story-header"><small className="story-kicker">Lukas lernt Deutsch · Folge {episode.day} / 22</small><h2>{episode.title}</h2><p className="story-location">{episode.location}</p>
+ return <section className="a1-story-adventure" aria-label={series.title} lang="de">
+  <header className="story-header"><small className="story-kicker">{series.title} · Folge {number} / {series.episodeCount}</small><h2>{episode.title}</h2><p className="story-location">{episode.location}</p>
    <div className="story-toolbar"><progress aria-label="Story progress" value={stage==="intro"?0:stage==="decision"?1:stage==="mission"?2:3} max={3}/><button type="button" className="story-secondary" aria-pressed={english} onClick={()=>setEnglish(v=>!v)}>{english?"Hide English":"English help"}</button></div>
   </header>
   <div className="story-mission"><p><strong>Mission:</strong> {episode.mission}</p>{english&&<p className="story-translation" lang="en">{episode.missionEn}</p>}</div>
@@ -40,6 +41,6 @@ export default function A1StoryAdventure({episode,characters,children}){
   </section>}
   {stage==="mission"&&reaction&&<div className="city-dialogue" aria-live="polite"><strong>{speaker}:</strong> {episode.reactions[reaction]}<GameMovement character="lukas" position={reaction==="retry"?20:Math.min(85,25+steps*15)} action={reaction==="retry"?"retry":"walk"} expression={reaction==="retry"?"retry":"happy"} revision={steps}/></div>}
   {(stage==="mission"||stage==="closing")&&<div ref={gameRef} key={run} onClickCapture={capture} onKeyDownCapture={capture} onDropCapture={capture}>{children}</div>}
-  {stage==="closing"&&<section className="city-receipt" role="status"><h3>{episode.day===22?"🎉 A1-Abenteuer abgeschlossen!":"Mission abgeschlossen!"}</h3><p>{episode.closing}</p><h4>Wichtige Wörter</h4><ul>{episode.vocabulary.map(word=><li key={word}>{word}</li>)}</ul><button type="button" onClick={restart}>Abenteuer erneut spielen</button><p>{episode.next?"Weiterlernen: Folge "+(episode.day+1):"Bis bald in A2!"}</p><small>Freiwillige Übung · keine Prüfungsbewertung</small></section>}
+  {stage==="closing"&&<section className="city-receipt" role="status"><h3>{isFinal?series.completionTitle:"Mission abgeschlossen!"}</h3><p>{episode.closing}</p><h4>Wichtige Wörter</h4><ul>{episode.vocabulary.map(word=><li key={word}>{word}</li>)}</ul><button type="button" onClick={restart}>Abenteuer erneut spielen</button><p>{episode.next?"Weiterlernen: Folge "+(number+1):series.nextMessage}</p><small>Freiwillige Übung · keine Prüfungsbewertung</small></section>}
  </section>;
 }
