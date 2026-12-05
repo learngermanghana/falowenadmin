@@ -37,6 +37,10 @@ test("every canonical B2, C1 and C2 lesson has its own drafted song", () => {
         assert.equal(words.length, 248);
         assert.match(song.lyrics, /\[Bridge\][\s\S]*\[Final Chorus\][\s\S]*\[Outro\]/);
         assert.equal(song.lyrics.split("\n").filter(line => line && !line.startsWith("[")).length, 46);
+      } else if (song.assignmentKey === "C1 5") {
+        assert.equal(song.title, "Was morgen zählt");
+        assert.equal(words.length, 141);
+        assert.equal(song.lyrics.split("\n").filter(line => line && !line.startsWith("[")).length, 26);
       } else if (song.assignmentKey !== "C1 1") {
         assert.ok(words.length >= 80 && words.length <= 130, song.assignmentKey + " should sing in 2-minute mode");
       }
