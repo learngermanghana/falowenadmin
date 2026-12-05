@@ -1,0 +1,21 @@
+/* Story layout is independent of the legacy city-dialogue controls. */
+.a1-story-adventure{display:grid;gap:12px;min-width:0;color:inherit}
+.a1-story-adventure .story-header{display:grid;gap:6px;margin:0;padding:0}
+.a1-story-adventure .story-header h2,.a1-story-adventure .story-header p,.a1-story-adventure .story-card p,.a1-story-adventure .story-card h3{margin:0;line-height:1.45}
+.a1-story-adventure .story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.045em;color:inherit;opacity:.75}
+.a1-story-adventure .story-location{font-size:.9rem;opacity:.8}
+.a1-story-adventure .story-toolbar,.a1-story-adventure .story-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.a1-story-adventure .story-toolbar progress{flex:1;min-width:80px;width:auto;height:10px;accent-color:#246b85}
+.a1-story-adventure .story-card{display:grid;gap:12px;padding:clamp(12px,2vw,20px);border:1px solid #cbdbe3;border-radius:16px;background:var(--game-card-bg,#fff);color:#172d42}
+.a1-story-adventure .story-dialogue{display:grid;gap:5px;padding:10px 12px;border-inline-start:3px solid #267590;background:#edf5f9;border-radius:8px}
+.a1-story-adventure .story-translation{font-size:.9rem;color:#365568;line-height:1.5;margin:0}
+.a1-story-adventure .story-mission{display:grid;gap:4px;padding:10px 12px;border-radius:10px;background:#eaf3f8;color:#173b50}
+.a1-story-adventure .story-mission p{margin:0}
+.a1-story-adventure .story-toolbar button,.a1-story-adventure .story-actions button,.a1-story-adventure .story-card .game-listen button{width:auto;min-width:0;min-height:40px;padding:8px 14px;border-radius:9px;font-size:.9rem;line-height:1.35}
+.a1-story-adventure .story-actions .story-primary{background:#205b79;color:white;border:1px solid #205b79;font-weight:700}
+.a1-story-adventure .story-toolbar .story-secondary,.a1-story-adventure .story-actions .story-secondary{background:transparent;color:inherit;border:1px solid #a9bdca}
+.a1-story-adventure .story-toolbar .story-secondary[aria-pressed=true]{background:#dcecf5;color:#173b50;border-color:#39758f}
+.a1-story-adventure .story-options{display:grid;gap:8px}
+.a1-story-adventure .story-options button{text-align:start;white-space:normal}
+.a1-story-adventure .story-audio{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+@media(max-width:480px){.a1-story-adventure{gap:10px}.a1-story-adventure .story-card{padding:12px}.a1-story-adventure .story-actions .story-primary{flex:1}.a1-story-adventure .story-header h2{font-size:1.3rem}.a1-story-adventure .story-toolbar button,.a1-story-adventure .story-actions button{min-height:44px}}
