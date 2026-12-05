@@ -1,3 +1,5 @@
+import storyCatalog from "../data/a1StoryCatalog.json";
+import A1StoryAdventure from "./A1StoryAdventure.jsx";
 import GameSoundFrame from "./GameSoundFrame.jsx";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
 import React,{lazy,Suspense} from "react";
@@ -48,5 +50,6 @@ export default function CurriculumGame({chapter,topic,storageKey}){
  else if(chapter&&storageKey)game=<A1ChapterGames storageKey={storageKey+":a1-chapters:v1"} character={character} initialChapter={chapter.id} initialVisual={Boolean(VISUAL_GAMES[chapter.id]&&["A1-2.3","A1-12.1"].includes(chapter.id))} embedded/>;
  else if(topic)game=<TopicGame game={topic}/>;
  else return null;
- return <GameSoundFrame className="curriculum-game-player city-games" level={topic?.level || (chapter ? "A1" : null)} day={chapter?.day || topic?.day} key={storageKey+":"+identity}><GameLoadBoundary><Suspense fallback={<p role="status">Loading game…</p>}>{game}</Suspense></GameLoadBoundary></GameSoundFrame>;
+ const episode=chapter&&storyCatalog.episodes.find(e=>e.lessonId===identity||e.aliases.includes(identity));
+ return <GameSoundFrame className="curriculum-game-player city-games" level={topic?.level || (chapter ? "A1" : null)} day={chapter?.day || topic?.day} key={storageKey+":"+identity}><GameLoadBoundary><Suspense fallback={<p role="status">Loading game…</p>}>{episode?<A1StoryAdventure episode={episode} characters={storyCatalog.characters}>{game}</A1StoryAdventure>:game}</Suspense></GameLoadBoundary></GameSoundFrame>;
 }
