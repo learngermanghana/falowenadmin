@@ -1,3 +1,4 @@
+import GameEnglishHelp from "./GameEnglishHelp.jsx";
 import AdvancedGameScene from "./AdvancedGameScene";
 import { playAdvance } from "./gameAudio.js";
 import React, { useEffect, useState, useRef } from "react";
