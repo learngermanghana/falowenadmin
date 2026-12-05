@@ -44,7 +44,8 @@ function doPost(e) {
           if(String(students.getRange(studentRow,5).getValue()).toUpperCase()!==String(p.level).toUpperCase())throw new Error("Main sheet level differs; review primary enrollment before mirroring");
           students.getRange(studentRow,6,1,2).setValues([[p.paid,p.balance]]);
           const status=students.getRange(studentRow,13);
-          if(p.balance===0&&["active","paid","partially paid"].includes(String(status.getValue()).toLowerCase()))status.setValue("Paid");
+          const previousStatus=String(status.getValue()).trim().toLowerCase();
+          if(p.paid>0&&["active","paid","partially paid","trial_active","trial_expired","pending"].includes(previousStatus))status.setValue(p.balance===0?"Paid":"Active");
         }
         primaryPaymentSynced=true;
       }
