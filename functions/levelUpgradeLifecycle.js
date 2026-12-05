@@ -29,7 +29,14 @@ function preparePlan({student,rows,targetLevel,today}){
  return {source:paid,row:{program:"german",level:expected,tuitionFee:FEES[expected],paid:0,balanceDue:FEES[expected],paymentStatus:"Unpaid",status:"planned",contractStart:"",contractEnd:"",paymentDeadline:"",className:"",accountingMode:MODE,upgradeFromLevel:paid.level,upgradeBaseContractEnd:paid.contractEnd,upgradePreparedDate:today,openingBalanceImported:false,sheetVersion:1,sheetSyncStatus:"pending"}};
 }
 function paymentLifecycle(row,remaining,date){
- if(!isManagedUpgrade(row))return {};
+ if(!isManagedUpgrade(row)){
+  if(!dateOnly(date)||!Number.isFinite(remaining)||remaining<0||!reconciled(row))throw Error("Enrollment payment needs review");
+  if(remaining===0)return {paymentDeadline:""};
+  if(row.paid===0&&remaining<row.balanceDue){
+   return {paymentDeadline:addMonths(date,1)};
+  }
+  return {};
+ }
  if(!dateOnly(date)||!dateOnly(row.upgradeBaseContractEnd)||!Number.isFinite(remaining)||remaining<0||!reconciled(row)||!["planned","active","expired"].includes(row.status))throw Error("Upgrade contract needs review");
  if(remaining===0){
   const base=row.upgradeBaseContractEnd>date?row.upgradeBaseContractEnd:date;

@@ -41,7 +41,7 @@ async function syncEnrollmentRef({ref,db,admin,url=resolveEnrollmentSyncConfig()
     terminationNotice={email:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?email:"",recipient,studentName:String(student.name||student.fullName||""),organisation,recoveryEnd:record.partialTuitionRecoveryEnd||""};
   }
   let primaryPayment,levelPayments;
-  if(record.lastPaystackReference||force){
+  if(record.paid>0||record.lastPaystackReference||force){
     const parent=ref.parent.parent,studentId=parent.id;
     await require("./effectiveEnrollmentProfile").reconcileEnrollmentProfile({db,admin,studentId});
     const student=(await parent.get()).data()||{};
@@ -49,6 +49,7 @@ async function syncEnrollmentRef({ref,db,admin,url=resolveEnrollmentSyncConfig()
     if(student.effectiveEnrollmentId===ref.id&&student.paid===record.paid&&student.balanceDue===record.balanceDue){
       primaryPayment={studentCode:record.studentCode||studentId,level:record.level,paid:record.paid,balance:record.balanceDue};
     }
+    if(record.lastPaystackReference||force){
     const history=await ref.collection("payments").get();
     levelPayments=[];
     for(const doc of history.docs){
@@ -62,8 +63,8 @@ async function syncEnrollmentRef({ref,db,admin,url=resolveEnrollmentSyncConfig()
       }
       levelPayments.push([p.reference,studentId,ref.id,record.program,record.level,p.amount,surcharge,gross,"GHS",p.receivedDate,"Paid"]);
     }
+    }
   }
-  if(!levelPayments?.length)primaryPayment=undefined;
   await syncEnrollmentSheet({id:ref.id,studentId:ref.parent.parent.id,record,url,secret,terminationNotice,primaryPayment,levelPayments});
   await db.runTransaction(async tx=>{const current=await tx.get(ref);if(current.exists&&Number(current.data().sheetVersion||1)===version)tx.update(ref,{sheetSyncStatus:"synced",sheetSyncedAt:admin.firestore.FieldValue.serverTimestamp(),sheetSyncError:""});});
   return {status:"synced"};
