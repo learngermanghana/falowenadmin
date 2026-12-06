@@ -7,7 +7,7 @@ import { buildTeachingPresenterStages, isA1PresenterV2Slide } from "../src/utils
 
 const PAGE_PATH = new URL("../src/pages/TeachingSlidesPage.jsx", import.meta.url);
 
-test("A1 Day 10 classroom permalink uses the shared modern Presenter 2.0", () => {
+test("A1 Day 10 classroom permalink preserves the dedicated A1 presenter and possessive stages", () => {
   const link = new URL("https://admin.falowen.app/teaching-slides/course/A1/a1-day-10-objects-colors-possessives?present=1&classId=CFEtZ6JkigIpeYyDHHxw&assignmentId=A1-6&curriculumDay=10");
   const slide = getTeachingSlideById(link.pathname.split("/").pop());
   assert.ok(slide, "Day 10 slide must resolve from the classroom permalink");
@@ -19,8 +19,11 @@ test("A1 Day 10 classroom permalink uses the shared modern Presenter 2.0", () =>
   assert.ok(stages.some((stage) => stage.id === "questions"), "modern question stage is available");
 
   const pageSource = readFileSync(PAGE_PATH, "utf8");
-  assert.match(pageSource, /if \(presenterMode\) \{[\s\S]*?<TeachingSlidePresenter/);
-  assert.doesNotMatch(pageSource, /<A1GrammarPresenter/);
-  assert.match(pageSource, /presenterQuery\.set\("present", "1"\)/);
-  assert.match(pageSource, /nextLessonHref=\{a1GrammarLesson \?/);
+  assert.match(pageSource, /<A1GrammarPresenter/);
+  const presenter = readFileSync(new URL("../src/components/A1GrammarPresenter.jsx", import.meta.url), "utf8");
+  assert.match(presenter, /assignmentId === "A1-6"/);
+  assert.match(presenter, /"owners", "nominativ", "akkusativ"/);
+  assert.match(presenter, /stage.type === "a1-day10-possessives"/);
+  assert.match(presenter, /ending\("en"\)/);
+  assert.match(presenter, /ending\("e"\)/);
 });
