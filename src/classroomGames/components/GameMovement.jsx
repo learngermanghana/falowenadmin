@@ -20,9 +20,9 @@ export function MovementActor({character,position=50,action="idle",item="",revis
     // Native events also cover cancelled or shortened transitions on rapid input.
     const trackTravel = event => {
       if (event.target === node && event.propertyName === "left") {
-        setWalking(node.getAnimations().some(animation =>
+        setWalking(typeof node.getAnimations === "function" ? node.getAnimations().some(animation =>
           animation.transitionProperty === "left" && animation.playState === "running"
-        ));
+        ) : event.type === "transitionrun");
       }
     };
     const events = ["transitionrun","transitionend","transitioncancel"];
