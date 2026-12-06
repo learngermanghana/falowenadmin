@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import TeachingSlidePresenter from "../components/TeachingSlidePresenter.jsx";
 import SwahiliTeachingSlides from "../components/SwahiliTeachingSlides.jsx";
+import A1GrammarPresenter from "../components/A1GrammarPresenter.jsx";
 import TeacherLessonBlocks from "../components/TeacherLessonBlocks.jsx";
 import StudentCourseSlides from "../components/StudentCourseSlides.jsx";
 import PublishedSongLessonStage from "../components/PublishedSongLessonStage.jsx";
@@ -167,20 +168,20 @@ function SlideDetail({ slide, courseId }) {
     </main>;
   }
   if (presenterMode) {
-    // Presenter 2.0 is the canonical classroom design for all A1 lessons.
-    // Keep the Day 0 orientation on the classic path and preserve the A1
-    // same-day block navigation (including class/session query context).
-    return (
-      <TeachingSlidePresenter
-        slide={slide}
-        topicLabel={topicLabel}
-        onExit={() => setPresenterMode(false)}
-        nextLessonHref={a1GrammarLesson ? (nextA1BlockHref || nextLessonHref) : nextLessonHref}
-        nextLessonLabel={a1GrammarLesson && nextA1Block
-          ? getUnifiedTopicLabel(nextA1Block.assignmentId, nextA1Block.topic)
-          : nextLessonLabel}
-      />
-    );
+    if (a1GrammarLesson) {
+      return (
+        <A1GrammarPresenter
+          slide={slide}
+          topicLabel={topicLabel}
+          onExit={() => setPresenterMode(false)}
+          nextLessonHref={nextA1BlockHref}
+          nextLessonLabel={nextA1Block ? getUnifiedTopicLabel(nextA1Block.assignmentId, nextA1Block.topic) : ""}
+          lessonBlockPosition={a1BlockIndex >= 0 ? a1BlockIndex + 1 : 1}
+          lessonBlockTotal={Math.max(1, a1DayBlocks.length)}
+        />
+      );
+    }
+    return <TeachingSlidePresenter slide={slide} topicLabel={topicLabel} onExit={() => setPresenterMode(false)} nextLessonHref={nextLessonHref} nextLessonLabel={nextLessonLabel} />;
   }
 
   return (
