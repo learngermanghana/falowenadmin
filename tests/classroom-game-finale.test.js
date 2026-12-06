@@ -8,7 +8,7 @@ import { withClassroomGameFinale } from "../src/utils/classroomGameFinale.js";
 import { buildTeachingPresenterStages } from "../src/utils/teachingPresenter.js";
 import { applyB1GoethePractice } from "../src/utils/b1GoethePresenter.js";
 
-test("A1 Day 9 ends with the existing Nominativ und Akkusativ text and Kasus-Werkstatt", () => {
+test("A1 Day 9 ends with the existing Nominativ und Akkusativ text and story game", () => {
   const slide = getSlidesByCourse("A1").find(s=>s.assignmentId==="A1-5");
   const reading = getA1PresenterReadingLesson("A1-5");
   const original = [{id:"intro",type:"intro"},{id:"music",type:"published-music"},{id:"reading",type:"reading",reading,items:reading.checks,title:reading.title},{id:"speaking",type:"speaking-activity"},{id:"exit-check",type:"check"},{id:"a1-day9-workbook",type:"workbook"}];
@@ -17,7 +17,7 @@ test("A1 Day 9 ends with the existing Nominativ und Akkusativ text and Kasus-Wer
   assert.equal(result.at(-3),original[1]);
   assert.match(result.at(-2).reading.textDe,/Auf dem Tisch steht ein Glas Wasser/);
   assert.deepEqual(result.at(-2).reading.checks,["Was steht auf dem Tisch?","Was hat Anna?","Wann isst Anna den Apfel?"]);
-  assert.equal(result.at(-1).game.title,"Kasus-Werkstatt");
+  assert.equal(result.at(-1).game.title,"Der kleine Detektiv");
   assert.equal(result.at(-1).game.chapter.steps.length,3);
   assert.equal(result.at(-1).game.engine,"curriculum");
   assert.equal(result.at(-1).game.identity,"A1-5");
