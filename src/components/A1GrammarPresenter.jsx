@@ -486,6 +486,19 @@ export function stageList(slide, topicLabel) {
     title: section.title,
     items: section.items,
   }));
+  if (assignmentId === "A1-6") {
+    const roots = ["ein", "mein", "dein", "sein", "ihr", "unser", "euer", "Ihr"];
+    const pronouns = ["ich → mein", "du → dein", "er → sein", "sie → ihr", "es → sein", "wir → unser", "ihr → euer", "sie → ihr", "Sie → Ihr"];
+    grammarStages.push(...["owners", "nominativ", "akkusativ"].map(step => ({
+      id: "a1-day10-" + step, type: "a1-day10-possessives", step, grammarTeaching: true,
+      kicker: "Grammatik · Possessivartikel",
+      title: step === "owners" ? "Wer besitzt was?" : step === "nominativ" ? "Nominativ · wie ein" : "Akkusativ · wie einen",
+      items: (step === "owners" ? pronouns : roots.map(root => {
+        const stem = root === "euer" ? "eur" : root;
+        return [step === "akkusativ" ? stem + "en" : root, stem + "e", root, root === "ein" ? "—" : stem + "e"].join(" · ");
+      })).map(label => ({ label, detail: "" })),
+    })));
+  }
   const reading = getA1PresenterReadingLesson(assignmentId);
   const readingStages = reading ? [{
     id: "reading",
@@ -1019,6 +1032,26 @@ export default function A1GrammarPresenter({
             <A1Day8TeachingStage key={stage.id} step={stage.step} dialogue={slide.presenterDialogue} />
           ) : stage.type === "a1-day9" ? (
             <A1Day9TeachingStage key={stage.id} step={stage.step} notesUrl={stage.grammarUrl ? lessonUrl(stage.grammarUrl) : ""} />
+          ) : stage.type === "a1-day10-possessives" ? (
+            <div style={{ display: "grid", gap: 16, width: "100%" }}>
+              {stage.step === "owners" ? (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(145px,1fr))", gap: 12 }}>
+                  {stage.items.map(item => <div key={item.label} style={{ padding: 16, border: "1px solid #94a3b8", borderRadius: 12, fontSize: "1.3rem" }}>{item.label}</div>)}
+                </div>
+              ) : (
+                <div style={{ overflowX: "auto" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "clamp(1rem,2vw,1.6rem)" }}>
+                    <thead><tr>{["Artikel", "Maskulin", "Feminin", "Neutrum", "Plural"].map(label => <th key={label} style={{ padding: 10, textAlign: "left" }}>{label}</th>)}</tr></thead>
+                    <tbody>{["ein", "mein", "dein", "sein", "ihr", "unser", "euer", "Ihr"].map(root => {
+                      const stem = root === "euer" ? "eur" : root;
+                      const ending = (suffix) => <>{stem}<strong style={{ color: suffix === "en" ? "#dc2626" : "#16a34a", textDecoration: "underline" }}>{suffix}</strong></>;
+                      return <tr key={root} style={{ borderTop: "1px solid #94a3b8" }}><th style={{ padding: 10, textAlign: "left" }}>{root}</th><td>{stage.step === "akkusativ" ? ending("en") : root}</td><td>{ending("e")}</td><td>{root}</td><td>{root === "ein" ? "—" : ending("e")}</td></tr>;
+                    })}</tbody>
+                  </table>
+                </div>
+              )}
+              <p><strong>Merke:</strong> Possessivartikel haben die gleichen Endungen wie ein. Im Akkusativ ändert sich nur Maskulin: -en. Ein hat keinen Plural. Euer wird zu eure oder euren.</p>
+            </div>
           ) : stage.type === "a1-day12" ? (
             <A1Day12ClassroomStage key={stage.id} step={stage.step} />
           ) : stage.type === "a1-day13" ? (
