@@ -252,32 +252,12 @@ export const SWAHILI_CLASSROOM_SUPPORT = {
         "shillings"
       ]
     ],
-    "checks": [
-      [
-        "Chungwa kubwa moja ni shilingi ngapi?",
-        "50 TSh."
-      ],
-      [
-        "Maparachichi manane ni shilingi ngapi?",
-        "1,200 TSh."
-      ],
-      [
-        "Malimau matano ni shilingi ngapi?",
-        "50 TSh."
-      ],
-      [
-        "Kilo moja ya karoti ni shilingi ngapi?",
-        "100 TSh."
-      ],
-      [
-        "Kichane cha ndizi ni shilingi ngapi?",
-        "500 TSh."
-      ]
-    ],
+    "checks": [["Amina anaenda sokoni lini?","Jumamosi asubuhi."],["Ananunua machungwa mangapi?","Machungwa ishirini."],["Ananunua maparachichi mangapi?","Maparachichi manane."],["Jumla ya kwanza ni shilingi ngapi?","Shilingi 2,850."],["Amina analipa shilingi ngapi?","Shilingi 2,700."]],
+    "guidedReading": {"en":["Amina goes to the market on Saturday morning.","She wants to buy fruit and vegetables for her family.","She buys twenty large oranges, eight avocados, five lemons and one kilogram of carrots.","She also buys a bunch of bananas.","The total is 2,850 shillings.","Amina asks for a discount.","The seller agrees to reduce the price by 150 shillings.","Amina pays 2,700 shillings."],"evidence":[0,2,2,4,7]},
     "role": [
       "Sokoni",
-      "Omba malimau matano na kilo moja ya karoti. Uliza jumla na omba punguzo.",
-      "Tumia orodha ya bei: jumla 150 TSh kabla ya punguzo. Kubalianeni kuhusu bei.",
+      "Buy five lemons and a kilogram of carrots. Ask for the total and negotiate.",
+      "Use the price list: 150 TSh before the discount. Agree on a final price.",
       "Unaweza kupunguza bei kidogo, tafadhali?"
     ]
   },
