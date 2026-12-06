@@ -218,18 +218,20 @@ export const SWAHILI_DAY_TEN_ADMIN_LESSON = Object.freeze({
       "listeningWorkbookUrl": "https://www.falowen.app/campus/course/swahili/day-10?view=hoeren",
       "kicker": "Kusikiliza · Teacher-led listening",
       "title": "Sikiliza bei na punguzo",
-      "content": "Sikiliza mara mbili. Andika jumla ya kwanza na bei ya mwisho.",
-      "english": "Listen twice. Write the original total and the amount paid.",
-      "prompt": "Mnunuzi analipa shilingi ngapi?",
-      "answer": "Shilingi 3,200. Jumla ya kwanza ni 3,350 na punguzo ni 150.",
+      "content": "Sikiliza mwalimu mara mbili. Jibu maswali matano.",
+      "teacherScript": true,
+      "comprehension": [{"prompt":"Mnunuzi anataka machungwa mangapi?","answer":"Machungwa makubwa ishirini."},{"prompt":"Anataka maparachichi mangapi?","answer":"Maparachichi manane."},{"prompt":"Jumla ya kwanza ni shilingi ngapi?","answer":"Shilingi 3,350."},{"prompt":"Muuzaji anapunguza bei kwa shilingi ngapi?","answer":"Shilingi 150."},{"prompt":"Mnunuzi analipa shilingi ngapi?","answer":"Shilingi 3,200."}],
+      "english": "Teacher-led practice: open the script below and read it twice. The separate recorded Campus exercise uses different questions.",
+      
       "notes": "Read this aloud before opening the model dialogue.\nMuuzaji: Habari za leo? Karibu. Nikusaidie nini?\nMnunuzi: Naomba machungwa makubwa ishirini, maparachichi manane, malimau matano, mafungu manne ya mchicha, mafungu mawili madogo ya vitunguu, kilo moja ya karoti na kichane kimoja cha ndizi.\nMnunuzi: Jumla ni shilingi ngapi?\nMuuzaji: Jumla ni shilingi elfu tatu na mia tatu na hamsini.\nMnunuzi: Ni ghali sana. Unaweza kupunguza bei kidogo, tafadhali?\nMuuzaji: Sawa. Nitapunguza shilingi mia moja na hamsini. Lipa shilingi elfu tatu na mia mbili.\nMnunuzi: Asante sana.\nMuuzaji: Karibu tena."
     },
     {
       "id": "reading",
       "type": "reading",
       "kicker": "Kusoma · Reading",
-      "title": "Orodha ya bei",
-      "content": "machungwa makubwa — 50 TSh\nmaparachichi — 150 TSh\nmalimau — 10 TSh\nmafungu ya mchicha — 100 TSh\nmafungu madogo ya vitunguu — 50 TSh\nkilo ya karoti — 100 TSh\nkichane cha ndizi — 500 TSh",
+      "title": "Amina anaenda sokoni",
+      "priceList": "machungwa makubwa — 50 TSh\nmaparachichi — 150 TSh\nmalimau — 10 TSh\nmafungu ya mchicha — 100 TSh\nmafungu madogo ya vitunguu — 50 TSh\nkilo ya karoti — 100 TSh\nkichane cha ndizi — 500 TSh",
+      "content": "Amina anaenda sokoni Jumamosi asubuhi. Anataka kununua matunda na mboga kwa ajili ya familia yake.\n\nAnanunua machungwa makubwa ishirini, maparachichi manane, malimau matano na kilo moja ya karoti. Pia ananunua kichane kimoja cha ndizi.\n\nJumla ya bidhaa ni shilingi elfu mbili na mia nane na hamsini. Amina anaomba punguzo. Muuzaji anakubali kupunguza bei kwa shilingi mia moja na hamsini. Amina analipa shilingi elfu mbili na mia saba.",
       "english": "Use these classroom prices. Mchicha and onions are priced per bundle, carrots per kilo, bananas per bunch, and oranges, avocados and lemons per item.",
       "prompt": "Maparachichi manane ni shilingi ngapi?",
       "answer": "8 × 150 = shilingi 1,200.",
@@ -242,8 +244,7 @@ export const SWAHILI_DAY_TEN_ADMIN_LESSON = Object.freeze({
       "title": "Muuzaji na mnunuzi",
       "content": "Muuzaji: Habari za leo? Karibu. Nikusaidie nini?\nMnunuzi: Naomba machungwa makubwa ishirini, maparachichi manane, malimau matano, mafungu manne ya mchicha, mafungu mawili madogo ya vitunguu, kilo moja ya karoti na kichane kimoja cha ndizi.\nMnunuzi: Jumla ni shilingi ngapi?\nMuuzaji: Jumla ni shilingi elfu tatu na mia tatu na hamsini.\nMnunuzi: Ni ghali sana. Unaweza kupunguza bei kidogo, tafadhali?\nMuuzaji: Sawa. Nitapunguza shilingi mia moja na hamsini. Lipa shilingi elfu tatu na mia mbili.\nMnunuzi: Asante sana.\nMuuzaji: Karibu tena.",
       "english": "Read in pairs and switch roles. Listen for the quantities, original total and final price.",
-      "prompt": "Muuzaji amepunguza shilingi ngapi?",
-      "answer": "Shilingi mia moja na hamsini (150)."
+      "comprehension": [{"prompt":"Mnunuzi anataka machungwa mangapi?","answer":"Machungwa makubwa ishirini."},{"prompt":"Anataka maparachichi mangapi?","answer":"Maparachichi manane."},{"prompt":"Jumla ya kwanza ni shilingi ngapi?","answer":"Shilingi 3,350."},{"prompt":"Muuzaji anapunguza bei kwa shilingi ngapi?","answer":"Shilingi 150."},{"prompt":"Mnunuzi analipa shilingi ngapi?","answer":"Shilingi 3,200."}]
     },
     {
       "id": "scenario",
