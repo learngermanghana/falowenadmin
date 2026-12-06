@@ -35,6 +35,7 @@ export function SwahiliClassroomReading({stage, children, readingPhase, onReadin
       </div>)}
     </div>
     {word && <div className="swahili-classroom-meaning" role="status"><strong>{word.word}</strong><span lang="en">{word.meaning}</span><button type="button" onClick={()=>setWord(null)} aria-label="Ficha maana">×</button></div>}
+    {stage.priceList && <details><summary>Orodha ya bei · Reference price list</summary><p style={{whiteSpace:"pre-line"}}>{stage.priceList}</p></details>}
     {children && <details><summary>Picha za menyu</summary>{children}</details>}
     {checks.length>0 && <div className="swahili-classroom-check">
       <div className="swahili-classroom-check-head"><strong>Maswali ya ufahamu · {checks.length}</strong>
