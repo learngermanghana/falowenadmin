@@ -229,13 +229,15 @@ export const SWAHILI_DAY_TEN_ADMIN_LESSON = Object.freeze({
       "id": "reading",
       "type": "reading",
       "kicker": "Kusoma · Reading",
-      "title": "Amina anaenda sokoni",
+      "title": "Amina na Zawadi sokoni",
+      "priceListLabel": "Orodha ya bei · Separate role-play prices",
+      "readingInstruction": "Jibu maswali yafuatayo kwa sentensi kamili.",
       "priceList": "machungwa makubwa — 50 TSh\nmaparachichi — 150 TSh\nmalimau — 10 TSh\nmafungu ya mchicha — 100 TSh\nmafungu madogo ya vitunguu — 50 TSh\nkilo ya karoti — 100 TSh\nkichane cha ndizi — 500 TSh",
-      "content": "Amina anaenda sokoni Jumamosi asubuhi. Anataka kununua matunda na mboga kwa ajili ya familia yake.\n\nAnanunua machungwa makubwa ishirini, maparachichi manane, malimau matano na kilo moja ya karoti. Pia ananunua kichane kimoja cha ndizi.\n\nJumla ya bidhaa ni shilingi elfu mbili na mia nane na hamsini. Amina anaomba punguzo. Muuzaji anakubali kupunguza bei kwa shilingi mia moja na hamsini. Amina analipa shilingi elfu mbili na mia saba.",
-      "english": "Use these classroom prices. Mchicha and onions are priced per bundle, carrots per kilo, bananas per bunch, and oranges, avocados and lemons per item.",
-      "prompt": "Maparachichi manane ni shilingi ngapi?",
-      "answer": "8 × 150 = shilingi 1,200.",
-      "notes": "Use 100 shillings per bundle of mchicha from the English column of the source. This matches the stated total."
+      "content": "Siku ya Jumamosi, Amina na dada yake Zawadi walikwenda sokoni. Walikuwa na shilingi elfu moja. Sokoni kulikuwa na maduka makubwa na maduka madogo. Pia, kulikuwa na matunda mengi na maua mazuri.\n\nAmina alimsalimia muuzaji na kumuuliza bei ya matunda. Alinunua embe kubwa moja, maembe madogo mawili, machungwa matatu na mapapai manne. Bei ya matunda yote ilikuwa shilingi mia nne.\n\nZawadi alikwenda katika duka dogo. Alitaka kununua mayai matano, madafu sita na matofaa saba mekundu. Muuzaji pia alikuwa na mananasi manane na maembe tisa mabichi.\n\nBei ya bidhaa za Zawadi ilikuwa shilingi mia saba. Zawadi aliona kuwa bei ilikuwa kubwa. Alimuomba muuzaji apunguze bei. Muuzaji alikubali na kumuuzia bidhaa kwa shilingi mia tano.\n\nAmina na Zawadi walilipa shilingi mia tisa. Muuzaji aliwapa chenji ya shilingi mia moja. Walimshukuru muuzaji na kumuaga. Walirudi nyumbani na manunuzi yao. Ilikuwa siku nzuri sana.",
+      "english": "Read the passage and answer in complete sentences.",
+      "prompt": "Amina na Zawadi walikwenda sokoni siku gani?",
+      "answer": "Amina na Zawadi walikwenda sokoni siku ya Jumamosi.",
+      "notes": "The price list is for the separate role-play, not the reading passage."
     },
     {
       "id": "dialogue",

@@ -35,11 +35,12 @@ export function SwahiliClassroomReading({stage, children, readingPhase, onReadin
       </div>)}
     </div>
     {word && <div className="swahili-classroom-meaning" role="status"><strong>{word.word}</strong><span lang="en">{word.meaning}</span><button type="button" onClick={()=>setWord(null)} aria-label="Ficha maana">×</button></div>}
-    {stage.priceList && <details><summary>Orodha ya bei · Reference price list</summary><p style={{whiteSpace:"pre-line"}}>{stage.priceList}</p></details>}
+    {stage.priceList && <details><summary>{stage.priceListLabel || "Orodha ya bei · Reference price list"}</summary><p style={{whiteSpace:"pre-line"}}>{stage.priceList}</p></details>}
     {children && <details><summary>Picha za menyu</summary>{children}</details>}
     {checks.length>0 && <div className="swahili-classroom-check">
       <div className="swahili-classroom-check-head"><strong>Maswali ya ufahamu · {checks.length}</strong>
         <button type="button" onClick={()=>{setReview(v=>!v);go(0);}}>{review?"Onyesha maswali yote":"Jadili majibu moja baada ya jingine"}</button></div>
+      {stage.readingInstruction && <p className="swahili-classroom-instruction">{stage.readingInstruction}</p>}
       {review && current ? <>
         <p className="swahili-classroom-instruction">Swali {index+1} / {checks.length}</p><h2>{current[0]}</h2>
         <button type="button" aria-expanded={revealed} onClick={()=>setRevealed(v=>!v)}>{revealed?"Ficha jibu":"Onyesha jibu"}</button>

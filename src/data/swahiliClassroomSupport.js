@@ -222,38 +222,9 @@ export const SWAHILI_CLASSROOM_SUPPORT = {
     ]
   },
   "swahili-day-10": {
-    "glossary": [
-      [
-        "machungwa",
-        "oranges"
-      ],
-      [
-        "maparachichi",
-        "avocados"
-      ],
-      [
-        "malimau",
-        "lemons"
-      ],
-      [
-        "mafungu",
-        "bundles"
-      ],
-      [
-        "kilo",
-        "kilogram"
-      ],
-      [
-        "kichane",
-        "bunch"
-      ],
-      [
-        "shilingi",
-        "shillings"
-      ]
-    ],
-    "checks": [["Amina anaenda sokoni lini?","Jumamosi asubuhi."],["Ananunua machungwa mangapi?","Machungwa ishirini."],["Ananunua maparachichi mangapi?","Maparachichi manane."],["Jumla ya kwanza ni shilingi ngapi?","Shilingi 2,850."],["Amina analipa shilingi ngapi?","Shilingi 2,700."]],
-    "guidedReading": {"en":["Amina goes to the market on Saturday morning.","She wants to buy fruit and vegetables for her family.","She buys twenty large oranges, eight avocados, five lemons and one kilogram of carrots.","She also buys a bunch of bananas.","The total is 2,850 shillings.","Amina asks for a discount.","The seller agrees to reduce the price by 150 shillings.","Amina pays 2,700 shillings."],"evidence":[0,2,2,4,7]},
+    "glossary": [["sokoni","at the market"],["dada yake","her sister"],["shilingi","shillings"],["maduka","shops"],["matunda","fruit"],["maua","flowers"],["muuzaji","seller"],["bei","price"],["embe","mango"],["maembe","mangoes"],["machungwa","oranges"],["mapapai","papayas"],["mayai","eggs"],["madafu","young coconuts"],["matofaa","apples"],["mananasi","pineapples"],["mabichi","unripe"],["bidhaa","goods"],["apunguze bei","reduce the price"],["chenji","change"],["manunuzi","purchases"],["maparachichi","avocados"],["malimau","lemons"],["mafungu","bundles"],["kilo","kilogram"],["kichane","bunch"]],
+    "checks": [["Amina na Zawadi walikwenda sokoni siku gani?","Amina na Zawadi walikwenda sokoni siku ya Jumamosi."],["Amina alinunua maembe mangapi?","Amina alinunua maembe matatu: embe kubwa moja na maembe madogo mawili."],["Zawadi alitaka kununua mayai mangapi, madafu mangapi na matofaa mangapi?","Zawadi alitaka kununua mayai matano, madafu sita na matofaa saba."],["Kwa nini Zawadi alimuomba muuzaji apunguze bei?","Zawadi alimuomba muuzaji apunguze bei kwa sababu aliona kuwa bei ilikuwa kubwa."],["Amina na Zawadi walilipa shilingi ngapi, na walipata chenji ya shilingi ngapi?","Amina na Zawadi walilipa shilingi mia tisa na walipata chenji ya shilingi mia moja."]],
+    "guidedReading": {"en":["On Saturday, Amina and her sister Zawadi went to the market.","They had one thousand shillings.","At the market there were large shops and small shops.","There were also many fruits and beautiful flowers.","Amina greeted the seller and asked about the price of the fruit.","She bought one large mango, two small mangoes, three oranges and four papayas.","The price of all the fruit was four hundred shillings.","Zawadi went into a small shop.","She wanted to buy five eggs, six young coconuts and seven red apples.","The seller also had eight pineapples and nine unripe mangoes.","The price of Zawadi's goods was seven hundred shillings.","Zawadi felt that the price was high.","She asked the seller to reduce the price.","The seller agreed and sold her the goods for five hundred shillings.","Amina and Zawadi paid nine hundred shillings.","The seller gave them one hundred shillings in change.","They thanked the seller and said goodbye.","They returned home with their purchases.","It was a very nice day."],"evidence":[0,5,8,[11,12],[14,15]]},
     "role": [
       "Sokoni",
       "Buy five lemons and a kilogram of carrots. Ask for the total and negotiate.",
