@@ -322,7 +322,9 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
           {stage.audio ? <SwahiliSlideMusic track={stage.audio} /> : <p style={{ whiteSpace: "pre-line" }}>{stage.content}</p>}
         </section> : <SwahiliA2LessonStage stage={stage} grammar={grammar} isDaySix={isDaySix} level={isB1Day26 || isB1Day27 || isB1Day28 ? "B1" : "A1"} />}
 
-        {stage.listeningWorkbookUrl && <a href={stage.listeningWorkbookUrl} target="_blank" rel="noreferrer">Open the related exercise in Campus</a>}
+        {stage.teacherScript && <details className="swahili-classroom-check"><summary>Teacher script · Read aloud twice (open privately)</summary><p style={{whiteSpace:"pre-line"}}>{stage.notes}</p></details>}
+        {stage.listeningWorkbookUrl && <a href={stage.listeningWorkbookUrl} target="_blank" rel="noreferrer">{stage.teacherScript ? "Open the separate recorded listening exercise in Campus" : "Open the related exercise in Campus"}</a>}
+        {stage.comprehension?.length > 0 && <section className="swahili-classroom-check" aria-label="Comprehension questions"><h2>Maswali ya ufahamu · {stage.comprehension.length}</h2><ol key={stage.id}>{stage.comprehension.map((q,i)=><li key={i}><p>{q.prompt}</p><details key={`${stage.id}-${i}`}><summary>Onyesha jibu · Show answer</summary><p className="swahili-a2-presenter__answer">{q.answer}</p></details></li>)}</ol></section>}
         {stageEnglish && <p className="swahili-a2-presenter__english" lang="en">{stageEnglish}</p>}
 
         {stageQuestion && (
