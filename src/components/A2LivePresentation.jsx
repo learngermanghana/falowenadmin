@@ -12,7 +12,6 @@ export default function A2LivePresentation({task,choice,assignmentId,children,ti
 }
 function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,rosterCount,savedSession,rememberSession}){
  const [session,setSession]=useState(savedSession?.session||null),[canEmail,setCanEmail]=useState(savedSession?.canEmail===true),[rows,setRows]=useState([]),[selected,setSelected]=useState(""),[busy,setBusy]=useState(""),[notice,setNotice]=useState(""),[error,setError]=useState(""),[showQr,setShowQr]=useState(true),[showTask,setShowTask]=useState(true),[emailPending,setEmailPending]=useState(false),[timerSyncError,setTimerSyncError]=useState("");
- const [individual,setIndividual]=useState(false);
  const [mode,setMode]=useState("prepare");
  const [lastRefresh,setLastRefresh]=useState(null);
  const [autoRefresh,setAutoRefresh]=useState(true);
@@ -33,7 +32,8 @@ function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,t
  },[session?.id]);
  const [preparationStatus,setPreparationStatus]=useState("");
  function applyResponses(data){setRows(data.responses||[]);setPreparationStatus(data.preparationStatus||"");setLastRefresh(Date.now());}
- const guided=context?.assignmentId?.startsWith("A2-")&&prompt.questions?.length===4;
+ const notePoints=session?.notePolicy?.points||prompt.keywords||[];
+ const readyRows=rows.filter(row=>Array.isArray(row.notes)&&row.notes.some(Boolean)&&!row.needsNotes);
  const answer=rows.find(row=>row.id===selected);
  const qrRef=useRef(null);
  const writingFocus=useRef(false);
@@ -101,14 +101,14 @@ function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,t
  async function copy(){await action("copy",async()=>{await navigator.clipboard.writeText(link);setNotice("Link copied. Paste into Zoom chat.");});}
  async function email(){if(emailPending||!window.confirm("Send the presentation link to the students in "+session.className+"?"))return;setEmailPending(true);setError("");setNotice("Sending the presentation link to the class…");const pendingNotice=window.setTimeout(()=>setNotice("The email request is still processing. You can keep using the presentation controls."),15000);try{const {emailPresentationLink}=await import("../services/classPresentationService.js");const receipt=await emailPresentationLink(session,link);setNotice((receipt?.sheet?.message||"Email request accepted by the communication service.")+" Check Communication History for delivery updates.");}catch(e){setError(e.message||"Please try again.");}finally{window.clearTimeout(pendingNotice);setEmailPending(false);}}
  function backToWriting(){writingFocus.current=true;changeView("prepare","");setShowTask(true);}
- function nextStudent(){const index=rows.findIndex(row=>row.id===selected);const next=rows[index+1];if(next)changeView("present",next.id);}
+ function nextStudent(){const index=readyRows.findIndex(row=>row.id===selected);const next=readyRows[index+1];if(next)changeView("present",next.id);}
  const visibleAnswer=mode!=="prepare"&&answer;
- const nextAvailable=rows.length>0&&rows.findIndex(row=>row.id===selected)<rows.length-1;
+ const nextAvailable=readyRows.length>0&&readyRows.findIndex(row=>row.id===selected)<readyRows.length-1;
  if(!context)return <>{children}<small>Open this lesson from the class schedule to collect saved presentations.</small></>;
  return <section className="a2-live-presentation">
   {!session?<><div className="a2-live-toolbar"><strong>Live-Schreibaufgabe · Schreiben → Speichern → Präsentieren</strong><button type="button" onClick={open} disabled={!!busy}>{busy==="open"?"Opening…":"Schreibaufgabe starten · QR & gespeicherte Präsentationen"}</button></div>{children}</>:
   <>
-   <nav className="a2-live-modes" aria-label="Classroom presentation mode">{[["prepare","Preparation"],["present","Presentation"],["correct","Correction"]].map(([value,label])=><button type="button" key={value} aria-pressed={mode===value} onClick={()=>changeView(value,value==="prepare"?"":selected||rows[0]?.id||"")}>{label}</button>)}</nav>
+   <nav className="a2-live-modes" aria-label="Classroom presentation mode">{[["prepare","Preparation"],["present","Presentation"],["correct","Correction"]].map(([value,label])=><button type="button" key={value} aria-pressed={mode===value} onClick={()=>changeView(value,value==="prepare"?"":selected||readyRows[0]?.id||"")}>{label}</button>)}</nav>
    <div className="a2-live-toolbar"><strong>{session.prompt}</strong><div className="a2-live-actions">
     {mode==="prepare"&&<><button type="button" onClick={copy} disabled={!!busy}>Copy student link</button>
     <button type="button" onClick={()=>setShowQr(v=>!v)} aria-expanded={showQr}>{showQr?"Hide QR":"Show QR"}</button>
@@ -116,14 +116,20 @@ function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,t
     </>}
     <button type="button" onClick={refresh} disabled={!!busy}>{busy==="refresh"?"Loading…":"Refresh answers"}</button>
    </div></div>
-   {mode==="prepare"&&showQr&&<div ref={qrRef} tabIndex={-1} className="a2-live-share"><QRCodeCanvas value={link} size={128} marginSize={4}/><div><strong>Prepare your presentation</strong><p>Scan or open the student page, sign in, write and save. Use the questions below.</p><a href={link} target="_blank" rel="noreferrer">Open student page</a></div></div>}
+   {mode==="prepare"&&showQr&&<div ref={qrRef} tabIndex={-1} className="a2-live-share"><QRCodeCanvas value={link} size={128} marginSize={4}/><div><strong>Prepare your presentation</strong><p>Scan or open the student page, sign in and save short keywords. Speak freely using the notes.</p><a href={link} target="_blank" rel="noreferrer">Open student page</a></div></div>}
    <div className="a2-live-readiness" aria-live="polite">
-    <strong>{rows.length} saved{Number.isInteger(rosterCount)&&rosterCount>0&&rows.length<=rosterCount?" / "+rosterCount+" in roster":""}</strong>
-    <span>{lastRefresh?"Updated "+new Date(lastRefresh).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Not refreshed yet"}</span>
+    <strong>{readyRows.length} notes ready{Number.isInteger(rosterCount)&&rosterCount>0&&readyRows.length<=rosterCount?" / "+rosterCount+" in roster":""}</strong>
+    {rows.length>readyRows.length&&<span>{rows.length-readyRows.length} need keyword notes</span>}<span>{lastRefresh?"Updated "+new Date(lastRefresh).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Not refreshed yet"}</span>
     {mode==="prepare"&&<label><input type="checkbox" checked={autoRefresh} onChange={e=>setAutoRefresh(e.target.checked)}/> Auto-refresh while writing timer runs</label>}
    </div>
-   <div className="a2-live-picker"><label>Choose student <select value={selected} onChange={e=>{if(e.target.value)changeView("present",e.target.value);else backToWriting();}}><option value="">No student selected</option>{rows.map(row=><option key={row.id} value={row.id}>{row.studentName}{row.preparedBeforeClass?" · Workbook":" · QR"}</option>)}</select></label>{mode!=="prepare"&&<><button type="button" onClick={backToWriting}>Back to writing</button><button type="button" onClick={nextStudent} disabled={!nextAvailable}>Next student →</button></>}</div>
-   {visibleAnswer?<div className="a2-live-answer"><small>{answer.studentName} · {mode==="correct"?"Original saved answer":"Lies deinen Text laut vor."}</small>{guided&&answer.answers?.length===4&&<button type="button" aria-pressed={individual} onClick={()=>setIndividual(v=>!v)}>{individual?"Show combined presentation":"Show individual answers"}</button>}{guided&&individual&&answer.answers?.length===4?<ol>{answer.answers.map((value,i)=><li key={i}><strong>{prompt.questions[i]}</strong><p style={{whiteSpace:"pre-wrap"}}>{value||"—"}</p></li>)}</ol>:<p style={{whiteSpace:"pre-wrap"}}>{answer.answer}</p>}{mode==="correct"?<CorrectionPanel key={answer.id+":"+answer.updatedAt}/>:<PresentationFollowUpQuestions level={context.assignmentId.split("-")[0]} day={task.day}/>}</div>:mode==="prepare"?<p className="a2-live-hint">Students can save in their workbook or using the QR link. Select a saved student to present.</p>:<p className="a2-live-hint">Select a saved presentation first.</p>}
+   <div className="a2-live-picker"><label>Choose student <select value={selected} onChange={e=>{if(e.target.value)changeView("present",e.target.value);else backToWriting();}}><option value="">No student selected</option>{rows.map(row=><option key={row.id} value={row.id}>{row.studentName}{!Array.isArray(row.notes)||row.needsNotes?" · Needs keyword notes":row.preparedBeforeClass?" · Workbook":" · QR"}</option>)}</select></label>{mode!=="prepare"&&<><button type="button" onClick={backToWriting}>Back to writing</button><button type="button" onClick={nextStudent} disabled={!nextAvailable}>Next student →</button></>}</div>
+   {visibleAnswer?<div className="a2-live-answer"><small>{answer.studentName} · {mode==="correct"?"Saved speaking notes":"Sprich frei. Bilde eigene Sätze."}</small>
+    {!Array.isArray(answer.notes)||answer.needsNotes?<p role="status">Earlier script preserved. Ask this student to save short keyword notes before presenting. Full scripts are not shown.</p>:<>
+     <ol className="a2-live-keyword-grid">{notePoints.map((point,i)=><li key={i}><strong>{point}</strong><p>{answer.notes[i]||"—"}</p></li>)}</ol>
+     {mode==="correct"?<CorrectionPanel key={answer.id+":"+answer.updatedAt}/>:<PresentationFollowUpQuestions level={context.assignmentId.split("-")[0]} day={task.day}/>}
+    </>}
+   </div>:mode==="prepare"?<p className="a2-live-hint">Students can save keywords in their workbook or using the QR link. Select a student to speak freely.</p>:<p className="a2-live-hint">Select a student's saved notes first.</p>}
+
    {mode==="prepare"&&<><button type="button" className="a2-live-task-toggle" onClick={()=>setShowTask(v=>!v)} aria-expanded={showTask}>{showTask?"Hide original workbook task":"Show original workbook task"}</button>{showTask&&children}</>}
 
   </>}
@@ -134,5 +140,5 @@ function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,t
 
 function CorrectionPanel(){
  const [original,setOriginal]=useState(""),[corrected,setCorrected]=useState(""),[reason,setReason]=useState("");
- return <section className="a2-live-correction" aria-label="Teacher correction"><h3>Classroom correction</h3><p>Type a sentence from the original and a correction for discussion. This is not a grade and does not change the student's saved text.</p><label>Original sentence<textarea rows={2} value={original} onChange={e=>setOriginal(e.target.value)}/></label><label>Corrected sentence<textarea rows={2} value={corrected} onChange={e=>setCorrected(e.target.value)}/></label><label>Grammar explanation<textarea rows={2} value={reason} onChange={e=>setReason(e.target.value)}/></label>{(original||corrected||reason)&&<div className="a2-live-correction-preview">{original&&<p><del>{original}</del></p>}{corrected&&<p><strong>{corrected}</strong></p>}{reason&&<p>{reason}</p>}</div>}</section>;
+ return <section className="a2-live-correction" aria-label="Teacher correction"><h3>Classroom correction</h3><p>Record a sentence the student actually said, then correct it together. This does not change the saved notes or grade.</p><label>Original sentence<textarea rows={2} value={original} onChange={e=>setOriginal(e.target.value)}/></label><label>Corrected sentence<textarea rows={2} value={corrected} onChange={e=>setCorrected(e.target.value)}/></label><label>Grammar explanation<textarea rows={2} value={reason} onChange={e=>setReason(e.target.value)}/></label>{(original||corrected||reason)&&<div className="a2-live-correction-preview">{original&&<p><del>{original}</del></p>}{corrected&&<p><strong>{corrected}</strong></p>}{reason&&<p>{reason}</p>}</div>}</section>;
 }
