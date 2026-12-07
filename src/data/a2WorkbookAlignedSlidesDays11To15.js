@@ -466,7 +466,7 @@ export const a2WorkbookAlignedSlidesDays11To15 = [
       "Teach the core meaning first: an activity started in the past and is still true now, so German uses seit + Dativ + Präsens.",
       "Contrast with vor only to clarify meaning: seit zwei Jahren spiele ich ... (continues now) versus vor zwei Jahren habe ich angefangen (past starting point).",
       "Bridge to Schreiben: informal email to Jan with favourite sport and frequency, a reason with weil, and an invitation for next Saturday.",
-      "Lesen and Hören both survey local sport opportunities, so use them to recycle vocabulary for fitness studios, clubs, swimming, yoga, climbing and team sports.",
+      "Workbook Lesen and Hören survey local sport opportunities. The separate classroom Hören uses the five supplied true/false statements about Lukas and volleyball. Keep the graded workbook unchanged.",
     ],
     interactionFlow: [
       { phase: "Sport profile", detailEn: "7 min: students name sport, frequency, training partners and one health benefit." },
