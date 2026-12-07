@@ -65,6 +65,16 @@ function timerView(s){
   return {...timer,finished:Boolean(timer.finished||(timer.hasStarted&&Number(timer.remainingSeconds)===0))};
 }
 function sessionView(s){return {activity:/^grammar-workbook-grammar(?:-\d+)?-\d+$/.test(s.choice||"")?"grammar":"presentation",id:s.id,className:s.className,assignmentId:s.assignmentId,sessionDate:s.sessionDate,prompt:s.prompt,keywords:s.keywords,questions:s.questions,expiresAt:s.expiresAt,timer:timerView(s)};}
+// Both workbook and QR saves use the same hashed student identity. Prefer the
+// newest confirmed save, retaining live response precedence for equal/legacy timestamps.
+function mergePresentationResponses(prepared,live) {
+  const rows=new Map(prepared.map(row=>[row.id,row]));
+  for(const row of live) {
+    const previous=rows.get(row.id);
+    if(!previous || (Number(row.updatedAt)||0)>=(Number(previous.updatedAt)||0)) rows.set(row.id,row);
+  }
+  return [...rows.values()].sort((a,b)=>a.studentName.localeCompare(b.studentName));
+}
 function registerClassPresentationRoutes({app,db,admin}) {
   const sessions=db.collection("classPresentationSessions");
   const auth=async req=>{
@@ -133,9 +143,8 @@ function registerClassPresentationRoutes({app,db,admin}) {
     const snap=await ref.collection("responses").limit(200).get();
     const preparationDiagnostic={};
     const prepared=await preparation.teacherRows(u,s,preparationDiagnostic);
-    const rows=new Map(prepared.map(row=>[row.id,row]));
-    for(const d of snap.docs)rows.set(d.id,{id:d.id,studentName:d.data().studentName,answer:d.data().answer,answers:d.data().answers||null,updatedAt:d.data().updatedAt});
-    return {session:sessionView(s),preparationStatus:preparationDiagnostic.status,responses:[...rows.values()].sort((a,b)=>a.studentName.localeCompare(b.studentName))};
+    const live=snap.docs.map(d=>({id:d.id,studentName:d.data().studentName,answer:d.data().answer,answers:d.data().answers||null,updatedAt:d.data().updatedAt}));
+    return {session:sessionView(s),preparationStatus:preparationDiagnostic.status,responses:mergePresentationResponses(prepared,live)};
   }));
 }
-module.exports={registerClassPresentationRoutes,teacherRole,studentInClass,validateOpen,validateResponse};
+module.exports={registerClassPresentationRoutes,teacherRole,studentInClass,validateOpen,validateResponse,mergePresentationResponses};
