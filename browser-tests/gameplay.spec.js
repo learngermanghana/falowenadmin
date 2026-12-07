@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { enterGame } from "./enter-game.js";
 
 async function openGame(page, context, id) {
   await context.route("**/*", route => {
@@ -8,6 +9,7 @@ async function openGame(page, context, id) {
   await page.goto("/browser-tests/audit.html");
   await page.waitForFunction(() => window.gameAudit);
   await page.evaluate(game => window.gameAudit.open(game), id);
+  await enterGame(page.locator(`article[data-game=${JSON.stringify(id)}]`), id);
 }
 
 async function walk(page, selector, click) {
@@ -47,7 +49,6 @@ test("parcel delivery walks to the requested door without scrolling to feedback"
 
 test("map avatar walks along the road and reduced motion skips travel", async ({ page, context }) => {
   await openGame(page, context, "A1-11");
-  await page.getByRole("button", { name: "Abenteuer starten" }).click();
   const left = page.getByRole("button", { name: "Links", exact: true });
   await left.scrollIntoViewIfNeeded();
   await walk(page, ".city-walker", () => left.click());
@@ -83,7 +84,6 @@ for (const id of ["B1:4"]) {
 
 test("station dialogue sends the learner to the timetable", async ({ page, context }) => {
   await openGame(page, context, "A1-8");
-  await page.getByRole("button", { name: "Abenteuer starten" }).click();
   await page.locator(".city-dialogue .city-option").filter({ hasText: /nach Berlin/ }).first().click();
   const next = page.getByRole("button", { name: "Fahrplan öffnen" });
   await next.scrollIntoViewIfNeeded();

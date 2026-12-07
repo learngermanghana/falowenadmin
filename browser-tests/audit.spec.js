@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { enterGame } from "./enter-game.js";
 
 test.use({ video: "off", trace: "off" });
 
@@ -20,6 +21,8 @@ const engines = [
   ["interview", ".interview-game"],
   ["restaurant", ".restaurant-service"],
   ["decision", ".decision-world"],
+  ["C1 focused", "[data-c1-focused]"],
+  ["B2 focused", "[data-b2-focused]"],
   ["topic", ".topic-game"],
   ["Kiswahili classroom market", ".sw-immersive:has(.sw-market-products)"],
   ["Kiswahili classroom mission", ".sw-immersive"],
@@ -31,6 +34,7 @@ const inputs = [
   ".kasus-bank button", ".starter-tile-bank button", ".starter-clock-controls button",
   ".visual-mission-grid button", ".decision-options button", ".topic-game-options button", ".world-options button", ".rail-board button",
   ".interview-documents button", ".restaurant-menu button:not(:disabled)",
+  "[data-c1-focused] [role=group] button", "[data-b2-focused] [role=group] button",
   ".a1-word-bank button", ".a1-challenge .city-option", ".a1-number-pad button", ".a1-visual-game button[aria-pressed]", ".a1-visual-game button[aria-label^=Select]", ".a1-speaking-studio .city-mode-picker button:last-child", ".sw-calendar button", ".sw-immersive-layout button",
 ].map(selector => selector + ":enabled").join(",");
 
@@ -52,15 +56,14 @@ test("each registered game renders and accepts an initial interaction", async ({
         window.gameAudit.open(id);
       }, entry.id);
       const heading = page.locator(`article[data-game=${JSON.stringify(entry.id)}]`);
-      await heading.getByRole("button", { name: "Abenteuer starten", exact: true }).or(heading.locator(engineSelector)).first().waitFor({ timeout: 4500 });
-      const start = heading.getByRole("button", { name: "Abenteuer starten", exact: true });
-      if (await start.isVisible()) await start.click({ timeout: 3500 });
-      if (entry.id.endsWith(":clothing")) await heading.getByRole("button", { name: "Play visual game" }).click();
+      await enterGame(heading, entry.id);
+      if (entry.id.endsWith(":clothing")) await heading.getByRole("button", { name: "Play visual game" }).click({ timeout: 6000 });
+      await heading.locator(engineSelector).first().waitFor({ timeout: 6000 });
       const mounted = await heading.locator(engineSelector).evaluateAll((nodes, selectors) =>
         selectors.filter(([, selector]) => nodes.some(node => node.matches(selector))).map(([engine]) => engine), engines);
       result.engine = entry.id.endsWith(":clothing") ? "A1 visual" : mounted[0] || "unclassified";
       let control = heading.locator(inputs).first();
-      if (!(await control.count())) control = heading.locator("[data-game-audio] button:not([data-game-silent]):enabled").last();
+      if (!(await control.count())) control = heading.locator(engineSelector).locator("button:not([data-game-silent]):enabled").first();
       await control.waitFor({ timeout: 2800 });
       result.control = await control.getAttribute("aria-label") || (await control.innerText()).trim();
       if (info.project.name === "mobile") await control.tap({ timeout: 3500 });
