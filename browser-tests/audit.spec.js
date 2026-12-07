@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { enterMission } from "./enter-mission.js";
 
 test.use({ video: "off", trace: "off" });
 
@@ -52,10 +53,8 @@ test("each registered game renders and accepts an initial interaction", async ({
         window.gameAudit.open(id);
       }, entry.id);
       const heading = page.locator(`article[data-game=${JSON.stringify(entry.id)}]`);
-      await heading.getByRole("button", { name: "Abenteuer starten", exact: true }).or(heading.locator(engineSelector)).first().waitFor({ timeout: 4500 });
-      const start = heading.getByRole("button", { name: "Abenteuer starten", exact: true });
-      if (await start.isVisible()) await start.click({ timeout: 3500 });
-      if (entry.id.endsWith(":clothing")) await heading.getByRole("button", { name: "Play visual game" }).click();
+      await enterMission(page, entry.id);
+      await heading.locator(engineSelector).first().waitFor({timeout:10000});
       const mounted = await heading.locator(engineSelector).evaluateAll((nodes, selectors) =>
         selectors.filter(([, selector]) => nodes.some(node => node.matches(selector))).map(([engine]) => engine), engines);
       result.engine = entry.id.endsWith(":clothing") ? "A1 visual" : mounted[0] || "unclassified";
