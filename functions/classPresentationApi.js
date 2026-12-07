@@ -1,5 +1,5 @@
 const crypto = require("node:crypto");
-const {createPreparationHandlers,responseFields} = require("./presentationPreparation");
+const {createPreparationHandlers,responseFields,sessionTask,speakingNoteFields,speakingNoteView,SPEAKING_NOTE_LIMITS} = require("./presentationPreparation");
 const clean = v => String(v || "").trim();
 const lower = v => clean(v).toLowerCase().replace(/\s+/g, " ");
 const fail = (status, message) => { throw Object.assign(new Error(message), {status}); };
@@ -64,14 +64,20 @@ function timerView(s){
   if(timer.running&&Number(timer.endsAt)<=Date.now())return {...timer,running:false,remainingSeconds:0,endsAt:null,finished:true,hasStarted:true};
   return {...timer,finished:Boolean(timer.finished||(timer.hasStarted&&Number(timer.remainingSeconds)===0))};
 }
-function sessionView(s){return {activity:/^grammar-workbook-grammar(?:-\d+)?-\d+$/.test(s.choice||"")?"grammar":"presentation",id:s.id,className:s.className,assignmentId:s.assignmentId,sessionDate:s.sessionDate,prompt:s.prompt,keywords:s.keywords,questions:s.questions,expiresAt:s.expiresAt,timer:timerView(s)};}
+function notePolicy(s){
+  if(/^grammar-workbook-grammar(?:-\d+)?-\d+$/.test(s.choice||""))return null;
+  const level=s.assignmentId.split("-")[0],task=sessionTask(s);
+  const points=task?.points||(s.keywords?.length?s.keywords:s.questions?.length?s.questions:[s.prompt]);
+  return {level,points,questions:task?.questions||s.questions||[],limit:SPEAKING_NOTE_LIMITS[level]};
+}
+function sessionView(s){return {notePolicy:notePolicy(s),activity:/^grammar-workbook-grammar(?:-\d+)?-\d+$/.test(s.choice||"")?"grammar":"presentation",id:s.id,className:s.className,assignmentId:s.assignmentId,sessionDate:s.sessionDate,prompt:s.prompt,keywords:s.keywords,questions:s.questions,expiresAt:s.expiresAt,timer:timerView(s)};}
 // Both workbook and QR saves use the same hashed student identity. Prefer the
 // newest confirmed save, retaining live response precedence for equal/legacy timestamps.
 function mergePresentationResponses(prepared,live) {
   const rows=new Map(prepared.map(row=>[row.id,row]));
   for(const row of live) {
     const previous=rows.get(row.id);
-    if(!previous || (Number(row.updatedAt)||0)>=(Number(previous.updatedAt)||0)) rows.set(row.id,row);
+    if(!previous || (previous.needsNotes&&!row.needsNotes) || (!row.needsNotes===!previous.needsNotes&&(Number(row.updatedAt)||0)>=(Number(previous.updatedAt)||0))) rows.set(row.id,row);
   }
   return [...rows.values()].sort((a,b)=>a.studentName.localeCompare(b.studentName));
 }
@@ -114,7 +120,8 @@ function registerClassPresentationRoutes({app,db,admin}) {
   app.get("/class-presentation/student/:id",wrap(async(req,u)=>{
     const {ref,s}=await load(req.params.id);const record=await student(u,s);
     const snap=await ref.collection("responses").doc(hash(record.id)).get();
-    return {session:sessionView(s),answer:snap.exists?clean(snap.data().answer):"",answers:snap.exists?snap.data().answers||null:null};
+    const policy=notePolicy(s),value=snap.exists?snap.data():null;
+    return {session:sessionView(s),...(policy?speakingNoteView(value,policy.points,policy.level,true):{answer:clean(value?.answer),answers:value?.answers||null})};
   }));
   app.post("/class-presentation/timer/:id",wrap(async(req,u)=>{
     const {ref,s}=await load(req.params.id);teacher(u,s);
@@ -134,16 +141,18 @@ function registerClassPresentationRoutes({app,db,admin}) {
   }));
   app.post("/class-presentation/student/:id",wrap(async(req,u)=>{
     const {ref,s}=await load(req.params.id);const record=await student(u,s);
-    const fields=responseFields(req.body||{},s.assignmentId.startsWith("A2-")&&!s.choice?.startsWith("grammar-")?s.questions:[],validateResponse);
-    await ref.collection("responses").doc(hash(record.id)).set({studentName:clean(record.name||record.fullName||record.displayName)||"Student",...fields,updatedAt:Date.now()});
-    return {saved:true};
+    const policy=notePolicy(s),body=req.body||{};
+    const fields=policy?speakingNoteFields(body,policy.points,policy.level):{...responseFields(body,[],validateResponse),updatedAt:Date.now()};
+    await ref.collection("responses").doc(hash(record.id)).set({studentName:clean(record.name||record.fullName||record.displayName)||"Student",...fields},{merge:true});
+    return {saved:true,...(policy?speakingNoteView(fields,policy.points,policy.level):{})};
   }));
   app.get("/class-presentation/teacher/:id",wrap(async(req,u)=>{
     const {ref,s}=await load(req.params.id);teacher(u,s);
     const snap=await ref.collection("responses").limit(200).get();
     const preparationDiagnostic={};
     const prepared=await preparation.teacherRows(u,s,preparationDiagnostic);
-    const live=snap.docs.map(d=>({id:d.id,studentName:d.data().studentName,answer:d.data().answer,answers:d.data().answers||null,updatedAt:d.data().updatedAt}));
+    const policy=notePolicy(s);
+    const live=snap.docs.map(d=>{const value=d.data();return {id:d.id,studentName:value.studentName,...(policy?speakingNoteView(value,policy.points,policy.level):{answer:value.answer,answers:value.answers||null,updatedAt:value.updatedAt})};});
     return {session:sessionView(s),preparationStatus:preparationDiagnostic.status,responses:mergePresentationResponses(prepared,live)};
   }));
 }
