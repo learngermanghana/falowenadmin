@@ -37,13 +37,13 @@ export default function A2WorkbookPresentation(props) {
  return props.stage.speakingMock ? <><SpeakingMock stage={props.stage} /><MockPreparation {...props}/></> : <WorkbookTask {...props} />;
 }
 
-function MockPreparation({stage,assignmentId,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,presentationSessions}) {
+function MockPreparation({stage,assignmentId,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,presentationSessions,rosterCount}) {
  const [choice,setChoice]=useState(0);
  const task=stage.presentation;
  if(!task?.choices?.length)return null;
  return <details className="presenter-workbook-presentation" aria-label="Ungraded presentation preparation">
   <summary>Optional classroom practice · Saved presentations</summary>
-  <A2LivePresentation task={task} choice={choice} assignmentId={assignmentId} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={timerDurationSeconds} timerControlVersion={timerControlVersion} presentationSessions={presentationSessions}>
+  <A2LivePresentation task={task} choice={choice} assignmentId={assignmentId} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={timerDurationSeconds} timerControlVersion={timerControlVersion} presentationSessions={presentationSessions} rosterCount={rosterCount}>
    <label className="presenter-presentation-choice">Practice topic
     <select value={choice} onChange={e=>setChoice(Number(e.target.value))}>{task.choices.map((item,index)=><option key={item.id} value={index}>{item.prompt}</option>)}</select>
    </label>
@@ -53,11 +53,11 @@ function MockPreparation({stage,assignmentId,timerRemaining,timerRunning,timerDu
  </details>;
 }
 
-function WorkbookTask({stage,assignmentId,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,presentationSessions}) {
+function WorkbookTask({stage,assignmentId,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,presentationSessions,rosterCount}) {
  const task=stage.presentation;
  const [choice,setChoice]=useState(0);
  const selected=task.choices?.[choice]||task.choices?.[0];
- return <A2LivePresentation task={task} choice={choice} assignmentId={assignmentId} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={timerDurationSeconds} timerControlVersion={timerControlVersion} presentationSessions={presentationSessions}><section className="presenter-workbook-presentation" aria-label="Workbook presentation">
+ return <A2LivePresentation task={task} choice={choice} assignmentId={assignmentId} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={timerDurationSeconds} timerControlVersion={timerControlVersion} presentationSessions={presentationSessions} rosterCount={rosterCount}><section className="presenter-workbook-presentation" aria-label="Workbook presentation">
   <header><span>{stage.kicker}</span><h1>{stage.title}</h1></header>
   {selected && <label className="presenter-presentation-choice">Workbook question
    <select value={choice} onChange={event=>setChoice(Number(event.target.value))}>
