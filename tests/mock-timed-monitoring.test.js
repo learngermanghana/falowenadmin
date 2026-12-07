@@ -28,7 +28,10 @@ test("stale in-progress progress never pretends the student is online", () => {
 test("navigation restores mock monitoring and preserves timed attempt resets", () => {
   const app=fs.readFileSync("src/App.jsx","utf8");
   const page=fs.readFileSync("src/pages/TimedAssignmentAttemptsPage.jsx","utf8");
-  assert.equal(app.split("\n").filter(line => line.includes('to="/timed-attempts"') && line.includes("Mock Monitoring & Timers</Link>")).length, 2, "both staff and administrator navigation must include the monitoring link");
+  const staffAccess=fs.readFileSync("src/utils/staffPageAccess.js","utf8");
+  assert.equal(app.split("\n").filter(line => line.includes('to="/timed-attempts"') && line.includes("Mock Monitoring & Timers</Link>")).length, 1, "administrator navigation retains monitoring");
+  assert.match(app,/STAFF_PAGES\.filter\(page => staffPages\.includes\(page\.id\)\)/);
+  assert.doesNotMatch(staffAccess,/path: "\/timed-attempts"/, "restricted staff navigation must not expose administrator monitoring");
   assert.match(page,/data-testid="mock-monitoring"/);
   assert.match(page, /key=\{receipt\.path\}/, "multi-layout receipt cards need unique full-path keys");
   assert.match(page,/data-testid="timed-assignments"/);
