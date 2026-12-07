@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { buildA1Day10Stages, DAY10_VOCABULARY, DAY10_QUIZ } from "../src/data/a1Day10ApprovedStages.js";
+import { buildA1Day10Stages, DAY10_VOCABULARY, DAY10_QUIZ, DAY10_DETERMINER_EXAMPLES } from "../src/data/a1Day10ApprovedStages.js";
 import { getA1PresenterReadingLesson } from "../src/data/a1PresenterReadingLessons.js";
 import { getTeachingSlideById } from "../src/data/teachingSlides.js";
 import { buildTeachingPresenterStages, isA1PresenterV2Slide } from "../src/utils/teachingPresenter.js";
@@ -68,4 +68,17 @@ test("approved Day 10 sequence is exactly eleven pages, no duplicate teaching or
   assert.match(presenter,/day10ExportOpen && <section role="dialog"/);
   assert.match(presenter,/questions=\{participationCheckMode \? stage.items : \[\]\}/);
   assert.match(presenter,/beforeGame=\{stage.day10FinalChallenge/);
+});
+
+test("Day 10 page six uses named determiner fields, never paint codes", () => {
+  const stages = buildA1Day10Stages(getTeachingSlideById("a1-day-10-objects-colors-possessives"));
+  assert.equal(stages.length, 11);
+  assert.equal(stages[5].title, "Welcher Possessivartikel passt?");
+  assert.deepEqual(stages[5].items, ["Ich suche meinen Stuhl.", "Das ist ihre Tasche.", "Ist das Ihr Buch?", "Ich sehe euren Tisch."]);
+  assert.deepEqual(DAY10_DETERMINER_EXAMPLES.map(row=>row.determiner), ["meinen","ihre","Ihr","euren"]);
+  assert.doesNotMatch(JSON.stringify(DAY10_DETERMINER_EXAMPLES), /#[0-9a-f]{6}/i);
+  const presenter = readFileSync(new URL("../src/components/A1GrammarPresenter.jsx", import.meta.url), "utf8");
+  assert.match(presenter, /DAY10_DETERMINER_EXAMPLES\.map/);
+  assert.match(presenter, /\{row\.determiner\}/);
+  assert.doesNotMatch(presenter, /DAY10_ROOM_OBJECTS/);
 });
