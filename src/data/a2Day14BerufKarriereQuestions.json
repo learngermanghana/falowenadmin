@@ -1,0 +1,34 @@
+{
+  "mode": "course",
+  "level": "A2",
+  "examPart": "",
+  "title": "Beruf und Karriere",
+  "kind": "richtig-falsch",
+  "questions": [
+    {
+      "question": "Lukas arbeitet seit zwei Monaten als Grafiker in Berlin.",
+      "evidence": "Ich arbeite jetzt seit zwei Monaten in einer kleinen Werbeagentur in Berlin.",
+      "answer": "Richtig"
+    },
+    {
+      "question": "Lukas gestaltet ausschließlich Webseiten für die Kunden.",
+      "evidence": "Ich gestalte Logos, Plakate und manchmal auch Webseiten für unsere Kunden.",
+      "answer": "Falsch"
+    },
+    {
+      "question": "Lukas muss in der Werbeagentur sehr oft Überstunden machen.",
+      "evidence": "Normalerweise arbeite ich von neun bis siebzehn Uhr. Nur selten bleibe ich länger.",
+      "answer": "Falsch"
+    },
+    {
+      "question": "Lukas arbeitet gewöhnlich bis siebzehn Uhr.",
+      "evidence": "Normalerweise arbeite ich von neun bis siebzehn Uhr.",
+      "answer": "Richtig"
+    },
+    {
+      "question": "Die Kollegen von Lukas sind sehr hilfsbereit.",
+      "evidence": "Meine Kollegen sind sehr hilfsbereit und wir haben oft Spaß zusammen.",
+      "answer": "Richtig"
+    }
+  ]
+}

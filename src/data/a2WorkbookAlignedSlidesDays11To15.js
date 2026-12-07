@@ -364,7 +364,7 @@ export const a2WorkbookAlignedSlidesDays11To15 = [
       "Teach um ... zu as purpose/intention with the same subject in both parts. Contrast only briefly with damit when the subject changes.",
       "Use career goals as the grammar content: Weiterbildung, Praktikum, Deutsch verbessern, Erfahrung sammeln and Bewerbungen schreiben.",
       "Bridge to the formal seminar letter: thank the colleague, show interest and ask about content, dates and costs.",
-      "Important workbook rule: Day 14 has no Teil 4 Hören assignment. The teacher guide must not assign a listening task. Lesen focuses on workplace rules and employee life in Germany.",
+      "Important workbook rule: Day 14 has no Teil 4 Hören assignment. The separate classroom Hören on Beruf und Karriere is ungraded; do not assign it as workbook Teil 4. Lesen focuses on workplace rules and employee life in Germany.",
     ],
     interactionFlow: [
       { phase: "Career timeline", detailEn: "7 min: students state current role, how they entered it and one future goal." },
@@ -386,7 +386,7 @@ export const a2WorkbookAlignedSlidesDays11To15 = [
       ],
     },
     teacherSupport: {
-      lessonOverviewEn: "Day 14 teaches students to connect career actions to purposes with um ... zu. The speaking task should sound goal-oriented, the writing task applies formal seminar language, and the reading introduces practical workplace rules. There is deliberately no listening assignment on this workbook day.",
+      lessonOverviewEn: "Day 14 teaches students to connect career actions to purposes with um ... zu. The speaking task should sound goal-oriented, the writing task applies formal seminar language, and the reading introduces practical workplace rules. There is deliberately no listening assignment on this workbook day. Use the separate classroom recording and five true/false statements for ungraded practice.",
       grammarFocusEn: [
         "Structure: Hauptsatz + um + ... + zu + Infinitiv: Ich lerne Deutsch, um in Deutschland zu arbeiten.",
         "Use um ... zu when the subject of the action and purpose is the same.",
