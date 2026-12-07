@@ -1,3 +1,4 @@
+import CredentialManagementPanel from "../components/CredentialManagementPanel";
 import StudentDirectoryPage from "./StudentDirectoryPage";
 
 export default function StudentHubPage() {
@@ -24,6 +25,7 @@ export default function StudentHubPage() {
         </div>
       </section>
 
+      <CredentialManagementPanel />
       <StudentDirectoryPage />
     </div>
   );
