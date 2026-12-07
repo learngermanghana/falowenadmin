@@ -1,5 +1,5 @@
 import TeachingVideoExport from "./TeachingVideoExport.jsx";
-import { buildA1Day10Stages, DAY10_VOCABULARY } from "../data/a1Day10ApprovedStages.js";
+import { buildA1Day10Stages, DAY10_VOCABULARY, DAY10_DETERMINER_EXAMPLES } from "../data/a1Day10ApprovedStages.js";
 import { appendVideoExportStage } from "../utils/advancedLectureScenes.js";
 import A1ClassroomCards from "./A1ClassroomCards.jsx";
 import ClassroomGame from "./ClassroomGame.jsx";
@@ -106,16 +106,6 @@ function Day10Object({ kind, size = 44 }) {
 }
 
 
-const DAY10_ROOM_OBJECTS = [
-  ["chair","der Stuhl","chair","blau","blue","#2563eb","mein Stuhl","My chair"],
-  ["lamp","die Lampe","lamp","gelb","yellow","#eab308","deine Lampe","Your lamp"],
-  ["book","das Buch","book","grün","green","#16a34a","sein Buch","His book"],
-  ["table","der Tisch","table","braun","brown","#92400e","unser Tisch","Our table"],
-  ["bed","das Bett","bed","weiß","white","#f8fafc","ihr Bett","Her bed"],
-  ["bag","die Tasche","bag","rot","red","#dc2626","ihre Tasche","Her bag"],
-  ["cupboard","der Schrank","cupboard","grau","gray","#64748b","Ihr Schrank","Your cupboard (formal)"],
-  ["books","die Bücher","books","bunt","colorful","#9333ea","meine Bücher","My books"],
-];
 const DAY10_COLORS = [
   ["rot","red","#dc2626"],["blau","blue","#2563eb"],["gelb","yellow","#eab308"],
   ["grün","green","#16a34a"],["braun","brown","#92400e"],["schwarz","black","#111827"],
@@ -196,12 +186,21 @@ function Day10RoomLesson({ stage }) {
       </div>
       <div style={note}><strong>sein + Farbe:</strong> Der Stuhl ist blau. Die Lampe ist gelb. Die Bücher sind bunt. <span style={small}>After sein, the color has no adjective ending.</span></div>
     </> : <>
-      <p style={{margin:0}}>Wem gehört das? Welche Farbe hat es? · Who owns it? What color is it?</p>
-      <div style={grid}>{DAY10_ROOM_OBJECTS.filter(([kind]) => ["chair","lamp","book","bag"].includes(kind)).map(([kind,noun,en,color,colorEn,poss,possEn]) => <div key={kind} style={card}><Day10RoomPicture kind={kind} size={72}/><strong lang="de" style={big}>{poss.charAt(0).toUpperCase()+poss.slice(1)} {kind==="books"?"sind":"ist"} <span style={{textDecoration:"underline",textDecorationColor:color==="weiß"?"#64748b":undefined}}>{color}.</span></strong><span style={small}>{kind==="chair"?"mein blauer Stuhl":kind==="lamp"?"deine gelbe Lampe":kind==="book"?"sein grünes Buch":"ihre rote Tasche"}</span></div>)}</div>
-      <div style={{...note,display:"grid",gap:4}}>
-        <strong>Das ist meine rote Tasche. Meine Tasche ist rot.</strong>
-        <span style={small}>Before a noun the color takes an adjective ending; after sein it stays unchanged.</span>
+      <div style={{...note,display:"grid",gap:5}}>
+        <strong style={big}>1. Besitzer → 2. Artikel / Genus → 3. Kasus</strong>
+        <span style={small}>Choose the owner, check the noun's gender, then choose the case and ending.</span>
       </div>
+      <div style={{...grid,gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))"}}>
+        {DAY10_DETERMINER_EXAMPLES.map(row => <div key={row.kind} style={{...card,textAlign:"left",justifyItems:"start",padding:12}}>
+          <div style={{display:"flex",alignItems:"center",gap:10,width:"100%"}}>
+            <Day10RoomPicture kind={row.kind} size={58}/>
+            <div><strong lang="de" style={big}>{row.owner} · {row.article}</strong><span style={{...small,display:"block"}}>{row.caseLabel}</span></div>
+          </div>
+          <strong lang="de" style={big}>{row.sentenceStart} <span style={{color:"#1d4ed8",textDecoration:"underline"}}>{row.determiner}</span> {row.noun}{row.question?"?":"."}</strong>
+          <span style={small}>{row.english}</span>
+        </div>)}
+      </div>
+      <div style={note}><strong>Merke:</strong> ihr = her / their · Ihr = formal your · euer → eure / euren. <span style={small}>The owner determines the stem; the noun and case determine the ending.</span></div>
     </>}
   </section>;
 }
