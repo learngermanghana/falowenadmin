@@ -81,6 +81,48 @@ import "./A1GrammarPresenter.css";
 const FALOWEN_BASE_URL = "https://www.falowen.app";
 const A1_GRAMMAR_CHECK_FLOW_VERSION = 3;
 
+const DAY10_OWNERS = [
+  ["ich", "mein", "my", "I"], ["du", "dein", "your (informal singular)", "you"],
+  ["er", "sein", "his", "he"], ["sie", "ihr", "her", "she"], ["es", "sein", "its", "it"],
+  ["wir", "unser", "our", "we"], ["ihr", "euer", "your (informal plural)", "you all"],
+  ["sie", "ihr", "their", "they"], ["Sie", "Ihr", "your (formal)", "you (formal)"],
+];
+const DAY10_ROOTS = [
+  ["ein", "a / an"], ["mein", "my"], ["dein", "your (informal singular)"],
+  ["sein", "his / its"], ["ihr", "her / their"], ["unser", "our"],
+  ["euer", "your (informal plural)"], ["Ihr", "your (formal)"],
+];
+
+function Day10Object({ kind }) {
+  const shapes = {
+    chair: <><rect x="17" y="7" width="26" height="25" rx="5" fill="#60a5fa" stroke="#1d4ed8"/><path d="M15 32h31v8H15z" fill="#93c5fd" stroke="#1d4ed8"/><path d="M19 40v12m23-12v12" stroke="#1d4ed8" strokeWidth="4" strokeLinecap="round"/></>,
+    lamp: <><path d="M20 9h23l9 25H11z" fill="#fbbf24" stroke="#b45309"/><path d="M32 34v14M20 49h24" stroke="#92400e" strokeWidth="4" strokeLinecap="round"/></>,
+    book: <><path d="M32 15Q17 7 7 13v31q14-5 25 3 11-8 25-3V13q-12-6-25 2z" fill="#a7f3d0" stroke="#047857" strokeWidth="2"/><path d="M32 15v32M13 21l12 2m-12 6 12 2m14-8 12-2m-12 10 12-2" stroke="#047857" strokeWidth="2" strokeLinecap="round"/></>,
+    books: <><rect x="8" y="34" width="47" height="12" rx="3" fill="#a78bfa" stroke="#6d28d9"/><rect x="13" y="22" width="44" height="12" rx="3" fill="#93c5fd" stroke="#1d4ed8"/><rect x="7" y="10" width="44" height="12" rx="3" fill="#fbbf24" stroke="#b45309"/><path d="M16 16h27m-20 12h26M17 40h29" stroke="#fff" strokeWidth="2" strokeLinecap="round"/></>,
+  };
+  return <svg aria-hidden="true" viewBox="0 0 64 60" width="44" height="41" style={{flexShrink:0}}>{shapes[kind]}</svg>;
+}
+
+function Day10GrammarVisual({ stage }) {
+  const objects = [["chair","der Stuhl","chair"],["lamp","die Lampe","lamp"],["book","das Buch","book"],["books","die Bücher","books"]];
+  const examples = stage.id === "grammar-topic-2"
+    ? [["chair","mein Stuhl","my chair"],["chair","meinen Stuhl","my chair (direct object)"],["lamp","meine Lampe","my lamp"]]
+    : stage.id === "grammar-topic-3"
+      ? [["lamp","Die Lampe ist gelb.","The lamp is yellow."],["chair","Der Stuhl ist blau.","The chair is blue."],["book","Das Buch ist grün.","The book is green."]]
+      : [["chair","mein Stuhl","my chair"],["lamp","deine Lampe","your lamp"],["book","sein Buch","his book"]];
+  const card = {display:"flex",alignItems:"center",gap:10,padding:"10px 12px",border:"1px solid #cbd5e1",borderRadius:12,background:"#f8fafc",color:"#172554"};
+  return <section aria-label="Day 10 illustrated grammar" style={{display:"grid",gap:12,width:"100%"}}>
+    <h1>{stage.title}</h1>
+    <div className="presenter-model-support"><p>{stage.items[0]}</p></div>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(155px,1fr))",gap:8}}>
+      {examples.map(([kind,de,en]) => <div key={de} style={card}><Day10Object kind={kind}/><div><strong lang="de">{de}</strong><small style={{display:"block",color:"#475569"}}>{en}</small></div></div>)}
+    </div>
+    <ul className="presenter-list">{stage.items.slice(1).map(item => <li key={item}>{item}</li>)}</ul>
+    {stage.id === "grammar-topic-3" && <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(125px,1fr))",gap:8}}>{objects.map(([kind,de,en]) => <div key={de} style={card}><Day10Object kind={kind}/><div><strong lang="de">{de}</strong><small style={{display:"block",color:"#475569"}}>{en}</small></div></div>)}</div>}
+  </section>;
+}
+
+
 function lessonUrl(value = "") {
   if (!value) return "";
   if (/^https?:\/\//i.test(value)) return value;
@@ -487,16 +529,16 @@ export function stageList(slide, topicLabel) {
     items: section.items,
   }));
   if (assignmentId === "A1-6") {
-    const roots = ["ein", "mein", "dein", "sein", "ihr", "unser", "euer", "Ihr"];
-    const pronouns = ["ich → mein", "du → dein", "er → sein", "sie → ihr", "es → sein", "wir → unser", "ihr → euer", "sie → ihr", "Sie → Ihr"];
     grammarStages.push(...["owners", "nominativ", "akkusativ"].map(step => ({
       id: "a1-day10-" + step, type: "a1-day10-possessives", step, grammarTeaching: true,
       kicker: "Grammatik · Possessivartikel",
       title: step === "owners" ? "Wer besitzt was?" : step === "nominativ" ? "Nominativ · wie ein" : "Akkusativ · wie einen",
-      items: (step === "owners" ? pronouns : roots.map(root => {
+      items: step === "owners" ? DAY10_OWNERS.map(([person, root, en, personEn]) => ({
+        label: person + " → " + root, detail: personEn + " → " + en,
+      })) : DAY10_ROOTS.map(([root, en]) => {
         const stem = root === "euer" ? "eur" : root;
-        return [step === "akkusativ" ? stem + "en" : root, stem + "e", root, root === "ein" ? "—" : stem + "e"].join(" · ");
-      })).map(label => ({ label, detail: "" })),
+        return { label: root + " (" + en + ")", detail: [step === "akkusativ" ? stem + "en" : root, stem + "e", root, root === "ein" ? "—" : stem + "e"].join(" · ") };
+      }),
     })));
   }
   const reading = getA1PresenterReadingLesson(assignmentId);
@@ -1033,25 +1075,40 @@ export default function A1GrammarPresenter({
           ) : stage.type === "a1-day9" ? (
             <A1Day9TeachingStage key={stage.id} step={stage.step} notesUrl={stage.grammarUrl ? lessonUrl(stage.grammarUrl) : ""} />
           ) : stage.type === "a1-day10-possessives" ? (
-            <div style={{ display: "grid", gap: 16, width: "100%" }}>
+            <section aria-label="Bilingual possessive articles" style={{ display: "grid", gap: 10, width: "100%", color: "#172554" }}>
+              <h1 style={{margin:0,color:"inherit"}}>{stage.title}</h1>
               {stage.step === "owners" ? (
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(145px,1fr))", gap: 12 }}>
-                  {stage.items.map(item => <div key={item.label} style={{ padding: 16, border: "1px solid #94a3b8", borderRadius: 12, fontSize: "1.3rem" }}>{item.label}</div>)}
-                </div>
+                <>
+                  <p style={{margin:0,color:"inherit"}}>Who owns the object? Choose the possessive article for the owner.</p>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(145px,1fr))", gap: 8 }}>
+                    {DAY10_OWNERS.map(([person, root, en, personEn]) => <div key={personEn + person} style={{ padding: "10px 12px", background: "#f8fafc", border: "1px solid #cbd5e1", borderLeft:"4px solid #2563eb", borderRadius: 12 }}>
+                      <div lang="de" style={{fontSize:"clamp(1.15rem,2.1vw,1.7rem)",fontWeight:700}}>{person} → <span style={{color:"#1d4ed8"}}>{root}</span></div>
+                      <div style={{color:"#475569",fontSize:"clamp(.82rem,1.15vw,1.05rem)"}}>{personEn} → <strong>{en}</strong></div>
+                    </div>)}
+                  </div>
+                  <div style={{display:"flex",gap:12,flexWrap:"wrap",alignItems:"center",background:"#eff6ff",borderRadius:12,padding:"8px 12px"}}>
+                    <Day10Object kind="book"/><div><strong>Das ist mein Buch.</strong><small style={{display:"block",color:"#475569"}}>This is my book.</small></div>
+                    <Day10Object kind="lamp"/><div><strong>Das ist ihre Lampe.</strong><small style={{display:"block",color:"#475569"}}>This is her / their lamp.</small></div>
+                  </div>
+                </>
               ) : (
-                <div style={{ overflowX: "auto" }}>
-                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "clamp(1rem,2vw,1.6rem)" }}>
-                    <thead><tr>{["Artikel", "Maskulin", "Feminin", "Neutrum", "Plural"].map(label => <th key={label} style={{ padding: 10, textAlign: "left" }}>{label}</th>)}</tr></thead>
-                    <tbody>{["ein", "mein", "dein", "sein", "ihr", "unser", "euer", "Ihr"].map(root => {
+                <div style={{ overflowX: "auto", border:"1px solid #cbd5e1",borderRadius:12,background:"#fff" }}>
+                  <table style={{ width: "100%", minWidth:480, borderCollapse: "collapse", fontSize: "clamp(.95rem,1.65vw,1.45rem)",lineHeight:1.18 }}>
+                    <thead><tr style={{background:"#e0e7ff"}}><th scope="col" style={{padding:"7px 10px",textAlign:"left"}}>Artikel <small style={{display:"block"}}>English meaning</small></th>
+                      {[["Maskulin","chair","der Stuhl"],["Feminin","lamp","die Lampe"],["Neutrum","book","das Buch"],["Plural","books","die Bücher"]].map(([label,kind,noun],i) => <th scope="col" key={label} style={{padding:"5px 8px",textAlign:"left",background:stage.step === "akkusativ" && i===0?"#fee2e2":undefined}}><div style={{display:"flex",alignItems:"center",gap:4}}><Day10Object kind={kind}/><div>{label}<small style={{display:"block",fontWeight:400,fontSize:".75em"}}>{noun}</small></div></div></th>)}
+                    </tr></thead>
+                    <tbody>{DAY10_ROOTS.map(([root,en],index) => {
                       const stem = root === "euer" ? "eur" : root;
-                      const ending = (suffix) => <>{stem}<strong style={{ color: suffix === "en" ? "#dc2626" : "#16a34a", textDecoration: "underline" }}>{suffix}</strong></>;
-                      return <tr key={root} style={{ borderTop: "1px solid #94a3b8" }}><th style={{ padding: 10, textAlign: "left" }}>{root}</th><td>{stage.step === "akkusativ" ? ending("en") : root}</td><td>{ending("e")}</td><td>{root}</td><td>{root === "ein" ? "—" : ending("e")}</td></tr>;
+                      const ending = (suffix) => <>{stem}<strong style={{ color: suffix === "en" ? "#b91c1c" : "#047857", textDecoration: "underline" }}>{suffix}</strong></>;
+                      return <tr key={root} style={{ borderTop: "1px solid #e2e8f0",background:index%2?"#f8fafc":"#fff" }}><th scope="row" style={{ padding: "5px 10px", textAlign: "left" }}><span lang="de">{root}</span><small style={{display:"block",color:"#475569",fontSize:".72em",fontWeight:400}}>{en}</small></th><td style={{padding:"5px 8px",background:stage.step === "akkusativ"?"#fef2f2":undefined}}>{stage.step === "akkusativ" ? ending("en") : root}</td><td style={{padding:"5px 8px"}}>{ending("e")}</td><td style={{padding:"5px 8px"}}>{root}</td><td style={{padding:"5px 8px"}}>{root === "ein" ? "—" : ending("e")}</td></tr>;
                     })}</tbody>
                   </table>
                 </div>
               )}
-              <p><strong>Merke:</strong> Possessivartikel haben die gleichen Endungen wie ein. Im Akkusativ ändert sich nur Maskulin: -en. Ein hat keinen Plural. Euer wird zu eure oder euren.</p>
-            </div>
+              <div style={{background:"#eff6ff",borderLeft:"4px solid #2563eb",borderRadius:8,padding:"8px 12px",fontSize:"clamp(.85rem,1.3vw,1.15rem)"}}>
+                {stage.step === "owners" ? <><strong>Remember:</strong> ihr = her / their; Ihr = formal your. Before a verb, ihr can mean you all.</> : <><strong>Remember:</strong> Use the same endings as <em>ein</em>. Only masculine changes in the accusative (mein → meinen). Ein has no plural. Euer becomes eure or euren.</>}
+              </div>
+            </section>
           ) : stage.type === "a1-day12" ? (
             <A1Day12ClassroomStage key={stage.id} step={stage.step} />
           ) : stage.type === "a1-day13" ? (
@@ -1257,6 +1314,8 @@ export default function A1GrammarPresenter({
                 </>
               )}
             </section>
+          ) : slide.assignmentId === "A1-6" && stage.grammarTeaching && stage.type === "list" && /^grammar-topic-[123]$/.test(stage.id) ? (
+            <Day10GrammarVisual stage={stage} />
           ) : classroomLayout && stage.type === "list" ? (
             <section className="a1-day6-page">
               <span className="a1-day6-eyebrow">{stage.kicker}</span>
