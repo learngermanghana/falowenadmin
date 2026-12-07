@@ -7,7 +7,7 @@ import { buildTeachingPresenterStages } from '../src/utils/teachingPresenter.js'
 import { getInteractiveLessonOpening, isInteractiveOpeningStage } from '../src/data/interactiveLessonOpenings.js';
 import { classroomRecordingPath } from '../src/utils/classroomRecordingPath.js';
 
-test('Day 15 uses five original classroom listening questions without inventing an audio key', () => {
+test('Day 15 uses five original classroom listening questions with the supplied private audio key', () => {
   const slide = getTeachingSlideById('a2-day-15-lieblingssport');
   assert.equal(slide.assignmentId, 'A2-6.15');
   const stages = buildTeachingPresenterStages(slide, slide.topic);
@@ -15,9 +15,9 @@ test('Day 15 uses five original classroom listening questions without inventing 
   const stage = stages.find(item => item.id === 'knowledge');
   assert.equal(stage.variant, 'interactive-listening');
   assert.equal(stage.audioDay, 15);
-  assert.equal(stage.audioKey, '');
-  assert.equal(stage.audioStatus, 'pending');
-  assert.equal(classroomRecordingPath(listening), '');
+  assert.equal(stage.audioKey, 'a2/day-15/falowen-a2-hoeren-mein-lieblingssport.mp3');
+  assert.notEqual(stage.audioStatus, 'pending');
+  assert.equal(classroomRecordingPath(listening), 'https://www.falowen.app/api/course-media/classroom/a2/15/audio-url');
   assert.equal(isInteractiveOpeningStage(slide.assignmentId, 'knowledge'), true);
   assert.equal(listening.transcript.length, 0);
   assert.equal(stage.listeningItems.length, 5);
