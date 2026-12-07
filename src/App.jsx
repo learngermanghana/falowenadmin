@@ -41,6 +41,7 @@ const TeachingSlidesPage = lazy(() => import("./pages/TeachingSlidesPage"));
 const TeacherLessonDashboardPage = lazy(() => import("./pages/TeacherLessonDashboardPage.jsx"));
 const ClassParticipationPage = lazy(() => import("./pages/ClassParticipationPage.jsx"));
 const StudentHubPage = lazy(() => import("./pages/StudentHubPage.jsx"));
+const ProfessionalEnrolmentsPage = lazy(() => import("./pages/ProfessionalEnrolmentsPage.jsx"));
 const LeadsPage = lazy(() => import("./pages/LeadsPage.jsx"));
 const SocialMediaPage = lazy(() => import("./pages/SocialMediaPage.jsx"));
 const MusicStudioPage = lazy(() => import("./pages/MusicStudioPage.jsx"));
@@ -154,6 +155,7 @@ function TopBar() {
               <>
                 <Link to="/" onClick={() => setMenuOpen(false)}>Dashboard</Link>
                 <Link to="/students" onClick={() => setMenuOpen(false)}>Students</Link>
+                {role === "admin" && <Link to="/professional-enrolments" onClick={() => setMenuOpen(false)}>Professional Enrolments</Link>}
                 <Link to="/partners" onClick={() => setMenuOpen(false)}>Partnerships</Link>
                 <Link to="/staff" onClick={() => setMenuOpen(false)}>Staff Workspace</Link>
                 <Link to="/shared-dictionary" onClick={() => setMenuOpen(false)}>Shared Notes</Link>
@@ -321,6 +323,7 @@ export default function App() {
           <Route path="/teaching-slides" element={<ProtectedRoute><TeachingSlidesPage /></ProtectedRoute>} />
           <Route path="/orientation" element={<ProtectedRoute><OrientationPage /></ProtectedRoute>} />
           <Route path="/students" element={<ProtectedRoute>{role === "staff" ? <StaffRecordsPage key="students" page="students" /> : <StudentHubPage />}</ProtectedRoute>} />
+          <Route path="/professional-enrolments" element={<ProtectedRoute>{role === "admin" ? <ProfessionalEnrolmentsPage /> : <Navigate to="/" replace />}</ProtectedRoute>} />
           <Route path="/staff" element={<ProtectedRoute><StaffWorkspacePage /></ProtectedRoute>} />
           <Route path="/shared-dictionary" element={<ProtectedRoute><SharedLanguageDictionaryPage /></ProtectedRoute>} />
           <Route path="/invitations" element={<ProtectedRoute><UniversityInvitationsPage /></ProtectedRoute>} />
