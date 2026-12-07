@@ -22,10 +22,3 @@
 .a1d20 .a1d20-checklist label{display:flex;align-items:center;gap:.7em;cursor:pointer}
 .a1d20 .a1d20-checklist input{width:1.35em;height:1.35em;accent-color:#2563eb;flex-shrink:0}
 @media(max-width:680px){.a1d20 .a1d20-structure-row{grid-template-columns:1fr;gap:.2em}.a1d20 .a1d20-table th,.a1d20 .a1d20-table td{padding:.35em}}
-
-/* Day 20: readable projector-friendly sentence pattern, including on mobile. */
-.a1d20 .a1d20-highlight{color:#1d4ed8}
-.a1d20 .a1d20-word-order{display:flex;flex-wrap:wrap;gap:.55rem;margin:.8rem 0;align-items:stretch}
-.a1d20 .a1d20-word-order span{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:.55em .8em;border:1px solid #94a3b8;border-radius:.55rem;font-weight:650;font-size:clamp(1rem,2vw,1.65rem);min-width:0}
-.a1d20 .a1d20-word-order .a1d20-verb{background:#eff6ff;color:#1e40af;border-color:#60a5fa}
-.a1d20 .a1d20-word-order small{font-size:.65em;font-weight:500}
