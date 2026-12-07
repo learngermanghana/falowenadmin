@@ -39,6 +39,8 @@ for (const level of ["A2","B1"]) test(`${level} workbook preparation reaches mat
   ["classes/class1",{name:"B1 Berlin",level:level,tutorId:"tutor"}],
   ["classes/class2",{name:"B1 Hamburg",level:level,tutorId:"other"}],
   ["classSessions/session1",{classRecordId:"class1",assignmentIds:[`${level}-1.1`]}],
+  ["classSessions/legacy",{classId:"class1",assignments:[`${level}-1.1`]}],
+  ["classSessions/conflicting",{classRecordId:"class1",classId:"class2",assignments:[`${level}-1.1`]}],
   ["classSessions/B1 Berlin_2026-12-02_1900",{classRecordId:"class1",assignmentIds:[`${level}-1.1`]}],
   ["falowenStaffAccess/tutor",{active:true,pages:["teaching-slides"],languages:["german"]}],
  ]);
@@ -63,6 +65,13 @@ for (const level of ["A2","B1"]) test(`${level} workbook preparation reaches mat
  assert.deepEqual(await handlers.teacherRows({uid:"other",staff:true,staffLanguages:["german"]},session),[]);
  assert.equal((await handlers.teacherRows(tutor,{...session,sessionId:"B1 Berlin_2026-12-02_1900"})).length,1);
  assert.equal(await canReadSession(db,tutor,{...session,sessionId:"bad/path"},"staff"),false);
+ const diagnostic={};
+ assert.equal((await handlers.teacherRows(tutor,{...session,sessionId:"legacy"},diagnostic)).length,1);
+ assert.equal(diagnostic.status,"loaded");
+ assert.deepEqual(await handlers.teacherRows(tutor,{...session,sessionId:"conflicting"},diagnostic),[]);
+ assert.equal(diagnostic.status,"session-mismatch");
+ assert.deepEqual(await handlers.teacherRows(tutor,{...session,prompt:"Different question"},diagnostic),[]);
+ assert.equal(diagnostic.status,"topic-mismatch");
  const rows=await handlers.teacherRows(tutor,session);
  assert.equal(rows.length,1);assert.equal(rows[0].answer,level==="A2"?"Zweiter Entwurf\n\nZweiter Punkt":"Zweiter Entwurf"); if(level==="A2") assert.deepEqual(rows[0].answers,["Zweiter Entwurf","Zweiter Punkt","",""]);
  assert.equal(rows[0].studentId,undefined);assert.equal(rows[0].preparedBeforeClass,true);
