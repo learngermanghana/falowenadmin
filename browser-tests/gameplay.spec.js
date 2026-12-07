@@ -157,8 +157,9 @@ test("Sokoni Day 10 completes shopping, bargaining, payment and replay", async (
   await expect(market.getByText("Kagua idadi ya bidhaa kwenye orodha.")).toBeVisible();
   const orange=market.getByRole("button",{name:"Ongeza machungwa",exact:true});
   const greens=market.getByRole("button",{name:"Ongeza mafungu ya mchicha",exact:true});
-  await orange.click();
-  await expect(market.locator(".advanced-scene-view .game-motion-position")).toHaveCSS("left",/px/);
+  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await orange.tap();
+  else await orange.click();
+  await expect(market.locator(".advanced-scene-view .game-motion-position")).toHaveAttribute("style",/left: 24%/);
   for(let i=0;i<3;i++)await orange.click();
   for(let i=0;i<2;i++)await market.getByRole("button",{name:"Ongeza maparachichi"}).click();
   for(let i=0;i<4;i++)await greens.click();
