@@ -236,6 +236,7 @@ export default function PresenterStudentPicker({
   questionContext = "",
   onQuestionChange,
   onRosterCountChange,
+  onPresentationRosterChange,
   onOrientationClassChange,
   renderQuestionExternally = false,
   responseTimerEnabled = true,
@@ -296,6 +297,11 @@ export default function PresenterStudentPicker({
   useEffect(() => {
     onRosterCountChange?.(roster.length);
   }, [roster.length, onRosterCountChange]);
+  useEffect(()=>{
+    if(!onPresentationRosterChange)return;
+    if(loadingStudents||!selectedClass||error){onPresentationRosterChange(null);return;}
+    onPresentationRosterChange({count:roster.length,classIds:[selectedClass.id,selectedClass.classRecordId,selectedClass.classId].filter(Boolean)});
+  },[onPresentationRosterChange,loadingStudents,selectedClass,roster,error]);
   useEffect(() => {
     if (!onOrientationClassChange) return;
     const formatDate = (value) => {
