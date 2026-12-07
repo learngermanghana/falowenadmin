@@ -7,6 +7,50 @@ export const DAY10_VOCABULARY = [
   ["bed","das Bett","Bed"], ["book","das Buch","Book"], ["phone","das Handy","Phone"],
   ["bag","die Tasche","Bag"], ["door","die Tür","Door"], ["window","das Fenster","Window"],
 ];
+export const DAY10_DETERMINER_EXAMPLES = [
+  {
+    "kind": "chair",
+    "owner": "ich",
+    "article": "der Stuhl",
+    "caseLabel": "Akkusativ",
+    "sentenceStart": "Ich suche",
+    "determiner": "meinen",
+    "noun": "Stuhl",
+    "english": "I am looking for my chair."
+  },
+  {
+    "kind": "bag",
+    "owner": "Anna (sie)",
+    "article": "die Tasche",
+    "caseLabel": "Nominativ",
+    "sentenceStart": "Das ist",
+    "determiner": "ihre",
+    "noun": "Tasche",
+    "english": "This is her bag."
+  },
+  {
+    "kind": "book",
+    "owner": "Frau Weber (Sie)",
+    "article": "das Buch",
+    "caseLabel": "Nominativ",
+    "sentenceStart": "Ist das",
+    "determiner": "Ihr",
+    "noun": "Buch",
+    "english": "Is this your book? (formal)",
+    "question": true
+  },
+  {
+    "kind": "table",
+    "owner": "ihr",
+    "article": "der Tisch",
+    "caseLabel": "Akkusativ",
+    "sentenceStart": "Ich sehe",
+    "determiner": "euren",
+    "noun": "Tisch",
+    "english": "I see your table. (plural)"
+  }
+];
+
 export const DAY10_QUIZ = [
   ["Das ist ___ Tisch. (ich)","Das ist mein Tisch.","Masculine nominative follows ein: mein Tisch."],
   ["Das ist ___ Tasche. (du)","Das ist deine Tasche.","Feminine nominative takes the ending -e."],
@@ -30,7 +74,7 @@ export function buildA1Day10Stages(slide) {
     possessive("owners","Wem gehört das?",["ich → mein; du → dein; er → sein","sie → ihr; es → sein; wir → unser","ihr → euer; sie → ihr; Sie → Ihr"]),
     possessive("nominativ","Possessivartikel – Nominativ",["mein Stuhl, meine Lampe, mein Buch, meine Bücher","Possessivartikel folgen dem Muster von ein."]),
     possessive("akkusativ","Possessivartikel – Akkusativ",["Das ist mein Stuhl. Ich suche meinen Stuhl.","Ich suche meine Lampe. Nur Maskulin ändert sich."]),
-    room("a1-day10-room-ownership","combined","Alles kombinieren","Besitz + Gegenstand + Farbe",["Mein Stuhl ist blau. Deine Lampe ist gelb.","Sein Buch ist grün. Ihre Tasche ist rot.","Das ist meine rote Tasche. Meine Tasche ist rot."]),
+    room("a1-day10-room-ownership","combined","Grammatik anwenden","Welcher Possessivartikel passt?",DAY10_DETERMINER_EXAMPLES.map(row=>row.sentenceStart+" "+row.determiner+" "+row.noun+(row.question?"?":"."))),
     {id:"grammar-check",type:"check",kicker:"Live-Quiz",title:"Was ist richtig?",items:DAY10_QUIZ},
     {id:"reading",type:"reading",kicker:"Lesen",title:reading.title,reading,items:reading.checks},
     room("a1-day10-room-scene","scene","Sprechen","Beschreibe dein Zimmer",["Was ist das? Das ist mein Tisch.","Welche Farbe hat er? Er ist weiß.","Ist das deine Tasche? Ja, das ist meine Tasche.","Was suchst du? Ich suche mein Buch."]),
