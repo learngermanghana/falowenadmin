@@ -30,7 +30,7 @@ function speakingNoteIssue(value,level) {
   const max=SPEAKING_NOTE_LIMITS[level];
   if(!max||typeof value!=="string")return "Invalid speaking notes.";
   if(value.length>max*15||speakingNoteWords(value)>max)return "Maximum "+max+" words per point.";
-  if(/[\r\n!?]|\.(?:\s|$)/u.test(value)||/^(?:ich|du|wir|er|sie|es|man|ihr)\s+(?:bin|bist|ist|sind|seid|war|waren|habe|hast|hat|haben|arbeite|arbeitet|studiere|studiert|möchte|möchten|will|wollen|kann|können|gehe|geht|finde|denke|mache|muss|müssen|werde|werden)\b/iu.test(value.trim()))return "Use keywords and short phrases, not full sentences.";
+  if(/[\r\n!?]|\.(?:\s|$)/u.test(value)||/^(?:ich|du|wir|er|sie|es|man|ihr)\s+(?:bin|bist|ist|sind|seid|war|waren|habe|hast|hat|haben|heiße|heißt|wohne|wohnt|leben|lebe|lebt|arbeite|arbeitet|studiere|studiert|möchte|möchten|will|wollen|kann|können|gehe|geht|finde|denke|mache|muss|müssen|werde|werden)\b/iu.test(value.trim()))return "Use keywords and short phrases, not full sentences.";
   if(value.trim()&&!speakingNoteWords(value))return "Enter meaningful keywords.";
   return "";
 }
