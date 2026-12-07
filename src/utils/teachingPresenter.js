@@ -2141,6 +2141,7 @@ export function buildTeachingPresenterStages(slide = {}, topicLabel = "") {
       listeningItems: lessonOpening.listening.questions,
       transcript: lessonOpening.listening.transcript,
       audioKey: lessonOpening.listening.audioKey,
+      audioStatus: lessonOpening.listening.audioStatus,
       audioLevel: lessonOpening.listening.level,
       audioDay: lessonOpening.listening.day,
       previewWords: lessonOpening.listening.previewWords || [],

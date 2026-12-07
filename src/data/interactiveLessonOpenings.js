@@ -34,7 +34,15 @@ import { A2_DAY13_VORSTELLUNGSGESPRAECH_LISTENING } from './a2Day13Vorstellungsg
 
 import { A2_DAY14_BERUF_KARRIERE_LISTENING } from './a2Day14BerufKarriereListening.js';
 
+import { A2_DAY15_LIEBLINGSSPORT_LISTENING } from './a2Day15LieblingssportListening.js';
+
 const ENTRIES = {
+  'A2-6.15': {
+    assignmentId: 'A2-6.15',
+    title: 'Mein Lieblingssport',
+    warmup: [],
+    listening: A2_DAY15_LIEBLINGSSPORT_LISTENING,
+  },
   'A2-5.14': {
     assignmentId: 'A2-5.14',
     title: 'Beruf und Karriere',

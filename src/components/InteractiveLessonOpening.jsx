@@ -105,8 +105,8 @@ export default function InteractiveLessonOpening({ stage, slide }) {
         const data = await response.json().catch(() => ({}));
         return { response, data };
       };
-      // Use a fixed server-owned path for Kiswahili; preserve German legacy routes for compatibility.
-      const useStablePath = Boolean(stablePath && (swahili || (lesson.listening.level === "A2" && lesson.listening.day === 13)));
+      // Use the fixed server-owned paths for Kiswahili and newly registered A2 recordings.
+      const useStablePath = Boolean(stablePath && (swahili || (lesson.listening.level === "A2" && [13, 14, 15].includes(lesson.listening.day))));
       let { response, data } = await requestSignedAudio(useStablePath ? stablePath : audioEndpoint, useStablePath);
       if (!useStablePath && !swahili && stablePath && [400,404].includes(response.status)) {
         const fixed = await requestSignedAudio(stablePath, true);
@@ -154,6 +154,8 @@ export default function InteractiveLessonOpening({ stage, slide }) {
       {lesson.listening.playbackNote ? <p className="pharm-playback-note" role="note">{lesson.listening.playbackNote} · {tr("Fragen bleiben während des Abspielens sichtbar.", "Maswali yanabaki wazi wakati wa kusikiliza.")}</p> : null}
       {lesson.listening.youtubeId ? (
         <MusicVideoEmbed videoId={lesson.listening.youtubeId} title={lesson.listening.title} variant="listening" />
+      ) : !lesson.listening.audioKey ? (
+        <p className="pharm-playback-note" role="status">{tr("Die Aufnahme ist noch nicht verknüpft. Die Lehrkraft kann die Fragen bereits besprechen.", "Sauti bado haijaunganishwa. Mwalimu anaweza kujadili maswali.")}</p>
       ) : !audioUrl ? (
         <button type="button" className="pharm-btn pharm-btn-primary" onClick={prepareAudio} disabled={audioBusy}>{audioBusy ? tr("Audio wird vorbereitet…", "Sauti inaandaliwa…") : tr("▶ Audio laden", "▶ Pakia sauti")}</button>
       ) : <>
@@ -163,7 +165,7 @@ export default function InteractiveLessonOpening({ stage, slide }) {
       {audioError && <p className="pharm-audio-error" role="alert">{audioError} · R2-Objekt: {lesson.listening.audioKey}</p>}
       {lesson.listening.youtubeId
         ? <p className="pharm-playback-note">Nach dem Hören: Klick auf „Antworten einzeln besprechen“. Die Lösungen bleiben zunächst verborgen.</p>
-        : <label className="pharm-review-checkbox"><input type="checkbox" checked={autoReview} onChange={(event) => setAutoReview(event.target.checked)} /> {tr("Nach Audioende automatisch zu Frage 1 wechseln (optional)", "Nenda kwenye swali la kwanza sauti ikiisha (hiari)")}</label>}
+        : lesson.listening.audioKey ? <label className="pharm-review-checkbox"><input type="checkbox" checked={autoReview} onChange={(event) => setAutoReview(event.target.checked)} /> {tr("Nach Audioende automatisch zu Frage 1 wechseln (optional)", "Nenda kwenye swali la kwanza sauti ikiisha (hiari)")}</label> : null}
       {(stage.transcript?.length || lesson.listening.transcript?.length) ? (
         <details className="pharm-script" open={showTranscript} onToggle={(event) => setShowTranscript(event.currentTarget.open)}>
           <summary>{showTranscript ? (music ? "Liedtext-Auszüge ausblenden" : tr("Skript ausblenden", "Ficha maandishi")) : (music ? "Liedtext-Auszüge anzeigen" : tr("Skript für die Klasse anzeigen", "Onyesha maandishi ya mazungumzo"))} <span>OPTIONAL</span></summary>

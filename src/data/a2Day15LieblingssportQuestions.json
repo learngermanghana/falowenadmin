@@ -1,0 +1,34 @@
+{
+  "mode": "course",
+  "level": "A2",
+  "examPart": "",
+  "title": "Mein Lieblingssport",
+  "kind": "richtig-falsch",
+  "questions": [
+    {
+      "question": "Lukas spielt am liebsten Volleyball.",
+      "evidence": "Mein absoluter Lieblingssport ist Volleyball.",
+      "answer": "Richtig"
+    },
+    {
+      "question": "Lukas trainiert das ganze Jahr über nur draußen im Park.",
+      "evidence": "Aber von September bis Mai trainiere ich zweimal pro Woche in einer Hallenmannschaft.",
+      "answer": "Falsch"
+    },
+    {
+      "question": "Lukas mag Volleyball, weil man dabei gut zusammenarbeiten muss.",
+      "evidence": "Weil es ein echter Teamgeist-Sport ist. Man muss gut zusammenarbeiten",
+      "answer": "Richtig"
+    },
+    {
+      "question": "Für Volleyball benötigt man sehr viel teure Ausrüstung.",
+      "evidence": "Eigentlich nicht viel. Man braucht nur feste Turnschuhe",
+      "answer": "Falsch"
+    },
+    {
+      "question": "Das Hallentraining beginnt immer dienstags um 18 Uhr.",
+      "evidence": "Das Training beginnt immer dienstags um 18 Uhr in der Sporthalle.",
+      "answer": "Richtig"
+    }
+  ]
+}

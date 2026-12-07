@@ -91,7 +91,14 @@ test("A2 and B1 retain music, separate approved listening and workbook presentat
     assert.ok(gram > stages.indexOf(music[0]), slide.assignmentId);
     if (listening) {
       // Authored Hören is independent of the published song and the workbook.
-      assert.ok(listening.audioKey && listening.listeningItems.length, slide.assignmentId);
+      assert.ok(listening.listeningItems.length, slide.assignmentId);
+      if (slide.assignmentId === "A2-6.15" && listening.audioStatus === "pending") {
+        assert.equal(listening.audioKey, "", "Pending Day 15 audio must not invent a recording key");
+        assert.equal(listening.listeningItems.length, 5);
+      } else {
+        assert.ok(listening.audioKey, slide.assignmentId);
+        assert.notEqual(listening.audioStatus, "pending", slide.assignmentId);
+      }
       assert.equal(stages.indexOf(listening), stages.indexOf(music[0]) + 1, slide.assignmentId);
       assert.ok(gram > stages.indexOf(listening), slide.assignmentId);
     }
