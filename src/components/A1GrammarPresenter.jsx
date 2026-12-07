@@ -46,6 +46,7 @@ import A1Day6TeachingStage from "./A1Day6TeachingStage.jsx";
 import A1Day6MusicReadingStage from "./A1Day6MusicReadingStage.jsx";
 import A1Day8TeachingStage from "./A1Day8TeachingStage.jsx";
 import A1Day9TeachingStage from "./A1Day9TeachingStage.jsx";
+import A1Day11TeachingStage from "./A1Day11TeachingStage.jsx";
 import A1Day7TeachingStage from "./A1Day7TeachingStage.jsx";
 import A1Day7MusicReadingStage from "./A1Day7MusicReadingStage.jsx";
 import { A1_DAY2_LESSON_ID, A1_DAY2_CLASSROOM_STAGES } from "../data/a1Day2Classroom.js";
@@ -1314,6 +1315,8 @@ export default function A1GrammarPresenter({
                 </>
               )}
             </section>
+          ) : slide.assignmentId === "A1-7" && stage.grammarTeaching && stage.type === "list" && /^grammar-topic-[1-5]$/.test(stage.id) ? (
+            <A1Day11TeachingStage key={stage.id} stage={stage} />
           ) : slide.assignmentId === "A1-6" && stage.grammarTeaching && stage.type === "list" && /^grammar-topic-[123]$/.test(stage.id) ? (
             <Day10GrammarVisual stage={stage} />
           ) : classroomLayout && stage.type === "list" ? (

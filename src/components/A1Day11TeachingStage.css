@@ -1,0 +1,31 @@
+
+.day11-teach { width:100%; min-width:0; display:grid; align-content:start; gap:clamp(7px,1vw,13px); color:#172554; background:#fff; border:1px solid #dbeafe; border-radius:16px; padding:clamp(10px,1.5vw,20px); box-sizing:border-box; font-size:clamp(.9rem,1.35vw,1.2rem); line-height:1.32; }
+.day11-teach h1 { color:#172554; margin:0; font-size:clamp(1.35rem,2.5vw,2.15rem); line-height:1.13; }
+.day11-teach p { margin:0; color:inherit; }
+.day11-teach small { font-size:.8em; color:#475569; }
+.day11-rule { background:#eff6ff; border-left:4px solid #2563eb; border-radius:8px; padding:8px 12px; color:#172554; }
+.day11-clock-layout { display:grid; grid-template-columns:minmax(120px, .7fr) minmax(0,1fr); align-items:center; gap:clamp(10px,2vw,28px); max-width:840px; width:100%; margin:auto; }
+.day11-clock { width:100%; max-width:205px; height:auto; justify-self:center; display:block; }
+.day11-clock-copy { display:grid; gap:5px; }
+.day11-digital { font-size:clamp(1.5rem,3.4vw,3.1rem); font-weight:800; font-variant-numeric:tabular-nums; color:#1d4ed8; }
+.day11-clock-copy > strong { font-size:clamp(1.2rem,2.2vw,2rem); }
+.day11-clock-copy > span:not(.day11-digital), .day11-clock-copy > p { color:#475569; }
+.day11-hour { color:#1e40af; }.day11-minute { color:#be123c; }
+.day11-choices { display:flex; gap:7px; flex-wrap:wrap; justify-content:center; }
+.day11-teach button { border:1px solid #93c5fd; background:#fff; color:#1e40af; font:inherit; font-weight:700; border-radius:9px; padding:7px 12px; cursor:pointer; min-height:36px; }
+.day11-teach button[aria-pressed="true"], .day11-teach .day11-practice button { background:#1d4ed8; color:white; border-color:#1d4ed8; }
+.day11-teach button:focus-visible { outline:3px solid #f59e0b; outline-offset:2px; }
+.day11-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.day11-card { min-width:0; padding:9px 12px; border-radius:10px; background:#f8fafc; border:1px solid #cbd5e1; display:grid; align-content:start; gap:3px; overflow-wrap:anywhere; }
+.day11-card > strong { color:#1d4ed8; font-size:1.17em; }.day11-card > span { font-size:.85em; color:#475569; }
+.day11-timeline { width:100%; height:40px; display:block; }
+.day11-daypart { display:flex; align-items:center; gap:7px; }.day11-daypart > span { font-size:1.55em; }.day11-daypart strong { color:#1d4ed8; font-size:1.1em; }
+.day11-verb-demo { display:grid; gap:8px; text-align:center; padding:12px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:12px; }
+.day11-verb-demo > div:first-child { display:grid; gap:2px; }.day11-verb-demo > div:first-child strong { font-size:1.8em; }
+.day11-prefix { color:#be123c; font-weight:800; }.day11-sentence { display:flex; justify-content:center; flex-wrap:wrap; gap:6px; font-size:clamp(1.15rem,2.2vw,1.9rem); }
+.day11-sentence > * { border-radius:8px; padding:5px 9px; background:#e2e8f0; }.day11-sentence > b:not(.day11-prefix) { background:#dbeafe;color:#1d4ed8; }.day11-sentence > .day11-prefix { background:#ffe4e6; }
+.day11-legend { font-size:.85em; color:#475569; }
+.day11-routine { display:grid; gap:4px; }.day11-routine article { display:grid; grid-template-columns:minmax(105px, .32fr) minmax(0,1fr); align-items:center; gap:9px; border-bottom:1px solid #e2e8f0; padding:4px 8px; }.day11-routine article > div { display:grid; gap:2px; }.day11-routine article > div > span { color:#475569; font-size:.85em; }.day11-routine-time { color:#1d4ed8;font-weight:700; }.day11-routine-time span { font-size:1.2em; }
+.day11-practice { display:flex; justify-content:space-between; align-items:center; gap:8px; border:1px solid #99f6e4; border-radius:10px; background:#f0fdfa; padding:8px 12px; }.day11-practice > div { display:grid; gap:3px; }.day11-practice p { color:#115e59; font-weight:700; }.day11-practice button { flex-shrink:0; }
+@media(max-width:780px){.day11-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.day11-clock{max-width:170px;}}
+@media(max-width:460px){.day11-grid{grid-template-columns:minmax(0,1fr);}.day11-clock-layout{grid-template-columns:minmax(0,1fr);text-align:center;}.day11-practice{align-items:flex-start;flex-direction:column;}.day11-routine article{grid-template-columns:minmax(0,1fr);gap:2px;}}

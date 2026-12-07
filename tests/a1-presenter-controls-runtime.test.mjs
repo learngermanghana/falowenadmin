@@ -84,7 +84,7 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
       if (!mocks[name]) mocks[name] = await import('../src/' + name.slice(3));
     }
   }
-  for (const name of ['A1ClassroomCards','A1Day12ClassroomStage','A1Day13ClassroomStage','A1Day14ClassroomStage','A1Day15ClassroomStage','A1Day16NegationStage','A1Day17ClassroomStage','A1Day18ClassroomStage','A1Day19ClassroomStage','A1Day20ClassroomStage','A1Day21ClassroomStage','A1Day22ClassroomStage','A1Day1TeachingStage','A1Day2TeachingStage','A1Day3TeachingStage','A1Day4TeachingStage','A1Day5TeachingStage','A1Day5MusicReadingStage','A1Day6TeachingStage','A1Day6MusicReadingStage','A1Day8TeachingStage','A1Day9TeachingStage','A1Day7TeachingStage','A1Day7MusicReadingStage','A2GrammarTools','SwahiliRadioMedia','SwahiliSlideMusic']) {
+  for (const name of ['A1ClassroomCards','A1Day12ClassroomStage','A1Day13ClassroomStage','A1Day14ClassroomStage','A1Day15ClassroomStage','A1Day16NegationStage','A1Day17ClassroomStage','A1Day18ClassroomStage','A1Day19ClassroomStage','A1Day20ClassroomStage','A1Day21ClassroomStage','A1Day22ClassroomStage','A1Day1TeachingStage','A1Day2TeachingStage','A1Day3TeachingStage','A1Day4TeachingStage','A1Day5TeachingStage','A1Day5MusicReadingStage','A1Day6TeachingStage','A1Day6MusicReadingStage','A1Day8TeachingStage','A1Day9TeachingStage','A1Day11TeachingStage','A1Day7TeachingStage','A1Day7MusicReadingStage','A2GrammarTools','SwahiliRadioMedia','SwahiliSlideMusic']) {
     mocks['./' + name + '.jsx'] = { __esModule: true, default: () => null };
   }
   mocks['../utils/b1GoethePresenter.js'] = await import('../src/utils/b1GoethePresenter.js');
