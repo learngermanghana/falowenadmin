@@ -5,17 +5,17 @@ import {A1_DAY20_ASSIGNMENT,A1_DAY20_WORKBOOK,A1_DAY20_MODELS,A1_DAY20_TRANSFORM
 import {A1_PUBLISHED_WORKBOOK_BY_ASSIGNMENT} from "../src/data/a1PublishedWorkbookRoutes.js";
 import {getTeachingSlideByAssignmentId} from "../src/data/teachingSlides.js";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
-test("Day 20 has twelve unique stages, sixty minutes and canonical workbook",()=>{
+test("Day 20 has eleven unique stages, sixty minutes and canonical workbook",()=>{
  const s=buildA1Day20ClassroomStages({song:{}});
  assert.equal(A1_DAY20_ASSIGNMENT,"A1-12.3");
  assert.equal(A1_DAY20_WORKBOOK,A1_PUBLISHED_WORKBOOK_BY_ASSIGNMENT[A1_DAY20_ASSIGNMENT]);
- assert.equal(s.length,12);assert.equal(new Set(s.map(x=>x.id)).size,12);
+ assert.equal(s.length,11);assert.equal(new Set(s.map(x=>x.id)).size,11);
  assert.equal(s.reduce((sum,x)=>sum+x.suggestedMinutes,0),60);
- assert.deepEqual(s.slice(0,9).map(x=>x.step),["register","structure","phrases","understand","transform","informal","formal","connectors","errors"]);
- assert.equal(s[9].id,"grammar-check");assert.equal(s[9].type,"check");assert.equal(s[9].items.length,10);
- assert.equal(s[10].step,"mock");assert.equal(s[10].suggestedMinutes,10);
- assert.equal(s[11].workbookUrl,A1_DAY20_WORKBOOK);assert.equal(s[11].hasMusic,true);
- assert.equal(buildA1Day20ClassroomStages()[11].hasMusic,false);
+ assert.deepEqual(s.slice(0,8).map(x=>x.step),["register","structure","intro","wants","phrases","questions","informal","formal"]);
+ assert.equal(s[8].id,"grammar-check");assert.equal(s[8].type,"check");assert.equal(s[8].items.length,10);
+ assert.equal(s[9].step,"mock");assert.equal(s[9].suggestedMinutes,10);
+ assert.equal(s[10].workbookUrl,A1_DAY20_WORKBOOK);assert.equal(s[10].hasMusic,true);
+ assert.equal(buildA1Day20ClassroomStages()[10].hasMusic,false);
  const slide=getTeachingSlideByAssignmentId(A1_DAY20_ASSIGNMENT);
  assert.equal(slide.dayNumber,20);assert.equal(slide.workbookConnection.workbookUrl,A1_DAY20_WORKBOOK);
  assert.match(slide.workbookConnection.parts[0].detailEn,/Julia/);
@@ -32,7 +32,7 @@ test("practice letters map all three content points and avoid copying workbook s
  assert.equal(A1_DAY20_TRANSFORM.length,8);assert.equal(A1_DAY20_ERRORS.length,5);
  assert.deepEqual(A1_DAY20_CONNECTORS.map(x=>x[0]),["und","aber","denn","weil"]);
  assert.equal(new Set(A1_DAY20_CHECKS.map(x=>x.questionDe)).size,10);
- assert.equal(A1_DAY20_CHECKLIST.length,6);
+ assert.equal(A1_DAY20_CHECKLIST.length,7);
 });
 test("presenter integrates native picker and timed writing with hidden answers",()=>{
  const p=read("src/components/A1GrammarPresenter.jsx"),c=read("src/components/A1Day20ClassroomStage.jsx");
@@ -42,4 +42,19 @@ test("presenter integrates native picker and timed writing with hidden answers",
  const writing=c.slice(c.indexOf('phase==="writing"?'),c.indexOf('Schreibzeit beendet.'));
  assert.doesNotMatch(writing,/<Reveal|<Letter/);
  assert.match(c,/type="checkbox"/);assert.match(c,/nextLyricOnly/);assert.doesNotMatch(c,/https?:\/\//);
+});
+
+test("Day 20 models teach the approved opening and simple main clauses",()=>{
+ assert.equal(A1_DAY20_MODELS.informal.intro,"ich hoffe, es geht dir gut.");
+ assert.equal(A1_DAY20_MODELS.formal.intro,"ich hoffe, es geht Ihnen gut.");
+ assert.match(A1_DAY20_MODELS.informal.body[0],/^Ich möchte /);
+ assert.match(A1_DAY20_MODELS.formal.body[0],/^Ich möchte /);
+ assert.equal(A1_DAY20_MOCKS.formal.body[0],"Ich bin krank.");
+ assert.match(A1_DAY20_MOCKS.formal.body[1],/^Ich möchte einen Termin vereinbaren/);
+ assert.equal(A1_DAY20_CHECKS[5].answerDe,"Ich kann leider nicht kommen. Ich muss arbeiten.");
+ const c=read("src/components/A1Day20ClassroomStage.jsx");
+ assert.doesNotMatch(c,/ich habe eine Frage|ich schreibe Ihnen, weil/i);
+ assert.match(c,/wants:Wants/);assert.match(c,/intro:Intro/);assert.match(c,/questions:Questions/);
+ assert.match(c,/Position 2/);assert.match(c,/Am Ende/);
+ assert.doesNotMatch(c,/connectors:Connectors|errors:Errors/);
 });
