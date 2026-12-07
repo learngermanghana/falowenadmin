@@ -390,3 +390,120 @@
 @media(max-width:650px){.swahili-reading-unit{grid-template-columns:1.4rem minmax(0,1fr);gap:5px}}
 
 .sw-classroom-game{padding:10px;max-width:1400px;text-align:left}.sw-classroom-game .classroom-current-game-heading{margin-bottom:6px;gap:6px}.sw-classroom-game .classroom-current-game-heading button{min-height:44px;padding:6px 12px;border:1px solid #769e8f;border-radius:8px;background:#fff;color:#173c2b}.sw-classroom-game .sw-immersive-layout{gap:10px}.sw-classroom-game .world-mission{padding:8px}.sw-classroom-game .world-mission header h2{font-size:clamp(18px,2.2vw,30px);margin:4px 0}.sw-classroom-game .world-mission header p{font-size:clamp(14px,1.2vw,18px);margin:4px 0}.sw-classroom-game-expanded{position:fixed;inset:0;z-index:100000;max-width:none;width:100%;height:100dvh;overflow:auto;border-radius:0;padding:clamp(8px,1.5vw,20px);background:#f8fafc}.sw-classroom-game-expanded .curriculum-game-player{max-width:1400px!important;margin:auto}.sw-classroom-game-expanded .classroom-current-game-heading{max-width:1400px;margin:0 auto 8px}
+
+
+/* Kiswahili uses real grid tracks for the controls in both presenter modes.
+   Shared German styles can center overflowing flex content or float Focus
+   controls over it. Keep the entire lesson reachable from first to last line. */
+@media screen {
+  .presenter-shell.swahili-a2-shell {
+    box-sizing: border-box;
+    padding: 0;
+    place-items: stretch;
+  }
+  .presenter-shell.swahili-a2-shell > .swahili-a2-presenter.is-presenting {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+    min-width: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0,1fr) auto auto;
+    gap: 0;
+    padding: 0;
+    align-content: stretch;
+  }
+  .presenter-shell.swahili-a2-shell > .swahili-a2-presenter.is-focus-mode {
+    grid-template-rows: 0 auto minmax(0,1fr) auto 0;
+  }
+  .presenter-shell.swahili-a2-shell > .swahili-a2-presenter > .swahili-a2-presenter__topbar {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+    max-height: min(27dvh, 190px);
+    overflow: auto;
+  }
+  .presenter-shell.swahili-a2-shell > .swahili-a2-presenter > .presenter-student-picker {
+    position: relative;
+    inset: auto;
+    grid-column: 1;
+    grid-row: 2;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 0;
+    max-height: min(22dvh, 150px);
+    overflow: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .presenter-shell.swahili-a2-shell > .swahili-a2-presenter > .swahili-a2-presenter__content {
+    grid-column: 1;
+    grid-row: 3;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-content: start;
+    align-items: stretch;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+    padding: clamp(12px, 2vw, 32px) clamp(12px, 3vw, 44px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scroll-padding-block: 12px;
+  }
+  .presenter-shell.swahili-a2-shell .swahili-a2-presenter__content > * {
+    flex: 0 0 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .presenter-shell.swahili-a2-shell .swahili-classroom-reading > .swahili-classroom-passage {
+    max-height: none;
+    overflow: visible;
+  }
+  .presenter-shell.swahili-a2-shell > .swahili-a2-presenter > .presenter-shared-controls {
+    position: relative;
+    inset: auto;
+    grid-column: 1;
+    grid-row: 4;
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 0;
+    max-height: 23dvh;
+    overflow: auto;
+    padding: 6px 12px;
+    border-radius: 0;
+    background: #f8fafc;
+    box-shadow: none;
+  }
+  .presenter-shell.swahili-a2-shell > .swahili-a2-presenter > .swahili-a2-presenter__foot {
+    grid-column: 1;
+    grid-row: 5;
+    min-width: 0;
+    padding: 4px 12px;
+    overflow-wrap: anywhere;
+  }
+  .presenter-shell.swahili-a2-shell .swahili-a2-presenter__dialogue-turn > p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
