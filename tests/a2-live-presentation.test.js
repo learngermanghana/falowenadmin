@@ -42,7 +42,7 @@ test("authenticated classroom responses are scoped to the session, editable and 
  const users={teacher:{uid:"teacher",staff:true,staffPages:["teaching-slides"]},otherTeacher:{uid:"otherTeacher",staff:true},one:{uid:"one"},two:{uid:"two"},outsider:{uid:"outsider"}};
  const snap=p=>({id:p.split("/").at(-1),exists:data.has(p),data:()=>data.get(p)});
  const collection=p=>({doc:id=>ref(p+"/"+id),limit:()=>({get:async()=>({docs:[...data.keys()].filter(k=>k.startsWith(p+"/")&&k.split("/").length===p.split("/").length+1).map(snap)})})});
- const ref=p=>({path:p,get:async()=>snap(p),collection:name=>collection(p+"/"+name),set:async value=>{data.set(p,value);}});
+ const ref=p=>({path:p,get:async()=>snap(p),collection:name=>collection(p+"/"+name),set:async (value,options)=>{data.set(p,options?.merge?{...data.get(p),...value}:value);}});
  const db={collection,runTransaction:async cb=>cb({get:r=>r.get(),create:(r,v)=>data.set(r.path,v),update:(r,v)=>data.set(r.path,{...(data.get(r.path)||{}),...v})})};
  const routes=new Map(),app={get:(p,h)=>routes.set("GET "+p,h),post:(p,h)=>routes.set("POST "+p,h)};
  const admin={auth:()=>({verifyIdToken:async token=>{if(!users[token])throw Error("invalid");return users[token];}})};
@@ -62,15 +62,16 @@ test("authenticated classroom responses are scoped to the session, editable and 
  assert.equal((await call("POST","/class-presentation/open","one",payload)).status,403);
  assert.equal((await call("GET","/class-presentation/student/:id","outsider",null,id)).status,403);
  assert.equal((await call("GET","/class-presentation/student/:id","",null,id)).status,401);
- await call("POST","/class-presentation/student/:id","one",{answer:"Ich möchte Berlin besuchen."},id);
- await call("POST","/class-presentation/student/:id","one",{answer:"Ich möchte Hamburg besuchen."},id);
- await call("POST","/class-presentation/student/:id","two",{answer:"Ich möchte Köln besuchen."},id);
+ assert.equal((await call("POST","/class-presentation/student/:id","one",{answer:"Ich möchte Berlin besuchen."},id)).status,400);
+ assert.equal((await call("POST","/class-presentation/student/:id","one",{notes:["Berlin besuchen"]},id)).status,200);
+ await call("POST","/class-presentation/student/:id","one",{notes:["Hamburg besuchen"]},id);
+ await call("POST","/class-presentation/student/:id","two",{notes:["Köln besuchen"]},id);
  const own=await call("GET","/class-presentation/student/:id","one",null,id);
- assert.equal(own.answer,"Ich möchte Hamburg besuchen.");assert.equal(own.responses,undefined);
+ assert.equal(own.answer,"Hamburg besuchen");assert.deepEqual(own.notes,["Hamburg besuchen"]);assert.equal(own.responses,undefined);
  assert.equal((await call("GET","/class-presentation/teacher/:id","one",null,id)).status,403);
  assert.equal((await call("GET","/class-presentation/teacher/:id","otherTeacher",null,id)).status,403);
  const list=await call("GET","/class-presentation/teacher/:id","teacher",null,id);
- assert.equal(list.responses.length,2);assert.ok(list.responses.every(r=>!r.email&&!r.uid));
+ assert.equal(list.responses.length,2);assert.ok(list.responses.every(r=>!r.email&&!r.uid&&!r.legacyAnswer));
 });
 test("presentation auto refresh is bounded to visible active writing and never grades",()=>{
  const ui=readFileSync(new URL("../src/components/A2LivePresentation.jsx",import.meta.url),"utf8");
