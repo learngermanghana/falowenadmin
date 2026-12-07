@@ -5,7 +5,7 @@ import {readFileSync} from "node:fs";
 import {A2_WORKBOOK_PRESENTATIONS} from "../src/data/a2WorkbookPresentations.js";
 import {presentationPrompt,presentationContext,presentationActivityTimer,studentPresentationTimer} from "../src/utils/classPresentation.js";
 const require=createRequire(import.meta.url);
-const {teacherRole,studentInClass,validateOpen,validateResponse,registerClassPresentationRoutes}=require("../functions/classPresentationApi.js");
+const {teacherRole,studentInClass,validateOpen,validateResponse,registerClassPresentationRoutes,mergePresentationResponses}=require("../functions/classPresentationApi.js");
 
 test("all 28 A2 workbook prompts are reused; restaurant and mock choices stay aligned",()=>{
  assert.equal(Object.keys(A2_WORKBOOK_PRESENTATIONS).length,28);
@@ -72,10 +72,14 @@ test("authenticated classroom responses are scoped to the session, editable and 
  const list=await call("GET","/class-presentation/teacher/:id","teacher",null,id);
  assert.equal(list.responses.length,2);assert.ok(list.responses.every(r=>!r.email&&!r.uid));
 });
-test("presentation requests are explicit, no polling or grading writes",()=>{
+test("presentation auto refresh is bounded to visible active writing and never grades",()=>{
  const ui=readFileSync(new URL("../src/components/A2LivePresentation.jsx",import.meta.url),"utf8");
  assert.match(ui,/QRCodeCanvas/);assert.match(ui,/Refresh answers/);assert.match(ui,/Copy student link/);assert.match(ui,/navigator\.clipboard\.writeText\(link\)/);
  assert.doesNotMatch(ui,/setInterval|onSnapshot/);
+ assert.match(ui,/mode!=="prepare"\|\|!timerRunning\|\|!autoRefresh/);
+ assert.match(ui,/document.visibilityState==="visible"/);
+ assert.match(ui,/setTimeout\(tick,45000\)/);
+ assert.match(ui,/clearTimeout\(timeout\)/);
  const backend=readFileSync(new URL("../functions/classPresentationApi.js",import.meta.url),"utf8");
  assert.doesNotMatch(backend,/collection\("(scores|submissions|classParticipationRecords)"\)/);
  assert.match(readFileSync(new URL("../functions/index.js",import.meta.url),"utf8"),/registerClassPresentationRoutes/);
@@ -92,4 +96,14 @@ test("the writing page uses only the selected activity countdown",()=>{
  assert.equal(studentPresentationTimer({...activity,endsAt:updatedAt+4114000}),null);
  assert.equal(studentPresentationTimer({...activity,durationSeconds:4200}),null);
  assert.equal(studentPresentationTimer({...activity,updatedAt:0}),null);
+});
+
+test("latest confirmed save wins across workbook and QR, ties retain live precedence",()=>{
+ const workbook={id:"one",studentName:"One",answer:"Latest workbook",updatedAt:20,preparedBeforeClass:true};
+ const older={id:"one",studentName:"One",answer:"Old QR",updatedAt:10};
+ assert.deepEqual(mergePresentationResponses([workbook],[older]),[workbook]);
+ const live={...older,updatedAt:30};
+ assert.deepEqual(mergePresentationResponses([workbook],[live]),[live]);
+ const tied={...older,updatedAt:20};
+ assert.deepEqual(mergePresentationResponses([workbook],[tied]),[tied]);
 });
