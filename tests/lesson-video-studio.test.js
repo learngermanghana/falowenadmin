@@ -42,7 +42,7 @@ test("lesson-video studio is owner-scoped and lazy-loaded", () => {
   const app = readFileSync(new URL("../src/App.jsx", import.meta.url), "utf8");
   assert.match(app, /const LessonVideoStudioPage = lazy/);
   assert.match(app, /<Route path="\/lesson-video-studio" element={<OwnerStudioRoute lesson \/>} \/>/);
-  assert.match(app, /lesson \? <LessonVideoStudioPage \/> : music/);
+  assert.match(app, /lesson \? <LessonVideoStudioPage \/> : <HoerenStudioPage \/>/);
   assert.match(app, /ownerUid \|\| user.uid !== ownerUid/);
 });
 test("local lesson video export does not make API calls", () => {

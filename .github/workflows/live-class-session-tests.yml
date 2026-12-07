@@ -191,9 +191,10 @@ jobs:
           node scripts/patchAttendanceConfirmationEmails.mjs
           node --check functions/index.js
           node --check functions/attendanceConfirmationEmails.js
-          grep -F 'exports.sendAttendanceConfirmationEmails = createAttendanceConfirmationEmailJob' functions/index.js
+          grep -F 'app.post("/attendance-confirmation-emails/send-due"' functions/index.js
           grep -F 'config: classConfig' functions/attendanceConfirmationEmails.js
-          grep -F 'schedule: "*/30 * * * *"' functions/attendanceConfirmationEmails.js
+          ! grep -F 'exports.sendAttendanceConfirmationEmails = createAttendanceConfirmationEmailJob' functions/index.js
+          ! grep -F 'schedule: "*/30 * * * *"' functions/attendanceConfirmationEmails.js
 
       - name: Verify finished classes cannot appear as active check-ins
         run: node --test tests/attendance-ended-class-visibility.test.js tests/attendance-class-timing.test.js
