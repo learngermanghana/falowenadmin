@@ -35,7 +35,7 @@ const VERBS = [
 ];
 const ROUTINE = [
   ["🌅","06:30","Morgens stehe ich um halb sieben auf.","I get up at half past six."],
-  ["📚","08:00–10:00","Von 8 bis 10 Uhr habe ich Deutschunterricht.","I have German class from 8 to 10."],
+  ["📚","08:00–10:00","Von 8 bis 10 Uhr habe ich Deutschunterricht. Der Unterricht fängt um 8 Uhr an.","I have German class from 8 to 10. The lesson starts at 8."],
   ["🏠","danach","Nach dem Unterricht gehe ich nach Hause.","After class I go home."],
   ["🍽️","mittags","Mittags esse ich mit meiner Familie.","At midday I eat with my family."],
   ["🛒","nachmittags","Nachmittags kaufe ich ein.","In the afternoon I go shopping."],
