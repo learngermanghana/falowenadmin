@@ -53,7 +53,8 @@ test("allocates cash and discounts separately to all students, and duplicate con
   assert.equal((await f.apply()).duplicate, true);
   assert.equal(f.data.get("students/A").paid, 600);
 });
-test("verified company Paystack payment grants one month to partial student and remains idempotent", async () => {
+test("verified company Paystack payment grants one month to partial student and remains idempotent", async (t) => {
+  t.mock.method(Date, "now", () => Date.parse("2026-11-06T12:00:00.000Z"));
   const f = fixture();
   f.eventData.paid_at = "2026-11-05T12:00:00.000Z";
   f.data.get("students/A").className = "A1 Stuttgart";
@@ -233,7 +234,8 @@ test("manual tuition rejects unverified transfers, discounting, incorrect balanc
   assert.equal(g.data.get("students/A").paid, 0);
 });
 
-test("legacy partial tuition credits only GH₵2,000 of GH₵3,000 and grants one calendar month", async () => {
+test("legacy partial tuition credits only GH₵2,000 of GH₵3,000 and grants one calendar month", async (t) => {
+  t.mock.method(Date, "now", () => Date.parse("2026-11-06T12:00:00.000Z"));
   const f = manualFixture();
   const recorded = await f.record(manualBody({
     lines: [{ studentId: "A", amount: 2000, discount: 0 }],
