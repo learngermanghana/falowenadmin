@@ -6,7 +6,7 @@ import { SWAHILI_DAY_ELEVEN_ADMIN_LESSON } from "../data/swahiliDayElevenTeachin
 import { SWAHILI_MUSIC_TRACKS } from "../data/swahiliMusicTracks.js";
 import { SWAHILI_DAY_FIVE_ADMIN_LESSON } from "../data/swahiliDayFiveTeachingSlides.js";
 import SwahiliSlideMusic from "./SwahiliSlideMusic.jsx";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import InteractiveLessonOpening from "./InteractiveLessonOpening.jsx";
 import { readingParagraphChunks } from "../utils/swahiliGuidedClassroom.js";
 import { buildSwahiliClassroomStages } from "../utils/swahiliClassroomStages.js";
@@ -172,6 +172,10 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
   const [presenting, setPresenting] = useState(Boolean(slideId) && present);
   const [focusMode, setFocusMode] = useState(false);
   const stage = stages[index] ?? stages[0];
+  const contentRef = useRef(null);
+  useEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+  }, [slideId, index]);
   const atStart = index === 0;
   const atEnd = index === stages.length - 1;
 
@@ -206,6 +210,8 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
       if (target instanceof HTMLElement && target.closest(".sw-classroom-game")) return;
       if (target instanceof HTMLElement && target.closest('input, textarea, select, summary, [contenteditable="true"]')) return;
       if (event.key === " " && target instanceof HTMLElement && target.closest('button, a, [role="button"]')) return;
+      // Page Up/Down, Home, End and Space scroll a focused lesson region.
+      if (target instanceof HTMLElement && target.closest(".swahili-a2-presenter__content") && ["PageUp", "PageDown", "Home", "End", " "].includes(event.key)) return;
       const actions = {
         ArrowRight: () => goTo(index + 1), PageDown: () => goTo(index + 1), " ": () => goTo(index + 1),
         ArrowLeft: () => goTo(index - 1), PageUp: () => goTo(index - 1),
@@ -287,7 +293,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
             />
             <div className="swahili-a2-presenter__actions">
               {!lesson.gameOnly && <LessonExportButton key={lesson.id} slide={exportLesson} stages={teachingStages}/>}
-              <button type="button" onClick={() => setFocusMode(true)}>Focus</button>
+              <button type="button" onClick={() => { setPresenting(true); setFocusMode(true); }}>Focus</button>
               <button type="button" onClick={() => setNotesVisible(v => !v)} aria-expanded={notesVisible}>Teacher notes</button>
             </div>
           </div>
@@ -303,7 +309,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
         responseContext={{ question: stageQuestion || stage.title, stageId: `${lesson.id}-${stage.id}${grammar ? `-${grammarPage + 1}` : ""}` }}
       />}
 
-      <div className="presenter-content swahili-a2-presenter__content" aria-live="polite">
+      <div ref={contentRef} className="presenter-content swahili-a2-presenter__content" aria-live="polite" tabIndex={0} role="region" aria-label="Lesson content">
         <div className="swahili-a2-presenter__meta">
           <span>{stage.kicker}</span>
           <span>{index + 1} / {stages.length}</span>
