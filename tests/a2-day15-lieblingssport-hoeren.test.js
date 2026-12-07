@@ -16,6 +16,7 @@ test('Day 15 uses five original classroom listening questions without inventing 
   assert.equal(stage.variant, 'interactive-listening');
   assert.equal(stage.audioDay, 15);
   assert.equal(stage.audioKey, '');
+  assert.equal(stage.audioStatus, 'pending');
   assert.equal(classroomRecordingPath(listening), '');
   assert.equal(isInteractiveOpeningStage(slide.assignmentId, 'knowledge'), true);
   assert.equal(listening.transcript.length, 0);

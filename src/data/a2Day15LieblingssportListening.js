@@ -7,6 +7,7 @@ export const A2_DAY15_LIEBLINGSSPORT_LISTENING = Object.freeze({
   day: 15,
   title: supplied.title,
   audioKey: '',
+  audioStatus: 'pending',
   suggestedMinutes: 7,
   transcript: Object.freeze([]),
   previewWords: ['die Hallenmannschaft', 'der Teamgeist', 'zusammenarbeiten', 'die Ausrüstung', 'die Sporthalle'],
