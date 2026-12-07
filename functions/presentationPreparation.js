@@ -84,8 +84,10 @@ async function canReadSession(db,user,s,role) {
   const [classDoc,sessionDoc] = await Promise.all([db.collection("classes").doc(s.classId).get(),db.collection("classSessions").doc(s.sessionId).get()]);
   if (!classDoc.exists || !sessionDoc.exists) return false;
   const klass=classDoc.data(), scheduled=sessionDoc.data();
-  if ((scheduled.classRecordId||scheduled.classId)!==s.classId || ["cancelled","canceled","deleted","superseded"].includes(lower(scheduled.status))) return false;
-  const assignments=[scheduled.assignmentId,scheduled.assignment_id,...[scheduled.assignmentIds,scheduled.chapterIds,scheduled.curriculumIds].flatMap(x=>Array.isArray(x)?x:[])].map(x=>clean(x).toUpperCase());
+  const classAliases=new Set([s.classId,klass.classRecordId,klass.classId].map(clean).filter(Boolean));
+  const scheduledClassIds=[scheduled.classRecordId,scheduled.classId].map(clean).filter(Boolean);
+  if (!scheduledClassIds.length || !scheduledClassIds.every(id=>classAliases.has(id)) || scheduled.superseded===true || ["cancelled","canceled","deleted","superseded"].includes(lower(scheduled.status))) return false;
+  const assignments=[scheduled.assignmentId,scheduled.assignment_id,...[scheduled.assignmentIds,scheduled.assignments,scheduled.chapterIds,scheduled.curriculumIds].flatMap(x=>Array.isArray(x)?x:[])].map(x=>clean(x).toUpperCase());
   if (!assignments.includes(s.assignmentId)) return false;
   if (role==="admin") return true;
   const staff=(await db.collection("falowenStaffAccess").doc(user.uid).get()).data();
@@ -111,9 +113,11 @@ function createPreparationHandlers({db,findStudent,teacherRole,validateResponse}
     const snap=await ref.get();
     return {options,task,answer:snap.exists?snap.data().answer:"",answers:snap.exists?snap.data().answers||null:null,updatedAt:snap.exists?snap.data().updatedAt:null};
   }
-  async function teacherRows(user,s) {
+  async function teacherRows(user,s,diagnostic) {
     const task=sessionTask(s);
-    if (!task || !await canReadSession(db,user,s,teacherRole(user))) return [];
+    if (!task) { if(diagnostic) diagnostic.status=s.choice?.startsWith("grammar-")?"not-applicable":"topic-mismatch"; return []; }
+    if (!await canReadSession(db,user,s,teacherRole(user))) { if(diagnostic) diagnostic.status="session-mismatch"; return []; }
+    if(diagnostic) diagnostic.status="loaded";
     const snap=await preparationRef(db,s.classId,task.level,task.day,task.choice).limit(200).get();
     const rows=await Promise.all(snap.docs.map(async d=>{
       const value=d.data();

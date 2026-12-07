@@ -5328,3 +5328,69 @@
   border-left: 3px solid #2563eb;
   padding: .55rem .75rem;
 }
+
+/* A2/B1 live workbook presentations: reserve actual layout space for teacher tools. */
+.presenter-stage.is-focus-mode:has(> .presenter-content:is(.presenter-content-workbook-presentation,.presenter-content-b1-workbook-presentation)) {
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-rows: auto auto minmax(0,1fr);
+  align-content: stretch;
+  gap: .35rem;
+  padding: .5rem;
+}
+.presenter-stage.is-focus-mode:has(> .presenter-content:is(.presenter-content-workbook-presentation,.presenter-content-b1-workbook-presentation)) > :is(.presenter-participation-dock,.presenter-student-picker) {
+  position: relative;
+  inset: auto;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  max-height: min(24dvh,165px);
+  overflow: auto;
+  pointer-events: auto;
+}
+.presenter-stage.is-focus-mode:has(> .presenter-content:is(.presenter-content-workbook-presentation,.presenter-content-b1-workbook-presentation)) > .presenter-focus-stage-timer {
+  position: relative;
+  inset: auto;
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+  width: min(100%,430px);
+  max-height: min(24dvh,155px);
+  overflow: auto;
+}
+.presenter-stage.is-focus-mode:has(> .presenter-content:is(.presenter-content-workbook-presentation,.presenter-content-b1-workbook-presentation)) > .presenter-focus-time {
+  position: relative;
+  inset: auto;
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  min-width: 0;
+  margin: 0;
+}
+.presenter-stage.is-focus-mode > .presenter-content:is(.presenter-content-workbook-presentation,.presenter-content-b1-workbook-presentation) {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  min-height: 0;
+  height: auto;
+  width: min(1180px,100%);
+  padding: .5rem clamp(.5rem,2vw,1.5rem) var(--focus-safe-bottom);
+  align-content: start;
+  justify-content: stretch;
+  overflow-y: auto;
+}
+.presenter-content:is(.presenter-content-workbook-presentation,.presenter-content-b1-workbook-presentation) .a2-live-presentation {
+  width: 100%;
+  max-width: 100%;
+  grid-template-columns: minmax(0,1fr);
+  padding-bottom: .75rem;
+}
+.presenter-content .a2-live-picker label { min-width: 0; }
+.presenter-content .a2-live-picker select { width: 100%; max-width: 100%; flex: 1 1 12rem; }
+@media(max-width: 600px) {
+  .presenter-stage.is-focus-mode:has(> .presenter-content:is(.presenter-content-workbook-presentation,.presenter-content-b1-workbook-presentation)) > .presenter-focus-stage-timer-actions { flex-wrap: wrap; }
+  .presenter-content .a2-live-actions { width: 100%; }
+  .presenter-content .a2-live-actions button { flex: 1 1 9rem; }
+}

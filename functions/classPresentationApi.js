@@ -131,10 +131,11 @@ function registerClassPresentationRoutes({app,db,admin}) {
   app.get("/class-presentation/teacher/:id",wrap(async(req,u)=>{
     const {ref,s}=await load(req.params.id);teacher(u,s);
     const snap=await ref.collection("responses").limit(200).get();
-    const prepared=await preparation.teacherRows(u,s);
+    const preparationDiagnostic={};
+    const prepared=await preparation.teacherRows(u,s,preparationDiagnostic);
     const rows=new Map(prepared.map(row=>[row.id,row]));
     for(const d of snap.docs)rows.set(d.id,{id:d.id,studentName:d.data().studentName,answer:d.data().answer,answers:d.data().answers||null,updatedAt:d.data().updatedAt});
-    return {session:sessionView(s),responses:[...rows.values()].sort((a,b)=>a.studentName.localeCompare(b.studentName))};
+    return {session:sessionView(s),preparationStatus:preparationDiagnostic.status,responses:[...rows.values()].sort((a,b)=>a.studentName.localeCompare(b.studentName))};
   }));
 }
 module.exports={registerClassPresentationRoutes,teacherRole,studentInClass,validateOpen,validateResponse};

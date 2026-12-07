@@ -13,6 +13,8 @@ export default function A2LivePresentation({task,choice,assignmentId,children,ti
 function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,savedSession,rememberSession}){
  const [session,setSession]=useState(savedSession?.session||null),[canEmail,setCanEmail]=useState(savedSession?.canEmail===true),[rows,setRows]=useState([]),[selected,setSelected]=useState(""),[busy,setBusy]=useState(""),[notice,setNotice]=useState(""),[error,setError]=useState(""),[showQr,setShowQr]=useState(true),[showTask,setShowTask]=useState(true),[emailPending,setEmailPending]=useState(false),[timerSyncError,setTimerSyncError]=useState("");
  const [individual,setIndividual]=useState(false);
+ const [preparationStatus,setPreparationStatus]=useState("");
+ function applyResponses(data){setRows(data.responses||[]);setPreparationStatus(data.preparationStatus||"");}
  const guided=context?.assignmentId?.startsWith("A2-")&&prompt.questions?.length===4;
  const answer=rows.find(row=>row.id===selected);
  const qrRef=useRef(null);
@@ -47,18 +49,18 @@ function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,t
   rememberSession(result);
   setSession(result.session);setCanEmail(result.canEmail===true);setShowQr(true);
   const data=await api("teacher/"+result.session.id);
-  setRows(data.responses||[]);setNotice("Link ready. Share it with your class.");
+  applyResponses(data);setNotice("Link ready. Share it with your class.");
  });}
  useEffect(()=>{
   if(!session?.id)return;
   let active=true;
-  const loadRows=async()=>{try{const data=await api("teacher/"+session.id);if(active)setRows(data.responses||[]);}catch(e){if(active)setError(e.message||"Could not refresh saved presentations.");}};
+  const loadRows=async()=>{try{const data=await api("teacher/"+session.id);if(active)applyResponses(data);}catch(e){if(active)setError(e.message||"Could not refresh saved presentations.");}};
   if(savedSession?.session?.id===session.id)void loadRows();
   const onFocus=()=>{if(document.visibilityState==="visible")void loadRows();};
   window.addEventListener("focus",onFocus);
   return()=>{active=false;window.removeEventListener("focus",onFocus);};
  },[session?.id]);
- async function refresh(){await action("refresh",async()=>{const data=await api("teacher/"+session.id);setRows(data.responses||[]);setNotice("Responses refreshed.");});}
+ async function refresh(){await action("refresh",async()=>{const data=await api("teacher/"+session.id);applyResponses(data);setNotice("Responses refreshed.");});}
  async function copy(){await action("copy",async()=>{await navigator.clipboard.writeText(link);setNotice("Link copied. Paste into Zoom chat.");});}
  async function email(){if(emailPending||!window.confirm("Send the presentation link to the students in "+session.className+"?"))return;setEmailPending(true);setError("");setNotice("Sending the presentation link to the class…");const pendingNotice=window.setTimeout(()=>setNotice("The email request is still processing. You can keep using the presentation controls."),15000);try{const {emailPresentationLink}=await import("../services/classPresentationService.js");const receipt=await emailPresentationLink(session,link);setNotice((receipt?.sheet?.message||"Email request accepted by the communication service.")+" Check Communication History for delivery updates.");}catch(e){setError(e.message||"Please try again.");}finally{window.clearTimeout(pendingNotice);setEmailPending(false);}}
  function backToWriting(){writingFocus.current=true;setSelected("");setShowQr(true);setShowTask(true);}
@@ -77,6 +79,7 @@ function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,t
    {answer?<div className="a2-live-answer"><small>{answer.studentName} · Lies deinen Text laut vor.</small>{guided&&answer.answers?.length===4&&<button type="button" aria-pressed={individual} onClick={()=>setIndividual(v=>!v)}>{individual?"Show combined presentation":"Show individual answers"}</button>}{guided&&individual&&answer.answers?.length===4?<ol>{answer.answers.map((value,i)=><li key={i}><strong>{prompt.questions[i]}</strong><p style={{whiteSpace:"pre-wrap"}}>{value||"—"}</p></li>)}</ol>:<p style={{whiteSpace:"pre-wrap"}}>{answer.answer}</p>}<PresentationFollowUpQuestions level={context.assignmentId.split("-")[0]} day={task.day}/></div>:<p className="a2-live-hint">Click Refresh answers when students finish. Select one student to display only their text.</p>}
    {!answer&&<button type="button" className="a2-live-task-toggle" onClick={()=>setShowTask(v=>!v)} aria-expanded={showTask}>{showTask?"Hide original workbook task":"Show original workbook task"}</button>}{showTask&&!answer&&children}
   </>}
+  {["session-mismatch","topic-mismatch"].includes(preparationStatus)&&<p role="alert" className="a2-live-error">Saved workbook presentations could not be matched to this scheduled lesson. Live QR answers are still available. Check the class and lesson in Attendance, then refresh.</p>}
   {notice&&<p role="status" className="a2-live-notice">{notice}</p>}{timerSyncError&&<p role="alert" className="a2-live-error">{timerSyncError}</p>}{error&&<p role="alert" className="a2-live-error">{error}</p>}
  </section>;
 }
