@@ -7,7 +7,7 @@ import { buildTeachingPresenterStages } from '../src/utils/teachingPresenter.js'
 import { getInteractiveLessonOpening, isInteractiveOpeningStage } from '../src/data/interactiveLessonOpenings.js';
 import { classroomRecordingPath } from '../src/utils/classroomRecordingPath.js';
 
-test('Day 15 uses five original classroom listening questions without inventing an audio key', () => {
+test('Day 15 uses five original classroom listening questions with the teacher-supplied audio key', () => {
   const slide = getTeachingSlideById('a2-day-15-lieblingssport');
   assert.equal(slide.assignmentId, 'A2-6.15');
   const stages = buildTeachingPresenterStages(slide, slide.topic);
@@ -15,9 +15,10 @@ test('Day 15 uses five original classroom listening questions without inventing 
   const stage = stages.find(item => item.id === 'knowledge');
   assert.equal(stage.variant, 'interactive-listening');
   assert.equal(stage.audioDay, 15);
-  assert.equal(stage.audioKey, '');
-  assert.equal(stage.audioStatus, 'pending');
-  assert.equal(classroomRecordingPath(listening), '');
+  assert.equal(stage.audioKey, 'a2/day-15/falowen-a2-hoeren-mein-lieblingssport.mp3');
+  assert.equal(stage.audioStatus, 'registered');
+  assert.equal(classroomRecordingPath(listening), 'https://www.falowen.app/api/course-media/classroom/a2/15/audio-url');
+  assert.equal(classroomRecordingPath({...listening,audioKey:'other.mp3'}), '');
   assert.equal(isInteractiveOpeningStage(slide.assignmentId, 'knowledge'), true);
   assert.equal(listening.transcript.length, 0);
   assert.equal(stage.listeningItems.length, 5);
@@ -34,7 +35,7 @@ test('Day 15 uses five original classroom listening questions without inventing 
   assert.ok(stages.some(item => item.id === 'workbook-presentation'));
 });
 
-test('unlinked classroom audio has an explicit pending message and Day 14 uses its registered signer', () => {
+test('unlinked classroom audio has an explicit pending message and Days 14 and 15 use their registered signers', () => {
   const source = readFileSync(new URL('../src/components/InteractiveLessonOpening.jsx', import.meta.url), 'utf8');
   assert.match(source, /!lesson\.listening\.audioKey \? \(/);
   assert.match(source, /Die Aufnahme ist noch nicht verknüpft/);
