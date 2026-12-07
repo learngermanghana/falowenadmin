@@ -39,8 +39,9 @@ export default function StoryAdventure({episode,characters,series,children}){
     {choice!==null&&<p role="status">{choice===scene.correct?scene.outcome:episode.reactions.retry}</p>}
     {choice===scene.correct&&<button type="button" onClick={()=>{stop();setStage("mission");}}>Weiter zur Mission</button>}
   </section>}
-  {stage==="mission"&&reaction&&<div className="city-dialogue" aria-live="polite"><strong>{speaker}:</strong> {episode.reactions[reaction]}<GameMovement character="lukas" position={reaction==="retry"?20:Math.min(85,25+steps*15)} action={reaction==="retry"?"retry":"walk"} expression={reaction==="retry"?"retry":"happy"} revision={steps}/></div>}
   {(stage==="mission"||stage==="closing")&&<div ref={gameRef} key={run} onClickCapture={capture} onKeyDownCapture={capture} onDropCapture={capture}>{children}</div>}
+  {/* Keep reaction feedback below the game so answering cannot push the active scene out of view. */}
+  {stage==="mission"&&reaction&&<div className="city-dialogue" aria-live="polite"><strong>{speaker}:</strong> {episode.reactions[reaction]}<GameMovement character="lukas" position={reaction==="retry"?20:Math.min(85,25+steps*15)} action={reaction==="retry"?"retry":"walk"} expression={reaction==="retry"?"retry":"happy"} revision={steps}/></div>}
   {stage==="closing"&&<section className="city-receipt" role="status"><h3>{isFinal?series.completionTitle:"Mission abgeschlossen!"}</h3><p>{episode.closing}</p><h4>Wichtige Wörter</h4><ul>{episode.vocabulary.map(word=><li key={word}>{word}</li>)}</ul><button type="button" onClick={restart}>Abenteuer erneut spielen</button><p>{episode.next?"Weiterlernen: Folge "+(number+1):series.nextMessage}</p><small>Freiwillige Übung · keine Prüfungsbewertung</small></section>}
  </section>;
 }
