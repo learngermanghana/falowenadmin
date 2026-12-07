@@ -32,7 +32,15 @@ import { A2_DAY21_CLASSROOM_LISTENING } from "./a2Day21ClassroomListening.js";
 
 import { A2_DAY13_VORSTELLUNGSGESPRAECH_LISTENING } from './a2Day13VorstellungsgespraechListening.js';
 
+import { A2_DAY14_BERUF_KARRIERE_LISTENING } from './a2Day14BerufKarriereListening.js';
+
 const ENTRIES = {
+  'A2-5.14': {
+    assignmentId: 'A2-5.14',
+    title: 'Beruf und Karriere',
+    warmup: [],
+    listening: A2_DAY14_BERUF_KARRIERE_LISTENING,
+  },
   'A2-5.13': {
     assignmentId: 'A2-5.13',
     title: 'Ein Vorstellungsgespräch',
