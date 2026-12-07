@@ -8,11 +8,11 @@ export function speakingNoteIssue(value,level){
  const max=SPEAKING_NOTE_LIMITS[level];
  if(!max||typeof value!=="string")return "Invalid speaking notes.";
  if(value.length>max*15||speakingNoteWords(value)>max)return "Maximum "+max+" words per point.";
- if(/[\r\n!?]|\.(?:\s|$)/u.test(value)||/^(?:ich|du|wir|er|sie|es|man|ihr)\s+(?:bin|bist|ist|sind|seid|war|waren|habe|hast|hat|haben|arbeite|arbeitet|studiere|studiert|möchte|möchten|will|wollen|kann|können|gehe|geht|finde|denke|mache|muss|müssen|werde|werden)\b/iu.test(value.trim()))return "Use keywords and short phrases, not full sentences.";
+ if(/[\r\n!?]|\.(?:\s|$)/u.test(value)||/^(?:ich|du|wir|er|sie|es|man|ihr)\s+(?:bin|bist|ist|sind|seid|war|waren|habe|hast|hat|haben|heiße|heißt|wohne|wohnt|leben|lebe|lebt|arbeite|arbeitet|studiere|studiert|möchte|möchten|will|wollen|kann|können|gehe|geht|finde|denke|mache|muss|müssen|werde|werden)\b/iu.test(value.trim()))return "Use keywords and short phrases, not full sentences.";
  if(value.trim()&&!speakingNoteWords(value))return "Enter meaningful keywords.";
  return "";
 }
-export default function GuidedPresentationFields({questions=[],points,answers,onChange,disabled=false,starters=[],level="A2"}) {
+export default function GuidedPresentationFields({questions=[],points,answers,onChange,disabled=false,starters=[],level="A2",legacy=""}) {
  const [keywordMode,setKeywordMode]=useState(false);
  const limit=SPEAKING_NOTE_LIMITS[level];
  return <div style={{display:"grid",gap:12,minWidth:0}}>
@@ -21,6 +21,7 @@ export default function GuidedPresentationFields({questions=[],points,answers,on
    <button type="button" aria-pressed={keywordMode} onClick={()=>setKeywordMode(true)}>Keyword mode · exam practice</button>
   </div>
   <p><strong>Nur Stichpunkte! Keine vollständigen Sätze.</strong> Max. {limit} Wörter pro Punkt. Speak freely using your notes.</p>
+  {!keywordMode&&legacy&&<details><summary>Earlier saved script (reference only)</summary><p>Convert this into short notes. The original is preserved and is not shown during classroom speaking.</p><p style={{whiteSpace:"pre-wrap"}}>{legacy}</p></details>}
   {points.map((point,i)=>{
    const value=answers[i]||"",issue=speakingNoteIssue(value,level);
    return <div key={i}>
