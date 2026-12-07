@@ -27,3 +27,19 @@ test("A1 Day 10 classroom permalink preserves the dedicated A1 presenter and pos
   assert.match(presenter, /ending\("en"\)/);
   assert.match(presenter, /ending\("e"\)/);
 });
+
+test("Day 10 possessive stages include bilingual owners and illustrated declension columns", () => {
+  const presenter = readFileSync(new URL("../src/components/A1GrammarPresenter.jsx", import.meta.url), "utf8");
+  for (const [person, root, meaning] of [
+    ["ich", "mein", "my"], ["du", "dein", "your (informal singular)"],
+    ["er", "sein", "his"], ["sie", "ihr", "her"], ["es", "sein", "its"],
+    ["wir", "unser", "our"], ["ihr", "euer", "your (informal plural)"],
+    ["sie", "ihr", "their"], ["Sie", "Ihr", "your (formal)"],
+  ]) {
+    assert.ok(presenter.includes(JSON.stringify([person, root, meaning]).slice(0,-1).replaceAll('","', '", "')), person + " " + meaning);
+  }
+  assert.match(presenter, /DAY10_ROOTS\.map/);
+  assert.match(presenter, /English meaning/);
+  assert.match(presenter, /<Day10Object kind=/);
+  assert.match(presenter, /<Day10GrammarVisual stage=\{stage\}/);
+});
