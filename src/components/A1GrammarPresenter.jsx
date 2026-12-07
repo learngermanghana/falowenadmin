@@ -1,4 +1,5 @@
 import TeachingVideoExport from "./TeachingVideoExport.jsx";
+import { buildA1Day10Stages, DAY10_VOCABULARY } from "../data/a1Day10ApprovedStages.js";
 import { appendVideoExportStage } from "../utils/advancedLectureScenes.js";
 import A1ClassroomCards from "./A1ClassroomCards.jsx";
 import ClassroomGame from "./ClassroomGame.jsx";
@@ -111,7 +112,7 @@ const DAY10_ROOM_OBJECTS = [
   ["book","das Buch","book","grün","green","#16a34a","sein Buch","His book"],
   ["table","der Tisch","table","braun","brown","#92400e","unser Tisch","Our table"],
   ["bed","das Bett","bed","weiß","white","#f8fafc","ihr Bett","Her bed"],
-  ["bag","die Tasche","bag","rot","red","#dc2626","eure Tasche","Your bag (plural)"],
+  ["bag","die Tasche","bag","rot","red","#dc2626","ihre Tasche","Her bag"],
   ["cupboard","der Schrank","cupboard","grau","gray","#64748b","Ihr Schrank","Your cupboard (formal)"],
   ["books","die Bücher","books","bunt","colorful","#9333ea","meine Bücher","My books"],
 ];
@@ -123,6 +124,9 @@ const DAY10_COLORS = [
 ];
 function Day10RoomPicture({ kind, size = 96 }) {
   const extra = {
+    phone: <><rect x="18" y="4" width="28" height="52" rx="5" fill="#1e293b"/><rect x="21" y="10" width="22" height="37" rx="2" fill="#bfdbfe"/><circle cx="32" cy="51" r="2" fill="#fff"/></>,
+    door: <><rect x="13" y="5" width="38" height="52" rx="2" fill="#92400e" stroke="#78350f" strokeWidth="2"/><rect x="18" y="10" width="28" height="43" fill="#b45309"/><circle cx="40" cy="33" r="3" fill="#fde68a"/></>,
+    window: <><rect x="7" y="9" width="50" height="42" rx="3" fill="#bae6fd" stroke="#64748b" strokeWidth="3"/><path d="M32 10v40M8 30h48" stroke="#64748b" strokeWidth="3"/></>,
     table: <><rect x="6" y="17" width="52" height="10" rx="3" fill="#a16207" stroke="#78350f" strokeWidth="2"/><path d="M12 27v24M52 27v24" stroke="#78350f" strokeWidth="6" strokeLinecap="round"/></>,
     bed: <><rect x="6" y="11" width="5" height="41" rx="2" fill="#64748b"/><rect x="10" y="30" width="47" height="15" rx="3" fill="#f8fafc" stroke="#64748b" strokeWidth="2"/><rect x="13" y="23" width="13" height="11" rx="4" fill="#fff" stroke="#64748b"/><path d="M31 30h25v15H31z" fill="#e2e8f0" stroke="#64748b"/><path d="M55 45v8" stroke="#64748b" strokeWidth="4"/></>,
     bag: <><rect x="12" y="21" width="40" height="31" rx="7" fill="#dc2626" stroke="#991b1b" strokeWidth="2"/><path d="M23 21V14q0-9 9-9t9 9v7" fill="none" stroke="#991b1b" strokeWidth="4"/><path d="M14 33h36" stroke="#fecaca" strokeWidth="3"/></>,
@@ -141,16 +145,16 @@ function Day10RoomScene() {
     ["die Tasche",165,272],["die Bücher",409,47]
   ];
   return <section aria-label="Room scene speaking practice" style={{width:"100%",display:"grid",gap:8,color:"#172554"}}>
-    <h1 style={{margin:0}}>Was siehst du im Zimmer?</h1>
-    <p style={{margin:0}}>Beschreibe Gegenstände, Farben und Besitz. · Describe the objects, colors and ownership.</p>
-    <svg role="img" aria-label="A room with a gray cupboard, white bed, brown desk, yellow lamp, green book, blue chair, red bag and colorful books" viewBox="0 0 540 325" style={{width:"100%",maxHeight:"min(44vh,390px)",background:"#fff",border:"1px solid #cbd5e1",borderRadius:14}}>
+    <h1 style={{margin:0}}>Beschreibe dein Zimmer</h1>
+    <p style={{margin:0}}>Beschreibe drei Gegenstände in deinem Zimmer. · Describe three objects in your own room.</p>
+    <svg role="img" aria-label="A room with a gray cupboard, white bed, white desk, yellow lamp, green book, blue chair, red bag and colorful books" viewBox="0 0 540 325" style={{width:"100%",maxHeight:"min(44vh,390px)",background:"#fff",border:"1px solid #cbd5e1",borderRadius:14}}>
       <rect x="8" y="8" width="524" height="225" fill="#e2e8f0" rx="12"/>
       <path d="M8 230H532V315H8Z" fill="#d6bca1"/>
       <path d="M8 260H532M8 288H532" stroke="#c0a58b" strokeWidth="2"/>
       <rect x="213" y="24" width="88" height="72" rx="3" fill="#bae6fd" stroke="#64748b" strokeWidth="5"/><path d="M257 25v69M214 60h86" stroke="#64748b" strokeWidth="3"/>
       <rect x="45" y="30" width="105" height="133" rx="4" fill="#94a3b8" stroke="#475569" strokeWidth="3"/><path d="M97 30v133m-8-68v11m16-11v11" stroke="#475569" strokeWidth="4" strokeLinecap="round"/>
       <rect x="27" y="169" width="8" height="82" rx="4" fill="#64748b"/><rect x="35" y="201" width="148" height="44" rx="9" fill="#fff" stroke="#94a3b8" strokeWidth="3"/><rect x="43" y="182" width="45" height="27" rx="7" fill="#f8fafc" stroke="#94a3b8" strokeWidth="2"/><path d="M96 201h87v44H96z" fill="#fff" stroke="#cbd5e1" strokeWidth="2"/><path d="M178 245v14M41 245v14" stroke="#64748b" strokeWidth="6"/>
-      <rect x="254" y="164" width="154" height="17" rx="4" fill="#a16207" stroke="#78350f" strokeWidth="2"/><path d="M268 182v78M394 182v78" stroke="#78350f" strokeWidth="10" strokeLinecap="round"/>
+      <rect x="254" y="164" width="154" height="17" rx="4" fill="#fff" stroke="#64748b" strokeWidth="2"/><path d="M268 182v78M394 182v78" stroke="#64748b" strokeWidth="10" strokeLinecap="round"/>
       <path d="M282 106h29l11 29h-51z" fill="#facc15" stroke="#a16207" strokeWidth="2"/><path d="M296 136v23m-16 0h32" stroke="#92400e" strokeWidth="4" strokeLinecap="round"/>
       <path d="M342 144q12-8 23-1 10-7 22 1v15q-11-4-22 2-11-6-23-2z" fill="#22c55e" stroke="#047857" strokeWidth="2"/><path d="M365 143v18" stroke="#047857" strokeWidth="2"/>
       <rect x="425" y="189" width="48" height="39" rx="6" fill="#60a5fa" stroke="#1d4ed8" strokeWidth="3"/><path d="M419 229h61v10h-61z" fill="#3b82f6" stroke="#1d4ed8" strokeWidth="3"/><path d="M425 240v43m48-43v43" stroke="#1d4ed8" strokeWidth="6"/>
@@ -163,7 +167,7 @@ function Day10RoomScene() {
       <strong>Was ist das? · Welche Farbe hat es? · Wem gehört das?</strong>
     </div>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))",gap:6}}>
-      {["Das ist mein Stuhl. Er ist blau.","Das ist deine Lampe. Sie ist gelb.","Das ist sein Buch. Es ist grün."].map((sentence,index)=><div key={sentence} style={{padding:8,borderRadius:8,background:"#eff6ff",color:"#172554"}}><strong>{sentence}</strong><small style={{display:"block"}}>{["This is my chair. It is blue.","This is your lamp. It is yellow.","This is his book. It is green."][index]}</small></div>)}
+      {["Was ist das? – Das ist mein Tisch.","Welche Farbe hat er? – Er ist weiß.","Ist das deine Tasche? – Ja, das ist meine Tasche.","Was suchst du? – Ich suche mein Buch."].map((sentence,index)=><div key={sentence} style={{padding:8,borderRadius:8,background:"#eff6ff",color:"#172554"}}><strong>{sentence}</strong><small style={{display:"block"}}>{["What is this? – This is my table.","What color is it? – It is white.","Is that your bag? – Yes, it is my bag.","What are you looking for? – I am looking for my book."][index]}</small></div>)}
     </div>
   </section>;
 }
@@ -182,46 +186,23 @@ function Day10RoomLesson({ stage }) {
     {room ? <>
       <p style={{margin:0}}>Was ist das? · What is this? Learn each noun with its article.</p>
       <div style={{...grid,background:"#eaf1f8",border:"1px solid #cbd5e1",borderRadius:16,padding:8}}>
-        {DAY10_ROOM_OBJECTS.map(([kind,noun,en]) => <div key={kind} style={card}><Day10RoomPicture kind={kind} size={78}/><strong style={big} lang="de">{noun}</strong><span style={small}>{en}</span></div>)}
+        {DAY10_VOCABULARY.map(([kind,noun,en]) => <div key={kind} style={card}><Day10RoomPicture kind={kind} size={78}/><strong style={big} lang="de">{noun}</strong><span style={small}>{en}</span></div>)}
       </div>
-      <div style={note}><strong>Das ist ein Stuhl. Das ist eine Lampe. Das ist ein Buch.</strong><br/><span style={small}>This is a chair / a lamp / a book. · Was siehst du in deinem Zimmer?</span></div>
+      <div style={note}><strong>Was ist das? – Das ist ein Tisch.</strong><br/><span style={small}>What is this? – This is a table.</span></div>
     </> : colors ? <>
       <p style={{margin:0}}>Welche Farbe hat das? · What color is it?</p>
       <div style={{...grid,gridTemplateColumns:"repeat(auto-fit,minmax(98px,1fr))"}}>
         {DAY10_COLORS.map(([de,en,paint])=><div key={de} style={card}><span aria-hidden="true" style={{width:"100%",height:30,background:paint,border:"1px solid #94a3b8",borderRadius:7}}/><strong style={big} lang="de">{de}</strong><span style={small}>{en}</span></div>)}
       </div>
-      <div style={grid}>{DAY10_ROOM_OBJECTS.slice(0,4).map(([kind,noun,en,color,colorEn])=><div key={kind} style={card}><Day10RoomPicture kind={kind} size={64}/><strong lang="de">{noun} ist {color}.</strong><span style={small}>The {en} is {colorEn}.</span></div>)}</div>
       <div style={note}><strong>sein + Farbe:</strong> Der Stuhl ist blau. Die Lampe ist gelb. Die Bücher sind bunt. <span style={small}>After sein, the color has no adjective ending.</span></div>
     </> : <>
       <p style={{margin:0}}>Wem gehört das? Welche Farbe hat es? · Who owns it? What color is it?</p>
-      <div style={grid}>{DAY10_ROOM_OBJECTS.map(([kind,noun,en,color,colorEn,poss,possEn]) => <div key={kind} style={card}><Day10RoomPicture kind={kind} size={72}/><strong lang="de" style={big}>{poss.charAt(0).toUpperCase()+poss.slice(1)} {kind==="books"?"sind":"ist"} <span style={{textDecoration:"underline",textDecorationColor:color==="weiß"?"#64748b":undefined}}>{color}.</span></strong><span style={small}>{possEn} {kind==="books"?"are":"is"} {colorEn}.</span></div>)}</div>
+      <div style={grid}>{DAY10_ROOM_OBJECTS.filter(([kind]) => ["chair","lamp","book","bag"].includes(kind)).map(([kind,noun,en,color,colorEn,poss,possEn]) => <div key={kind} style={card}><Day10RoomPicture kind={kind} size={72}/><strong lang="de" style={big}>{poss.charAt(0).toUpperCase()+poss.slice(1)} {kind==="books"?"sind":"ist"} <span style={{textDecoration:"underline",textDecorationColor:color==="weiß"?"#64748b":undefined}}>{color}.</span></strong><span style={small}>{kind==="chair"?"mein blauer Stuhl":kind==="lamp"?"deine gelbe Lampe":kind==="book"?"sein grünes Buch":"ihre rote Tasche"}</span></div>)}</div>
       <div style={{...note,display:"grid",gap:4}}>
-        <strong>Das ist mein Stuhl. Mein Stuhl ist blau. Ich habe einen blauen Stuhl.</strong>
-        <span style={small}>This is my chair. My chair is blue. I have a blue chair.</span>
-        <strong>Ich sehe meinen Stuhl. · Ich sehe meine Lampe.</strong>
-        <span style={small}>I see my chair / my lamp. The masculine possessive changes to meinen in the accusative.</span>
-        <span style={small}>Extra: before a noun the color takes an ending (mein blauer Stuhl, meine gelbe Lampe, mein grünes Buch); after sein it stays unchanged.</span>
+        <strong>Das ist meine rote Tasche. Meine Tasche ist rot.</strong>
+        <span style={small}>Before a noun the color takes an adjective ending; after sein it stays unchanged.</span>
       </div>
     </>}
-  </section>;
-}
-
-function Day10GrammarVisual({ stage }) {
-  const objects = [["chair","der Stuhl","chair"],["lamp","die Lampe","lamp"],["book","das Buch","book"],["books","die Bücher","books"]];
-  const examples = stage.id === "grammar-topic-2"
-    ? [["chair","mein Stuhl","my chair"],["chair","meinen Stuhl","my chair (direct object)"],["lamp","meine Lampe","my lamp"]]
-    : stage.id === "grammar-topic-3"
-      ? [["lamp","Die Lampe ist gelb.","The lamp is yellow."],["chair","Der Stuhl ist blau.","The chair is blue."],["book","Das Buch ist grün.","The book is green."]]
-      : [["chair","mein Stuhl","my chair"],["lamp","deine Lampe","your lamp"],["book","sein Buch","his book"]];
-  const card = {display:"flex",alignItems:"center",gap:10,padding:"10px 12px",border:"1px solid #cbd5e1",borderRadius:12,background:"#f8fafc",color:"#172554"};
-  return <section aria-label="Day 10 illustrated grammar" style={{display:"grid",gap:12,width:"100%"}}>
-    <h1>{stage.title}</h1>
-    <div className="presenter-model-support"><p>{stage.items[0]}</p></div>
-    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(155px,1fr))",gap:8}}>
-      {examples.map(([kind,de,en]) => <div key={de} style={card}><Day10Object kind={kind}/><div><strong lang="de">{de}</strong><small style={{display:"block",color:"#475569"}}>{en}</small></div></div>)}
-    </div>
-    <ul className="presenter-list">{stage.items.slice(1).map(item => <li key={item}>{item}</li>)}</ul>
-    {stage.id === "grammar-topic-3" && <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(125px,1fr))",gap:8}}>{objects.map(([kind,de,en]) => <div key={de} style={card}><Day10Object kind={kind}/><div><strong lang="de">{de}</strong><small style={{display:"block",color:"#475569"}}>{en}</small></div></div>)}</div>}
   </section>;
 }
 
@@ -318,6 +299,7 @@ function a1TeacherPurpose(stage = {}) {
 
 
 export function stageList(slide, topicLabel) {
+  if (String(slide?.assignmentId || "").trim().toUpperCase() === "A1-6") return buildA1Day10Stages(slide);
   // A1 lessons are rendered by A1GrammarPresenter, not TeachingSlidePresenter.
   // Route the combined Day 2 page to its actual twelve teaching stages here.
   if (String(slide?.assignmentId || "").trim().toUpperCase() === A1_DAY1_ASSIGNMENT) {
@@ -631,25 +613,6 @@ export function stageList(slide, topicLabel) {
     title: section.title,
     items: section.items,
   }));
-  if (assignmentId === "A1-6") {
-    grammarStages.unshift(
-      { id:"a1-day10-room", type:"a1-day10-room", step:"room", grammarTeaching:true, kicker:"Wortschatz · Im Zimmer", title:"Was ist in deinem Zimmer?", items:DAY10_ROOM_OBJECTS.map(([,noun,en])=>noun+" – "+en) },
-      { id:"a1-day10-colors", type:"a1-day10-room", step:"colors", grammarTeaching:true, kicker:"Wortschatz · Farben", title:"Welche Farbe hat das?", items:DAY10_COLORS.map(([de,en])=>de+" – "+en) }
-    );
-    grammarStages.push(...["owners", "nominativ", "akkusativ"].map(step => ({
-      id: "a1-day10-" + step, type: "a1-day10-possessives", step, grammarTeaching: true,
-      kicker: "Grammatik · Possessivartikel",
-      title: step === "owners" ? "Wer besitzt was?" : step === "nominativ" ? "Nominativ · wie ein" : "Akkusativ · wie einen",
-      items: step === "owners" ? DAY10_OWNERS.map(([person, root, en, personEn]) => ({
-        label: person + " → " + root, detail: personEn + " → " + en,
-      })) : DAY10_ROOTS.map(([root, en]) => {
-        const stem = root === "euer" ? "eur" : root;
-        return { label: root + " (" + en + ")", detail: [step === "akkusativ" ? stem + "en" : root, stem + "e", root, root === "ein" ? "—" : stem + "e"].join(" · ") };
-      }),
-    })));
-    grammarStages.push({ id:"a1-day10-room-ownership", type:"a1-day10-room", step:"combined", grammarTeaching:true, kicker:"Anwendung · Gegenstände, Farben, Besitz", title:"Mein Zimmer · Wem gehört das?", items:DAY10_ROOM_OBJECTS.map(([kind,,,color,,,poss])=>poss+" "+(kind==="books"?"sind":"ist")+" "+color+".") });
-    grammarStages.push({ id:"a1-day10-room-scene", type:"a1-day10-room", step:"scene", grammarTeaching:true, kicker:"Sprechen · Bildbeschreibung", title:"Was siehst du im Zimmer?", items:["Was ist das? Das ist mein Stuhl. Er ist blau.","Welche Farbe hat die Lampe? Sie ist gelb.","Wem gehört das Buch? Das ist sein Buch. Es ist grün."] });
-  }
   const reading = getA1PresenterReadingLesson(assignmentId);
   const readingStages = reading ? [{
     id: "reading",
@@ -778,8 +741,11 @@ export default function A1GrammarPresenter({
   lessonBlockPosition = 1,
   lessonBlockTotal = 1,
 }) {
-  const teachingStages = useMemo(() => withClassroomGameFinale(slide, stageList(slide, topicLabel), { grammarPresenter: true }), [slide, topicLabel]);
-  const stages = useMemo(() => appendVideoExportStage(slide, teachingStages), [slide, teachingStages]);
+  const isDay10 = String(slide?.assignmentId || "").trim().toUpperCase() === "A1-6";
+  const teachingStages = useMemo(() => isDay10 ? stageList(slide, topicLabel) : withClassroomGameFinale(slide, stageList(slide, topicLabel), { grammarPresenter: true }), [slide, topicLabel, isDay10]);
+  const stages = useMemo(() => isDay10 ? teachingStages : appendVideoExportStage(slide, teachingStages), [slide, teachingStages, isDay10]);
+  const [day10ExportOpen, setDay10ExportOpen] = useState(false);
+  useEffect(() => setDay10ExportOpen(false), [slide]);
   const presenterShellRef = useRef(null);
   const [reportOpen, setReportOpen] = useState(false);
   useEffect(() => setReportOpen(false), [slide]);
@@ -1044,7 +1010,7 @@ export default function A1GrammarPresenter({
   }, [stage?.id, stage?.type, stage?.title, stage?.items, fitMode, focusMode]);
 
   usePresenterKeyboard({ previous, next, first: () => goTo(0), last: () => goTo(stages.length - 1),
-    blocked: reportOpen, preventNext: participationCheckMode });
+    blocked: reportOpen || day10ExportOpen, preventNext: participationCheckMode });
 
   if (!stage) return null;
 
@@ -1106,6 +1072,7 @@ export default function A1GrammarPresenter({
 
           <div className="presenter-v2-tools presenter-a1-tools">
             <PresenterStageJump stages={stages} index={stageIndex} onChange={goTo} />
+            {isDay10 && <><span aria-label={`Slide ${stageIndex + 1} of ${stages.length}`}>{stageIndex+1} / {stages.length}</span><button type="button" onClick={() => setDay10ExportOpen(true)}>Video &amp; Export</button></>}
             {!isMusicStage ? <details className="presenter-a1-activity-disclosure">
               <summary>Activity timer · {formatFocusTime(activityRemainingSeconds)}</summary>
               <div className={`presenter-timer ${activityTimerExpired ? "presenter-timer-expired" : ""}`} role="group" aria-label="A1 activity timer controls">
@@ -1141,6 +1108,10 @@ export default function A1GrammarPresenter({
           />
         </div>
 
+        {isDay10 && day10ExportOpen && <section role="dialog" aria-modal="true" aria-label="Video & Export" style={{position:"absolute",inset:0,zIndex:100,overflow:"auto",background:"#fff",color:"#172554",padding:16}}>
+          <button type="button" onClick={() => setDay10ExportOpen(false)}>Close export · return to slide {stageIndex+1}</button>
+          <TeachingVideoExport key={slide.id} slide={slide} stages={teachingStages}/>
+        </section>}
         <main ref={contentRef} className={`presenter-content presenter-content-${stage.type} presenter-fit-${fitMode} ${classroomLayout ? "a1-classroom-layout" : ""} ${stagePhoto ? `presenter-has-photo presenter-photo-${stagePhoto.density}` : ""}`}>
           {stagePhoto ? (
             <figure className="presenter-slide-photo" aria-hidden="true">
@@ -1162,7 +1133,7 @@ export default function A1GrammarPresenter({
               </aside>
             </details>
           ) : null}
-          {stage.type === "video-export" ? <TeachingVideoExport key={slide.id} slide={slide} stages={teachingStages}/> : stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game}/> : (stage.type === "a1-day1" || stage.day1VisualIntro) ? (
+          {stage.type === "video-export" ? <TeachingVideoExport key={slide.id} slide={slide} stages={teachingStages}/> : stage.type === "classroom-game" ? <ClassroomGame key={stage.game.id} game={stage.game} beforeGame={stage.day10FinalChallenge ? <div style={{padding:10,background:"#eff6ff",color:"#172554",borderRadius:10}}><strong>Final classroom challenge</strong><p>Beschreibe einen Gegenstand, sage wem er gehört und nenne seine Farbe – ohne Hilfe.</p><small>Beispiel: Das ist meine Tasche. Sie ist rot.</small></div> : null}/> : (stage.type === "a1-day1" || stage.day1VisualIntro) ? (
             <A1Day1TeachingStage key={stage.id} step={stage.step} />
           ) : stage.type === "a1-day2" ? (
             <A1Day2TeachingStage key={stage.id} step={stage.step} />
@@ -1217,7 +1188,7 @@ export default function A1GrammarPresenter({
                 </div>
               )}
               <div style={{background:"#eff6ff",borderLeft:"4px solid #2563eb",borderRadius:8,padding:"8px 12px",fontSize:"clamp(.85rem,1.3vw,1.15rem)"}}>
-                {stage.step === "owners" ? <><strong>Remember:</strong> ihr = her / their; Ihr = formal your. Before a verb, ihr can mean you all.</> : <><strong>Remember:</strong> Use the same endings as <em>ein</em>. Only masculine changes in the accusative (mein → meinen). Ein has no plural. Euer becomes eure or euren.</>}
+                {stage.step === "owners" ? <><strong>Remember:</strong> ihr = her / their; Ihr = formal your.</> : stage.step === "nominativ" ? <><strong>Wie ein:</strong> mein Stuhl · meine Lampe · mein Buch · meine Bücher.</> : <><strong>Nur Maskulin:</strong> Das ist mein Stuhl. Ich suche mein<strong style={{color:"#b91c1c"}}>en</strong> Stuhl. Ich suche meine Lampe.</>}
               </div>
             </section>
           ) : stage.type === "a1-day12" ? (
@@ -1269,7 +1240,7 @@ export default function A1GrammarPresenter({
                   courseDay={slide.dayNumber} hasMusic={stage.hasMusic}/>
               : stage.day5CombinedReading
               ? <A1Day5MusicReadingStage reading={stage.reading} assignmentKey={slide.assignmentId} courseDay={slide.dayNumber}/>
-              : <PublishedSongLessonStage assignmentKey={stage.musicAssignmentKey || slide.assignmentId} courseDay={slide.dayNumber} compact nextLyricOnly />
+              : <>{isDay10 && <p><strong>Höraufgabe:</strong> Identify the possessive articles, objects and colors you hear in the song.</p>}<PublishedSongLessonStage assignmentKey={stage.musicAssignmentKey || slide.assignmentId} courseDay={slide.dayNumber} compact nextLyricOnly /></>
           ) : stage.type === "intro" && stage.day5VisualIntro ? (
             <A1Day5TeachingStage key={stage.id} step="intro" />
           ) : stage.type === "intro" && stage.day6VisualIntro ? (
@@ -1427,8 +1398,6 @@ export default function A1GrammarPresenter({
             </section>
           ) : slide.assignmentId === "A1-7" && stage.grammarTeaching && stage.type === "list" && /^grammar-topic-[1-5]$/.test(stage.id) ? (
             <A1Day11TeachingStage key={stage.id} stage={stage} />
-          ) : slide.assignmentId === "A1-6" && stage.grammarTeaching && stage.type === "list" && /^grammar-topic-[123]$/.test(stage.id) ? (
-            <Day10GrammarVisual stage={stage} />
           ) : classroomLayout && stage.type === "list" ? (
             <section className="a1-day6-page">
               <span className="a1-day6-eyebrow">{stage.kicker}</span>

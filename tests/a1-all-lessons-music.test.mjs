@@ -72,6 +72,15 @@ function assertDedicatedRoute(slide,stages){
   assert.equal(stages.at(-1).items.filter(p=>/^Teil\s/.test(p.label)).length,3);
   return true;
  }
+ if(key==='A1-6'){
+  assert.deepEqual(stages.map(s=>s.id),['a1-day10-room','a1-day10-colors','a1-day10-owners','a1-day10-nominativ','a1-day10-akkusativ','a1-day10-room-ownership','grammar-check','reading','a1-day10-room-scene','music-lesson','classroom-game']);
+  assert.equal(stages[6].items.length,8);
+  assert.equal(stages[7].reading.checks.length,3);
+  assert.equal(stages[9].type,'published-music');
+  assert.equal(song,true);
+  assert.equal(stages[10].day10FinalChallenge,true);
+  return true;
+ }
  const layouts={
   'A1-3.5':['a1-day13',10,'music',null],
   'A1-3.6':['a1-day14',10,null,'published-music'],
@@ -149,7 +158,7 @@ test('Every A1 route that used the text layout opts into the classroom design', 
   assert.ok(stages.some(stage => stage.grammarTeaching));
   assert.ok(stages.some(stage => stage.id === 'grammar-check' && stage.items.length));
   assert.ok(stages.some(stage => stage.type === 'reading'));
-  assert.equal(stages.at(-1).id, 'exit-check');
+  assert.equal(stages.at(-1).id, slide.assignmentId==='A1-6'?'classroom-game':'exit-check');
  }
 });
 
