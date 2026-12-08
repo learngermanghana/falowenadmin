@@ -141,11 +141,18 @@ if (!apiSource.includes("checkinMetadataHydrated: true")) {
     };
 
     const className = await publicCheckinClassName(classId);
+    const canonicalOwner = normalizeClassComparable(classSession.classRecordId || classSession.classId);
+    const canonicalStatus = canonicalOwner === classId ? String(classSession.status || "").toLowerCase() : "";
+    const sessionStatus = canonicalStatus === "completed" ? canonicalStatus : String(attendanceSession.sessionStatus || attendanceSession.status || canonicalStatus || "").toLowerCase();
+    const completed = ["completed", "complete", "done"].includes(sessionStatus);
+    const completedAt = toMillis(attendanceSession.completedAt || (canonicalOwner === classId ? classSession.completedAt : null));
 
     if (!sessionSnap.exists) {
       return res.json({
         ok: true,
-        status: "not_opened",
+        status: completed ? "closed" : "not_opened",
+        sessionStatus,
+        completedAt,
         opened: false,
         serverTime: admin.firestore.Timestamp.now().toMillis(),
         className,
@@ -154,7 +161,7 @@ if (!apiSource.includes("checkinMetadataHydrated: true")) {
     }
 
     const now = admin.firestore.Timestamp.now().toMillis();
-    const opened = Boolean(attendanceSession.opened);
+    const opened = !completed && Boolean(attendanceSession.opened);
     const openFrom = attendanceSession.openFrom?.toMillis?.() || null;
     const openTo = attendanceSession.openTo?.toMillis?.() || null;
 
@@ -168,6 +175,8 @@ if (!apiSource.includes("checkinMetadataHydrated: true")) {
     return res.json({
       ok: true,
       status,
+      sessionStatus,
+      completedAt,
       opened,
       openFrom,
       openTo,
