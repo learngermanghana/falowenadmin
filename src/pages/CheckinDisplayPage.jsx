@@ -61,7 +61,7 @@ const END_HANDSHAKE_MAX_ATTEMPTS = END_HANDSHAKE_RETRY_DELAYS_MS.length + 1;
 function resolveDisplayStatusApiUrl() {
   const checkinUrl = String(import.meta.env.VITE_CHECKIN_API_URL || "").trim();
   if (!checkinUrl) return "";
-  return checkinUrl.replace(/\/checkin\/?$/, "/checkinStatus");
+  return new URL(checkinUrl.replace(/\/checkin\/?$/, "/checkinStatus"), window.location.origin).toString();
 }
 
 const WAITING_PIANO_CHORDS = [
@@ -335,6 +335,7 @@ export default function CheckinDisplayPage() {
   const [copiedLink, setCopiedLink] = useState(false);
   const [actualStartedAt, setActualStartedAt] = useState(null);
   const [actualEndedAt, setActualEndedAt] = useState(null);
+  const [serverCompletion, setServerCompletion] = useState(null);
   const [delayUntil, setDelayUntil] = useState(null);
   const [slideSyncStatus, setSlideSyncStatus] = useState({ state: "idle", message: "" });
   const [attendanceCompletion, setAttendanceCompletion] = useState({ key: "", state: "idle", message: "" });
@@ -446,6 +447,9 @@ export default function CheckinDisplayPage() {
           performanceMs: performance.now(),
         };
         setNowMs(authoritativeMs);
+        if (["completed", "complete", "done"].includes(String(data.sessionStatus || "").toLowerCase())) {
+          setServerCompletion({ classId, sessionId, endedAt: Number(data.completedAt) || authoritativeMs });
+        }
       } catch (error) {
         console.warn("Could not synchronize authoritative attendance clock", error);
       }
@@ -591,6 +595,15 @@ export default function CheckinDisplayPage() {
           : { state: "idle", message: "" },
     );
   }, [startDecisionStorageKey]);
+
+  const serverCompleted = serverCompletion?.classId === classId && serverCompletion?.sessionId === sessionId;
+  useEffect(() => {
+    if (!serverCompleted) return;
+    setActualEndedAt(serverCompletion.endedAt);
+    setSlideSyncStatus(current => current.state === "ended-acknowledged" ? current : {
+      state: "ended-synced", message: "Class completed in Attendance · check-in closed.",
+    });
+  }, [serverCompleted, serverCompletion?.endedAt]);
 
   const checkinUrl = useMemo(() => {
     const base = window.location.origin;
@@ -936,7 +949,7 @@ export default function CheckinDisplayPage() {
     }
 
     const state = presenterLiveState || {};
-    if (String(state.sessionKey || "") !== sessionKey) return;
+    if (String(state.sessionKey || "") !== sessionKey || state.attendanceCompletionConfirmed === true) return;
 
     const staleEnded = Boolean(
       state.classLifecycleStatus === "ended"
@@ -1015,10 +1028,16 @@ export default function CheckinDisplayPage() {
     const waitingBeforeScheduledStart = !actualStartedAt
       && Number.isFinite(scheduledStartAtMs)
       && nowMs < scheduledStartAtMs;
-    if (waitingBeforeScheduledStart && remoteLooksEnded) return;
+    if (waitingBeforeScheduledStart && remoteLooksEnded && !presenterLiveState.attendanceCompletionConfirmed) return;
 
     const sharedStart = Number(presenterLiveState.classStartedAtMs || 0);
-    if (!sharedStart) return;
+    if (!sharedStart) {
+      if (presenterLiveState.attendanceCompletionConfirmed && Number(presenterLiveState.classEndedAtMs) > 0) {
+        setActualEndedAt(Number(presenterLiveState.classEndedAtMs));
+        setSlideSyncStatus({ state: "ended-synced", message: "Class completed in Attendance · check-in closed." });
+      }
+      return;
+    }
 
     const sharedAttendanceEndRequestId = String(presenterLiveState.attendanceEndRequestId || "").trim();
     const sharedEnd = sharedAttendanceEndRequestId
@@ -1179,7 +1198,7 @@ export default function CheckinDisplayPage() {
     };
   }, [actualEndedAt, actualStartedAt, dateLabel, delayUntil, nowMs, startTime, endTime, effectiveAssignmentId, classId, presenterLiveState, linkPresenterSessionKey]);
 
-  const completionConfirmed = (attendanceCompletion.key === linkPresenterSessionKey && attendanceCompletion.state === "confirmed")
+  const completionConfirmed = serverCompleted || (attendanceCompletion.key === linkPresenterSessionKey && attendanceCompletion.state === "confirmed")
     || (presenterLiveState.sessionKey === linkPresenterSessionKey && presenterLiveState.attendanceCompletionConfirmed === true && Boolean(actualEndedAt));
   const completionPending = attendanceCompletion.key === linkPresenterSessionKey && attendanceCompletion.state === "saving";
   const completionError = attendanceCompletion.key === linkPresenterSessionKey ? attendanceCompletion.message : "";
@@ -1853,7 +1872,7 @@ export default function CheckinDisplayPage() {
   }, [openPresenterWindow, presenterLessonUrl]);
 
   const delayClassStart = useCallback((minutes) => {
-    if (actualStartedAt) return;
+    if (actualStartedAt || actualEndedAt || serverCompleted) return;
     const scheduledStartAt = parseDateTime(dateLabel, startTime) || nowMs;
     const base = Math.max(nowMs, scheduledStartAt, Number(delayUntil || 0));
     const nextDelayUntil = base + (Number(minutes) * 60 * 1000);
@@ -1863,10 +1882,10 @@ export default function CheckinDisplayPage() {
       actualEndedAt: null,
       delayUntil: nextDelayUntil,
     });
-  }, [actualStartedAt, dateLabel, delayUntil, nowMs, startDecisionStorageKey, startTime]);
+  }, [actualStartedAt, actualEndedAt, serverCompleted, dateLabel, delayUntil, nowMs, startDecisionStorageKey, startTime]);
 
   const handleStartClassNow = useCallback(() => {
-    if (actualStartedAt) return;
+    if (actualStartedAt || actualEndedAt || serverCompleted) return;
     const startedAt = Date.now();
     handoffStartedAtRef.current = Date.now();
     if (handoffPhaseTimerRef.current) window.clearTimeout(handoffPhaseTimerRef.current);
@@ -1928,6 +1947,8 @@ export default function CheckinDisplayPage() {
     }, SMART_HANDOFF_MIN_VISIBLE_MS);
   }, [
     actualStartedAt,
+    actualEndedAt,
+    serverCompleted,
     musicPlaying,
     musicVolume,
     openPresenterWindow,
@@ -2001,8 +2022,6 @@ export default function CheckinDisplayPage() {
       const { klass, classRecordId } = await resolvePresenterClass();
       const sessionDate = linkSessionDate || presenterLocalDateKey(new Date(actualStartedAt));
       const sessionKey = presenterSessionKey({ sessionDate, sessionId, assignmentId: effectiveAssignmentId });
-      const shared = await readPresenterLiveSession(classRecordId, sessionKey);
-      const current = shared?.state || {};
       // The presenter timer is not the canonical lesson status. Complete the exact
       // attendance session first; retries reuse the successful transaction.
       const completionKey = `${classRecordId}:${sessionKey}`;
@@ -2020,6 +2039,9 @@ export default function CheckinDisplayPage() {
         setAttendanceCompletion({ key: sessionKey, state: "error", message: cause?.message || "Class completion failed." });
         throw cause;
       }
+      // Presenter connectivity must not prevent the canonical completion above.
+      const shared = await readPresenterLiveSession(classRecordId, sessionKey);
+      const current = shared?.state || {};
       const currentEndedAt = Math.max(0, Number(current.classEndedAtMs || 0));
       const canonicalEndedAt = currentEndedAt || Number(endedAt);
       const durationSeconds = Math.max(0, Math.round((canonicalEndedAt - Number(actualStartedAt)) / 1000));
@@ -2248,7 +2270,7 @@ export default function CheckinDisplayPage() {
               </div>
             ) : null}
           </div>
-          {!actualStartedAt ? (
+          {!actualStartedAt && !actualEndedAt ? (
             <div className="checkin-display-teacher-control-actions">
               <button type="button" className="checkin-display-start-now" onClick={handleStartClassNow}>
                 Start class & slides
