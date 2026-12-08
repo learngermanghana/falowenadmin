@@ -25,6 +25,7 @@ import {
 } from "../services/liveClassCompatibilityService.js";
 
 import { chooseAttendanceSession, isActiveCheckinSession, isActiveLiveClass } from "../utils/attendanceClassVisibility.js";
+import { attendanceStatusUrl, recoveryStatus, recoverableAttendanceSession, selectRecoveredSession } from "../utils/attendanceSessionRecovery.js";
 
 const TIMEZONE = "Africa/Accra";
 
@@ -135,7 +136,8 @@ export default function CanonicalAttendancePageV3() {
   const [saving, setSaving] = useState(false);
   const [sessionBusy, setSessionBusy] = useState(false);
   const [scheduleAction, setScheduleAction] = useState("");
-  const [sessionOpen, setSessionOpen] = useState(false);
+  const [checkinState, setCheckinState] = useState({ key: "", open: false, wasOpened: false, completed: false });
+  const [savedCheckins, setSavedCheckins] = useState({});
   const [klass, setKlass] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [attendance, setAttendance] = useState({});
@@ -185,9 +187,11 @@ export default function CanonicalAttendancePageV3() {
         }));
         const visibleSessions = dashboard.sessions.filter(session => !session.superseded && session.status !== "superseded");
         const requestedId = searchParams.get("session") || "";
-        const chosen = chooseAttendanceSession(visibleSessions, dashboard.klass, requestedId);
+        const recovered = selectRecoveredSession(visibleSessions, saved, requestedId, localDate(new Date(), dashboard.klass.timezone || TIMEZONE));
+        const chosen = recovered || chooseAttendanceSession(visibleSessions, dashboard.klass, requestedId);
+        setSavedCheckins(saved);
         const explicitlyRequested = visibleSessions.some((session) => session.id === requestedId);
-        setShowAttendanceHistory(explicitlyRequested && !isActiveCheckinSession(chosen, dashboard.klass));
+        setShowAttendanceHistory(explicitlyRequested && !isActiveCheckinSession(chosen, dashboard.klass) && !recoverableAttendanceSession(chosen, saved[chosen?.id], localDate(new Date(), dashboard.klass.timezone || TIMEZONE)));
         setHasReminderRecipients(students.some((student) => student.email?.trim()));
         setKlass(dashboard.klass);
         setSessions(visibleSessions);
@@ -210,7 +214,6 @@ export default function CanonicalAttendancePageV3() {
     } else if (!selectedId && queryId) {
       setSearchParams({}, { replace: true });
     }
-    setSessionOpen(false);
     setScheduleAction("");
   }, [klass, searchParams, selectedId, setSearchParams]);
 
@@ -230,12 +233,53 @@ export default function CanonicalAttendancePageV3() {
   const sessionLabel = String(selected?.topic || klass?.name || "Live class").trim();
   const startTime = localTime(selected?.startsAt, timezone);
   const endTime = localTime(selected?.endsAt, timezone);
-  const status = String(selected?.status || "scheduled").toLowerCase();
+  const checkinKey = klass?.id && selectedId ? `${klass.id}:${selectedId}` : "";
+  const currentCheckin = checkinState.key === checkinKey ? checkinState : null;
+  const sessionOpen = Boolean(currentCheckin?.open);
+  const status = currentCheckin?.completed ? "completed" : String(selected?.status || "scheduled").toLowerCase();
   const classIsActive = isActiveLiveClass(klass || {}, new Date());
-  const activeCheckinSessions = sessions.filter((session) => isActiveCheckinSession(session, klass || {}, new Date()));
+  const activeCheckinSessions = sessions.filter((session) => isActiveCheckinSession(session, klass || {}, new Date()) ||
+    recoverableAttendanceSession(session, savedCheckins[session.id], today) ||
+    (session.id === selectedId && currentCheckin?.wasOpened && !currentCheckin.completed));
   const sessionOptions = showAttendanceHistory ? sessions : activeCheckinSessions;
   const selectedIsActiveCheckin = selected ? isActiveCheckinSession(selected, klass || {}, new Date()) : false;
   const sessionLocked = status === "cancelled" || status === "completed" || !selectedIsActiveCheckin;
+  const canEndClass = Boolean(selected && !isAppAssessment(selected) &&
+    !["cancelled", "canceled", "completed", "complete", "done", "superseded", "deleted"].includes(status) &&
+    (selectedIsActiveCheckin || currentCheckin?.wasOpened || recoverableAttendanceSession(selected, savedCheckins[selectedId], today)));
+
+  // Recover the exact selected session from the server, not from a browser-only flag.
+  // Refresh on focus; while the teacher is here, also pick up a waiting-room end.
+  useEffect(() => {
+    if (!checkinKey || sessionBusy) return undefined;
+    let active = true;
+    const controller = new AbortController();
+    let pending = false;
+    const refreshStatus = async () => {
+      if (pending || document.visibilityState === "hidden") return;
+      pending = true;
+      try {
+        const url = attendanceStatusUrl(openSessionApiUrl(), window.location.origin);
+        url.searchParams.set("classId", klass.id);
+        url.searchParams.set("sessionId", selectedId);
+        const response = await fetch(url, { cache: "no-store", signal: controller.signal });
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.error || "Check-in status unavailable.");
+        if (active) setCheckinState({ key: checkinKey, ...recoveryStatus(data) });
+      } catch (cause) {
+        if (active && cause.name !== "AbortError") console.warn("Could not recover check-in status", cause);
+      } finally { pending = false; }
+    };
+    void refreshStatus();
+    window.addEventListener("focus", refreshStatus);
+    const timer = window.setInterval(refreshStatus, 30000);
+    return () => {
+      active = false;
+      controller.abort();
+      window.removeEventListener("focus", refreshStatus);
+      window.clearInterval(timer);
+    };
+  }, [checkinKey, klass?.id, selectedId, sessionBusy]);
 
   const rows = useMemo(() => Object.entries(selected?.students || {})
     .map(([code, student]) => ({ code, ...student }))
@@ -351,16 +395,19 @@ export default function CanonicalAttendancePageV3() {
         }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error || `Failed to ${action} check-in`);
-      if (action === "end" && data.status !== "completed") throw new Error("The server did not confirm class completion.");
-      setSessionOpen(action === "open");
+      if (!response.ok || !data.ok) throw new Error(data?.error || `Failed to ${action} check-in`);
+      if (action === "end" && (data.status !== "completed" || data.opened !== false)) throw new Error("The server did not confirm class completion.");
+      setCheckinState({ key: checkinKey, open: action === "open", wasOpened: action === "open" || Boolean(currentCheckin?.wasOpened), completed: action === "end" });
+      setSavedCheckins(current => ({ ...current, [selected.id]: { ...current[selected.id],
+        opened: action === "open", date: selectedDate, openFrom: action === "open" ? data.openFrom : current[selected.id]?.openFrom,
+        sessionStatus: action === "end" ? "completed" : status } }));
       if (action === "end") {
         const nextSessions = sessions.map((session) => session.id === selected.id
           ? { ...session, status: "completed", completionSource: "manual", completedAt: new Date().toISOString() }
           : session);
         setSessions(nextSessions);
-        setSelectedId(chooseAttendanceSession(nextSessions, klass)?.id || "");
-        setShowAttendanceHistory(false);
+        // Keep the completed lesson selected so the teacher can verify it and save attendance.
+        setShowAttendanceHistory(true);
         setAttendance((current) => ({
           ...current,
           [selected.id]: { ...current[selected.id], status: "completed" },
@@ -489,7 +536,7 @@ export default function CanonicalAttendancePageV3() {
         </div>
         {sessionOptions.length ? <label className="session-attendance__selector">
           <strong>{showAttendanceHistory ? "Select historical session" : "Select session"}</strong>
-          <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)}>
+          <select disabled={sessionBusy} value={selectedId} onChange={(event) => setSelectedId(event.target.value)}>
             {sessionOptions.map((session) => <option key={session.id} value={session.id}>{lessonLabel(session, timezone)} · {session.status || "scheduled"}</option>)}
           </select>
         </label> : <p role="status">No active attendance check-ins remain for this class. Use View past sessions to inspect earlier records.</p>}
@@ -536,26 +583,26 @@ export default function CanonicalAttendancePageV3() {
               setAttendance(current => Object.fromEntries(dashboard.sessions.map(session => [
                 session.id, { ...current[session.id], ...session, students: current[session.id]?.students || {} },
               ])));
-              setSessionOpen(false);
+              setCheckinState({ key: "", open: false, wasOpened: false, completed: false });
               setScheduleAction("");
               success(message);
             }}
           /> : null}
         </> : null}
 
-        {selected && !isAppAssessment(selected) && selectedIsActiveCheckin && <div className="session-attendance__tools">
+        {selected && !isAppAssessment(selected) && (selectedIsActiveCheckin || canEndClass || status === "completed") && <div className="session-attendance__tools">
           <section className="session-attendance__panel">
             <div className="session-attendance__header">
               <h3>Student QR check-in</h3>
-              <span className="session-attendance__badge" data-closed={!sessionOpen}>{sessionOpen ? "Open" : "Closed"}</span>
+              <span className="session-attendance__badge" data-closed={!sessionOpen}>{status === "completed" ? "Completed" : !currentCheckin ? "Checking…" : sessionOpen ? "Open" : "Closed"}</span>
             </div>
             <div className="session-attendance__actions">
-              <button type="button" className="session-attendance__primary" disabled={sessionBusy || sessionOpen || !assignmentId || !isToday || sessionLocked} onClick={() => changeCheckin("open")}>{sessionBusy && !sessionOpen ? "Opening…" : "Open check-in"}</button>
+              <button type="button" className="session-attendance__primary" disabled={sessionBusy || !currentCheckin || sessionOpen || !assignmentId || !isToday || sessionLocked} onClick={() => changeCheckin("open")}>{sessionBusy && !sessionOpen ? "Opening…" : "Open check-in"}</button>
               <button type="button" disabled={sessionBusy || !sessionOpen} onClick={() => changeCheckin("close")}>{sessionBusy && sessionOpen ? "Closing…" : "Close check-in"}</button>
-              <button type="button" disabled={sessionBusy || sessionLocked || sendingReminder} onClick={() => changeCheckin("end")}>End class &amp; mark complete</button>
+              <button type="button" disabled={sessionBusy || !canEndClass || sendingReminder} onClick={() => changeCheckin("end")}>End class &amp; mark complete</button>
             </div>
             <div className="session-attendance__actions">
-              <a href={displayUrl} target="_blank" rel="noreferrer">Open Full-Screen QR Page ↗</a>
+              {status !== "completed" && <a href={displayUrl} target="_blank" rel="noreferrer">Open Full-Screen QR Page ↗</a>}
               <button type="button" onClick={refreshCheckins}>Refresh check-ins</button>
             </div>
             {!isStaff && sessionOpen && checkinUrl && <div className="session-attendance__actions">
