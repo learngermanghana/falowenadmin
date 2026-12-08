@@ -1,5 +1,5 @@
 // Saved from current B1 workbook tasks and their live speaking structure.
-export const B1_PRESENTATION_SOURCE_SHA = "17106efaa17bff5968313cde90dd5d128bd6eb9b";
+export const B1_PRESENTATION_SOURCE_SHA = "7b9a4301e51375ab38bfbede31170b201ca39824";
 export const B1_WORKBOOK_PRESENTATIONS = {
   "1": {
     "day": 1,
