@@ -371,7 +371,7 @@ function mergeSecondExaminer(primary = {}, secondary = null, error = null, assig
     status: comparison.requiresTutorReview ? "needs_review" : comparison.confirmedOmission ? "marked" : primary.status,
     shouldSendAutomatically: !comparison.requiresTutorReview && (comparison.confirmedOmission || Boolean(primary.shouldSendAutomatically)),
     ...(comparison.confirmedOmission && !comparison.requiresTutorReview ? {
-      reviewReasons: primary.reviewReasons.filter(reason => reason.code !== "missing_task_points"),
+      reviewReasons: primary.reviewReasons.filter(reason => !["missing_task_points","partial_task_points"].includes(reason.code)),
     } : {}),
     secondExaminer,
     ai: { ...(primary.ai || {}), secondExaminer },
