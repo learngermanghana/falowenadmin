@@ -341,6 +341,8 @@ async function verifyAttendanceUser(req) {
 require("./staffRecords").registerStaffRecords(app, { admin, db, verifyUser: verifyAttendanceUser });
 registerAssignedTutorAttendance(app, { admin, db, runtimeConfig, verifyUser: verifyAttendanceUser });
 
+const { presenterCompletionUpdates } = require("./attendancePresenterCompletion.js");
+
 app.post("/openSession", async (req, res) => {
   try {
     const user = await verifyAttendanceUser(req);
@@ -382,8 +384,9 @@ app.post("/openSession", async (req, res) => {
 
       const liveRef = db.collection("classSessions").doc(sessionId);
       const auditRef = db.collection("auditLogs").doc();
+      const classRef = db.collection("classes").doc(classId);
       const failure = await db.runTransaction(async (transaction) => {
-        const [live, attendance] = await Promise.all([transaction.get(liveRef), transaction.get(ref)]);
+        const [live, attendance, klass] = await Promise.all([transaction.get(liveRef), transaction.get(ref), transaction.get(classRef)]);
         if (!live.exists) return "The matching Live Classes session was not found.";
         const session = live.data() || {};
         const sessionClassId = normalizeClassComparable(session.classRecordId || session.classId);
@@ -394,10 +397,12 @@ app.post("/openSession", async (req, res) => {
           || ["cancelled", "canceled", "superseded", "deleted"].includes(previousStatus)) {
           return "This session cannot be ended from Attendance.";
         }
+        const timestamp = admin.firestore.FieldValue.serverTimestamp();
+        const endedAtMs = session.completedAt?.toMillis?.() || Date.now();
+        const presenterUpdates = presenterCompletionUpdates(klass.data() || {}, sessionId, endedAtMs, timestamp);
+        if (klass.exists && Object.keys(presenterUpdates).length) transaction.update(classRef, presenterUpdates);
         if (previousStatus === "completed" && attendanceData.opened === false
           && attendanceData.sessionStatus === "completed") return null;
-
-        const timestamp = admin.firestore.FieldValue.serverTimestamp();
         const completion = {
           status: "completed",
           completionSource: "manual",
@@ -748,8 +753,10 @@ app.get("/checkinStatus", async (req, res) => {
     const className = await publicCheckinClassName(classId);
     return res.json({
       ok: true,
-      status,
-      opened,
+      status: ["completed", "complete", "done"].includes(String(session.sessionStatus || session.status || "").toLowerCase()) ? "closed" : status,
+      sessionStatus: String(session.sessionStatus || session.status || ""),
+      completedAt: session.completedAt?.toMillis?.() || null,
+      opened: ["completed", "complete", "done"].includes(String(session.sessionStatus || session.status || "").toLowerCase()) ? false : opened,
       openFrom,
       openTo,
       serverTime: now,
