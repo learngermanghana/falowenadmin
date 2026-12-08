@@ -27,6 +27,7 @@ async function load(path,stubs=false){
  const compiled=new Module(resolve('tests/b1-source-snapshot.cjs'));compiled.paths=Module._nodeModulePaths(process.cwd());compiled._compile(result.outputFiles[0].text,compiled.filename||resolve('tests/b1-source-snapshot.cjs'));return compiled.exports;
 }
 const {speakingQuestionDictionary}=await load('web/src/data/speakingDictionary.js');
+const {B1_CLASS_PRESENTATION_CARDS}=await load('web/src/data/b1ClassPresentationCards.js');
 const runtime=readFileSync(resolve(root,'web/src/b1SpeakingStructureRuntime.js'),'utf8');
 const standardStructure=JSON.parse(runtime.match(/const STANDARD_ITEMS = (\[[\s\S]*?\n\]);/)[1].replace(/,\s*\]/g,']')).map(([label,starter])=>({label,starter}));
 const lessons={};
@@ -53,6 +54,9 @@ for(const [,dayText,name]of routes){
   lessons[day]={day,sourcePath:path,mode:'presentation',prompt:task.querySelector('h3').textContent,instructions,duration:task.querySelector('[data-submission-note]').textContent,structure,ideas,phrases:[],roleplay};
   dom.window.close();
  }
+ const classPresentation=B1_CLASS_PRESENTATION_CARDS[day];
+ if(!classPresentation||classPresentation.prompt!==lessons[day].prompt||JSON.stringify(classPresentation.branches.map(b=>b.label))!==JSON.stringify(lessons[day].structure.map(s=>s.label)))throw Error('Class presentation contract mismatch for B1 day '+day);
+ lessons[day].classPresentation=classPresentation;
  if(!lessons[day].prompt||!lessons[day].instructions)throw Error('Empty task '+day);
  console.log(day,lessons[day].prompt);
 }
