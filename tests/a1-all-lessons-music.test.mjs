@@ -93,6 +93,22 @@ function assertDedicatedRoute(slide,stages){
   assert.equal(stages.filter(s=>s.type==='published-music').length,0,key);
   return true;
  }
+ if(key==='A1-13'){
+  assert.equal(stages.length,13,key);
+  assert.equal(new Set(stages.map(s=>s.id)).size,13,key);
+  assert.deepEqual(stages.slice(0,10).map(s=>s.step),['intro','vocab','forms','seasons','forecast','connectors','reasons','cancel','times','reading']);
+  assert.equal(stages[0].type,'a1-day21');
+  assert.equal(stages[10].step,'music');
+  assert.equal(stages[10].hasMusic,song);
+  assert.equal(stages.filter(s=>s.step==='music').length,1,key);
+  assert.equal(stages.filter(s=>s.type==='published-music').length,0,key);
+  assert.equal(stages[11].id,'grammar-check');
+  assert.equal(stages[11].items.length,10);
+  assert.equal(stages[12].step,'writing');
+  assert.equal(stages[12].workbookUrl,slide.workbookConnection.workbookUrl);
+  assert.equal(stages.reduce((sum,s)=>sum+s.suggestedMinutes,0),60);
+  return true;
+ }
  const layouts={
   'A1-3.5':['a1-day13',10,'music',null],
   'A1-3.6':['a1-day14',10,null,'published-music'],
@@ -101,7 +117,6 @@ function assertDedicatedRoute(slide,stages){
   'A1-11':['a1-day17',10,'listening',null],
   'A1-12.1':['a1-day18',11,'exit',null],
   'A1-5.9':['a1-day19',11,'workbook',null],
-  'A1-13':['a1-day21',9,'music',null],
   'A1-14.1':['a1-day22',10,'music',null],
  };
  if(!Object.hasOwn(layouts,key))return false;
@@ -111,7 +126,7 @@ function assertDedicatedRoute(slide,stages){
  if(step)assert.equal(stages[index].step,step,key);
  if(mediaType)assert.equal(stages[index].type,mediaType,key);
  assert.equal(stages.filter(s=>s.type==='published-music').length,mediaType==='published-music'?1:0,key);
- if(['A1-9','A1-11','A1-12.1','A1-5.9','A1-12.3','A1-13'].includes(key))assert.equal(stages[index].hasMusic,song,key);
+ if(['A1-9','A1-11','A1-12.1','A1-5.9'].includes(key))assert.equal(stages[index].hasMusic,song,key);
  return true;
 }
 

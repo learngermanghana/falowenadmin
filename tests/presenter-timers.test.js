@@ -391,6 +391,19 @@ test("ended-session dismissal survives presenter remounts without leaking to a n
   assert.doesNotMatch(source, /setEndedScreenDismissed\(false\)/);
 });
 
+test("timer patch preserves one session timer import even when imports are reordered", () => {
+  const patch = read("scripts/patchPresenterSessionAndResponseTimersCore.mjs");
+  const timerImport = 'import PresenterSessionTimer from "./PresenterSessionTimer.jsx";';
+  for (const [variable, component] of [
+    ["teachingSource", "TeachingSlidePresenter"],
+    ["a1Source", "A1GrammarPresenter"],
+  ]) {
+    assert.ok(patch.includes(`if (!${variable}.includes('${timerImport}')) {`), variable);
+    const source = read(`src/components/${component}.jsx`);
+    assert.equal(source.split(timerImport).length - 1, 1, component);
+  }
+});
+
 test("timer patch does not add a second class timer to modern presenter toolbars", () => {
   const patch = read("scripts/patchPresenterSessionAndResponseTimersCore.mjs");
 

@@ -8,12 +8,16 @@ function replaceOnce(source, before, after, label) {
 
 const teachingTarget = new URL("../src/components/TeachingSlidePresenter.jsx", import.meta.url);
 let teachingSource = fs.readFileSync(teachingTarget, "utf8");
-teachingSource = replaceOnce(
-  teachingSource,
-  'import "./TeachingSlidePresenter.css";',
-  'import PresenterSessionTimer from "./PresenterSessionTimer.jsx";\nimport "./TeachingSlidePresenter.css";',
-  "TeachingSlidePresenter session timer import",
-);
+// The modern presenter already imports the timer; other imports can sit
+// between it and the CSS anchor. Match the import itself, not adjacency.
+if (!teachingSource.includes('import PresenterSessionTimer from "./PresenterSessionTimer.jsx";')) {
+  teachingSource = replaceOnce(
+    teachingSource,
+    'import "./TeachingSlidePresenter.css";',
+    'import PresenterSessionTimer from "./PresenterSessionTimer.jsx";\nimport "./TeachingSlidePresenter.css";',
+    "TeachingSlidePresenter session timer import",
+  );
+}
 if (!/<PresenterSessionTimer\b/.test(teachingSource)) {
   teachingSource = replaceOnce(
     teachingSource,
