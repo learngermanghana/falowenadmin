@@ -24,18 +24,23 @@ for(const c of a2SpeakingMindMaps){
   continue;
  }
  const page=pages.get(c.day);if(!page)throw Error('Missing workbook for day '+c.day);
+ const sourceCard=A2_PRESENTATION_CARDS[c.day];
+ if(!sourceCard||sourceCard.keywords.length!==4||c.branches.length!==4)throw Error('Missing four-keyword presentation card for day '+c.day);
+ const card={...sourceCard,branches:sourceCard.branches.map((point,index)=>{
+  const branch=c.branches[index];
+  if(branch.id!==point.id||branch.label!==point.label||branch.practicePhrases?.length!==3)throw Error('Missing aligned practice phrases for day '+c.day+' point '+point.id);
+  return {...point,practicePhrases:branch.practicePhrases};
+ })};
  if(c.day===8){
   const spoken=page.source.split('const sprechenContent =')[1]?.split('export default')[0];
   if(!spoken?.includes('Restaurant-Rollenspiel'))throw Error('Review Day 8 custom workbook speaking task');
   const plain=text=>text.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
   const paragraphs=[...spoken.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(m=>plain(m[1]));
   const steps=[...spoken.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m=>plain(m[1]));
-  lessons[c.day]={day:c.day,sourcePath:page.path,mode:'roleplay',presentationPractice:A2_PRESENTATION_CARDS[c.day],prompt:page.prompt,situation:paragraphs[0],instruction:paragraphs.at(-1),branches:steps.map((question,index)=>({id:'step-'+(index+1),label:'Schritt '+(index+1),question}))};
+  lessons[c.day]={day:c.day,sourcePath:page.path,mode:'roleplay',presentationPractice:card,prompt:page.prompt,situation:paragraphs[0],instruction:paragraphs.at(-1),branches:steps.map((question,index)=>({id:'step-'+(index+1),label:'Schritt '+(index+1),question}))};
   continue;
  }
 
- const card=A2_PRESENTATION_CARDS[c.day];
- if(!card||card.keywords.length!==4)throw Error('Missing four-keyword presentation card for day '+c.day);
  lessons[c.day]={...card,sourcePath:page.path,sourceMindMapPath:'web/src/data/a2PresentationCards.js'};
 }
 if(Object.keys(lessons).length!==28)throw Error('Expected all 28 A2 lessons');
