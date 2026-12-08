@@ -163,10 +163,13 @@ test("strict grammar still requires the complete normalized sentence", () => {
   assert.equal(exactSentence.correctCount, 1);
 });
 
-test("A1-4 no longer treats Mary's obsolete neighbours quiz as part of the current key", () => {
+test("untagged historical A1-4 retains its original 12-question reading/listening key; current tagged workbook is separate", () => {
   const result = computeObjectiveScore("A1-4", marySubmission);
-  assert.equal(result.totalCount, 5);
-  assert.ok(result.correctCount >= 0 && result.correctCount <= 5);
+  assert.equal(result.totalCount, 12);
+  assert.equal(Object.keys(result.details).length, 12);
+  const current = computeObjectiveScore("A1-4", "GOETHE_A1_TUTOR_SPEAKING_V1\n"+marySubmission);
+  assert.equal(current.totalCount, 10);
+  assert.equal(Object.keys(current.details).filter(key=>key.startsWith("teil2.")).length, 0);
 });
 
 test("deterministic reconciliation replaces contradictory AI part counts", () => {
