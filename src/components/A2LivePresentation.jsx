@@ -11,8 +11,10 @@ export default function A2LivePresentation({task,choice,assignmentId,children,ti
  return <LiveSession key={key} assignmentId={assignmentId} context={context} prompt={prompt} task={task} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={timerDurationSeconds} timerControlVersion={timerControlVersion} rosterCount={rosterCount} savedSession={presentationSessions?.get(key)} rememberSession={value=>presentationSessions?.set(key,value)}>{children}</LiveSession>;
 }
 function LiveSession({assignmentId,context,prompt,task,children,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,rosterCount,savedSession,rememberSession}){
- const sampleCard=task.presentationPractice||task;
- const hasSample=String(assignmentId||"").startsWith("A2-")&&task.day!==22&&sampleCard.branches?.length===4&&sampleCard.branches.every(point=>point.practicePhrases?.length===3&&point.modelSentence);
+ const sampleCard=task.classPresentation||task.presentationPractice||task;
+ const isB1=String(assignmentId||"").startsWith("B1-");
+ const isA2=String(assignmentId||"").startsWith("A2-");
+ const hasSample=(isA2&&task.day!==22&&sampleCard.branches?.length===4||isB1&&task.day!==23&&sampleCard.branches?.length>=5)&&sampleCard.branches.every(point=>point.practicePhrases?.length===3&&point.modelSentence);
  const thirdMode=hasSample?"sample":"correct";
  const [session,setSession]=useState(savedSession?.session||null),[canEmail,setCanEmail]=useState(savedSession?.canEmail===true),[rows,setRows]=useState([]),[selected,setSelected]=useState(""),[busy,setBusy]=useState(""),[notice,setNotice]=useState(""),[error,setError]=useState(""),[showQr,setShowQr]=useState(true),[showTask,setShowTask]=useState(true),[emailPending,setEmailPending]=useState(false),[timerSyncError,setTimerSyncError]=useState("");
  const [mode,setMode]=useState("prepare");
@@ -147,7 +149,7 @@ function SamplePanel({card}){
  return <section className="a2-live-sample" aria-label="Key points and sample answer" lang="de">
   <h2>{card.prompt}</h2>
   <ol className="a2-live-sample-grid">{card.branches.map(point=><li key={point.id}><h3>{point.label}</h3><ul>{point.practicePhrases.map(phrase=><li key={phrase}>{phrase}</li>)}</ul></li>)}</ol>
-  <details className="a2-live-sample-answer"><summary lang="en">Show sample answer</summary><p>{card.branches.map(point=>point.modelSentence).join(" ")}</p></details>
+  <details className="a2-live-sample-answer"><summary lang="en">Show sample answer</summary><p>{card.modelAnswer||card.branches.map(point=>point.modelSentence).join(" ")}</p></details>
  </section>;
 }
 
