@@ -67,7 +67,8 @@ function sanitizeSession(row = {}, attendance = null) {
     startsAt: toIso(attendance?.startsAt || attendance?.classStartsAt || row.startsAt || row.startAt || row.startDateTime),
     endsAt: toIso(attendance?.endsAt || attendance?.classEndsAt || row.endsAt || row.endAt || row.endDateTime),
     previousStartsAt: toIso(row.previousStartsAt || row.originalStartsAt),
-    status: text(attendance?.sessionStatus || row.status || "scheduled").toLowerCase(),
+    status: text(row.status).toLowerCase() === "completed" ? "completed" : text(attendance?.sessionStatus || row.status || "scheduled").toLowerCase(),
+    completedAt: toIso(row.completedAt || attendance?.completedAt),
     topic,
     title: topic,
     assignmentIds,
@@ -86,7 +87,7 @@ function sanitizeSession(row = {}, attendance = null) {
 
 function activeForNext(session = {}, nowMs = Date.now()) {
   const status = text(session.status).toLowerCase();
-  if (["cancelled", "superseded", "deleted"].includes(status)) return false;
+  if (["completed", "complete", "done", "cancelled", "canceled", "superseded", "deleted"].includes(status)) return false;
   const end = toDate(session.endsAt)?.getTime() || 0;
   const start = toDate(session.startsAt)?.getTime() || 0;
   return Boolean(start && (!end || end >= nowMs));
@@ -203,7 +204,7 @@ function registerPublicLiveClassApi(app, { db }) {
 
       const now = new Date();
       const nextSession = sessions.find((session) => activeForNext(session, now.getTime())) || null;
-      const completed = sessions.filter((session) => text(session.status).toLowerCase() === "completed" && new Date(session.endsAt || session.startsAt) < now);
+      const completed = sessions.filter((session) => text(session.status).toLowerCase() === "completed");
       const latestCompletedSession = completed[completed.length - 1] || null;
 
       return res.json({
@@ -237,6 +238,7 @@ function registerPublicLiveClassApi(app, { db }) {
 module.exports = {
   registerPublicLiveClassApi,
   sanitizeSession,
+  activeForNext,
   identifiersFor,
   belongsToSelectedClass,
   dedupeCompatibleSessions,

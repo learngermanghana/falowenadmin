@@ -76,6 +76,8 @@ function normalizeSessionDoc(data = {}) {
     className: String(data.className || "").trim(),
     classSessionId: String(data.classSessionId || data.sessionId || "").trim(),
     sessionStatus: String(data.sessionStatus || data.status || "scheduled").trim(),
+    opened: data.opened === true,
+    openFrom: data.openFrom?.toMillis?.() || data.openFrom || null,
     cancellationReason: String(data.cancellationReason || "").trim(),
     assignmentIds,
     assignmentId: assignmentIds[0] || "",
