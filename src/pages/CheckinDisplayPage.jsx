@@ -2255,10 +2255,10 @@ export default function CheckinDisplayPage() {
           <div className="checkin-display-teacher-control-copy">
             <strong>Teacher class control</strong>
             <span>
-              {actualStartedAt
-                ? actualEndedAt
-                  ? `Class ended at ${formatLiveClockLabel(actualEndedAt)} · ${formatTeachingDuration(actualEndedAt - actualStartedAt)} taught. ${slideSyncStatus.message || ""}`
-                  : `Class started at ${formatLiveClockLabel(actualStartedAt)}. ${slideSyncStatus.message || "Synchronizing slide timer…"}`
+              {actualEndedAt
+                ? `Class ended at ${formatLiveClockLabel(actualEndedAt)}. ${actualStartedAt ? formatTeachingDuration(actualEndedAt - actualStartedAt) + " taught. " : ""}${slideSyncStatus.message || ""}`
+                : actualStartedAt
+                  ? `Class started at ${formatLiveClockLabel(actualStartedAt)}. ${slideSyncStatus.message || "Synchronizing slide timer…"}`
                 : delayUntil && nowMs < delayUntil
                   ? `Waiting another ${formatDuration(delayUntil - nowMs)} · ${checkedInCount}${expectedTotal ? ` / ${expectedTotal}` : ""} checked in.`
                   : `${checkedInCount}${expectedTotal ? ` / ${expectedTotal}` : ""} checked in. Start when you are ready.`}
