@@ -22,3 +22,5 @@
 .a1d20 .a1d20-checklist label{display:flex;align-items:center;gap:.7em;cursor:pointer}
 .a1d20 .a1d20-checklist input{width:1.35em;height:1.35em;accent-color:#2563eb;flex-shrink:0}
 @media(max-width:680px){.a1d20 .a1d20-structure-row{grid-template-columns:1fr;gap:.2em}.a1d20 .a1d20-table th,.a1d20 .a1d20-table td{padding:.35em}}
+
+.a1d20 .a1d20-form-field{display:grid;grid-template-columns:minmax(7rem,1fr) minmax(0,1.2fr);gap:.35rem .65rem;align-items:center;margin:.4rem 0}.a1d20 .a1d20-form-field input{width:100%;min-width:0;padding:.35em .5em;border:1px solid #94a3b8;border-radius:.3rem;background:white;color:#172b4d;font:inherit;box-sizing:border-box}.a1d20 .a1d20-form-field small{grid-column:2}
