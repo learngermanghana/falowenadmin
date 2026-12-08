@@ -39,3 +39,14 @@ test('A2 keeps its existing presentation tasks and renderer',()=>{
  }
  for(const level of ['A1','B2','C1','C2'])for(const slide of getSlidesByCourse(level))assert.equal(buildTeachingPresenterStages(slide).some(s=>s.type==='b1-workbook-presentation'),false);
 });
+
+test('regular B1 sample cards match the existing preparation contract',()=>{
+ for(const [day,task] of Object.entries(B1_WORKBOOK_PRESENTATIONS)){
+  if(Number(day)===23){assert.equal(task.classPresentation,undefined);continue;}
+  const card=task.classPresentation;
+  assert.equal(card.prompt,task.prompt);
+  assert.deepEqual(card.branches.map(b=>b.label),task.structure.map(s=>s.label));
+  assert.ok(card.branches.every(b=>b.practicePhrases.length===3&&b.modelSentence));
+  assert.equal(card.modelAnswer,card.branches.map(b=>b.modelSentence).join('\n\n'));
+ }
+});
