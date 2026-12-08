@@ -1,2 +1,24 @@
 .a2-live-presentation{display:grid;gap:12px;min-width:0}.a2-live-toolbar,.a2-live-picker{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.a2-live-toolbar>strong{font-size:clamp(1.15rem,2.5vh,1.8rem);flex:1 1 250px}.a2-live-actions{display:flex;flex-wrap:wrap;gap:6px}.a2-live-presentation button,.a2-live-picker select{border:1px solid #b8c4d5;border-radius:8px;padding:8px 12px;background:#fff;color:#13233c;font:inherit;cursor:pointer}.a2-live-presentation button:disabled{opacity:.6;cursor:wait}.a2-live-share{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;padding:14px;color:#14243a}.a2-live-share canvas{max-width:100%;height:auto!important}.a2-live-share p{margin:8px 0}.a2-live-picker label{display:flex;flex:1;gap:8px;align-items:center;flex-wrap:wrap}.a2-live-picker select{max-width:100%}.a2-live-answer{background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;padding:clamp(12px,2vw,26px);color:#172a45}.a2-live-answer>p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(1.4rem,3.5vh,2.4rem);line-height:1.5;max-height:48vh;overflow:auto;margin:8px 0}.a2-live-task-toggle{justify-self:start}.a2-live-notice,.a2-live-hint{font-size:.95rem;margin:0}.a2-live-error{color:#b91c1c;margin:0}@media(max-width:600px){.a2-live-share{grid-template-columns:1fr;text-align:center;justify-items:center}.a2-live-toolbar,.a2-live-picker{align-items:stretch}.a2-live-actions button{flex:1}.a2-live-answer>p{max-height:none}}
 .a2-live-presentation{gap:8px;padding-block:8px 72px}.a2-live-share{gap:12px;padding:10px;grid-template-columns:128px minmax(0,1fr)}.a2-live-share p{margin:4px 0}.a2-live-toolbar>strong{font-size:clamp(1rem,2vh,1.4rem)}.a2-live-picker label{min-width:0}.a2-live-picker select{flex:1;min-width:0}.a2-live-answer>p{max-height:60vh}.a2-live-task-toggle{font-size:.9rem}@media(max-width:600px){.a2-live-share{grid-template-columns:1fr}.a2-live-picker select{width:100%;flex-basis:100%}}
+
+/* Classroom modes share the same responsive presentation canvas. */
+.a2-live-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px;background:#e9eff7;border-radius:12px}
+.a2-live-presentation .a2-live-modes button{min-width:0;font-weight:700;padding:.55rem .35rem;border-color:transparent;background:transparent;overflow-wrap:anywhere}
+.a2-live-presentation .a2-live-modes button[aria-pressed=true]{background:#173d80;color:#fff;border-color:#173d80}
+.a2-live-readiness{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;background:#eef5fb;border:1px solid #d0dfeb;border-radius:10px;padding:.6rem .75rem;color:#18385c}
+.a2-live-readiness>span{font-size:.85rem}
+.a2-live-readiness>label{display:flex;align-items:center;gap:.35rem;font-size:.85rem;margin-left:auto}
+.a2-live-readiness input{width:auto;height:auto}
+.a2-live-correction{display:grid;gap:.7rem;border-top:1px solid #cbd5e1;padding-top:1rem}
+.a2-live-correction h3,.a2-live-correction p{margin:.2rem 0}
+.a2-live-correction label{display:grid;gap:.25rem;font-weight:600;min-width:0}
+.a2-live-correction textarea{font:inherit;border:1px solid #aabbd1;border-radius:8px;padding:.5rem;width:100%;box-sizing:border-box;resize:vertical}
+.a2-live-correction-preview{padding:.85rem;background:white;border:1px solid #cbd5e1;border-radius:8px;overflow-wrap:anywhere;white-space:pre-wrap}
+.a2-live-correction-preview del{color:#9b2424}.a2-live-correction-preview strong{color:#146c46}
+.a2-live-answer>ol{display:grid;gap:.65rem;margin:.5rem 0;overflow-wrap:anywhere}
+@media(max-width:600px){.a2-live-readiness>label{margin-left:0}.a2-live-modes{gap:3px}.a2-live-presentation .a2-live-modes button{font-size:.85rem}.a2-live-picker>button{flex:1}}
+
+.a2-live-answer>.a2-live-keyword-grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;max-width:100%}
+.a2-live-keyword-grid li{border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:.85rem;min-width:0;overflow-wrap:anywhere}
+.a2-live-keyword-grid li>strong{font-size:.9rem;color:#475569}.a2-live-keyword-grid li>p{font-size:clamp(1.15rem,2.8vh,1.8rem);font-weight:650;line-height:1.4;margin:.45rem 0 0}
+@media(max-width:600px){.a2-live-answer>.a2-live-keyword-grid{grid-template-columns:1fr}}

@@ -22,6 +22,32 @@ function responseFields(body, questions, validateResponse) {
   const answers=body.answers.map(clean);
   return {answer:validateResponse(answers.filter(Boolean).join("\n\n")),answers};
 }
+const SPEAKING_NOTE_LIMITS=Object.freeze({A2:8,B1:10,B2:12,C1:15});
+function speakingNoteWords(value) {
+  return (String(value||"").match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)||[]).length;
+}
+function speakingNoteIssue(value,level) {
+  const max=SPEAKING_NOTE_LIMITS[level];
+  if(!max||typeof value!=="string")return "Invalid speaking notes.";
+  if(value.length>max*15||speakingNoteWords(value)>max)return "Maximum "+max+" words per point.";
+  if(/[\r\n!?]|\.(?:\s|$)/u.test(value)||/^(?:ich|du|wir|er|sie|es|man|ihr)\s+(?:bin|bist|ist|sind|seid|war|waren|habe|hast|hat|haben|heiße|heißt|wohne|wohnt|leben|lebe|lebt|arbeite|arbeitet|studiere|studiert|möchte|möchten|will|wollen|kann|können|gehe|geht|finde|denke|mache|muss|müssen|werde|werden)\b/iu.test(value.trim()))return "Use keywords and short phrases, not full sentences.";
+  if(value.trim()&&!speakingNoteWords(value))return "Enter meaningful keywords.";
+  return "";
+}
+function speakingNoteFields(body,points,level) {
+  if(!Array.isArray(body.notes)||!Array.isArray(points)||!points.length||body.notes.length!==points.length||body.notes.some(x=>typeof x!=="string"))fail(400,"Save one short keyword note per speaking point. Reload the editor if needed.");
+  const notes=body.notes.map(clean);
+  for(const note of notes){const issue=speakingNoteIssue(note,level);if(issue)fail(400,issue);}
+  if(!notes.some(Boolean))fail(400,"Enter at least one keyword note.");
+  return {noteAnswers:notes,notesUpdatedAt:Date.now()};
+}
+// Keep original answer/answers untouched; only validated notes reach the teacher.
+function speakingNoteView(value,points,level,includeLegacy=false) {
+  value=value||{};
+  const notes=Array.isArray(value.noteAnswers)&&value.noteAnswers.length===points.length&&value.noteAnswers.some(x=>typeof x==="string"&&x.trim())&&value.noteAnswers.every(x=>!speakingNoteIssue(x,level))?value.noteAnswers:null;
+  const legacy=!!(value.answer||value.answers?.some(Boolean)||value.noteAnswers?.some(Boolean));
+  return {notes,answer:notes?notes.filter(Boolean).join("\n\n"):"",answers:notes,updatedAt:notes?value.notesUpdatedAt||null:value.updatedAt||null,needsNotes:!notes&&legacy,...(includeLegacy?{legacyAnswer:clean(value.answer)||((value.answers||[]).filter(Boolean).join("\n\n"))} : {})};
+}
 function germanPlacement(record, ledger, level) {
   if (!isActiveStudent(record) || inactive.has(lower(record.status)) || record.accountType === "exam_only") fail(403,"Your course access is inactive.");
   const primary = lower(record.program || record.language || "german");
@@ -84,8 +110,10 @@ async function canReadSession(db,user,s,role) {
   const [classDoc,sessionDoc] = await Promise.all([db.collection("classes").doc(s.classId).get(),db.collection("classSessions").doc(s.sessionId).get()]);
   if (!classDoc.exists || !sessionDoc.exists) return false;
   const klass=classDoc.data(), scheduled=sessionDoc.data();
-  if ((scheduled.classRecordId||scheduled.classId)!==s.classId || ["cancelled","canceled","deleted","superseded"].includes(lower(scheduled.status))) return false;
-  const assignments=[scheduled.assignmentId,scheduled.assignment_id,...[scheduled.assignmentIds,scheduled.chapterIds,scheduled.curriculumIds].flatMap(x=>Array.isArray(x)?x:[])].map(x=>clean(x).toUpperCase());
+  const classAliases=new Set([s.classId,klass.classRecordId,klass.classId].map(clean).filter(Boolean));
+  const scheduledClassIds=[scheduled.classRecordId,scheduled.classId].map(clean).filter(Boolean);
+  if (!scheduledClassIds.length || !scheduledClassIds.every(id=>classAliases.has(id)) || scheduled.superseded===true || ["cancelled","canceled","deleted","superseded"].includes(lower(scheduled.status))) return false;
+  const assignments=[scheduled.assignmentId,scheduled.assignment_id,...[scheduled.assignmentIds,scheduled.assignments,scheduled.chapterIds,scheduled.curriculumIds].flatMap(x=>Array.isArray(x)?x:[])].map(x=>clean(x).toUpperCase());
   if (!assignments.includes(s.assignmentId)) return false;
   if (role==="admin") return true;
   const staff=(await db.collection("falowenStaffAccess").doc(user.uid).get()).data();
@@ -103,17 +131,18 @@ function createPreparationHandlers({db,findStudent,teacherRole,validateResponse}
     const task=getTask(level,day,body.choice||options[0].choice);
     const ref=preparationRef(db,klass.id,level,day,task.choice).doc(hash(record.id));
     if(action==="save"){
-      const fields=responseFields(body,task.questions,validateResponse);
-      const updatedAt=Date.now();
-      await ref.set({studentId:record.id,...fields,updatedAt});
-      return {options,task,...fields,updatedAt,saved:true};
+      const fields=speakingNoteFields(body,task.points,level);
+      await ref.set({studentId:record.id,...fields},{merge:true});
+      return {options,task,...speakingNoteView(fields,task.points,level),saved:true};
     }
     const snap=await ref.get();
-    return {options,task,answer:snap.exists?snap.data().answer:"",answers:snap.exists?snap.data().answers||null:null,updatedAt:snap.exists?snap.data().updatedAt:null};
+    return {options,task,...speakingNoteView(snap.exists?snap.data():null,task.points,level,true)};
   }
-  async function teacherRows(user,s) {
+  async function teacherRows(user,s,diagnostic) {
     const task=sessionTask(s);
-    if (!task || !await canReadSession(db,user,s,teacherRole(user))) return [];
+    if (!task) { if(diagnostic) diagnostic.status=s.choice?.startsWith("grammar-")?"not-applicable":"topic-mismatch"; return []; }
+    if (!await canReadSession(db,user,s,teacherRole(user))) { if(diagnostic) diagnostic.status="session-mismatch"; return []; }
+    if(diagnostic) diagnostic.status="loaded";
     const snap=await preparationRef(db,s.classId,task.level,task.day,task.choice).limit(200).get();
     const rows=await Promise.all(snap.docs.map(async d=>{
       const value=d.data();
@@ -122,10 +151,10 @@ function createPreparationHandlers({db,findStudent,teacherRole,validateResponse}
       if(!record.exists) return null;
       const student={...record.data(),id:record.id};
       try{const klass=await resolveStudentClass(db,student,task.level);if(klass.id!==s.classId)return null;}catch(e){if(e.status===403)return null;throw e;}
-      return {id:d.id,studentName:clean(student.name||student.fullName||student.displayName)||"Student",answer:value.answer,answers:value.answers||null,updatedAt:value.updatedAt,preparedBeforeClass:true};
+      return {id:d.id,studentName:clean(student.name||student.fullName||student.displayName)||"Student",...speakingNoteView(value,task.points,task.level),preparedBeforeClass:true};
     }));
     return rows.filter(Boolean);
   }
   return {learner,teacherRows};
 }
-module.exports={responseFields,getTask,germanPlacement,classMatches,sessionTask,canReadSession,createPreparationHandlers};
+module.exports={SPEAKING_NOTE_LIMITS,speakingNoteWords,speakingNoteIssue,speakingNoteFields,speakingNoteView,responseFields,getTask,germanPlacement,classMatches,sessionTask,canReadSession,createPreparationHandlers};

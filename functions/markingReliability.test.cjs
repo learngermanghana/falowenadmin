@@ -70,3 +70,5 @@ test('Day 8 mixed rubric validates 6 objective and 9 verified speaking points as
   assert.match(scoreProblems({...result, score: 60, finalScore: 60}).join(' '), /combined verified objective and speaking/);
   assert.match(scoreProblems({...result, speakingAssessmentId: ''}).join(' '), /authenticated assessment receipt/);
 });
+
+test('incomplete assessments have no final score by design',()=>{assert.deepEqual(scoreProblems({incompleteAssessment:true,finalScore:null,score:null,confidence:.72}),[]);assert.ok(scoreProblems({incompleteAssessment:true,finalScore:101}).length);assert.ok(scoreProblems({finalScore:null}).length);});

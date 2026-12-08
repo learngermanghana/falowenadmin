@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 const require=createRequire(import.meta.url);
-const {responseFields,getTask,germanPlacement,classMatches,sessionTask,canReadSession,createPreparationHandlers}=require("../functions/presentationPreparation.js");
+const {speakingNoteFields,speakingNoteView,speakingNoteIssue,responseFields,getTask,germanPlacement,classMatches,sessionTask,canReadSession,createPreparationHandlers}=require("../functions/presentationPreparation.js");
 const tasks=require("../functions/presentationPreparationTasks.json");
 
 test("both levels have 28 tasks; A2 regular lessons have four points and B1 retains its outline",()=>{
@@ -39,23 +39,27 @@ for (const level of ["A2","B1"]) test(`${level} workbook preparation reaches mat
   ["classes/class1",{name:"B1 Berlin",level:level,tutorId:"tutor"}],
   ["classes/class2",{name:"B1 Hamburg",level:level,tutorId:"other"}],
   ["classSessions/session1",{classRecordId:"class1",assignmentIds:[`${level}-1.1`]}],
+  ["classSessions/legacy",{classId:"class1",assignments:[`${level}-1.1`]}],
+  ["classSessions/conflicting",{classRecordId:"class1",classId:"class2",assignments:[`${level}-1.1`]}],
   ["classSessions/B1 Berlin_2026-12-02_1900",{classRecordId:"class1",assignmentIds:[`${level}-1.1`]}],
   ["falowenStaffAccess/tutor",{active:true,pages:["teaching-slides"],languages:["german"]}],
  ]);
  const snap=p=>({id:p.split("/").at(-1),exists:data.has(p),data:()=>data.get(p)});
  const collection=p=>({doc:id=>ref(p+"/"+id),get:async()=>({docs:[...data.keys()].filter(k=>k.startsWith(p+"/")&&k.split("/").length===p.split("/").length+1).map(snap)}),limit:()=>({get:()=>collection(p).get()})});
- const ref=p=>({get:async()=>snap(p),collection:n=>collection(p+"/"+n),set:async value=>data.set(p,value)});
+ const ref=p=>({get:async()=>snap(p),collection:n=>collection(p+"/"+n),set:async (value,options)=>data.set(p,options?.merge?{...data.get(p),...value}:value)});
  const db={collection};
  const teacherRole=u=>u.staff?"staff":"";
  const handlers=createPreparationHandlers({db,findStudent:async(_,u)=>{const student=data.get("students/"+u.uid);assert.ok(student,"Student account must be linked");return student;},teacherRole,validateResponse:v=>{if(!v?.trim())throw Error("Empty");return v.trim();}});
  const request=(uid,action,extra={})=>handlers.learner({body:{level:level,day:1,choice:"default",action,...extra}},{uid,staff:true});
  await assert.rejects(request("unlinked","load"), /Student account must be linked/);
  assert.equal((await request("one","load")).answer,"");
- assert.equal((await request("one","save",{answer:"Erster Entwurf"})).saved,true);
+ const notes=(...values)=>({notes:task.points.map((_,i)=>values[i]||"")});
+ await assert.rejects(request("one","save",{answer:"Erster Entwurf"}));
+ assert.equal((await request("one","save",notes("Erster Entwurf"))).saved,true);
  assert.equal((await request("one","load")).answer,"Erster Entwurf");
- await request("one","save",level==="A2"?{answers:["Zweiter Entwurf","Zweiter Punkt","",""]}:{answer:"Zweiter Entwurf"});
+ await request("one","save",notes("Zweiter Entwurf","Zweiter Punkt"));
  assert.equal((await request("two","load")).answer,"");
- await request("two","save",{answer:"Andere Klasse"});
+ await request("two","save",notes("Andere Klasse"));
  const session={classId:"class1",sessionId:"session1",assignmentId:`${level}-1.1`,choice:"default",prompt:task.prompt};
  const tutor={uid:"tutor",staff:true,staffLanguages:["german"]};
  assert.equal(sessionTask({...session,prompt:"Different question"}),null);
@@ -63,8 +67,15 @@ for (const level of ["A2","B1"]) test(`${level} workbook preparation reaches mat
  assert.deepEqual(await handlers.teacherRows({uid:"other",staff:true,staffLanguages:["german"]},session),[]);
  assert.equal((await handlers.teacherRows(tutor,{...session,sessionId:"B1 Berlin_2026-12-02_1900"})).length,1);
  assert.equal(await canReadSession(db,tutor,{...session,sessionId:"bad/path"},"staff"),false);
+ const diagnostic={};
+ assert.equal((await handlers.teacherRows(tutor,{...session,sessionId:"legacy"},diagnostic)).length,1);
+ assert.equal(diagnostic.status,"loaded");
+ assert.deepEqual(await handlers.teacherRows(tutor,{...session,sessionId:"conflicting"},diagnostic),[]);
+ assert.equal(diagnostic.status,"session-mismatch");
+ assert.deepEqual(await handlers.teacherRows(tutor,{...session,prompt:"Different question"},diagnostic),[]);
+ assert.equal(diagnostic.status,"topic-mismatch");
  const rows=await handlers.teacherRows(tutor,session);
- assert.equal(rows.length,1);assert.equal(rows[0].answer,level==="A2"?"Zweiter Entwurf\n\nZweiter Punkt":"Zweiter Entwurf"); if(level==="A2") assert.deepEqual(rows[0].answers,["Zweiter Entwurf","Zweiter Punkt","",""]);
+ assert.equal(rows.length,1);assert.equal(rows[0].answer,"Zweiter Entwurf\n\nZweiter Punkt"); assert.deepEqual(rows[0].notes,notes("Zweiter Entwurf","Zweiter Punkt").notes);
  assert.equal(rows[0].studentId,undefined);assert.equal(rows[0].preparedBeforeClass,true);
  data.set("students/one",{...row,classId:"class2"});
  assert.deepEqual(await handlers.teacherRows(tutor,session),[]);
@@ -84,4 +95,20 @@ test("A2 guiding questions match four canonical cues for every lesson and mock t
  assert.throws(()=>responseFields({answers:["x"]},qs,validate));
  assert.throws(()=>responseFields({answers:["x","","",""]},[],validate));
  assert.throws(()=>responseFields({answers:["x".repeat(3001),"","",""]},qs,validate));
+});
+
+test("notes are limited per point and historical scripts are masked without being erased",()=>{
+ const points=["a","b","c","d"];
+ assert.throws(()=>speakingNoteFields({answer:"Ich bin Lehrer."},points,"A2"));
+ assert.throws(()=>speakingNoteFields({notes:["eins zwei drei vier fünf sechs sieben acht neun","","",""]},points,"A2"));
+ assert.throws(()=>speakingNoteFields({notes:["Ich bin Lehrer","","",""]},points,"A2"));
+ assert.throws(()=>speakingNoteFields({notes:["","","",""]},points,"A2"));
+ assert.equal(speakingNoteIssue("Kunden beraten · Waren verkaufen","A2"),"");
+ const old={answer:"Ich bin Lehrer.",updatedAt:123};
+ assert.equal(speakingNoteView(old,points,"A2").answer,"");
+ assert.equal(speakingNoteView(old,points,"A2").needsNotes,true);
+ assert.equal(speakingNoteView(old,points,"A2",true).legacyAnswer,old.answer);
+ const notes=speakingNoteFields({notes:["Lehrer · Accra","","",""]},points,"A2");
+ assert.deepEqual(speakingNoteView({...old,...notes},points,"A2").notes,notes.noteAnswers);
+ assert.equal(speakingNoteView({...old,...notes},points,"A2",true).legacyAnswer,old.answer);
 });

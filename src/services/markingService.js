@@ -1,6 +1,7 @@
 import { markVerifiedSpeakingSubmission } from "../utils/verifiedSpeakingMarking.js";
 import { familyRecordingReference } from "../utils/a1FamilyRecordingReference.js";
 import { computeObjectiveScore } from "../utils/objectiveMarking.js";
+import { missingA1123Letters } from "../utils/a1WritingTaskEvidence.js";
 import { mergeObjectiveScore } from "../utils/markingReview.js";
 import { markingConsistencyWarnings, reconcileMarkingQuality, verifiedObjectiveZero } from "../utils/markingQuality.js";
 import { stripMarkingEmojis } from "../utils/markingFeedbackText.js";
@@ -281,7 +282,7 @@ function routeMissedWritingToReview(result = {}, submissionText = "") {
 function reconcileExaminerObjectives(result, options, text) {
   if (!options.referenceEntry) return result;
   const objective = computeObjectiveScore(options.referenceEntry, text);
-  if (!objective.totalCount) return result;
+  if (!objective.totalCount && !(Array.isArray(options.referenceEntry.referenceAnswerParts) && options.referenceEntry.referenceAnswerParts.length===0 && options.referenceEntry.writingParts?.length)) return result;
   return mergeObjectiveScore({
     ...result,
     level: result.level || options.referenceEntry.level || options.submission?.level,
@@ -370,7 +371,7 @@ function mergeSecondExaminer(primary = {}, secondary = null, error = null, assig
     status: comparison.requiresTutorReview ? "needs_review" : comparison.confirmedOmission ? "marked" : primary.status,
     shouldSendAutomatically: !comparison.requiresTutorReview && (comparison.confirmedOmission || Boolean(primary.shouldSendAutomatically)),
     ...(comparison.confirmedOmission && !comparison.requiresTutorReview ? {
-      reviewReasons: primary.reviewReasons.filter(reason => reason.code !== "missing_task_points"),
+      reviewReasons: primary.reviewReasons.filter(reason => !["missing_task_points","partial_task_points"].includes(reason.code)),
     } : {}),
     secondExaminer,
     ai: { ...(primary.ai || {}), secondExaminer },
@@ -467,7 +468,16 @@ export async function markSubmissionWithAI(options = {}) {
     }
   }
 
-  const finalizeVerified = (result) => {
+  const holdIncompleteLetters = (result) => {
+    if(reference?.assignmentKey !== "A1-12.3") return result;
+    const missing=missingA1123Letters(originalSubmissionText);
+    // Only use this completeness check for explicitly labelled submissions;
+    // older two-letter pasted text may use a different layout.
+    if(!/^\s*(?:teil|tiel|part)\s*[12]\b/im.test(originalSubmissionText)||!missing.length)return result;
+    return withReviewReason({...result,suggestedScore:result.suggestedScore??result.finalScore??result.score??null,score:null,finalScore:null,passed:null,incompleteAssessment:true,missingRequiredParts:missing,status:"needs_review",shouldSendAutomatically:false},{code:"missing_required_writing_parts",message:"Incomplete writing: "+missing.map(p=>p.replace("teil","Teil ")).join(", ")+" has no substantive letter. Complete the missing letter before a final score is released."});
+  };
+  const finalizeVerified = (result) => holdIncompleteLetters(finalizeVerifiedCore(result));
+  const finalizeVerifiedCore = (result) => {
     if (!reference || isBlockedScore(scoreValueFromResult(result))) return withPublishedContractAudit(finalizeMarkingResult(result, finalSubmission));
     const objective = computeObjectiveScore(reference, originalSubmissionText);
     const writingExpected = Array.isArray(reference.writingParts) ? reference.writingParts.length > 0 : hasWritingEvidence(result);

@@ -117,7 +117,7 @@ export function mergeObjectiveScore(result = {}, objectiveResult = {}) {
     objectiveCorrect: objectiveResult.correctCount,
     objectiveTotal: objectiveResult.totalCount,
     objectiveDetails: objectiveResult.details,
-    objectiveScore: objectivePercent,
+    objectiveScore: hasObjective ? objectivePercent : null,
     writingScore: result.writingScore ?? null,
     writingScorePercent: hasWriting ? writingPercent : null,
     maxWritingScore: getMaxWritingScore(result),

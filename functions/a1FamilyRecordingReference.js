@@ -206,14 +206,14 @@ function normalizeAnswerKeyEntry(sourceKey, sourceEntry = {}) {
   const placeholderValues = flattenPlainAnswers(rawAnswers).map((entry) => String(entry.value || "").trim().toLowerCase());
   const placeholderWriting = placeholderValues.length > 0 && placeholderValues.every((value) => /^(read|see|check) (the )?(comment|comments|instructions?)( for (the )?answers?)?$/.test(value));
   const format = String(sourceEntry.format || (placeholderWriting ? "writing" : "objective")).toLowerCase();
-  const parts = splitAnswersIntoParts(rawAnswers);
+  const parts = placeholderWriting ? {} : splitAnswersIntoParts(rawAnswers);
   const totalAnswers = countPartAnswers(parts);
   const isA2OrB1 = /^(A2|B1)-/i.test(assignmentKey);
   const hasWritingPartsDeclaration = Array.isArray(sourceEntry.writingParts) || Array.isArray(sourceEntry.writing_parts);
   const explicitWritingParts = normalizePartList(sourceEntry.writingParts || sourceEntry.writing_parts);
   const writingParts = hasWritingPartsDeclaration ? explicitWritingParts : placeholderWriting ? ["main"] : isA2OrB1 ? ["teil2"] : [];
   const excludedParts = normalizePartList(sourceEntry.excludedParts || sourceEntry.excluded_parts);
-  const referenceAnswerParts = normalizePartList(
+  const referenceAnswerParts = placeholderWriting ? [] : normalizePartList(
     sourceEntry.referenceAnswerParts || sourceEntry.reference_answer_parts,
     Object.keys(parts || {}).filter((partId) => !writingParts.includes(partId) && !excludedParts.includes(partId))
   );

@@ -41,6 +41,7 @@ import PresenterStudentPicker from "./PresenterStudentPicker.jsx";
 import A1Day2TeachingStage from "./A1Day2TeachingStage.jsx";
 import { A1_DAY2_LESSON_ID, A1_DAY2_CLASSROOM_STAGES } from "../data/a1Day2Classroom.js";
 import PresenterSessionTimer from "./PresenterSessionTimer.jsx";
+import { presentationContext } from "../utils/classPresentation.js";
 import "./TeachingSlidePresenter.css";
 import "./AdvancedClassroomPresenter.css";
 
@@ -383,7 +384,19 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   const lessonContract = useMemo(() => getA2B1AdminLessonProfileForSlide(slide), [slide]);
   const [reportOpen, setReportOpen] = useState(false);
   useEffect(() => setReportOpen(false), [slide]);
-  const [stageIndex, setStageIndex] = useState(0);
+  const recoveryContext = typeof window!=="undefined" ? presentationContext(window.location.search,slide.assignmentId) : null;
+  const recoveryKey = recoveryContext ? "falowen:presenter:recovery:"+JSON.stringify(recoveryContext) : "";
+  const recovery = useRef(null);
+  const recoveryInitialized = useRef(false);
+  const [stageIndex, setStageIndex] = useState(()=>{
+    if(!recoveryKey)return 0;
+    try{
+      const value=JSON.parse(window.sessionStorage.getItem(recoveryKey)||"null");
+      const index=stages.findIndex(item=>item.id===value?.stageId);
+      if(index>=0){recovery.current=value;return index;}
+    }catch{}
+    return 0;
+  });
   const [questionIndex, setQuestionIndex] = useState(0);
   const [showQuestionSupport, setShowQuestionSupport] = useState(false);
   const [showSpeakingHint, setShowSpeakingHint] = useState(false);
@@ -399,6 +412,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   const activityTimerMinutesRef = useRef(DEFAULT_ACTIVITY_TIMER_MINUTES);
   const presentationSessionsRef = useRef(new Map());
   const [rosterCount, setRosterCount] = useState(0);
+  const [presentationRoster, setPresentationRoster] = useState(null);
   const [orientationClass, setOrientationClass] = useState(null);
   const [orientationTeamIndex, setOrientationTeamIndex] = useState(0);
   const [orientationStudentIndex, setOrientationStudentIndex] = useState(0);
@@ -828,6 +842,14 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     }
     if (a2B1ActivityTimer) {
       setTimerMode("activity");
+      const previous=recovery.current;
+      recovery.current=null;
+      if(previous?.stageId===stage?.id&&Number.isFinite(previous.duration)&&previous.duration>0&&previous.duration<=600&&Number.isFinite(previous.remaining)&&previous.remaining>=0&&previous.remaining<=previous.duration){
+        const remaining=previous.running&&Number.isFinite(previous.endsAt)?Math.max(0,Math.min(previous.duration,Math.ceil((previous.endsAt-Date.now())/1000))):previous.remaining;
+        activityTimerMinutesRef.current=previous.duration/60;
+        setActivityTimerMinutes(previous.duration/60);setTimerRemaining(remaining);setTimerRunning(Boolean(previous.running&&remaining>0));
+        return;
+      }
       if (stage?.variant === "interactive-warmup" || stage?.variant === "interactive-listening" || stage?.variant === "interactive-music") {
         const minutes = stage?.variant === "interactive-warmup" ? 10 : Number(stage?.suggestedMinutes || 6);
         activityTimerMinutesRef.current = minutes;
@@ -905,6 +927,14 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
       observer.disconnect();
     };
   }, [stage?.id, stage?.type, stage?.items, fitMode, contentPageSize, contentPage, readingTranslation.open, readingTranslation.target?.text]);
+
+  useEffect(()=>{
+    if(!recoveryKey||!stage?.id)return;
+    // Skip the initial render before the stage initialization has restored its timer.
+    if(!recoveryInitialized.current){recoveryInitialized.current=true;return;}
+    if(timerControlVersion===0)return;
+    try{window.sessionStorage.setItem(recoveryKey,JSON.stringify({stageId:stage.id,duration:activityTimerMinutes*60,remaining:timerRemaining,running:timerRunning,endsAt:timerRunning?Date.now()+timerRemaining*1000:null}));}catch{}
+  },[recoveryKey,stage?.id,timerRemaining,timerRunning,activityTimerMinutes,timerControlVersion]);
 
   useEffect(() => {
     if (!timerRunning || timerRemaining <= 0) return undefined;
@@ -1083,6 +1113,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
             responseContext={{ question: activeQuestion || stage.title, stageId: stage.id }}
           slide={slide}
           onRosterCountChange={setRosterCount}
+          onPresentationRosterChange={setPresentationRoster}
           onOrientationClassChange={a1Orientation ? setOrientationClass : undefined}
           responseTimerEnabled={!warmupPerStudent}
           readingShare={readingEligible ? {
@@ -1381,9 +1412,9 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
               <p className="presenter-career-teacher-note">Nur für die Lehrkraft: Bildschirm teilen, Frage stellen, Antworten anhören und die Modellantwort bei Bedarf zeigen. Kein Schülerzugang und keine automatische Bewertung.</p>
             </section>
           ) : stage.type === "b1-workbook-presentation" ? (
-            <B1WorkbookPresentation key={`${slide.id}:${stage.id}`} stage={stage} assignmentId={slide.assignmentId} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={activityTimerMinutes * 60} timerControlVersion={timerControlVersion} presentationSessions={presentationSessionsRef.current}/>
+            <B1WorkbookPresentation key={`${slide.id}:${stage.id}`} stage={stage} assignmentId={slide.assignmentId} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={activityTimerMinutes * 60} timerControlVersion={timerControlVersion} presentationSessions={presentationSessionsRef.current} rosterCount={presentationRoster?.classIds?.includes(recoveryContext?.classId) ? presentationRoster.count : undefined}/>
           ) : stage.type === "workbook-presentation" ? (
-            <A2WorkbookPresentation key={`${slide.id}:${stage.id}`} stage={stage} assignmentId={slide.assignmentId} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={activityTimerMinutes * 60} timerControlVersion={timerControlVersion} presentationSessions={presentationSessionsRef.current}/>
+            <A2WorkbookPresentation key={`${slide.id}:${stage.id}`} stage={stage} assignmentId={slide.assignmentId} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={activityTimerMinutes * 60} timerControlVersion={timerControlVersion} presentationSessions={presentationSessionsRef.current} rosterCount={presentationRoster?.classIds?.includes(recoveryContext?.classId) ? presentationRoster.count : undefined}/>
           ) : (stage.variant === "a2-application-lab" || stage.variant === "b1-application-lab") ? (
             <A2ApplicationLab key={`${slide.assignmentId}:${stage.id}`} lab={stage.lab} level={presenterLevel} />
           ) : (stage.type === "grammar-check" || stage.type === "common-mistakes" || stage.type === "workbook-grammar") ? (
