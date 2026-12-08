@@ -73,5 +73,9 @@ test("attendance overview and session page keep history, but do not auto-pick pa
   assert.match(checkin, /View past sessions/);
   assert.match(checkin, /No new check-in can be opened/);
   assert.match(checkin, /selectedIsActiveCheckin/);
-  assert.match(checkin, /setSelectedId\(chooseAttendanceSession\(nextSessions, klass\)\?\.id \|\| ""\)/);
+  assert.match(checkin, /selectRecoveredSession\(visibleSessions, saved, requestedId/);
+  const end = checkin.slice(checkin.indexOf("const nextSessions = sessions.map"), checkin.indexOf('success("Class ended.'));
+  assert.match(end, /status: "completed"/);
+  assert.match(end, /setShowAttendanceHistory\(true\)/);
+  assert.doesNotMatch(end, /setSelectedId\(/);
 });

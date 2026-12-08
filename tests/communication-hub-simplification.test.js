@@ -26,7 +26,13 @@ test("broadcasts preserve the existing announcement worker and its audience cont
   const service = read("src/services/communicationService.js");
   assert.match(workspace, /saveAnnouncementRow/);
   assert.match(workspace, /className: audience === "all" && language === "all" \? "all"/);
-  assert.match(workspace, /Promise\.allSettled\(rows\.map/);
+  assert.match(workspace, /saveAnnouncementRows\(rows\.map/);
+  const batch = service.slice(service.indexOf("export async function saveAnnouncementRows"), service.indexOf("return { acceptedRows: rows.length, requestedRows: rows.length"));
+  assert.match(batch, /inputs\.map\(buildAnnouncementRow\)/);
+  assert.match(batch, /assertNotRecentDuplicate/);
+  assert.equal((batch.match(/dispatchIntegrationEvent\(/g) || []).length, 1);
+  assert.match(batch, /type: "communication\.send",\s*rows,/);
+  assert.match(batch, /Promise\.allSettled\(inputs\.map/);
   assert.match(workspace, /rows\.length \+ " class broadcasts accepted/);
   assert.match(workspace, /notifyHistory\(\)/);
   assert.match(service, /dispatchIntegrationEvent/);

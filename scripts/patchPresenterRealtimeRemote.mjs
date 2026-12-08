@@ -34,13 +34,15 @@ teaching = addImportBeforeCss(
   "TeachingSlidePresenter realtime",
 );
 
+// The presenter now restores its stage from sessionStorage with a lazy initializer.
+ // Inject before question state instead of replacing that initializer.
 teaching = replaceOnce(
   teaching,
-  '  const [stageIndex, setStageIndex] = useState(0);',
+  '  const [questionIndex, setQuestionIndex] = useState(0);',
   [
-    '  const [stageIndex, setStageIndex] = useState(0);',
     '  const presenterLive = usePresenterLiveSession(slide);',
     '  const lastRemotePresenterSignatureRef = useRef("");',
+    '  const [questionIndex, setQuestionIndex] = useState(0);',
   ].join("\n"),
   "TeachingSlidePresenter realtime state",
 );
