@@ -238,6 +238,7 @@ function registerPublicLiveClassApi(app, { db }) {
 module.exports = {
   registerPublicLiveClassApi,
   sanitizeSession,
+  activeForNext,
   identifiersFor,
   belongsToSelectedClass,
   dedupeCompatibleSessions,
