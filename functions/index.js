@@ -490,9 +490,28 @@ app.post("/openSession", async (req, res) => {
       payload.createdAt = admin.firestore.FieldValue.serverTimestamp();
     }
 
-    await ref.set(payload, { merge: true });
-
-    return res.json({ ok: true, opened: true, openFrom: now.toMillis(), openTo: openTo.toMillis() });
+    const openFailure = await db.runTransaction(async transaction => {
+      const liveRef = db.collection("classSessions").doc(sessionId);
+      const [live, attendance] = await Promise.all([transaction.get(liveRef), transaction.get(ref)]);
+      const liveData = live.data() || {};
+      const saved = attendance.data() || {};
+      if (live.exists && normalizeClassComparable(liveData.classRecordId || liveData.classId) !== classId) {
+        return "The selected session belongs to a different class.";
+      }
+      const terminal = ["completed", "complete", "done", "cancelled", "canceled", "superseded", "deleted"];
+      if (terminal.includes(String(liveData.status || "").toLowerCase()) ||
+          terminal.includes(String(saved.sessionStatus || saved.status || "").toLowerCase())) {
+        return "This class has ended. Reopen the lesson explicitly from Live Classes if necessary.";
+      }
+      // A repeated open after a refresh must not reset the existing open window.
+      if (saved.opened === true && Number(saved.openTo?.toMillis?.() || 0) > now.toMillis()) {
+        return { openFrom: saved.openFrom?.toMillis?.() || now.toMillis(), openTo: saved.openTo.toMillis() };
+      }
+      transaction.set(ref, payload, { merge: true });
+      return { openFrom: now.toMillis(), openTo: openTo.toMillis() };
+    });
+    if (typeof openFailure === "string") return res.status(409).json({ error: openFailure });
+    return res.json({ ok: true, opened: true, ...openFailure });
   } catch (e) {
     return res.status(401).json({ error: e?.message || "Unauthorized" });
   }
