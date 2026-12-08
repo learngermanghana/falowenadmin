@@ -53,3 +53,14 @@ test('A2-6.16 still requires a benefit, not only a topic, price or negated state
  for(const text of ['Ich mache Yoga im Park.','Yoga ist kostenlos.','Yoga ist nicht entspannend.','Die Übungen sind nicht besonders erholsam.','Ich fühle mich danach nicht besser.','Ich mache Yoga, weil ich Zeit habe.']) assert.equal(evaluateWritingTaskEvidence(task,text)[1].status,'missing');
  for(const text of ['Die Übungen sind einfach und entspannend.','Yoga hilft mir, Stress abzubauen.','Ich fühle mich danach besser.','Ich mache Yoga, weil es entspannend ist und nicht viel kostet.','Ich mache Yoga, weil es mir hilft, Stress zu reduzieren.']) assert.equal(evaluateWritingTaskEvidence(task,text)[1].status,'met');
 });
+
+test('A2 application: both examiners can agree on a partial point without treating it as uncertainty',async()=>{
+ const {compareExaminerResults}=await import('../src/utils/markingIntelligence.js');
+ const evidence=[{label:'apply',status:'met',evidence:'Ich interessiere mich für die Stelle.'},{label:'experience and skills',status:'partial',evidence:'Ich bin freundlich.',missingDetails:['relevant previous experience']},{label:'questions',status:'met',evidence:'Wie sind die Arbeitszeiten?'}];
+ const result={finalScore:86,writingScore:80,confidence:.99,passed:true,writingMinimumMet:true,status:'needs_review',taskPointEvidence:evidence,reviewReasons:[{code:'partial_task_points',source:'question_aware_writing'}],ai:{questionAwareWritingGuard:{applied:true}}};
+ const agree=compareExaminerResults(result,result,{assignmentKey:'A2-5.13'});
+ assert.equal(agree.confirmedOmission,true);assert.equal(agree.requiresTutorReview,false);
+ const conflicting={...result,taskPointEvidence:evidence.map(p=>p.status==='partial'?{...p,missingDetails:['strengths or skills']}:p)};
+ assert.equal(compareExaminerResults(result,conflicting,{assignmentKey:'A2-5.13'}).requiresTutorReview,true);
+ assert.equal(compareExaminerResults(result,{...result,confidence:.5},{assignmentKey:'A2-5.13'}).requiresTutorReview,true);
+});
