@@ -69,7 +69,7 @@ const rows = [
     "informal_email",
     "informal",
     ["teil3"],
-    "Second A1 letter-writing step after A1-12.3. Schreiben Sie eine kurze informelle E-Mail an Bina. Sie hat Sie zur Hochzeit eingeladen, aber Sie können nicht kommen. Write to exactly three content points: say that you cannot come, give one concrete weather reason, and suggest another meeting. Use an appropriate informal greeting, closing and your name, but do not treat these as extra task points.",
+    "Second A1 letter-writing step after A1-12.3. Schreiben Sie eine kurze informelle E-Mail an Bina. Sie hat Sie zur Hochzeit eingeladen, aber Sie können nicht kommen. Write to exactly three content points: say that you cannot come, give one concrete weather reason, and suggest another meeting. The wedding is already established by the prompt: an understandable first-person cancellation such as 'ich kann leider nicht kommen' counts without repeating Hochzeit. Accept 'weil es stark regnet' and 'es regnet stark' as concrete weather reasons. A1 word-order and spelling errors affect language accuracy, not otherwise clear content points. Use an appropriate informal greeting, closing and your name, but do not treat these as extra task points.",
     [
       "Say that you cannot come to the wedding",
       "Give one concrete weather reason that explains why you cannot come",

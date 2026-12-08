@@ -536,3 +536,70 @@ test("A1-14.1 appointment reading remains objective despite historical health le
   assert.equal(resolveQuestionAwareWritingTask(options), null);
   assert.equal(enrichOptionsWithQuestionAwareWritingTask(options), options);
 });
+
+
+test("A1-13 credits all three points in the reported weather cancellation despite A1 grammar errors", () => {
+  const submission = `TEIL 1
+1. B
+2. A
+3. A
+4. B
+5. B
+TEIL 2
+1. Richtig
+2. Falsch
+3. Falsch
+4. Richtig
+5. Falsch
+TEIL 3
+Liebe Nina
+ich schreibe dir, weil ich kann leider nicht kommen,weil es stark regnet. Konnen wir uns am Sonntag treffen?
+Liebe Grüße,
+Student.
+TEIL 4
+1. B
+2. A
+3. B
+4. A
+5. B
+6. C`;
+  const task = getA1WritingTaskSpec("A1-13");
+  const evidence = evaluateA1WritingTaskEvidence(task, submission);
+  assert.deepEqual(evidence.map(item => item.status), ["met", "met", "met"]);
+  assert.match(evidence[0].evidence, /nicht kommen/i);
+  assert.match(evidence[1].evidence, /stark regnet/i);
+  const guarded = applyQuestionAwareWritingGuard(
+    { ...baseResult(79, 94), objectiveCorrect: 15, objectiveTotal: 16,
+      taskCompletion: { completed: 3, total: 3, missing: [] } },
+    { referenceEntry: referenceEntry("A1-13"), submission: { assignmentId: "A1-13", level: "A1" } },
+    submission,
+  );
+  assert.equal(guarded.taskCompletion.completed, 3);
+  assert.deepEqual(guarded.missingTaskPoints, []);
+  assert.ok(guarded.taskPointEvidence.every(item => item.status === "met"));
+});
+
+test("A1-13 accepts both main-clause and subordinate-clause cancellation and rain", () => {
+  const task = getA1WritingTaskSpec("A1-13");
+  for (const text of [
+    "Ich kann leider nicht kommen. Es regnet stark.",
+    "Ich schreibe dir, weil ich leider nicht kommen kann, weil es stark regnet.",
+    "Leider kann ich nicht kommen, weil es heftig regnet.",
+  ]) {
+    const evidence = evaluateA1WritingTaskEvidence(task, text + " Können wir uns am Sonntag treffen?");
+    assert.deepEqual(evidence.map(item => item.status), ["met", "met", "met"], text);
+  }
+});
+
+test("A1-13 does not infer cancellation from an unrelated event or a weather-only message", () => {
+  const task = getA1WritingTaskSpec("A1-13");
+  for (const text of [
+    "Ich kann nicht zum Geburtstag kommen. Es regnet stark.",
+    "Ich kann nicht kommen zum Konzert. Es regnet stark.",
+    "Es regnet stark. Können wir uns am Sonntag treffen?",
+    "Ich kann kommen. Es regnet stark.",
+  ]) {
+    const evidence = evaluateA1WritingTaskEvidence(task, text);
+    assert.equal(evidence[0].status, "missing", text);
+  }
+});

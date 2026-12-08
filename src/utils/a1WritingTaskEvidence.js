@@ -220,10 +220,16 @@ function evaluateA1123(taskPoints, source) {
 function evaluateA113(taskPoints, source) {
   const writing = partText(source, "teil3") || String(source || "");
   const cannotAttend = /\b(?:hochzeit|einladung)\b[^.!?]{0,120}\b(?:nicht\s+kommen|leider\s+nicht|kann\s+ich\s+nicht|ich\s+kann\s+leider\s+nicht)\b|\b(?:ich\s+kann\s+leider\s+nicht|leider\s+kann\s+ich\s+nicht|ich\s+kann\s+nicht)\b[^.!?]{0,120}\bhochzeit\b[^.!?]{0,60}\bkommen\b|\b(?:leider\s+)?nicht\b[^.!?]{0,80}\bhochzeit\b[^.!?]{0,60}\bkommen\b/i;
-  const weatherReason = /\b(?:sturm|unwetter|gl[aä]tte|eis|schnee|schneit|stark(?:er|en|e)?\s+regen|regn(?:et|en)\s+(?:sehr\s+)?stark|schlechtes?\s+wetter)\b/i;
+  // The wedding is already established by the task prompt. A clear first-person
+  // cancellation does not need to repeat the event name, even with A1 word order.
+  const contextualCancellation = /\b(?:ich\s+kann|(?:leider\s+)?kann\s+ich)\s+(?:leider\s+)?nicht\s+(?:leider\s+)?(?:kommen|teilnehmen)\b|\bich\s+(?:leider\s+)?nicht\s+(?:kommen|teilnehmen)\s+kann\b|\bich\s+komme\s+(?:leider\s+)?nicht\b/i;
+  const otherEvent = /\b(?:geburtstag\w*|konzert|unterricht|deutschkurs|prüfung|termin)\b/i;
+  const contextualEvidence = sentences(writing).find(sentence =>
+    !sentence.endsWith("?") && !otherEvent.test(sentence) && contextualCancellation.test(sentence)) || "";
+  const weatherReason = /\b(?:sturm|unwetter|gl[aä]tte|eis|schnee|schneit|stark(?:er|en|e)?\s+regen|regn(?:et|en)\s+(?:sehr\s+)?(?:stark|heftig)|(?:stark|heftig)\s+regn(?:et|en)|schlechtes?\s+wetter)\b/i;
   const suggestion = /\b(?:treffen|anderes\s+mal|n[aä]chste\s+woche|neuer?\s+termin|wann\s+k[oö]nnen\s+wir|k[oö]nnen\s+wir\s+uns)\b/i;
   return [
-    row(taskPoints[0], cannotAttend.test(writing), sentenceFor(writing, cannotAttend)),
+    row(taskPoints[0], cannotAttend.test(writing) || Boolean(contextualEvidence), sentenceFor(writing, cannotAttend) || contextualEvidence),
     row(taskPoints[1], weatherReason.test(writing), sentenceFor(writing, weatherReason), "The message needs a concrete bad-weather reason for missing the wedding, not only a neutral weather description."),
     row(taskPoints[2], suggestion.test(writing), sentenceFor(writing, suggestion)),
   ];
