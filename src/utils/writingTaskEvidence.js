@@ -55,16 +55,6 @@ function ruleForPoint(label = "", assignmentKey = "") {
     }
   }
 
-  if (normalizedAssignmentKey === "A2-5.13" && /experience and strengths or skills/.test(value)) {
-    const positive = (source) => sentences(source).filter(sentence => !/\b(?:nicht|kein\w*|nie)\b/i.test(sentence));
-    return [
-      source => positive(source).some(sentence => /\b(?:erfahrung|berufserfahrung|gearbeitet|praktikum)\b|\barbeite\s+als\b/i.test(sentence)),
-      source => positive(source).some(sentence =>
-        /\b(?:kann|konnte|kenntnisse|f[aä]higkeiten|kompetenz|st[aä]rke|zuverl[aä]ssig|freundlich|teamf[aä]hig|flexibel)\b/i.test(sentence)
-        || /\b(?:im|in\s+einem)\s+team\b[^.!?]{0,50}\b(?:arbeit\w*|gearbeitet)\b|\b(?:arbeit\w*|gearbeitet)\b[^.!?]{0,50}\b(?:im|in\s+einem)\s+team\b/i.test(sentence)
-        || /\b(?:unter\s+zeitdruck\s+arbeiten|l[oö]sungen\s+finden|kunden\s+(?:beraten|bedienen))\b/i.test(sentence)),
-    ];
-  }
 
   if (normalizedAssignmentKey === "A2-6.16") {
     // Current coursebook: short informal email to Markus, no doctor appointment.
@@ -540,10 +530,23 @@ function a2CityActivitiesEvidence(assignmentKey, label, source, index) {
     reason:met ? "Two distinct proposed places or activities are present." : "Two distinct proposed places or activities were not verified." };
 }
 
+function a2InterviewExperienceEvidence(assignmentKey,label,source,index) {
+  if (String(assignmentKey||"").toUpperCase() !== "A2-5.13" || !/experience and strengths or skills/i.test(label)) return null;
+  const positive = sentences(source).filter(sentence => !/\b(?:nicht|kein\w*|nie)\b/i.test(sentence));
+  const experience = positive.find(sentence => !/\b(?:möchte|will|werde)\b[^.!?]{0,80}\b(?:erfahrung(?:en)?\s+sammeln|praktikum\s+machen)\b/i.test(sentence)
+    && (/\b(?:berufserfahrung|erfahrung(?:en)?)\b[^.!?]{0,70}\b(?:habe|haben|gesammelt)\b|\b(?:habe|haben)\b[^.!?]{0,70}\b(?:berufserfahrung|erfahrung(?:en)?)\b|\b(?:gearbeitet|praktikum)\b|\barbeite\s+als\b/i.test(sentence)));
+  const strengths = positive.find(sentence => /\b(?:kann|konnte|kenntnisse|fähigkeiten|faehigkeiten|kompetenz|stärke|staerke|zuverlässig|zuverlaessig|freundlich|pünktlich|puenktlich|teamfähig|teamfaehig|flexibel)\b/i.test(sentence)
+    || /\b(?:im|in\s+einem)\s+team\b[^.!?]{0,50}\b(?:arbeit\w*|gearbeitet)\b|\b(?:arbeit\w*|gearbeitet)\b[^.!?]{0,50}\b(?:im|in\s+einem)\s+team\b|\b(?:unter\s+zeitdruck\s+arbeiten|lösungen\s+finden|kunden\s+(?:beraten|bedienen))\b/i.test(sentence));
+  const missingDetails=[...(!experience?["relevant previous experience"]:[]),...(!strengths?["strengths or skills"]:[])];
+  return {index,label,status:missingDetails.length===0?"met":missingDetails.length===1?"partial":"missing",evidence:[...new Set([experience,strengths].filter(Boolean))].join(" | "),missingDetails,reason:missingDetails.length===0?"Both relevant experience and strengths are stated.":missingDetails.length===1?"One component is stated; add "+missingDetails[0]+".":"Neither relevant experience nor strengths were verified."};
+}
+
 export function evaluateWritingTaskEvidence(task = {}, source = "") {
   const text = String(source || "");
   return (Array.isArray(task.taskPoints) ? task.taskPoints : []).map((rawPoint, index) => {
     const label = clean(typeof rawPoint === "string" ? rawPoint : rawPoint?.label);
+    const interviewEvidence = a2InterviewExperienceEvidence(task.assignmentKey,label,text,index);
+    if (interviewEvidence) return interviewEvidence;
     const apartmentEvidence = a2ApartmentEvidence(task.assignmentKey, label, text, index);
     if (apartmentEvidence) return apartmentEvidence;
     const vacationInvitation = a2VacationInvitationEvidence(task.assignmentKey, label, text, index);

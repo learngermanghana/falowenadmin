@@ -117,27 +117,28 @@ export function a2Day4WritingDeltaThreshold(primary = {}, secondary = {}, assign
 // on the canonical point labels, scores and passing outcome.
 export function agreedWritingOmission(primary = {}, secondary = {}, assignmentKey = "") {
   if (!/^(A2|B1)-[0-9]+(?:[._][0-9]+)*$/i.test(String(assignmentKey).trim())) return false;
+  const allowPartial = String(assignmentKey).trim().toUpperCase() === "A2-5.13";
   const valid = (r) => {
     const e = r.taskPointEvidence;
     const g = r.ai?.questionAwareWritingGuard;
     return Array.isArray(e) && e.length >= 2
       && new Set(e.map(p => p.label)).size === e.length
-      && e.some(p => p.status === "missing")
+      && e.some(p => p.status === "missing" || (allowPartial && p.status === "partial"))
       && e.some(p => p.status === "met")
-      && e.every(p => ["missing", "met"].includes(p.status))
+      && e.every(p => ["missing", "met"].includes(p.status) || (allowPartial && p.status === "partial" && Array.isArray(p.missingDetails) && p.missingDetails.length > 0))
       && e.every(p => p.label && (p.status === "missing" || String(p.evidence || "").trim()))
       && g?.applied && !g.genreMismatch && !g.registerMismatch && !g.suspiciousWritingZero
       && !r.ai?.writingScoreMissing && !r.ai?.unlabelledWritingDetected
       && !r.ai?.recoveredMissingWritingScore && !r.ai?.markingContradictions?.length
       && !r.consistencyWarnings?.length && !r.incompleteAssessment && !r.missingRequiredParts?.length
       && Array.isArray(r.reviewReasons) && r.reviewReasons.length > 0
-      && r.reviewReasons.every(p => p?.code === "missing_task_points" && p.source === "question_aware_writing")
+      && r.reviewReasons.every(p => (p?.code === "missing_task_points" || (allowPartial && p?.code === "partial_task_points")) && p.source === "question_aware_writing")
       && r.passed === true && r.writingMinimumMet !== false
       && Number(r.confidence) >= 0.85 && numericScore(r.finalScore ?? r.score) >= 60
       && readWritingScore(r) > 0;
   };
   if (!valid(primary) || !valid(secondary)) return false;
-  const signature = r => JSON.stringify(r.taskPointEvidence.map(p => [p.label, p.status]));
+  const signature = r => JSON.stringify(r.taskPointEvidence.map(p => [p.label, p.status, ...(p.status === "partial" ? [[...p.missingDetails].sort()] : [])]));
   return signature(primary) === signature(secondary)
     && Math.abs(numericScore(primary.finalScore ?? primary.score) - numericScore(secondary.finalScore ?? secondary.score)) <= 8
     && Math.abs(readWritingScore(primary) - readWritingScore(secondary)) <= 10;

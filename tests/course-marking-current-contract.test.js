@@ -211,5 +211,22 @@ test('inline A1 letters preserve understandable party details and distinguish an
   const points = evaluateA1WritingTaskEvidence(task, text);
   assert.deepEqual([points[1].status, points[2].status, points[5].status], ['met', 'partial', 'missing']);
   assert.equal(evaluateA1WritingTaskEvidence(task, text.replace('Sie kann', 'Kannst du bitte'))[2].status, 'met');
-  assert.equal(evaluateA1WritingTaskEvidence(task, text.replace('vor meine Wohnung', ''))[1].status, 'missing');
+  assert.equal(evaluateA1WritingTaskEvidence(task, text.replace('vor meine Wohnung', ''))[1].status, 'partial');
+});
+
+test('A1 Day 20: partial time, clear rice request, greeting-only second letter and no objective key', async()=>{
+ const {resolveQuestionAwareWritingTask}=await import('../src/utils/questionAwareWritingMarking.js');
+ const {evaluateA1WritingTaskEvidence,missingA1123Letters}=await import('../src/utils/a1WritingTaskEvidence.js');
+ const reference=canonicalCourseReference('A1-12.3');
+ const task=resolveQuestionAwareWritingTask({referenceEntry:reference});
+ const text='TEIL 1\nLiebe Julia,\nIch mochte dich einladen. Ich habe am Samstag zeit. Die Party beginnt um viel Uhr mir zu Hause. Konnst du bitte Reis nitbringen?\nViele GruBe,\nStudent\nTEIL 2\nSehr';
+ assert.deepEqual(reference.referenceAnswerParts,[]);
+ assert.equal(reference.totalAnswers,0);
+ assert.equal(computeObjectiveScore(reference,text).totalCount,0);
+ const evidence=evaluateA1WritingTaskEvidence(task,text);
+ assert.deepEqual(evidence.map(x=>x.status),['met','partial','met','missing','missing','missing']);
+ assert.deepEqual(evidence[1].missingDetails,['clock time']);
+ assert.match(evidence[2].evidence,/Reis nitbringen/);
+ assert.deepEqual(missingA1123Letters(text),['teil2']);
+ assert.equal(evaluateA1WritingTaskEvidence(task,text.replace('viel Uhr','vier Uhr'))[1].status,'met');
 });

@@ -162,6 +162,7 @@ function expectedFromReferenceValue(value = "") {
     ? [value.rawCorrectAnswer, value.raw, value.correctLetter, value.correctText, ...acceptedAnswers].filter(Boolean)
     : [String(value ?? "")];
   const raw = rawCandidates.find((candidate) => String(candidate).trim()) || "";
+  if (/^(read|see|check) (the )?(comment|comments|instructions?)( for (the )?answers?)?$/i.test(String(raw).trim())) return { expected: "" };
 
   const vocabulary = rawCandidates.map(extractExpectedVocabulary).find(Boolean);
   if (vocabulary) {
@@ -260,6 +261,11 @@ function addReferenceItems(items, entries, partId = "main", referenceEntry = {})
 
 function buildReferenceItems(referenceEntry = {}) {
   if (!referenceEntry || typeof referenceEntry !== "object") return [];
+  // A writing-only assignment must never turn placeholder metadata into an objective question.
+  if (String(referenceEntry.format || "").trim().toLowerCase() === "writing") return [];
+  const declaredReferenceParts = referenceEntry.referenceAnswerParts ?? referenceEntry.reference_answer_parts;
+  const declaredWritingParts = referenceEntry.writingParts ?? referenceEntry.writing_parts;
+  if (Array.isArray(declaredReferenceParts) && declaredReferenceParts.length === 0 && Array.isArray(declaredWritingParts) && declaredWritingParts.length > 0) return [];
   const items = [];
 
   for (const [partId, part] of Object.entries(referenceEntry.parts || {})) {
