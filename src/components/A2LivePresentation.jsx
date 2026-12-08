@@ -8,11 +8,11 @@ export default function A2LivePresentation({task,choice,assignmentId,children,ti
  const context=presentationContext(typeof window==="undefined"?"":window.location.search,assignmentId);
  const prompt=presentationPrompt(task,choice);
  const key=[context?.classId,context?.sessionId,assignmentId,prompt.choice].join("|");
- return <LiveSession key={key} context={context} prompt={prompt} task={task} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={timerDurationSeconds} timerControlVersion={timerControlVersion} rosterCount={rosterCount} savedSession={presentationSessions?.get(key)} rememberSession={value=>presentationSessions?.set(key,value)}>{children}</LiveSession>;
+ return <LiveSession key={key} assignmentId={assignmentId} context={context} prompt={prompt} task={task} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={timerDurationSeconds} timerControlVersion={timerControlVersion} rosterCount={rosterCount} savedSession={presentationSessions?.get(key)} rememberSession={value=>presentationSessions?.set(key,value)}>{children}</LiveSession>;
 }
-function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,rosterCount,savedSession,rememberSession}){
+function LiveSession({assignmentId,context,prompt,task,children,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,rosterCount,savedSession,rememberSession}){
  const sampleCard=task.presentationPractice||task;
- const hasSample=task.day!==22&&sampleCard.branches?.length===4&&sampleCard.branches.every(point=>point.practicePhrases?.length===3&&point.modelSentence);
+ const hasSample=String(assignmentId||"").startsWith("A2-")&&task.day!==22&&sampleCard.branches?.length===4&&sampleCard.branches.every(point=>point.practicePhrases?.length===3&&point.modelSentence);
  const thirdMode=hasSample?"sample":"correct";
  const [session,setSession]=useState(savedSession?.session||null),[canEmail,setCanEmail]=useState(savedSession?.canEmail===true),[rows,setRows]=useState([]),[selected,setSelected]=useState(""),[busy,setBusy]=useState(""),[notice,setNotice]=useState(""),[error,setError]=useState(""),[showQr,setShowQr]=useState(true),[showTask,setShowTask]=useState(true),[emailPending,setEmailPending]=useState(false),[timerSyncError,setTimerSyncError]=useState("");
  const [mode,setMode]=useState("prepare");
