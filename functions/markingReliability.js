@@ -23,7 +23,7 @@ function scoreProblems(result = {}) {
     && /^[A-Za-z0-9_-]{1,128}$/.test(value(result.speakingAssessmentId));
   if (verifiedSpeaking && !validSpeaking)
     problems.push("Verified speaking score or authenticated assessment receipt is missing or invalid.");
-  if (!numeric(score) || Number(score) < 0 || Number(score) > 100)
+  if (!(result.incompleteAssessment === true && !present(score)) && (!numeric(score) || Number(score) < 0 || Number(score) > 100))
     problems.push("Final score must be within 0–100.");
   if (numeric(result.finalScore) && numeric(result.score) &&
       Math.abs(Number(result.finalScore) - Number(result.score)) > 0.5)
