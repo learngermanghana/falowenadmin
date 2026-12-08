@@ -22,3 +22,15 @@
 .a2-live-keyword-grid li{border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:.85rem;min-width:0;overflow-wrap:anywhere}
 .a2-live-keyword-grid li>strong{font-size:.9rem;color:#475569}.a2-live-keyword-grid li>p{font-size:clamp(1.15rem,2.8vh,1.8rem);font-weight:650;line-height:1.4;margin:.45rem 0 0}
 @media(max-width:600px){.a2-live-answer>.a2-live-keyword-grid{grid-template-columns:1fr}}
+
+/* Workbook sample: projector-friendly, independent of the selected student. */
+.a2-live-sample{display:grid;gap:12px;color:#172a45;min-width:0}
+.a2-live-sample h2{font-size:clamp(1.3rem,3vh,2rem);margin:0;line-height:1.25}
+.a2-live-sample-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;list-style:none;margin:0;padding:0}
+.a2-live-sample-grid>li{min-width:0;border:1px solid #cbd5e1;border-radius:12px;padding:clamp(12px,2vw,20px);background:#fff;overflow-wrap:anywhere}
+.a2-live-sample-grid h3{font-size:clamp(1rem,2.1vh,1.35rem);color:#475569;margin:0 0 .45rem}
+.a2-live-sample-grid ul{margin:0;padding-left:1.3em;font-size:clamp(1.1rem,2.65vh,1.65rem);line-height:1.5;font-weight:600}
+.a2-live-sample-answer{border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;padding:12px 16px}
+.a2-live-sample summary{cursor:pointer;font-weight:700}
+.a2-live-sample-answer p{font-size:clamp(1.15rem,2.8vh,1.85rem);line-height:1.55;margin:.75rem 0 0;overflow-wrap:anywhere}
+@media(max-width:600px){.a2-live-sample-grid{grid-template-columns:1fr}}
