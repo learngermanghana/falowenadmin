@@ -75,3 +75,22 @@ test('Day 22 classroom presenter delivers three paired speaking parts', () => {
  assert.ok(stage.speakingMock.every(part => part.instruction && part.cards.length === 2));
  assert.deepEqual(stage.speakingMock[0].cards.map(card => card.length), [4, 4]);
 });
+
+test('regular A2 slides use the workbook key points and one matching model answer',()=>{
+ for(const [day,task] of Object.entries(A2_WORKBOOK_PRESENTATIONS)){
+  if(Number(day)===22)continue;
+  const card=task.presentationPractice||task;
+  assert.equal(card.branches.length,4);
+  for(const point of card.branches){
+   assert.equal(point.practicePhrases.length,3,day+': '+point.label);
+   assert.equal(new Set(point.practicePhrases).size,3);
+   assert.ok(point.practicePhrases.every(phrase=>phrase.trim()&&phrase!==point.label));
+   assert.ok(point.modelSentence);
+  }
+ }
+ const sport=A2_WORKBOOK_PRESENTATIONS[15];
+ assert.deepEqual(sport.branches[0].practicePhrases,['Fußball spielen','schwimmen','joggen']);
+ assert.deepEqual(sport.branches[1].practicePhrases,['seit zwei Jahren','zweimal pro Woche','regelmäßig trainieren']);
+ assert.match(sport.branches.map(point=>point.modelSentence).join(' '),/seit zwei Jahren/);
+ assert.equal(A2_WORKBOOK_PRESENTATIONS[22].branches,undefined);
+});
