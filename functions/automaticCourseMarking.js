@@ -94,7 +94,7 @@ function holdIncompleteObjectiveResult(result = {}, referenceEntry = {}) {
   return {
     ...result, status: 'needs_review', score: null, finalScore: null, passed: false,
     incompleteAssessment: true, missingRequiredParts, shouldSendAutomatically: false,
-    suggestedScore: result.finalScore ?? result.score ?? null,
+    suggestedScore: result.suggestedScore ?? result.finalScore ?? result.score ?? null,
     reviewReasons: [...(result.reviewReasons || []), {
       code: 'missing_required_objective_parts',
       message: `Required objective section(s) have no submitted answers: ${missingRequiredParts.join(', ')}.`,
@@ -293,13 +293,13 @@ function createCourseMarkingWorker({ admin, db, loadReference, callAi, mark, now
           ...(result.incompleteAssessment ? ['A required workbook section was not submitted or scored; the assessment is incomplete and has no final pass/fail status.'] : []),
           ...(speakingReviewRequired ? ['Speaking checkpoint requires verified server assessment or tutor review; student-supplied score is not authoritative.'] : []),
           ...(existingScore.exists && !existingSameAttempt && !replacesFailed ? ['An existing score is saved for this assignment; automatic marking cannot overwrite it.'] : []),
-          ...(result.status !== 'marked' ? ['The marking pipeline requested tutor review.'] : []),
+          ...(result.status !== 'marked' && !(result.reviewReasons || []).length && !result.incompleteAssessment ? ['The marking pipeline requested tutor review.'] : []),
           ...(!Number.isFinite(Number(result.confidence)) || Number(result.confidence) < 0.8 ? ['AI confidence is below the automatic-release threshold.'] : []),
           ...(result.consistencyWarnings || []).map(value => typeof value === 'string' ? value : value.message || value.code || 'Marking consistency warning.'),
           ...(result.reviewReasons || []).map(value => typeof value === 'string' ? value : value.message || value.code || 'Marking validation requires review.'),
-          ...(result.secondExaminer?.requiresTutorReview ? ['The second examiner requested tutor review.'] : []),
+          ...(result.secondExaminer?.requiresTutorReview && !(result.reviewReasons || []).some(reason => reason?.source === 'second_examiner') ? ['The second examiner requested tutor review.'] : []),
           ...scoreProblems(result),
-          ...((result.finalScore ?? result.score) == null || !Number.isFinite(Number(result.finalScore ?? result.score)) ? ['A valid final score is unavailable.'] : []),
+          ...(!result.incompleteAssessment && ((result.finalScore ?? result.score) == null || !Number.isFinite(Number(result.finalScore ?? result.score))) ? ['A valid final score is unavailable.'] : []),
         ];
         tx.set(db.collection('markingResults').doc(snap.id), clean({
           ...submission, submissionId: snap.id, submissionPath: snap.ref.path,
