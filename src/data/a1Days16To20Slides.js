@@ -157,7 +157,7 @@ const plans = Object.freeze({
     notes: [
       "The published A1-12.3-INVITATION-COURSE-V2 writing contract has two AI-written-response-reviewed messages. Do not change marking or give students a ready-made workbook answer.",
       "Each message has three content points. One point can contain several required details; greeting, closing and name are letter form, not additional content points.",
-      "Keep du/Sie consistent. Simple suitable A1 sentences suffice; connectors are useful, not an extra required point.",
+      "Keep du/Sie consistent. Simple suitable A1 sentences suffice. The Goethe-style form is classroom practice only; teach conjunctions in chapter 13.",
     ],
     questions: [
       "Wie viele Inhaltspunkte brauchst du in jeder A1-Nachricht?",
@@ -167,10 +167,11 @@ const plans = Object.freeze({
       "Wie sagst du, wann du mit einem Kurs beginnen möchtest?",
     ],
     flow: [
+      ["Goethe-Schreibprüfung und Formular", "7 min: explain the two official tasks and complete five form fields using an original classroom example."],
       ["Briefart, Aufbau und Redemittel", "12 min: classify formal/informal, distinguish letter form and three points, compare useful expressions."],
-      ["Aufgaben verstehen und Sätze bilden", "12 min: identify all details in three points and transform instructions into short sentences."],
+      ["Aufgaben verstehen und Sätze bilden", "10 min: identify all details in three points and transform instructions into short sentences."],
       ["Zwei Modellbriefe", "10 min: students write before revealing parallel invitation and course examples."],
-      ["Konnektoren und Fehlerkorrektur", "9 min: compare und, aber, denn, weil and repair five typical mistakes."],
+      ["Fehlerkorrektur", "4 min: repair five typical writing mistakes; conjunction grammar moves to chapter 13."],
       ["Einzelcheck", "4 min: one original sentence per selected learner through the existing picker."],
       ["Mini-Prüfung", "10 min: write approximately 30 words independently; reveal only after the round."],
       ["Checkliste und Workbook", "3 min: check register, all details, letter form and open the unchanged workbook."],
@@ -200,7 +201,7 @@ export function enhanceA1Days16To20Slide(slide = {}) {
         modelExamplesDe: ["Das Buch liegt auf dem Tisch.", "Ich lege das Buch auf den Tisch.", "Die Flasche steht auf dem Tisch.", "Ich stelle die Flasche auf den Tisch.", "Ich laufe im Park.", "Ich gehe in den Park."],
       },
     } : {}),
-    ...(id === "A1-12.3" ? { title: "A1 Day 20 · Einführung ins Briefeschreiben", topic: "12.3 Formelle und informelle Nachrichten", estimatedDuration: "60 minutes", objective: "Students turn three examination bullet points into short complete A1 sentences, cover every requested detail and use consistent formal or informal register.", keyPhrasesDe: ["Liebe Anna,", "Ich lade dich zum Essen ein.", "Wir essen am Freitag um 19 Uhr bei mir.", "Sehr geehrte Damen und Herren,", "Wann findet der Kurs statt und wie viel kostet er?", "Ich möchte im August beginnen.", "Mit freundlichen Grüßen"] } : {}),
+    ...(id === "A1-12.3" ? { title: "A1 Day 20 · Einführung ins Briefeschreiben", topic: "12.3 Formelle und informelle Nachrichten", estimatedDuration: "60 minutes", objective: "Students distinguish Goethe A1 Schreiben Teil 1 (five form fields) and Teil 2 (about 30 words, three content points), then practise both using original classroom examples and consistent register.", keyPhrasesDe: ["Liebe Anna,", "Ich lade dich zum Essen ein.", "Wir essen am Freitag um 19 Uhr bei mir.", "Sehr geehrte Damen und Herren,", "Wann findet der Kurs statt und wie viel kostet er?", "Ich möchte im August beginnen.", "Mit freundlichen Grüßen"] } : {}),
     studentQuestionsDe: plan.questions,
     teacherNotesEn: plan.notes,
     interactionFlow: plan.flow.map(([phase, detailEn]) => ({ phase, detailEn })),

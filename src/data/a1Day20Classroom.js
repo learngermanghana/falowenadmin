@@ -34,17 +34,18 @@ export const A1_DAY20_TRANSFORM=[
  ["Gratulieren Sie Ihrer Freundin zum Geburtstag.","Alles Gute zum Geburtstag!","Eine weitere typische A1-Aufgabe."],
  ["Fragen Sie, ob Sie online bezahlen können.","Kann ich online bezahlen?","Eine weitere typische A1-Aufgabe."],
 ];
-export const A1_DAY20_CONNECTORS=[
- ["und","Ich komme und bringe Kuchen mit.","Verbindet Informationen."],
- ["aber","Ich möchte kommen, aber ich muss arbeiten.","Zeigt einen Gegensatz."],
- ["denn","Ich kann nicht kommen, denn ich bin krank.","Normale Satzstellung: ich bin."],
- ["weil","Ich kann nicht kommen, weil ich krank bin.","Das konjugierte Verb steht am Ende."],
-];
+// Original classroom-only Goethe-style task; not part of the graded workbook.
+export const A1_DAY20_FORM={
+ title:"Anmeldung zum Deutschkurs",
+ text:"Ihre Freundin Sandra Müller wohnt in Bonn. Sie ist 24 Jahre alt. Sie möchte im August einen Deutschkurs besuchen. Sie hat am Vormittag Zeit. Sie möchte bar bezahlen.",
+ example:["Vor- und Nachname","Sandra Müller"],
+ fields:[["Wohnort","Bonn"],["Alter","24"],["Kursbeginn","August"],["Kurszeit","Vormittag"],["Zahlungsart","bar"]],
+};
 export const A1_DAY20_ERRORS=[
  ["Liebe Herr Müller,","Sehr geehrter Herr Müller,","Formell: Herr Müller."],
  ["Können du mir helfen?","Kannst du mir helfen?","du → kannst"],
  ["Wann der Kurs beginnt?","Wann beginnt der Kurs?","W-Wort + Verb + Subjekt"],
- ["Ich komme nicht, weil ich bin krank.","Ich komme nicht, weil ich krank bin.","weil → Verb am Ende"],
+ ["Liebe Grüße,","Liebe Grüße","Kein Komma nach der Grußformel."],
  ["Wie viel der Kurs kostet?","Wie viel kostet der Kurs?","W-Frage: kostet an Position 2 (nach Wie viel)."],
 ];
 const q=(questionDe,answerDe,noteEn)=>({questionDe,answerDe,noteEn});
@@ -66,22 +67,23 @@ export const A1_DAY20_MOCKS={
 };
 export const A1_DAY20_CHECKLIST=["Richtige Anrede","Alle drei Inhaltspunkte vollständig beantwortet","Du und Sie nicht gemischt","Verben an der richtigen Position","Passende Grußformel","Name geschrieben"];
 const pages=[
+ ["exam","Goethe A1","Schreiben · zwei Prüfungsteile",2],
+ ["form","Teil 1","Formular ausfüllen",5],
  ["register","Einstieg","Formell oder informell?",4],
  ["structure","Briefaufbau","Der Aufbau eines Briefes",4],
  ["phrases","Redemittel","Wichtige Redemittel",4],
  ["understand","Aufgaben verstehen","Drei Inhaltspunkte erkennen",5],
- ["transform","Satztraining","Von der Aufgabe zum Satz",7],
+ ["transform","Satztraining","Von der Aufgabe zum Satz",5],
  ["informal","Schreiben","Einen informellen Brief schreiben",5],
  ["formal","Schreiben","Einen formellen Brief schreiben",5],
- ["connectors","Grammatik","Sätze verbinden",4],
- ["errors","Fehler finden","Fehler korrigieren",5],
+ ["errors","Fehler finden","Fehler korrigieren",4],
 ];
 export function buildA1Day20ClassroomStages({workbookUrl=A1_DAY20_WORKBOOK,song}={}){
- const purpose={student:"Lies die Aufgabe. Schreibe zuerst einen eigenen Satz. Vergleiche danach.",teacher:"Use short clear A1 language. Show models only after the attempt. Accept any suitable response covering the actual content points. Connectors are helpful, not an extra required point. Teach simple main clauses first; weil is optional."};
+ const purpose={student:"Lies die Aufgabe. Schreibe zuerst einen eigenen Satz. Vergleiche danach.",teacher:"Use short clear A1 language. Show models only after the attempt. Accept any suitable response covering the actual content points. Introduce the official two-part exam structure. Use simple sentences; teach conjunctions in the next weather chapter."};
  return [
  ...pages.map(([step,kicker,title,suggestedMinutes],i)=>({id:"a1-day20-"+step,type:"a1-day20",step,kicker:String(i+1).padStart(2,"0")+" · "+kicker,title,suggestedMinutes,items:[{label:title}],teacherPurpose:purpose})),
- {id:"grammar-check",type:"check",kicker:"10 · Eine Frage pro Student",title:"Eine Aufgabe → ein eigener Satz",items:A1_DAY20_CHECKS,suggestedMinutes:4,teacherPurpose:purpose},
- {id:"a1-day20-mock",type:"a1-day20",step:"mock",kicker:"11 · Mini-Prüfung",title:"Eine Nachricht schreiben · ohne Hilfe",items:[{label:"Mini-Prüfung"}],suggestedMinutes:10,teacherPurpose:{student:"Schreibe ungefähr 30 Wörter und beantworte alle drei Punkte.",teacher:"Select one fresh task, then start the 10-minute writing round. Do not reveal model answers during writing."}},
- {id:"a1-day20-workbook",type:"a1-day20",step:"workbook",kicker:"12 · Checkliste und Workbook",title:"Ist mein Brief fertig?",items:[{label:"Workbook"}],suggestedMinutes:3,workbookUrl,hasMusic:Boolean(song),teacherPurpose:purpose},
+ {id:"grammar-check",type:"check",kicker:"11 · Eine Frage pro Student",title:"Eine Aufgabe → ein eigener Satz",items:A1_DAY20_CHECKS,suggestedMinutes:4,teacherPurpose:purpose},
+ {id:"a1-day20-mock",type:"a1-day20",step:"mock",kicker:"12 · Mini-Prüfung",title:"Eine Nachricht schreiben · ohne Hilfe",items:[{label:"Mini-Prüfung"}],suggestedMinutes:10,teacherPurpose:{student:"Schreibe ungefähr 30 Wörter und beantworte alle drei Punkte.",teacher:"Select one fresh task, then start the 10-minute writing round. Do not reveal model answers during writing."}},
+ {id:"a1-day20-workbook",type:"a1-day20",step:"workbook",kicker:"13 · Checkliste und Workbook",title:"Ist mein Brief fertig?",items:[{label:"Workbook"}],suggestedMinutes:3,workbookUrl,hasMusic:Boolean(song),teacherPurpose:purpose},
  ];
 }
