@@ -342,6 +342,7 @@ require("./staffRecords").registerStaffRecords(app, { admin, db, verifyUser: ver
 registerAssignedTutorAttendance(app, { admin, db, runtimeConfig, verifyUser: verifyAttendanceUser });
 
 const { presenterCompletionUpdates } = require("./attendancePresenterCompletion.js");
+const { sessionBelongsToAttendanceClass } = require("./attendanceSessionOwnership.js");
 
 app.post("/openSession", async (req, res) => {
   try {
@@ -389,8 +390,7 @@ app.post("/openSession", async (req, res) => {
         const [live, attendance, klass] = await Promise.all([transaction.get(liveRef), transaction.get(ref), transaction.get(classRef)]);
         if (!live.exists) return "The matching Live Classes session was not found.";
         const session = live.data() || {};
-        const sessionClassId = normalizeClassComparable(session.classRecordId || session.classId);
-        if (sessionClassId !== classId) return "The selected session belongs to a different class.";
+        if (!sessionBelongsToAttendanceClass(session, klass.data() || {}, classId)) return "The selected session belongs to a different class.";
         const attendanceData = attendance.exists ? attendance.data() || {} : {};
         const previousStatus = String(session.status || session.sessionStatus || "scheduled").trim().toLowerCase();
         if (isAppAssessment(session) || isAppAssessment(attendanceData)
@@ -495,7 +495,10 @@ app.post("/openSession", async (req, res) => {
       const [live, attendance] = await Promise.all([transaction.get(liveRef), transaction.get(ref)]);
       const liveData = live.data() || {};
       const saved = attendance.data() || {};
-      if (live.exists && normalizeClassComparable(liveData.classRecordId || liveData.classId) !== classId) {
+      // Only read the class record when the existing canonical owner check needs legacy resolution.
+      const klass = live.exists && !sessionBelongsToAttendanceClass(liveData, {}, classId)
+        ? await transaction.get(db.collection("classes").doc(classId)) : null;
+      if (live.exists && !sessionBelongsToAttendanceClass(liveData, klass?.data() || {}, classId)) {
         return "The selected session belongs to a different class.";
       }
       const terminal = ["completed", "complete", "done", "cancelled", "canceled", "superseded", "deleted"];
