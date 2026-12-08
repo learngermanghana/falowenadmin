@@ -40,12 +40,18 @@ export const A1_DAY21_FORMS=[
  ["Es ___ windig.",["ist","sind","hat"],0,"windig ist ein Adjektiv."],
  ["Es ___ ein Gewitter.",["ist","gibt","sind"],1,"Es gibt + ein Gewitter."],
 ];
+export const A1_DAY21_CONNECTORS=[
+ ["und","Es ist kalt und es regnet.","and · adds information"],
+ ["aber","Es ist sonnig, aber es ist kalt.","but · contrast"],
+ ["denn","Ich bleibe zu Hause, denn es ist kalt.","because · normal word order"],
+ ["weil","Ich bleibe zu Hause, weil es kalt ist.","because · conjugated verb at the end"],
+];
 export const A1_DAY21_REASONS=[
  ["es / stark / regnet","Ich kann leider nicht kommen, weil es stark regnet."],
  ["es / heute / schneit","Ich kann nicht kommen, weil es heute schneit."],
  ["es / sehr / kalt / ist","Ich bleibe zu Hause, weil es sehr kalt ist."],
  ["es / ein Gewitter / gibt","Ich muss absagen, weil es ein Gewitter gibt."],
- ["mein Bus / wegen des Regens / nicht / fährt","Ich kann nicht kommen, weil mein Bus wegen des Regens nicht fährt."],
+ ["es / heute / windig / ist","Ich bleibe zu Hause, weil es heute windig ist."],
 ];
 export const A1_DAY21_TIMES=[
  ["___ Sommer ist es oft warm.",["Im","Am","Um"],0,"im + Jahreszeit"],
@@ -82,26 +88,27 @@ export const A1_DAY21_WRITING={
  situation:"Sie wollten am Samstag mit Ihrer Freundin Anna im Park spazieren gehen. Es gibt ein starkes Gewitter. Schreiben Sie Anna eine kurze Nachricht.",
  points:["Sagen Sie, dass Sie nicht kommen können.","Nennen Sie einen konkreten Wettergrund.","Schlagen Sie ein neues Treffen vor."],
  greeting:"Liebe Anna,",
- body:["leider kann ich heute nicht in den Park kommen.","Es gibt ein starkes Gewitter, und das Wetter ist sehr schlecht.","Können wir uns am Sonntag um 15 Uhr treffen?"],
+ body:["leider kann ich heute nicht in den Park kommen.","Ich bleibe zu Hause, weil es ein starkes Gewitter gibt.","Können wir uns am Sonntag um 15 Uhr treffen?"],
  closing:"Liebe Grüße",name:"Ama",
 };
 const pages=[
  ["intro","Einstieg","Wie ist das Wetter heute?",3],
- ["vocab","Wortschatz","Neun Wetterwörter mit Bildern",5],
+ ["vocab","Wortschatz","Neun Wetterwörter mit Bildern",4],
  ["forms","Grammatik","Es ist kalt oder es regnet?",5],
  ["seasons","Jahreszeiten","Jahreszeiten und Temperaturen",4],
- ["forecast","Wetterbericht","Den Wetterbericht verstehen",5],
+ ["forecast","Wetterbericht","Den Wetterbericht verstehen",4],
+ ["connectors","Grammatik","Sätze verbinden · und, aber, denn, weil",3],
  ["reasons","Grammatik","Warum? · Wettergründe mit weil",5],
  ["cancel","Schreiben","Leider kann ich nicht kommen",5],
  ["times","Neuer Termin","Einen neuen Termin vorschlagen",4],
- ["reading","Lesen","Wetter am Wochenende",5],
+ ["reading","Lesen","Wetter am Wochenende",4],
 ];
 export function buildA1Day21ClassroomStages({workbookUrl=A1_DAY21_WORKBOOK,song}={}){
  const purpose={student:"Beschreibe das Wetter, antworte zuerst selbst und vergleiche danach.",teacher:"Use clear A1 examples. Let students produce their own sentences; accept a clear concrete weather reason without requiring weil in a complete message."};
  return [
  ...pages.map(([step,kicker,title,suggestedMinutes],i)=>({id:"a1-day21-"+step,type:"a1-day21",step,kicker:String(i+1).padStart(2,"0")+" · "+kicker,title,suggestedMinutes,items:[{label:title}],teacherPurpose:purpose})),
- {id:"a1-day21-music",type:"a1-day21",step:"music",kicker:"10 · Falowen Music",title:"Bina, tut mir leid · Hören",items:[{label:"Bina, tut mir leid"}],suggestedMinutes:5,hasMusic:Boolean(song),teacherPurpose:{student:"Höre zu. Welcher Wettergrund und welcher neue Termin werden genannt?",teacher:"Use the published recording and existing next-lyric activity. Never invent timing or claim an unavailable track is playing."}},
- {id:"grammar-check",type:"check",kicker:"11 · Eine Frage pro Student",title:"Wetter, Gründe und Termine",items:A1_DAY21_CHECKS,suggestedMinutes:5,teacherPurpose:purpose},
- {id:"a1-day21-writing",type:"a1-day21",step:"writing",kicker:"12 · Schreiben und Workbook",title:"Eine kurze Absage schreiben",items:[{label:"Schreiben"}],suggestedMinutes:9,workbookUrl,teacherPurpose:{student:"Schreibe eine Nachricht mit drei Inhaltspunkten. Prüfe die Briefform.",teacher:"Allow independent writing, reveal the parallel model after the attempt, then open the unchanged four-part workbook."}},
+ {id:"a1-day21-music",type:"a1-day21",step:"music",kicker:"11 · Falowen Music",title:"Bina, tut mir leid · Hören",items:[{label:"Bina, tut mir leid"}],suggestedMinutes:5,hasMusic:Boolean(song),teacherPurpose:{student:"Höre zu. Welcher Wettergrund und welcher neue Termin werden genannt?",teacher:"Use the published recording and existing next-lyric activity. Never invent timing or claim an unavailable track is playing."}},
+ {id:"grammar-check",type:"check",kicker:"12 · Eine Frage pro Student",title:"Wetter, Gründe und Termine",items:A1_DAY21_CHECKS,suggestedMinutes:5,teacherPurpose:purpose},
+ {id:"a1-day21-writing",type:"a1-day21",step:"writing",kicker:"13 · Schreiben und Workbook",title:"Eine kurze Absage schreiben",items:[{label:"Schreiben"}],suggestedMinutes:9,workbookUrl,teacherPurpose:{student:"Schreibe eine Nachricht mit drei Inhaltspunkten. Prüfe die Briefform.",teacher:"Allow independent writing, reveal the parallel model after the attempt, then open the unchanged four-part workbook."}},
  ];
 }
