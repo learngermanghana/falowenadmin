@@ -111,7 +111,8 @@ test("latest confirmed save wins across workbook and QR, ties retain live preced
 
 test("regular A2 sample mode is separate from the selected student's saved notes",()=>{
  const ui=readFileSync(new URL("../src/components/A2LivePresentation.jsx",import.meta.url),"utf8");
- assert.match(ui,/startsWith\("A2-"\)&&task.day!==22/);
+ assert.match(ui,/isA2&&task.day!==22/);
+ assert.match(ui,/isB1&&task.day!==23/);
  assert.match(ui,/hasSample\?"Key points & sample answer":"Correction"/);
  assert.match(ui,/mode==="sample"&&hasSample\?<SamplePanel card=\{sampleCard\}\/>/);
  assert.match(ui,/const visibleAnswer=\(mode==="present"\|\|mode==="correct"\)&&answer/);
