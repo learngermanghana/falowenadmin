@@ -40,7 +40,11 @@ for(const [assignmentKey,writing,reading,listening] of cases){
 }
 test('A2-5.13 still requires both experience and a positive skill',()=>{
  const task=getA2WritingTaskSpec('A2-5.13');
- for(const text of ['Ich habe in einem Supermarkt gearbeitet.','Ich habe keine Erfahrung. Ich kann nicht im Team arbeiten.']) assert.equal(evaluateWritingTaskEvidence(task,text)[1].status,'missing');
+ assert.equal(evaluateWritingTaskEvidence(task,'Ich habe in einem Supermarkt gearbeitet.')[1].status,'partial');
+ assert.equal(evaluateWritingTaskEvidence(task,'Ich habe keine Erfahrung. Ich kann nicht im Team arbeiten.')[1].status,'missing');
+ const response='Ich möchte gern bei Ihnen arbeiten, weil ich gern mit Menschen arbeite und neue Erfahrungen sammeln möchte. Ich bin freundlich und pünktlich. Außerdem kann ich gut mit Menschen arbeiten.';
+ const evidence=evaluateWritingTaskEvidence(task,response)[1];
+ assert.equal(evidence.status,'partial');assert.deepEqual(evidence.missingDetails,['relevant previous experience']);assert.match(evidence.evidence,/freundlich|pünktlich|kann ich gut/);
  assert.equal(evaluateWritingTaskEvidence(task,'Ich habe in einem Supermarkt gearbeitet. Ich konnte Kunden beraten.')[1].status,'met');
  assert.equal(evaluateWritingTaskEvidence(task,'Ich habe ein Praktikum gemacht und im Team gearbeitet.')[1].status,'met');
 });
