@@ -232,7 +232,7 @@ export function normalizeAnswerKeyEntry(sourceKey, sourceEntry = {}) {
   const placeholderValues = flattenPlainAnswers(rawAnswers).map((entry) => String(entry.value || "").trim().toLowerCase());
   const placeholderWriting = placeholderValues.length > 0 && placeholderValues.every((value) => /^(read|see|check) (the )?(comment|comments|instructions?)( for (the )?answers?)?$/.test(value));
   const format = String(sourceEntry.format || (placeholderWriting ? "writing" : "objective")).toLowerCase();
-  const parts = splitAnswersIntoParts(rawAnswers);
+  const parts = placeholderWriting ? {} : splitAnswersIntoParts(rawAnswers);
   const totalAnswers = countPartAnswers(parts);
   const isA2OrB1 = /^(A2|B1)-/i.test(assignmentKey);
   const hasWritingPartsDeclaration = Array.isArray(sourceEntry.writingParts)
@@ -241,13 +241,13 @@ export function normalizeAnswerKeyEntry(sourceKey, sourceEntry = {}) {
   // An explicit empty list means the workbook has no Schreiben task.
   const writingParts = hasWritingPartsDeclaration ? explicitWritingParts : (placeholderWriting ? ["main"] : (isA2OrB1 ? ["teil2"] : []));
   const excludedParts = normalizePartList(sourceEntry.excludedParts || sourceEntry.excluded_parts);
-  const referenceAnswerParts = normalizePartList(
+  const referenceAnswerParts = placeholderWriting ? [] : normalizePartList(
     sourceEntry.referenceAnswerParts || sourceEntry.reference_answer_parts,
     Object.keys(parts || {}).filter((partId) => !writingParts.includes(partId) && !excludedParts.includes(partId)),
   );
   const expectedParts = normalizeExpectedParts(
     sourceEntry.expectedParts || sourceEntry.expected_parts,
-    parts,
+    placeholderWriting && writingParts.length ? Object.fromEntries(writingParts.map(partId => [partId, {}])) : parts,
   );
   const normalizedExpectedParts = [...new Set([...expectedParts, ...writingParts, ...referenceAnswerParts].filter((partId) => !excludedParts.includes(partId)))];
   const aiGradedParts = normalizePartList(sourceEntry.aiGradedParts || sourceEntry.ai_graded_parts, writingParts);
@@ -293,5 +293,5 @@ export function normalizeAnswerDictionary(dictionary = {}) {
 
   return entries
     .map(([key, value]) => normalizeAnswerKeyEntry(key, value))
-    .filter((entry) => entry.assignmentKey && entry.totalAnswers > 0);
+    .filter((entry) => entry.assignmentKey && (entry.totalAnswers > 0 || entry.writingParts.length > 0));
 }
