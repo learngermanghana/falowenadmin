@@ -343,17 +343,20 @@ export function buildNaturalStudentFeedback(result = {}, submissionText = "") {
     objectiveSentences.push(`Correct answers: ${exactCorrections.join("; ")}`);
   }
 
-  const essayFeedback = buildEvidenceEssayFeedback({ result, submissionText, objectiveSentences });
-  if (essayFeedback) return stripMarkingEmojis(sanitizeFalseWritingFeedback(essayFeedback, submissionText));
+  // The narrative word limit must never cut off an exact verified answer.
+  const exactFeedback = objectiveSentences.find(value => value.startsWith("Correct answers:")) || "";
+  const narrativeObjective = objectiveSentences.filter(value => value !== exactFeedback);
+  const essayFeedback = buildEvidenceEssayFeedback({ result, submissionText, objectiveSentences: narrativeObjective });
+  if (essayFeedback) return stripMarkingEmojis(sanitizeFalseWritingFeedback([essayFeedback, sentence(exactFeedback)].filter(Boolean).join(" "), submissionText));
 
   const sentences = [];
   const opening = objectiveScore !== null && objectiveScore >= 80 ? "Good work" : objectiveScore !== null && objectiveScore >= 60 ? "Good progress" : "Keep working steadily";
   sentences.push(`${opening}${name ? `, ${name}` : ""}.`);
-  objectiveSentences.forEach((value) => sentences.push(sentence(value)));
+  narrativeObjective.forEach((value) => sentences.push(sentence(value)));
 
   const tip = writingTip(submissionText, result);
   if (tip) sentences.push(tip);
 
   const comment = sentences.join(" ").replace(/\s+/g, " ").trim();
-  return stripMarkingEmojis(sanitizeFalseWritingFeedback(comment.split(/\s+/).slice(0, 60).join(" "), submissionText));
+  return stripMarkingEmojis(sanitizeFalseWritingFeedback([comment.split(/\s+/).slice(0, 60).join(" "), sentence(exactFeedback)].filter(Boolean).join(" "), submissionText));
 }
