@@ -259,3 +259,13 @@ export function evaluateA1WritingTaskEvidence(task = {}, source = "") {
     reason: "No deterministic A1 evidence rule is configured for this task point.",
   }));
 }
+
+// A greeting fragment alone is not a submitted letter. Keep a substantive
+// but incomplete letter eligible for ordinary task-point grading.
+export function missingA1123Letters(source = "") {
+  return ["teil1","teil2"].filter(part=>{
+    const text=partText(source,part).trim();
+    if(!text)return true;
+    return /^(?:sehr(?:\s+geehrt\w*(?:\s+damen\s+und\s+herren)?)?|liebe?r?|hallo|guten\s+tag)[\s,.!]*$/i.test(text);
+  });
+}
