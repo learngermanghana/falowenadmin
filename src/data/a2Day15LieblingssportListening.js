@@ -1,13 +1,13 @@
 import supplied from './a2Day15LieblingssportQuestions.json' with { type: 'json' };
 
-// The teacher supplied the question key, not an audio object path.
-// Leave audio unlinked until the exact private R2 object is supplied.
+// Teacher-supplied private R2 recording for the existing classroom exercise.
+export const A2_DAY15_LIEBLINGSSPORT_AUDIO_KEY = 'a2/day-15/falowen-a2-hoeren-mein-lieblingssport.mp3';
 export const A2_DAY15_LIEBLINGSSPORT_LISTENING = Object.freeze({
   level: 'A2',
   day: 15,
   title: supplied.title,
-  audioKey: '',
-  audioStatus: 'pending',
+  audioKey: A2_DAY15_LIEBLINGSSPORT_AUDIO_KEY,
+  audioStatus: 'registered',
   suggestedMinutes: 7,
   transcript: Object.freeze([]),
   previewWords: ['die Hallenmannschaft', 'der Teamgeist', 'zusammenarbeiten', 'die Ausrüstung', 'die Sporthalle'],
