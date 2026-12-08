@@ -90,7 +90,10 @@ function registerAssignedTutorAttendance(app, { admin, db, runtimeConfig, verify
         }).sort((a, b) => String(a.startsAt).localeCompare(String(b.startsAt)));
         const saved = Object.fromEntries(attendanceDocs.docs.map(doc => {
           const students = Object.fromEntries(Object.entries(doc.data().students || {}).map(([code, entry]) => [code, { present: entry === true || entry?.present === true }]));
-          return [doc.id, { students }];
+          const data = doc.data();
+          return [doc.id, { students, opened: data.opened === true,
+            date: data.date || "", sessionStatus: data.sessionStatus || data.status || "",
+            openFrom: data.openFrom?.toMillis?.() || data.openFrom || null }];
         }));
         return res.json({ ok: true, klass: { id: classId, name: klass.name, language: klass.language, timezone: klass.timezone }, sessions, saved, students });
       }
