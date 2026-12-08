@@ -37,7 +37,8 @@ teaching = addImportBeforeCss(
 // Keep the lazy, session-scoped recovery initializer intact.
 if (!teaching.includes('const presenterLive = usePresenterLiveSession(slide);')) {
   const anchor = '  const stage = stages[stageIndex] || stages[0];';
-  teaching = replaceOnce(teaching, anchor, '  const presenterLive = usePresenterLiveSession(slide);\\n  const lastRemotePresenterSignatureRef = useRef("");\\n'+anchor, "TeachingSlidePresenter realtime state");
+  const declarations = ['  const presenterLive = usePresenterLiveSession(slide);', '  const lastRemotePresenterSignatureRef = useRef("");', anchor].join("\n");
+  teaching = replaceOnce(teaching, anchor, declarations, "TeachingSlidePresenter realtime state");
 }
 
 const teachingRealtimeEffects = `  useEffect(() => {
