@@ -145,12 +145,12 @@ function evaluateCurrentA1123(taskPoints, source) {
   // understandable A1 invitation ("ich mache ... eine Party ... mitbringen").
   const plannedParty = /\b(?:ich|wir)\s+(?:mache|machen|habe|haben|plane|planen|feiere|feiern)\b[^.!?\n]{0,100}\b(?:party|feier)\b/i;
   const day = /samstag|sonntag|freitag|montag|dienstag|mittwoch|donnerstag|wochenende|morgen|\d{1,2}\.\s*\d/i;
-  const time = /\d{1,2}(?::\d{2})?\s*uhr|\b(?:1[0-2]|0?[1-9])(?::[0-5]\d)?\s*[ap]\.?m\.?\b|\b(?:[01]?\d|2[0-3]):[0-5]\d\b|halb\s+\w+|viertel\s+\w+/i;
+  const time = /\d{1,2}(?::\d{2})?\s*uhr|\b(?:1[0-2]|0?[1-9])(?::[0-5]\d)?\s*[ap]\.?m\.?\b|\b(?:[01]?\d|2[0-3]):[0-5]\d\b|halb\s+\w+|viertel\s+\w+|\b(?:ein(?:s)?|zwei|drei|vier|f[uü]nf|sechs|sieben|acht|neun|zehn|elf|zw[oö]lf|dreizehn|vierzehn|f[uü]nfzehn|sechzehn|siebzehn|achtzehn|neunzehn|zwanzig|einundzwanzig|zweiundzwanzig|dreiundzwanzig|vierundzwanzig)\s+uhr\b/i;
   const place = /[Bb]ei\s+mir|[Zz]u\s+[Hh]ause|[Ii]n\s+mein|[Ss]tra(?:ß|ss)e|\b[Vv]or\s+(?:mein\w*|dein\w*|de[mrn])\s+\p{L}+|\b(?:im|in|bei)\s+[A-ZÄÖÜ]/u;
-  const bring = /mitbring|bring[^.!?\n]{0,100}mit|mit[^.!?\n]{0,40}bring/i;
-  const food = /\b(?:essen|getr[aä]nke?|saft|wasser|pizza|pommes|kuchen|salat|brot|obst)\b/i;
-  const foodTransport = sentences(informal).find(line => food.test(line) && /\bbring\w*/i.test(line));
-  const clearBringRequest = foodTransport && /\b(?:bitte|kannst\s+du|k[oö]nnen\s+sie|bring\s+(?:doch\s+)?(?:eine?|etwas))\b/i.test(foodTransport);
+  const bring = /[mn]itbring|bring[^.!?\n]{0,100}mit|mit[^.!?\n]{0,40}bring/i;
+  const food = /\b(?:essen|getr[aä]nke?|saft|wasser|pizza|pommes|kuchen|salat|brot|obst|reis|nudeln|fleisch|fisch|gem[uü]se|tee|kaffee|milch|cola|limonade)\b/i;
+  const foodTransport = sentences(informal).find(line => food.test(line) && /\b(?:[mn]it)?bring\w*/i.test(line));
+  const clearBringRequest = foodTransport && /\b(?:bitte|k[aäoö]nnst\s+du|k[oö]nnen\s+sie|bring\s+(?:doch\s+)?(?:eine?|etwas))\b/i.test(foodTransport);
   const register = /anmeld|deutschkurs[^.!?\n]{0,60}besuchen|besuchen[^.!?\n]{0,60}deutschkurs/i;
   // "Wie lange dauert der Kurs?" asks for duration, NOT the lesson schedule.
   const times = /kurszeiten|unterrichtszeiten|stundenplan|wann\s+findet\s+(?:der\s+)?(?:kurs|unterricht)\s+statt|wann\s+(?:ist|sind)\s+(?:der\s+)?(?:kurs|unterricht)|wann\s+(?:beginnt|startet)\s+(?:der\s+)?unterricht|(?:kurs|unterricht)[^.!?\n]{0,60}(?:um\s+wie\s+viel\s+uhr|an\s+welchen\s+tagen|zu\s+welchen\s+zeiten)|(?:um\s+wie\s+viel\s+uhr|an\s+welchen\s+tagen|zu\s+welchen\s+zeiten)[^.!?\n]{0,60}(?:kurs|unterricht)/i;
@@ -159,6 +159,15 @@ function evaluateCurrentA1123(taskPoints, source) {
   const start = /\b(?:ich|wir)[^.!?\n]{0,100}\b(?:anfangen|beginnen|starten)\b|\b(?:ab|vom)\s+(?:juni|juli|august|sommer|\d{1,2}\.)\b/i;
   const implicitInvitation = plannedParty.test(informal) && bring.test(informal)
     && /(?:^|\n)\s*(?:hallo|liebe?r?)\b/i.test(informal);
+  const dateDetails = [["day", day], ["clock time", time], ["location", place]];
+  const missingDateDetails = dateDetails.filter(([,pattern]) => !pattern.test(informal)).map(([label])=>label);
+  const datePoint = missingDateDetails.length === 0 ? row(taskPoints[1], true, informal)
+    : missingDateDetails.length === dateDetails.length ? row(taskPoints[1], false)
+    : {label: clean(taskPoints[1]), status:"partial", evidence: clean(informal), missingDetails:missingDateDetails, reason:"Some invitation details are clear; specify "+missingDateDetails.join(" and ")+"."};
+  const bringPoint = foodTransport && (bring.test(foodTransport) || clearBringRequest) && /\b(?:bitte|k[aäoö]nnst\s+du|bring)\b/i.test(foodTransport)
+    ? row(taskPoints[2], true, foodTransport)
+    : foodTransport ? {label:clean(taskPoints[2]),status:"partial",evidence:foodTransport,missingDetails:["a clear request to the guest"],reason:"Food or drinks are mentioned, but the request is unclear."}
+    : row(taskPoints[2],false,"","No clear request to bring food or drinks was found.");
   const hasTimes = times.test(formal);
   const hasCosts = costs.test(formal);
   const scheduleAndCostPoint = hasTimes && hasCosts
@@ -177,11 +186,8 @@ function evaluateCurrentA1123(taskPoints, source) {
   return [
     row(taskPoints[0], invitation.test(informal) || implicitInvitation,
       invitation.test(informal) ? sentenceFor(informal, invitation) : informal),
-    row(taskPoints[1], day.test(informal) && time.test(informal) && place.test(informal), informal),
-    foodTransport && !bring.test(informal) && !clearBringRequest
-      ? { label: clean(taskPoints[2]), status: "partial", evidence: foodTransport,
-        missingDetails: ["a clear request to the guest"], reason: "Food or drinks and bringing them are mentioned, but the request is unclear." }
-      : row(taskPoints[2], bring.test(informal) || clearBringRequest, foodTransport || sentenceFor(informal, bring)),
+    datePoint,
+    bringPoint,
     row(taskPoints[3], register.test(formal), sentenceFor(formal, register)),
     scheduleAndCostPoint,
     row(taskPoints[5], start.test(formal), sentenceFor(formal, start)),
