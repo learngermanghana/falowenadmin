@@ -8,9 +8,12 @@ export default function A2LivePresentation({task,choice,assignmentId,children,ti
  const context=presentationContext(typeof window==="undefined"?"":window.location.search,assignmentId);
  const prompt=presentationPrompt(task,choice);
  const key=[context?.classId,context?.sessionId,assignmentId,prompt.choice].join("|");
- return <LiveSession key={key} context={context} prompt={prompt} task={task} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={timerDurationSeconds} timerControlVersion={timerControlVersion} rosterCount={rosterCount} savedSession={presentationSessions?.get(key)} rememberSession={value=>presentationSessions?.set(key,value)}>{children}</LiveSession>;
+ return <LiveSession key={key} assignmentId={assignmentId} context={context} prompt={prompt} task={task} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={timerDurationSeconds} timerControlVersion={timerControlVersion} rosterCount={rosterCount} savedSession={presentationSessions?.get(key)} rememberSession={value=>presentationSessions?.set(key,value)}>{children}</LiveSession>;
 }
-function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,rosterCount,savedSession,rememberSession}){
+function LiveSession({assignmentId,context,prompt,task,children,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,rosterCount,savedSession,rememberSession}){
+ const sampleCard=task.presentationPractice||task;
+ const hasSample=String(assignmentId||"").startsWith("A2-")&&task.day!==22&&sampleCard.branches?.length===4&&sampleCard.branches.every(point=>point.practicePhrases?.length===3&&point.modelSentence);
+ const thirdMode=hasSample?"sample":"correct";
  const [session,setSession]=useState(savedSession?.session||null),[canEmail,setCanEmail]=useState(savedSession?.canEmail===true),[rows,setRows]=useState([]),[selected,setSelected]=useState(""),[busy,setBusy]=useState(""),[notice,setNotice]=useState(""),[error,setError]=useState(""),[showQr,setShowQr]=useState(true),[showTask,setShowTask]=useState(true),[emailPending,setEmailPending]=useState(false),[timerSyncError,setTimerSyncError]=useState("");
  const [mode,setMode]=useState("prepare");
  const [lastRefresh,setLastRefresh]=useState(null);
@@ -19,7 +22,7 @@ function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,t
  const activeRef=useRef(true);
  useEffect(()=>{activeRef.current=true;return()=>{activeRef.current=false;};},[]);
  function readSelection(id){
-  try{const value=JSON.parse(window.sessionStorage.getItem("falowen:presentation:view:"+id)||"{}");return {selected:typeof value.selected==="string"?value.selected:"",mode:["present","correct"].includes(value.mode)?value.mode:"prepare"};}catch{return {selected:"",mode:"prepare"};}
+  try{const value=JSON.parse(window.sessionStorage.getItem("falowen:presentation:view:"+id)||"{}");return {selected:typeof value.selected==="string"?value.selected:"",mode:value.mode==="present"?"present":["correct","sample"].includes(value.mode)?thirdMode:"prepare"};}catch{return {selected:"",mode:"prepare"};}
  }
  function changeView(nextMode,nextSelected=selected){
   setMode(nextMode);setSelected(nextSelected);setShowQr(nextMode==="prepare");
@@ -102,13 +105,14 @@ function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,t
  async function email(){if(emailPending||!window.confirm("Send the presentation link to the students in "+session.className+"?"))return;setEmailPending(true);setError("");setNotice("Sending the presentation link to the class…");const pendingNotice=window.setTimeout(()=>setNotice("The email request is still processing. You can keep using the presentation controls."),15000);try{const {emailPresentationLink}=await import("../services/classPresentationService.js");const receipt=await emailPresentationLink(session,link);setNotice((receipt?.sheet?.message||"Email request accepted by the communication service.")+" Check Communication History for delivery updates.");}catch(e){setError(e.message||"Please try again.");}finally{window.clearTimeout(pendingNotice);setEmailPending(false);}}
  function backToWriting(){writingFocus.current=true;changeView("prepare","");setShowTask(true);}
  function nextStudent(){const index=readyRows.findIndex(row=>row.id===selected);const next=readyRows[index+1];if(next)changeView("present",next.id);}
- const visibleAnswer=mode!=="prepare"&&answer;
+ const visibleAnswer=(mode==="present"||mode==="correct")&&answer;
  const nextAvailable=readyRows.length>0&&readyRows.findIndex(row=>row.id===selected)<readyRows.length-1;
- if(!context)return <>{children}<small>Open this lesson from the class schedule to collect saved presentations.</small></>;
+ if(!context)return <>{children}{hasSample&&<details className="a2-live-sample"><summary>Key points &amp; sample answer</summary><SamplePanel card={sampleCard}/></details>}<small>Open this lesson from the class schedule to collect saved presentations.</small></>;
  return <section className="a2-live-presentation">
-  {!session?<><div className="a2-live-toolbar"><strong>Live-Schreibaufgabe · Schreiben → Speichern → Präsentieren</strong><button type="button" onClick={open} disabled={!!busy}>{busy==="open"?"Opening…":"Schreibaufgabe starten · QR & gespeicherte Präsentationen"}</button></div>{children}</>:
+  {!session?<><div className="a2-live-toolbar"><strong>Live-Schreibaufgabe · Schreiben → Speichern → Präsentieren</strong><button type="button" onClick={open} disabled={!!busy}>{busy==="open"?"Opening…":"Schreibaufgabe starten · QR & gespeicherte Präsentationen"}</button></div>{children}{hasSample&&<details className="a2-live-sample"><summary>Key points &amp; sample answer</summary><SamplePanel card={sampleCard}/></details>}</>:
   <>
-   <nav className="a2-live-modes" aria-label="Classroom presentation mode">{[["prepare","Preparation"],["present","Presentation"],["correct","Correction"]].map(([value,label])=><button type="button" key={value} aria-pressed={mode===value} onClick={()=>changeView(value,value==="prepare"?"":selected||readyRows[0]?.id||"")}>{label}</button>)}</nav>
+   <nav className="a2-live-modes" aria-label="Classroom presentation mode">{[["prepare","Preparation"],["present","Presentation"],[thirdMode,hasSample?"Key points & sample answer":"Correction"]].map(([value,label])=><button type="button" key={value} aria-pressed={mode===value} onClick={()=>changeView(value,value==="prepare"?"":selected||readyRows[0]?.id||"")}>{label}</button>)}</nav>
+   {mode==="sample"&&hasSample?<SamplePanel card={sampleCard}/>:<>
    <div className="a2-live-toolbar"><strong>{session.prompt}</strong><div className="a2-live-actions">
     {mode==="prepare"&&<><button type="button" onClick={copy} disabled={!!busy}>Copy student link</button>
     <button type="button" onClick={()=>setShowQr(v=>!v)} aria-expanded={showQr}>{showQr?"Hide QR":"Show QR"}</button>
@@ -131,10 +135,19 @@ function LiveSession({context,prompt,task,children,timerRemaining,timerRunning,t
    </div>:mode==="prepare"?<p className="a2-live-hint">Students can save keywords in their workbook or using the QR link. Select a student to speak freely.</p>:<p className="a2-live-hint">Select a student's saved notes first.</p>}
 
    {mode==="prepare"&&<><button type="button" className="a2-live-task-toggle" onClick={()=>setShowTask(v=>!v)} aria-expanded={showTask}>{showTask?"Hide original workbook task":"Show original workbook task"}</button>{showTask&&children}</>}
+   </>}
 
   </>}
   {["session-mismatch","topic-mismatch"].includes(preparationStatus)&&<p role="alert" className="a2-live-error">Saved workbook presentations could not be matched to this scheduled lesson. Live QR answers are still available. Check the class and lesson in Attendance, then refresh.</p>}
   {notice&&<p role="status" className="a2-live-notice">{notice}</p>}{timerSyncError&&<p role="alert" className="a2-live-error">{timerSyncError}</p>}{error&&<p role="alert" className="a2-live-error">{error}</p>}
+ </section>;
+}
+
+function SamplePanel({card}){
+ return <section className="a2-live-sample" aria-label="Key points and sample answer" lang="de">
+  <h2>{card.prompt}</h2>
+  <ol className="a2-live-sample-grid">{card.branches.map(point=><li key={point.id}><h3>{point.label}</h3><ul>{point.practicePhrases.map(phrase=><li key={phrase}>{phrase}</li>)}</ul></li>)}</ol>
+  <details className="a2-live-sample-answer"><summary lang="en">Show sample answer</summary><p>{card.branches.map(point=>point.modelSentence).join(" ")}</p></details>
  </section>;
 }
 

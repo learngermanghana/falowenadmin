@@ -1,5 +1,5 @@
 // Saved from the existing A2 workbook speaking tasks. No runtime requests.
-export const A2_PRESENTATION_SOURCE_SHA = "e8c9ba3c3a1b674318ef4b1f3b936a4f3261910c";
+export const A2_PRESENTATION_SOURCE_SHA = "1de5c00cfca858663248f0faae87faf3f04fb0ed";
 export const A2_WORKBOOK_PRESENTATIONS = {
   "1": {
     "day": 1,
@@ -20,28 +20,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Name und Herkunft",
         "question": "Wie heißt du und woher kommst du?",
         "starter": "Ich heiße ...",
-        "modelSentence": "Ich heiße Ama und komme aus Ghana."
+        "modelSentence": "Ich heiße Ama und komme aus Ghana.",
+        "practicePhrases": [
+          "Name nennen",
+          "aus Ghana kommen",
+          "in Accra geboren sein"
+        ]
       },
       {
         "id": "point-2",
         "label": "Familie und Wohnort",
         "question": "Wo und mit wem wohnst du?",
         "starter": "Ich wohne ...",
-        "modelSentence": "Ich wohne mit meiner Familie in Accra."
+        "modelSentence": "Ich wohne mit meiner Familie in Accra.",
+        "practicePhrases": [
+          "mit der Familie wohnen",
+          "in einer Wohnung leben",
+          "in Accra wohnen"
+        ]
       },
       {
         "id": "point-3",
         "label": "Sprachen und Beruf",
         "question": "Welche Sprachen sprichst du und was machst du beruflich?",
         "starter": "Ich spreche ...",
-        "modelSentence": "Ich spreche Englisch und Twi und arbeite als Verkäuferin."
+        "modelSentence": "Ich spreche Englisch und Twi und arbeite als Verkäuferin.",
+        "practicePhrases": [
+          "Englisch sprechen",
+          "Deutsch lernen",
+          "als Verkäuferin arbeiten"
+        ]
       },
       {
         "id": "point-4",
         "label": "Freizeit",
         "question": "Was machst du gern in deiner Freizeit?",
         "starter": "In meiner Freizeit ...",
-        "modelSentence": "In meiner Freizeit spiele ich gern Fußball, weil ich Sport mag."
+        "modelSentence": "In meiner Freizeit spiele ich gern Fußball, weil ich Sport mag.",
+        "practicePhrases": [
+          "Fußball spielen",
+          "Musik hören",
+          "Freunde treffen"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day2SmallTalkWorkbookEnhancedPage.js",
@@ -66,28 +86,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Beziehung",
         "question": "Wer ist diese Person und warum ist sie dir wichtig?",
         "starter": "Ich möchte ... vorstellen.",
-        "modelSentence": "Ich möchte meine Schwester vorstellen, weil sie mir sehr wichtig ist."
+        "modelSentence": "Ich möchte meine Schwester vorstellen, weil sie mir sehr wichtig ist.",
+        "practicePhrases": [
+          "meine Schwester",
+          "ein guter Freund",
+          "mir wichtig sein"
+        ]
       },
       {
         "id": "point-2",
         "label": "Aussehen",
         "question": "Wie sieht diese Person aus?",
         "starter": "Sie ist ... und hat ...",
-        "modelSentence": "Sie ist groß und hat kurze schwarze Haare."
+        "modelSentence": "Sie ist groß und hat kurze schwarze Haare.",
+        "practicePhrases": [
+          "groß oder klein sein",
+          "kurze Haare haben",
+          "eine Brille tragen"
+        ]
       },
       {
         "id": "point-3",
         "label": "Charakter",
         "question": "Wie ist ihr Charakter?",
         "starter": "Ich finde sie ...",
-        "modelSentence": "Ich finde sie freundlich, denn sie hilft mir oft."
+        "modelSentence": "Ich finde sie freundlich, denn sie hilft mir oft.",
+        "practicePhrases": [
+          "freundlich sein",
+          "hilfsbereit sein",
+          "geduldig sein"
+        ]
       },
       {
         "id": "point-4",
         "label": "Gemeinsame Zeit",
         "question": "Was macht ihr gern zusammen?",
         "starter": "Wir ... gern zusammen.",
-        "modelSentence": "Wir kochen am Wochenende gern zusammen."
+        "modelSentence": "Wir kochen am Wochenende gern zusammen.",
+        "practicePhrases": [
+          "zusammen kochen",
+          "spazieren gehen",
+          "sich unterhalten"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day2PersonenBeschreibenWorkbookPage.js",
@@ -112,28 +152,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Gemeinsamkeiten",
         "question": "Was können beide Handys?",
         "starter": "Beide Handys ...",
-        "modelSentence": "Beide Handys haben eine Kamera und sind einfach zu benutzen."
+        "modelSentence": "Beide Handys haben eine Kamera und sind einfach zu benutzen.",
+        "practicePhrases": [
+          "beide haben eine Kamera",
+          "ähnlich aussehen",
+          "einfach zu benutzen sein"
+        ]
       },
       {
         "id": "point-2",
         "label": "Unterschiede",
         "question": "Was ist beim neuen Handy anders?",
         "starter": "Das neue Handy ist ...",
-        "modelSentence": "Das neue Handy ist schneller als das alte."
+        "modelSentence": "Das neue Handy ist schneller als das alte.",
+        "practicePhrases": [
+          "schneller als",
+          "größer als",
+          "leichter als"
+        ]
       },
       {
         "id": "point-3",
         "label": "Preis",
         "question": "Wie viel kostet das neue Handy im Vergleich zum alten?",
         "starter": "Mein neues Handy kostet ...",
-        "modelSentence": "Mein neues Handy kostet mehr, aber der Akku hält länger."
+        "modelSentence": "Mein neues Handy kostet mehr, aber der Akku hält länger.",
+        "practicePhrases": [
+          "mehr kosten",
+          "günstiger sein",
+          "lange halten"
+        ]
       },
       {
         "id": "point-4",
         "label": "Deine Wahl",
         "question": "Welches Handy gefällt dir besser und warum?",
         "starter": "Ich finde ... besser, weil ...",
-        "modelSentence": "Ich finde das neue Handy besser, weil ich damit gute Fotos machen kann."
+        "modelSentence": "Ich finde das neue Handy besser, weil ich damit gute Fotos machen kann.",
+        "practicePhrases": [
+          "lieber benutzen",
+          "gute Fotos machen",
+          "praktisch sein"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day3ComparisonsWorkbookPage.js",
@@ -158,28 +218,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Treffpunkt",
         "question": "Wo triffst du dich gern mit Freunden?",
         "starter": "Ich treffe mich gern ...",
-        "modelSentence": "Ich treffe mich gern mit meinen Freunden im Café."
+        "modelSentence": "Ich treffe mich gern mit meinen Freunden im Café.",
+        "practicePhrases": [
+          "im Café",
+          "im Park",
+          "vor dem Kino"
+        ]
       },
       {
         "id": "point-2",
         "label": "Zeit",
         "question": "Wann trefft ihr euch meistens?",
         "starter": "Wir treffen uns ...",
-        "modelSentence": "Wir treffen uns meistens am Samstag um drei Uhr."
+        "modelSentence": "Wir treffen uns meistens am Samstag um drei Uhr.",
+        "practicePhrases": [
+          "am Samstag",
+          "um drei Uhr",
+          "nach der Arbeit"
+        ]
       },
       {
         "id": "point-3",
         "label": "Aktivitäten",
         "question": "Was macht ihr dort zusammen?",
         "starter": "Wir ... zusammen.",
-        "modelSentence": "Wir trinken Kaffee und erzählen von unserer Woche."
+        "modelSentence": "Wir trinken Kaffee und erzählen von unserer Woche.",
+        "practicePhrases": [
+          "Kaffee trinken",
+          "etwas essen",
+          "sich unterhalten"
+        ]
       },
       {
         "id": "point-4",
         "label": "Anreise",
         "question": "Wie kommst du zum Treffpunkt?",
         "starter": "Ich komme ...",
-        "modelSentence": "Ich komme mit dem Bus, weil das Café weit weg ist."
+        "modelSentence": "Ich komme mit dem Bus, weil das Café weit weg ist.",
+        "practicePhrases": [
+          "mit dem Bus",
+          "zu Fuß",
+          "mit dem Fahrrad"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day4WoMoechtenWirUnsTreffenWorkbookPage.js",
@@ -204,28 +284,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Hobbys",
         "question": "Welche Hobbys hast du?",
         "starter": "In meiner Freizeit ...",
-        "modelSentence": "In meiner Freizeit spiele ich gern Fußball."
+        "modelSentence": "In meiner Freizeit spiele ich gern Fußball.",
+        "practicePhrases": [
+          "Fußball spielen",
+          "Musik hören",
+          "Bücher lesen"
+        ]
       },
       {
         "id": "point-2",
         "label": "Wann und wie oft?",
         "question": "Wann und wie oft machst du das?",
         "starter": "Ich ... zweimal pro Woche.",
-        "modelSentence": "Ich trainiere zweimal pro Woche nach der Arbeit."
+        "modelSentence": "Ich trainiere zweimal pro Woche nach der Arbeit.",
+        "practicePhrases": [
+          "zweimal pro Woche",
+          "am Wochenende",
+          "nach der Arbeit"
+        ]
       },
       {
         "id": "point-3",
         "label": "Wo und mit wem?",
         "question": "Wo und mit wem machst du das?",
         "starter": "Ich ... mit ...",
-        "modelSentence": "Ich spiele mit meinen Freunden auf dem Sportplatz."
+        "modelSentence": "Ich spiele mit meinen Freunden auf dem Sportplatz.",
+        "practicePhrases": [
+          "mit Freunden",
+          "im Park",
+          "auf dem Sportplatz"
+        ]
       },
       {
         "id": "point-4",
         "label": "Warum?",
         "question": "Warum magst du dieses Hobby?",
         "starter": "Ich mag ..., weil ...",
-        "modelSentence": "Ich mag Fußball, weil ich mich dabei bewege und Freunde treffe."
+        "modelSentence": "Ich mag Fußball, weil ich mich dabei bewege und Freunde treffe.",
+        "practicePhrases": [
+          "Spaß machen",
+          "fit bleiben",
+          "Stress abbauen"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day5FreizeitWorkbookPage.js",
@@ -250,28 +350,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Größe",
         "question": "Wie groß ist dein Zimmer?",
         "starter": "Mein Zimmer ist ...",
-        "modelSentence": "Mein Zimmer ist klein, aber sehr hell."
+        "modelSentence": "Mein Zimmer ist klein, aber sehr hell.",
+        "practicePhrases": [
+          "klein und hell",
+          "groß und gemütlich",
+          "viel Platz haben"
+        ]
       },
       {
         "id": "point-2",
         "label": "Möbel",
         "question": "Welche Möbel hast du in deinem Zimmer?",
         "starter": "In meinem Zimmer gibt es ...",
-        "modelSentence": "In meinem Zimmer gibt es ein Bett, einen Schrank und einen Tisch."
+        "modelSentence": "In meinem Zimmer gibt es ein Bett, einen Schrank und einen Tisch.",
+        "practicePhrases": [
+          "ein Bett",
+          "einen Schrank",
+          "einen Tisch"
+        ]
       },
       {
         "id": "point-3",
         "label": "Position",
         "question": "Wo stehen deine Möbel?",
         "starter": "Der Tisch steht ...",
-        "modelSentence": "Der Tisch steht neben dem Fenster, und das Bett steht an der Wand."
+        "modelSentence": "Der Tisch steht neben dem Fenster, und das Bett steht an der Wand.",
+        "practicePhrases": [
+          "neben dem Fenster",
+          "an der Wand",
+          "vor dem Bett"
+        ]
       },
       {
         "id": "point-4",
         "label": "Lieblingsplatz",
         "question": "Wo bist du in deinem Zimmer am liebsten und warum?",
         "starter": "Am liebsten ...",
-        "modelSentence": "Am liebsten sitze ich am Fenster, weil ich dort gut lesen kann."
+        "modelSentence": "Am liebsten sitze ich am Fenster, weil ich dort gut lesen kann.",
+        "practicePhrases": [
+          "am Fenster lesen",
+          "auf dem Sofa sitzen",
+          "sich ausruhen"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day6MoebelRaeumeWorkbookPage.js",
@@ -296,28 +416,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Größe und Zimmer",
         "question": "Wie groß soll deine Wohnung sein und wie viele Zimmer brauchst du?",
         "starter": "Ich suche eine Wohnung mit ...",
-        "modelSentence": "Ich suche eine Wohnung mit zwei Zimmern und einer Küche."
+        "modelSentence": "Ich suche eine Wohnung mit zwei Zimmern und einer Küche.",
+        "practicePhrases": [
+          "zwei Zimmer",
+          "eine große Küche",
+          "eine kleine Wohnung"
+        ]
       },
       {
         "id": "point-2",
         "label": "Lage",
         "question": "Wo möchtest du wohnen?",
         "starter": "Ich möchte ... wohnen.",
-        "modelSentence": "Ich möchte in der Nähe meiner Arbeit wohnen."
+        "modelSentence": "Ich möchte in der Nähe meiner Arbeit wohnen.",
+        "practicePhrases": [
+          "in der Nähe der Arbeit",
+          "im Stadtzentrum",
+          "ruhig wohnen"
+        ]
       },
       {
         "id": "point-3",
         "label": "Miete",
         "question": "Wie viel Miete möchtest du bezahlen?",
         "starter": "Die Miete darf ...",
-        "modelSentence": "Die Miete darf höchstens 500 Euro pro Monat kosten."
+        "modelSentence": "Die Miete darf höchstens 500 Euro pro Monat kosten.",
+        "practicePhrases": [
+          "pro Monat",
+          "höchstens 500 Euro",
+          "die Nebenkosten"
+        ]
       },
       {
         "id": "point-4",
         "label": "Ausstattung",
         "question": "Was muss deine Wohnung haben?",
         "starter": "Mir ist ... wichtig.",
-        "modelSentence": "Mir ist ein Balkon wichtig, weil ich gern draußen sitze."
+        "modelSentence": "Mir ist ein Balkon wichtig, weil ich gern draußen sitze.",
+        "practicePhrases": [
+          "einen Balkon haben",
+          "einen Aufzug haben",
+          "eine moderne Küche"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day7WohnungSuchenWorkbookPage.js",
@@ -346,28 +486,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
           "label": "Wie oft und mit wem?",
           "question": "Wie oft und mit wem gehst du ins Restaurant?",
           "starter": "Ich gehe ... ins Restaurant.",
-          "modelSentence": "Ich gehe einmal im Monat mit meiner Familie ins Restaurant."
+          "modelSentence": "Ich gehe einmal im Monat mit meiner Familie ins Restaurant.",
+          "practicePhrases": [
+            "einmal im Monat",
+            "mit meiner Familie",
+            "mit Freunden"
+          ]
         },
         {
           "id": "point-2",
           "label": "Essen und Getränke",
           "question": "Was isst und trinkst du dort gern?",
           "starter": "Ich bestelle gern ...",
-          "modelSentence": "Ich bestelle gern Reis mit Gemüse und ein Wasser."
+          "modelSentence": "Ich bestelle gern Reis mit Gemüse und ein Wasser.",
+          "practicePhrases": [
+            "Reis mit Gemüse",
+            "eine Suppe",
+            "Wasser bestellen"
+          ]
         },
         {
           "id": "point-3",
           "label": "Auswahl",
           "question": "Wie wählst du dein Essen aus?",
           "starter": "Ich wähle ein Restaurant, weil ...",
-          "modelSentence": "Ich wähle ein kleines Restaurant, weil das Essen dort frisch ist."
+          "modelSentence": "Ich wähle ein kleines Restaurant, weil das Essen dort frisch ist.",
+          "practicePhrases": [
+            "frisches Essen",
+            "günstige Preise",
+            "guter Service"
+          ]
         },
         {
           "id": "point-4",
           "label": "Bezahlen",
           "question": "Wie bezahlst du normalerweise?",
           "starter": "Wir bezahlen meistens ...",
-          "modelSentence": "Wir bezahlen meistens mit Karte und teilen die Rechnung."
+          "modelSentence": "Wir bezahlen meistens mit Karte und teilen die Rechnung.",
+          "practicePhrases": [
+            "mit Karte bezahlen",
+            "bar bezahlen",
+            "die Rechnung teilen"
+          ]
         }
       ]
     },
@@ -421,28 +581,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Reiseziel und Zeit",
         "question": "Wohin bist du im letzten Urlaub gereist und wann?",
         "starter": "Letztes Jahr bin ich ...",
-        "modelSentence": "Letztes Jahr bin ich im August nach Cape Coast gefahren."
+        "modelSentence": "Letztes Jahr bin ich im August nach Cape Coast gefahren.",
+        "practicePhrases": [
+          "letzten Sommer",
+          "im August",
+          "nach Cape Coast reisen"
+        ]
       },
       {
         "id": "point-2",
         "label": "Reise und Begleitung",
         "question": "Wie bist du dorthin gereist und wer war dabei?",
         "starter": "Ich bin mit ... gereist.",
-        "modelSentence": "Ich bin mit meiner Schwester mit dem Bus gereist."
+        "modelSentence": "Ich bin mit meiner Schwester mit dem Bus gereist.",
+        "practicePhrases": [
+          "mit dem Bus",
+          "mit meiner Schwester",
+          "mit dem Zug"
+        ]
       },
       {
         "id": "point-3",
         "label": "Aktivitäten und Wetter",
         "question": "Was hast du dort gemacht und wie war das Wetter?",
         "starter": "Wir haben ...",
-        "modelSentence": "Wir haben die Stadt besucht und sind am Strand spazieren gegangen. Das Wetter war sonnig."
+        "modelSentence": "Wir haben die Stadt besucht und sind am Strand spazieren gegangen. Das Wetter war sonnig.",
+        "practicePhrases": [
+          "am Strand spazieren gehen",
+          "die Stadt besichtigen",
+          "sonniges Wetter"
+        ]
       },
       {
         "id": "point-4",
         "label": "Deine Meinung",
         "question": "Wie hat dir der Urlaub gefallen?",
         "starter": "Mir hat ... gefallen, weil ...",
-        "modelSentence": "Mir hat der Urlaub gefallen, weil ich mich gut erholt habe."
+        "modelSentence": "Mir hat der Urlaub gefallen, weil ich mich gut erholt habe.",
+        "practicePhrases": [
+          "sich gut erholen",
+          "viel Spaß haben",
+          "wieder hinfahren"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day9UrlaubWorkbookPage.js",
@@ -467,28 +647,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Stadt und Grund",
         "question": "Welche Stadt möchtest du besuchen und warum?",
         "starter": "Ich möchte ... besuchen, weil ...",
-        "modelSentence": "Ich möchte Köln besuchen, weil ich den Dom sehen möchte."
+        "modelSentence": "Ich möchte Köln besuchen, weil ich den Dom sehen möchte.",
+        "practicePhrases": [
+          "Köln besuchen",
+          "eine neue Stadt kennenlernen",
+          "den Dom sehen"
+        ]
       },
       {
         "id": "point-2",
         "label": "Sehenswürdigkeiten",
         "question": "Welche Sehenswürdigkeiten möchtest du dort sehen?",
         "starter": "Zuerst möchte ich ...",
-        "modelSentence": "Zuerst möchte ich den Dom besichtigen und danach am Rhein spazieren gehen."
+        "modelSentence": "Zuerst möchte ich den Dom besichtigen und danach am Rhein spazieren gehen.",
+        "practicePhrases": [
+          "den Dom besichtigen",
+          "am Rhein spazieren gehen",
+          "ein Museum besuchen"
+        ]
       },
       {
         "id": "point-3",
         "label": "Essen",
         "question": "Was möchtest du dort essen oder probieren?",
         "starter": "Mittags möchte ich ...",
-        "modelSentence": "Mittags möchte ich in einem kleinen Café etwas essen."
+        "modelSentence": "Mittags möchte ich in einem kleinen Café etwas essen.",
+        "practicePhrases": [
+          "im Café essen",
+          "regionale Gerichte probieren",
+          "Kaffee trinken"
+        ]
       },
       {
         "id": "point-4",
         "label": "Begleitung und Reise",
         "question": "Mit wem und wie möchtest du dorthin reisen?",
         "starter": "Ich möchte mit ... reisen.",
-        "modelSentence": "Ich möchte mit meiner Freundin mit dem Zug reisen."
+        "modelSentence": "Ich möchte mit meiner Freundin mit dem Zug reisen.",
+        "practicePhrases": [
+          "mit einer Freundin",
+          "mit dem Zug",
+          "gemeinsam reisen"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day10TourismusTraditionelleFesteWorkbookPage.js",
@@ -513,28 +713,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Alltag",
         "question": "Welches Verkehrsmittel benutzt du im Alltag?",
         "starter": "Ich fahre meistens ...",
-        "modelSentence": "Ich fahre meistens mit dem Bus zur Arbeit."
+        "modelSentence": "Ich fahre meistens mit dem Bus zur Arbeit.",
+        "practicePhrases": [
+          "mit dem Bus fahren",
+          "zur Arbeit fahren",
+          "zu Fuß gehen"
+        ]
       },
       {
         "id": "point-2",
         "label": "Preis",
         "question": "Wie viel kostet die Fahrt?",
         "starter": "Die Fahrt kostet ...",
-        "modelSentence": "Die Fahrt kostet wenig und ist günstiger als ein Taxi."
+        "modelSentence": "Die Fahrt kostet wenig und ist günstiger als ein Taxi.",
+        "practicePhrases": [
+          "wenig kosten",
+          "günstiger als ein Taxi",
+          "Geld sparen"
+        ]
       },
       {
         "id": "point-3",
         "label": "Dauer und Komfort",
         "question": "Wie lange dauert die Fahrt und wie bequem ist sie?",
         "starter": "Mit dem Bus brauche ich ...",
-        "modelSentence": "Mit dem Bus brauche ich dreißig Minuten, aber ich kann unterwegs lesen."
+        "modelSentence": "Mit dem Bus brauche ich dreißig Minuten, aber ich kann unterwegs lesen.",
+        "practicePhrases": [
+          "dreißig Minuten brauchen",
+          "unterwegs lesen",
+          "bequem sein"
+        ]
       },
       {
         "id": "point-4",
         "label": "Vergleich und Grund",
         "question": "Warum gefällt dir dieses Verkehrsmittel besser als andere?",
         "starter": "Ich finde ... besser als ...",
-        "modelSentence": "Ich finde den Bus besser als das Auto, weil ich keinen Parkplatz suchen muss."
+        "modelSentence": "Ich finde den Bus besser als das Auto, weil ich keinen Parkplatz suchen muss.",
+        "practicePhrases": [
+          "besser als das Auto",
+          "keinen Parkplatz suchen",
+          "umweltfreundlich sein"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day11UnterwegsVerkehrsmittelWorkbookPage.js",
@@ -559,28 +779,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Beruf",
         "question": "Was ist dein Traumberuf?",
         "starter": "Ich möchte ... werden.",
-        "modelSentence": "Ich möchte Koch werden."
+        "modelSentence": "Ich möchte Koch werden.",
+        "practicePhrases": [
+          "Koch werden",
+          "als Pflegekraft arbeiten",
+          "Informatiker werden"
+        ]
       },
       {
         "id": "point-2",
         "label": "Aufgaben und Arbeitsplatz",
         "question": "Wo möchtest du arbeiten und was möchtest du dort machen?",
         "starter": "Ich möchte ... arbeiten.",
-        "modelSentence": "Ich möchte in einem Restaurant arbeiten und Gerichte zubereiten."
+        "modelSentence": "Ich möchte in einem Restaurant arbeiten und Gerichte zubereiten.",
+        "practicePhrases": [
+          "im Restaurant arbeiten",
+          "Gerichte zubereiten",
+          "Kunden beraten"
+        ]
       },
       {
         "id": "point-3",
         "label": "Stärken",
         "question": "Was kannst du gut?",
         "starter": "Ich kann gut ...",
-        "modelSentence": "Ich kann gut kochen und arbeite gern mit anderen Menschen."
+        "modelSentence": "Ich kann gut kochen und arbeite gern mit anderen Menschen.",
+        "practicePhrases": [
+          "gut kochen",
+          "im Team arbeiten",
+          "zuverlässig sein"
+        ]
       },
       {
         "id": "point-4",
         "label": "Vorbereitung",
         "question": "Wie bereitest du dich auf diesen Beruf vor?",
         "starter": "Ich lerne ..., weil ...",
-        "modelSentence": "Ich lerne Deutsch, weil ich eine Ausbildung in Deutschland machen möchte."
+        "modelSentence": "Ich lerne Deutsch, weil ich eine Ausbildung in Deutschland machen möchte.",
+        "practicePhrases": [
+          "Deutsch lernen",
+          "eine Ausbildung machen",
+          "Erfahrung sammeln"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day12MeinTraumberufWorkbookPage.js",
@@ -605,28 +845,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Ausbildung",
         "question": "Welche Ausbildung hast du gemacht?",
         "starter": "Ich habe ... gelernt.",
-        "modelSentence": "Ich habe eine Ausbildung im Verkauf gemacht."
+        "modelSentence": "Ich habe eine Ausbildung im Verkauf gemacht.",
+        "practicePhrases": [
+          "eine Ausbildung machen",
+          "im Verkauf lernen",
+          "einen Kurs besuchen"
+        ]
       },
       {
         "id": "point-2",
         "label": "Erfahrung",
         "question": "Welche Erfahrungen hast du schon gesammelt?",
         "starter": "Früher habe ich ...",
-        "modelSentence": "Früher habe ich in einem Geschäft gearbeitet und Kunden beraten."
+        "modelSentence": "Früher habe ich in einem Geschäft gearbeitet und Kunden beraten.",
+        "practicePhrases": [
+          "in einem Geschäft arbeiten",
+          "Kunden beraten",
+          "Erfahrung sammeln"
+        ]
       },
       {
         "id": "point-3",
         "label": "Fähigkeiten",
         "question": "Was kannst du besonders gut?",
         "starter": "Ich kann gut ...",
-        "modelSentence": "Ich kann gut mit Menschen sprechen und arbeite gern im Team."
+        "modelSentence": "Ich kann gut mit Menschen sprechen und arbeite gern im Team.",
+        "practicePhrases": [
+          "gut kommunizieren",
+          "im Team arbeiten",
+          "pünktlich sein"
+        ]
       },
       {
         "id": "point-4",
         "label": "Wunschstelle",
         "question": "Welche Stelle möchtest du bekommen und warum?",
         "starter": "Ich möchte ..., weil ...",
-        "modelSentence": "Ich möchte im Kundenservice arbeiten, weil ich gern anderen helfe."
+        "modelSentence": "Ich möchte im Kundenservice arbeiten, weil ich gern anderen helfe.",
+        "practicePhrases": [
+          "im Kundenservice arbeiten",
+          "anderen helfen",
+          "eine neue Stelle finden"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day13VorstellungsgespraechWorkbookPage.js",
@@ -651,28 +911,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Beruf oder Studium",
         "question": "Was arbeitest oder studierst du zurzeit?",
         "starter": "Ich arbeite als ...",
-        "modelSentence": "Ich arbeite als Verkäuferin in einem Geschäft."
+        "modelSentence": "Ich arbeite als Verkäuferin in einem Geschäft.",
+        "practicePhrases": [
+          "als Verkäuferin arbeiten",
+          "studieren",
+          "in einem Büro arbeiten"
+        ]
       },
       {
         "id": "point-2",
         "label": "Aufgaben",
         "question": "Welche Aufgaben hast du im Alltag?",
         "starter": "Bei der Arbeit ...",
-        "modelSentence": "Bei der Arbeit berate ich Kunden und räume die Waren ein."
+        "modelSentence": "Bei der Arbeit berate ich Kunden und räume die Waren ein.",
+        "practicePhrases": [
+          "Kunden beraten",
+          "Waren einräumen",
+          "E-Mails schreiben"
+        ]
       },
       {
         "id": "point-3",
         "label": "Weg zum Beruf",
         "question": "Wie bist du zu diesem Beruf gekommen?",
         "starter": "Nach meiner Ausbildung ...",
-        "modelSentence": "Nach meiner Ausbildung habe ich ein Praktikum gemacht und eine Stelle gefunden."
+        "modelSentence": "Nach meiner Ausbildung habe ich ein Praktikum gemacht und eine Stelle gefunden.",
+        "practicePhrases": [
+          "eine Ausbildung machen",
+          "ein Praktikum machen",
+          "eine Stelle finden"
+        ]
       },
       {
         "id": "point-4",
         "label": "Zukunft",
         "question": "Was möchtest du beruflich in Zukunft machen?",
         "starter": "In Zukunft möchte ich ...",
-        "modelSentence": "In Zukunft möchte ich einen Kurs besuchen, um mehr zu lernen."
+        "modelSentence": "In Zukunft möchte ich einen Kurs besuchen, um mehr zu lernen.",
+        "practicePhrases": [
+          "einen Kurs besuchen",
+          "mehr lernen",
+          "sich weiterentwickeln"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day14BerufUndKarriereWorkbookPage.js",
@@ -697,28 +977,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Sportart",
         "question": "Welchen Sport machst du gern?",
         "starter": "Mein Lieblingssport ist ...",
-        "modelSentence": "Mein Lieblingssport ist Fußball."
+        "modelSentence": "Mein Lieblingssport ist Fußball.",
+        "practicePhrases": [
+          "Fußball spielen",
+          "schwimmen",
+          "joggen"
+        ]
       },
       {
         "id": "point-2",
         "label": "Seit wann und wie oft?",
         "question": "Seit wann und wie oft machst du diesen Sport?",
         "starter": "Ich spiele seit ...",
-        "modelSentence": "Ich spiele seit zwei Jahren und trainiere zweimal pro Woche."
+        "modelSentence": "Ich spiele seit zwei Jahren und trainiere zweimal pro Woche.",
+        "practicePhrases": [
+          "seit zwei Jahren",
+          "zweimal pro Woche",
+          "regelmäßig trainieren"
+        ]
       },
       {
         "id": "point-3",
         "label": "Ort und Personen",
         "question": "Wo und mit wem machst du Sport?",
         "starter": "Ich trainiere ...",
-        "modelSentence": "Ich trainiere mit meinen Freunden auf einem Sportplatz."
+        "modelSentence": "Ich trainiere mit meinen Freunden auf einem Sportplatz.",
+        "practicePhrases": [
+          "auf dem Sportplatz",
+          "mit Freunden",
+          "im Fitnessstudio"
+        ]
       },
       {
         "id": "point-4",
         "label": "Warum?",
         "question": "Warum magst du diesen Sport?",
         "starter": "Ich mag ..., weil ...",
-        "modelSentence": "Ich mag Fußball, weil ich danach glücklich bin und mich fit fühle."
+        "modelSentence": "Ich mag Fußball, weil ich danach glücklich bin und mich fit fühle.",
+        "practicePhrases": [
+          "sich fit fühlen",
+          "Spaß haben",
+          "gesund bleiben"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day15MeinLieblingssportWorkbookPage.js",
@@ -743,28 +1043,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Stress",
         "question": "Was macht dir im Alltag Stress?",
         "starter": "Ich bin gestresst, wenn ...",
-        "modelSentence": "Ich bin gestresst, wenn ich viel Arbeit habe."
+        "modelSentence": "Ich bin gestresst, wenn ich viel Arbeit habe.",
+        "practicePhrases": [
+          "viel Arbeit haben",
+          "wenig Zeit haben",
+          "müde sein"
+        ]
       },
       {
         "id": "point-2",
         "label": "Entspannung",
         "question": "Was machst du, um dich zu entspannen?",
         "starter": "Nach der Arbeit ...",
-        "modelSentence": "Nach der Arbeit ruhe ich mich aus und höre Musik."
+        "modelSentence": "Nach der Arbeit ruhe ich mich aus und höre Musik.",
+        "practicePhrases": [
+          "Musik hören",
+          "sich ausruhen",
+          "ein Buch lesen"
+        ]
       },
       {
         "id": "point-3",
         "label": "Schlaf und Bewegung",
         "question": "Wie viel schläfst du und wie bewegst du dich?",
         "starter": "Ich versuche ...",
-        "modelSentence": "Ich versuche acht Stunden zu schlafen und gehe jeden Tag spazieren."
+        "modelSentence": "Ich versuche acht Stunden zu schlafen und gehe jeden Tag spazieren.",
+        "practicePhrases": [
+          "genug schlafen",
+          "spazieren gehen",
+          "Sport treiben"
+        ]
       },
       {
         "id": "point-4",
         "label": "Wirkung",
         "question": "Wie fühlst du dich danach?",
         "starter": "Danach fühle ich mich ...",
-        "modelSentence": "Danach fühle ich mich besser, weil ich Zeit für mich habe."
+        "modelSentence": "Danach fühle ich mich besser, weil ich Zeit für mich habe.",
+        "practicePhrases": [
+          "sich besser fühlen",
+          "weniger Stress haben",
+          "mehr Energie haben"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day16WohlbefindenUndEntspannungWorkbookPage.js",
@@ -789,28 +1109,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Beschwerden",
         "question": "Welche Beschwerden hast du, wenn du krank bist?",
         "starter": "Wenn ich krank bin, ...",
-        "modelSentence": "Wenn ich krank bin, habe ich oft Halsschmerzen und fühle mich müde."
+        "modelSentence": "Wenn ich krank bin, habe ich oft Halsschmerzen und fühle mich müde.",
+        "practicePhrases": [
+          "Halsschmerzen haben",
+          "Husten haben",
+          "sich müde fühlen"
+        ]
       },
       {
         "id": "point-2",
         "label": "Hilfe",
         "question": "Bei wem suchst du Hilfe?",
         "starter": "Ich gehe ...",
-        "modelSentence": "Ich gehe in die Apotheke und beschreibe meine Beschwerden."
+        "modelSentence": "Ich gehe in die Apotheke und beschreibe meine Beschwerden.",
+        "practicePhrases": [
+          "in die Apotheke gehen",
+          "Beschwerden beschreiben",
+          "um Rat bitten"
+        ]
       },
       {
         "id": "point-3",
         "label": "Fragen",
         "question": "Was fragst du den Arzt oder die Ärztin?",
         "starter": "Ich frage, ...",
-        "modelSentence": "Ich frage, wie oft ich das Medikament nehmen soll."
+        "modelSentence": "Ich frage, wie oft ich das Medikament nehmen soll.",
+        "practicePhrases": [
+          "wie oft einnehmen",
+          "vor dem Essen",
+          "nach Nebenwirkungen fragen"
+        ]
       },
       {
         "id": "point-4",
         "label": "Erholung",
         "question": "Was machst du, um wieder gesund zu werden?",
         "starter": "Zu Hause ...",
-        "modelSentence": "Zu Hause ruhe ich mich aus und schlafe viel."
+        "modelSentence": "Zu Hause ruhe ich mich aus und schlafe viel.",
+        "practicePhrases": [
+          "sich ausruhen",
+          "viel schlafen",
+          "Tee trinken"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day17InDieApothekeGehenWorkbookPage.js",
@@ -835,28 +1175,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Konto",
         "question": "Bei welcher Bank hast du ein Konto und wofür nutzt du es?",
         "starter": "Ich benutze mein Konto für ...",
-        "modelSentence": "Ich benutze mein Konto für mein Gehalt und die Miete."
+        "modelSentence": "Ich benutze mein Konto für mein Gehalt und die Miete.",
+        "practicePhrases": [
+          "Gehalt bekommen",
+          "Miete bezahlen",
+          "ein Konto benutzen"
+        ]
       },
       {
         "id": "point-2",
         "label": "Bargeld",
         "question": "Wann brauchst du Bargeld?",
         "starter": "Ich hebe ... ab.",
-        "modelSentence": "Ich hebe einmal pro Woche Geld am Automaten ab."
+        "modelSentence": "Ich hebe einmal pro Woche Geld am Automaten ab.",
+        "practicePhrases": [
+          "Geld abheben",
+          "am Automaten",
+          "bar bezahlen"
+        ]
       },
       {
         "id": "point-3",
         "label": "Online-Banking",
         "question": "Welche Bankgeschäfte erledigst du online?",
         "starter": "Mit Online-Banking ...",
-        "modelSentence": "Mit Online-Banking bezahle ich Rechnungen und prüfe meinen Kontostand."
+        "modelSentence": "Mit Online-Banking bezahle ich Rechnungen und prüfe meinen Kontostand.",
+        "practicePhrases": [
+          "Rechnungen bezahlen",
+          "den Kontostand prüfen",
+          "Geld überweisen"
+        ]
       },
       {
         "id": "point-4",
         "label": "Hilfe bei Problemen",
         "question": "Wen fragst du, wenn du ein Problem mit deinem Konto hast?",
         "starter": "Wenn meine Karte nicht funktioniert, ...",
-        "modelSentence": "Wenn meine Karte nicht funktioniert, rufe ich die Bank an und bitte um Hilfe."
+        "modelSentence": "Wenn meine Karte nicht funktioniert, rufe ich die Bank an und bitte um Hilfe.",
+        "practicePhrases": [
+          "die Bank anrufen",
+          "die Karte funktioniert nicht",
+          "um Hilfe bitten"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day18DieBankAnrufenWorkbookPage.js",
@@ -881,28 +1241,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Geschäfte",
         "question": "In welchen Geschäften kaufst du gern ein?",
         "starter": "Ich kaufe meistens ...",
-        "modelSentence": "Ich kaufe Lebensmittel meistens auf dem Markt."
+        "modelSentence": "Ich kaufe Lebensmittel meistens auf dem Markt.",
+        "practicePhrases": [
+          "auf dem Markt",
+          "im Supermarkt",
+          "im Geschäft"
+        ]
       },
       {
         "id": "point-2",
         "label": "Produkte",
         "question": "Was kaufst du dort meistens?",
         "starter": "Dort kaufe ich ...",
-        "modelSentence": "Dort kaufe ich Obst, Gemüse und Reis."
+        "modelSentence": "Dort kaufe ich Obst, Gemüse und Reis.",
+        "practicePhrases": [
+          "Obst und Gemüse",
+          "Reis",
+          "Kleidung"
+        ]
       },
       {
         "id": "point-3",
         "label": "Preis und Qualität",
         "question": "Was ist dir beim Preis und bei der Qualität wichtig?",
         "starter": "Mir ist ... wichtig.",
-        "modelSentence": "Mir ist gute Qualität wichtig, aber ich vergleiche auch die Preise."
+        "modelSentence": "Mir ist gute Qualität wichtig, aber ich vergleiche auch die Preise.",
+        "practicePhrases": [
+          "Preise vergleichen",
+          "gute Qualität",
+          "günstig einkaufen"
+        ]
       },
       {
         "id": "point-4",
         "label": "Online oder vor Ort?",
         "question": "Kaufst du lieber online oder im Geschäft ein und warum?",
         "starter": "Ich kaufe lieber ..., weil ...",
-        "modelSentence": "Ich kaufe lieber im Geschäft, weil ich die Produkte sehen kann."
+        "modelSentence": "Ich kaufe lieber im Geschäft, weil ich die Produkte sehen kann.",
+        "practicePhrases": [
+          "online bestellen",
+          "im Geschäft einkaufen",
+          "Produkte sehen"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day19EinkaufenWoUndWieWorkbookPage.js",
@@ -927,28 +1307,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Produkt und Kauf",
         "question": "Was hast du gekauft und wann?",
         "starter": "Ich habe einmal ... gekauft.",
-        "modelSentence": "Ich habe einmal einen Wasserkocher in einem Geschäft gekauft."
+        "modelSentence": "Ich habe einmal einen Wasserkocher in einem Geschäft gekauft.",
+        "practicePhrases": [
+          "einen Wasserkocher kaufen",
+          "im Geschäft kaufen",
+          "online bestellen"
+        ]
       },
       {
         "id": "point-2",
         "label": "Problem",
         "question": "Was ist mit dem Produkt passiert?",
         "starter": "Leider ...",
-        "modelSentence": "Leider hat er nach zwei Tagen nicht mehr funktioniert."
+        "modelSentence": "Leider hat er nach zwei Tagen nicht mehr funktioniert.",
+        "practicePhrases": [
+          "kaputt sein",
+          "nicht funktionieren",
+          "ein Problem haben"
+        ]
       },
       {
         "id": "point-3",
         "label": "Reklamation und Beleg",
         "question": "Wie reklamierst du das Produkt und welchen Beleg brauchst du?",
         "starter": "Ich bin ...",
-        "modelSentence": "Ich bin mit dem Kassenbon ins Geschäft gegangen und habe das Problem erklärt."
+        "modelSentence": "Ich bin mit dem Kassenbon ins Geschäft gegangen und habe das Problem erklärt.",
+        "practicePhrases": [
+          "den Kassenbon mitbringen",
+          "das Problem erklären",
+          "etwas reklamieren"
+        ]
       },
       {
         "id": "point-4",
         "label": "Gewünschte Lösung",
         "question": "Welche Lösung möchtest du vom Geschäft?",
         "starter": "Ich wollte ..., weil ...",
-        "modelSentence": "Ich wollte einen neuen Wasserkocher, weil ich ihn jeden Tag brauche."
+        "modelSentence": "Ich wollte einen neuen Wasserkocher, weil ich ihn jeden Tag brauche.",
+        "practicePhrases": [
+          "ein neues Gerät bekommen",
+          "Geld zurückbekommen",
+          "umtauschen"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day20TypischeReklamationssituationenWorkbookPage.js",
@@ -973,28 +1373,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Aktivitäten",
         "question": "Was möchtest du am Wochenende machen?",
         "starter": "Am Wochenende möchte ich ...",
-        "modelSentence": "Am Wochenende möchte ich einen Ausflug machen."
+        "modelSentence": "Am Wochenende möchte ich einen Ausflug machen.",
+        "practicePhrases": [
+          "einen Ausflug machen",
+          "ins Kino gehen",
+          "Sport treiben"
+        ]
       },
       {
         "id": "point-2",
         "label": "Mit wem und wohin?",
         "question": "Mit wem möchtest du wohin gehen?",
         "starter": "Ich möchte mit ...",
-        "modelSentence": "Ich möchte mit meinen Freunden an den See fahren."
+        "modelSentence": "Ich möchte mit meinen Freunden an den See fahren.",
+        "practicePhrases": [
+          "mit Freunden",
+          "an den See",
+          "in den Park"
+        ]
       },
       {
         "id": "point-3",
         "label": "Zeit und Anreise",
         "question": "Wann möchtest du losfahren und wie kommst du dorthin?",
         "starter": "Wir fahren ...",
-        "modelSentence": "Wir fahren am Samstag um neun Uhr mit dem Bus los."
+        "modelSentence": "Wir fahren am Samstag um neun Uhr mit dem Bus los.",
+        "practicePhrases": [
+          "am Samstag",
+          "um neun Uhr",
+          "mit dem Bus losfahren"
+        ]
       },
       {
         "id": "point-4",
         "label": "Wetter und Plan B",
         "question": "Was machst du, wenn das Wetter schlecht ist?",
         "starter": "Falls es regnet, ...",
-        "modelSentence": "Falls es regnet, gehen wir ins Museum. Ich weiß noch nicht, ob alle Zeit haben."
+        "modelSentence": "Falls es regnet, gehen wir ins Museum. Ich weiß noch nicht, ob alle Zeit haben.",
+        "practicePhrases": [
+          "falls es regnet",
+          "ins Museum gehen",
+          "einen anderen Plan machen"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day21EinWochenendePlanenWorkbookPage.js",
@@ -1079,28 +1499,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Verkehrsmittel",
         "question": "Mit welchem Verkehrsmittel fährst du zur Arbeit oder zur Schule?",
         "starter": "Ich fahre ...",
-        "modelSentence": "Ich fahre mit dem Bus zur Arbeit."
+        "modelSentence": "Ich fahre mit dem Bus zur Arbeit.",
+        "practicePhrases": [
+          "mit dem Bus fahren",
+          "mit dem Fahrrad fahren",
+          "zu Fuß gehen"
+        ]
       },
       {
         "id": "point-2",
         "label": "Zeit und Dauer",
         "question": "Wann fährst du los und wie lange dauert die Fahrt?",
         "starter": "Ich fahre um ... los.",
-        "modelSentence": "Ich fahre um sieben Uhr los und brauche dreißig Minuten."
+        "modelSentence": "Ich fahre um sieben Uhr los und brauche dreißig Minuten.",
+        "practicePhrases": [
+          "um sieben Uhr losfahren",
+          "dreißig Minuten brauchen",
+          "früh aufstehen"
+        ]
       },
       {
         "id": "point-3",
         "label": "Weg und Kosten",
         "question": "Wie sieht dein Weg aus und was kostet die Fahrt?",
         "starter": "Die Fahrt ...",
-        "modelSentence": "Die Fahrt kostet zwei Euro, und ich muss einmal umsteigen."
+        "modelSentence": "Die Fahrt kostet zwei Euro, und ich muss einmal umsteigen.",
+        "practicePhrases": [
+          "zwei Euro kosten",
+          "einmal umsteigen",
+          "eine Haltestelle"
+        ]
       },
       {
         "id": "point-4",
         "label": "Probleme und Alternative",
         "question": "Welche Probleme gibt es auf dem Weg und wie könntest du anders fahren?",
         "starter": "Wenn ..., ...",
-        "modelSentence": "Wenn der Bus zu spät kommt, nehme ich ein Taxi."
+        "modelSentence": "Wenn der Bus zu spät kommt, nehme ich ein Taxi.",
+        "practicePhrases": [
+          "zu spät kommen",
+          "ein Taxi nehmen",
+          "einen anderen Bus nehmen"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day23WieKommstDuZurSchuleOderZurArbeitWorkbookPage.js",
@@ -1125,28 +1565,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Reiseziel und Zeit",
         "question": "Wohin möchtest du im nächsten Urlaub reisen und wann?",
         "starter": "Ich möchte ...",
-        "modelSentence": "Ich möchte im Sommer eine Woche nach Hamburg fahren."
+        "modelSentence": "Ich möchte im Sommer eine Woche nach Hamburg fahren.",
+        "practicePhrases": [
+          "im Sommer",
+          "eine Woche",
+          "nach Hamburg fahren"
+        ]
       },
       {
         "id": "point-2",
         "label": "Transport und Unterkunft",
         "question": "Wie möchtest du reisen und wo möchtest du übernachten?",
         "starter": "Ich fahre ... und wohne ...",
-        "modelSentence": "Ich fahre mit dem Zug und wohne in einem kleinen Hotel."
+        "modelSentence": "Ich fahre mit dem Zug und wohne in einem kleinen Hotel.",
+        "practicePhrases": [
+          "mit dem Zug",
+          "ein Hotel buchen",
+          "eine Ferienwohnung"
+        ]
       },
       {
         "id": "point-3",
         "label": "Aktivitäten",
         "question": "Was möchtest du dort machen?",
         "starter": "Ich möchte dort ...",
-        "modelSentence": "Ich möchte dort den Hafen besuchen und Fotos machen."
+        "modelSentence": "Ich möchte dort den Hafen besuchen und Fotos machen.",
+        "practicePhrases": [
+          "den Hafen besuchen",
+          "Fotos machen",
+          "die Stadt besichtigen"
+        ]
       },
       {
         "id": "point-4",
         "label": "Geld und Vorbereitung",
         "question": "Wie viel Geld brauchst du und was musst du vorbereiten?",
         "starter": "Ich spare ..., um ...",
-        "modelSentence": "Ich spare Geld, um die Reise zu bezahlen, und buche das Hotel früh."
+        "modelSentence": "Ich spare Geld, um die Reise zu bezahlen, und buche das Hotel früh.",
+        "practicePhrases": [
+          "Geld sparen",
+          "früh buchen",
+          "die Reise planen"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day24EinenUrlaubPlanenWorkbookPage.js",
@@ -1171,28 +1631,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Morgen",
         "question": "Was machst du morgens?",
         "starter": "Morgens stehe ich ...",
-        "modelSentence": "Morgens stehe ich um sechs Uhr auf und frühstücke."
+        "modelSentence": "Morgens stehe ich um sechs Uhr auf und frühstücke.",
+        "practicePhrases": [
+          "um sechs Uhr aufstehen",
+          "frühstücken",
+          "duschen"
+        ]
       },
       {
         "id": "point-2",
         "label": "Arbeit oder Schule",
         "question": "Was machst du bei der Arbeit oder in der Schule?",
         "starter": "Danach ...",
-        "modelSentence": "Danach fahre ich zur Arbeit und arbeite bis fünf Uhr."
+        "modelSentence": "Danach fahre ich zur Arbeit und arbeite bis fünf Uhr.",
+        "practicePhrases": [
+          "zur Arbeit fahren",
+          "zur Schule gehen",
+          "bis fünf Uhr arbeiten"
+        ]
       },
       {
         "id": "point-3",
         "label": "Freizeit",
         "question": "Was machst du in deiner Freizeit?",
         "starter": "Nach der Arbeit ...",
-        "modelSentence": "Nach der Arbeit treffe ich Freunde oder kaufe ein."
+        "modelSentence": "Nach der Arbeit treffe ich Freunde oder kaufe ein.",
+        "practicePhrases": [
+          "Freunde treffen",
+          "einkaufen",
+          "Sport treiben"
+        ]
       },
       {
         "id": "point-4",
         "label": "Abend",
         "question": "Wie verbringst du deinen Abend?",
         "starter": "Abends ...",
-        "modelSentence": "Abends koche ich, sehe kurz fern und gehe um zehn Uhr schlafen."
+        "modelSentence": "Abends koche ich, sehe kurz fern und gehe um zehn Uhr schlafen.",
+        "practicePhrases": [
+          "kochen",
+          "fernsehen",
+          "schlafen gehen"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day25TagesablaufWorkbookPage.js",
@@ -1217,28 +1697,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Freude",
         "question": "Wann freust du dich besonders?",
         "starter": "Ich freue mich, wenn ...",
-        "modelSentence": "Ich freue mich, wenn ich meine Freunde sehe."
+        "modelSentence": "Ich freue mich, wenn ich meine Freunde sehe.",
+        "practicePhrases": [
+          "sich freuen",
+          "Freunde sehen",
+          "glücklich sein"
+        ]
       },
       {
         "id": "point-2",
         "label": "Nervosität",
         "question": "In welchen Situationen bist du nervös?",
         "starter": "Vor ... fühle ich mich ...",
-        "modelSentence": "Vor einer Prüfung fühle ich mich nervös, weil ich gute Noten bekommen möchte."
+        "modelSentence": "Vor einer Prüfung fühle ich mich nervös, weil ich gute Noten bekommen möchte.",
+        "practicePhrases": [
+          "vor einer Prüfung",
+          "nervös sein",
+          "gute Noten bekommen"
+        ]
       },
       {
         "id": "point-3",
         "label": "Stress",
         "question": "Was macht dir Stress?",
         "starter": "Wenn ich Stress habe, ...",
-        "modelSentence": "Wenn ich Stress habe, gehe ich spazieren und höre Musik."
+        "modelSentence": "Wenn ich Stress habe, gehe ich spazieren und höre Musik.",
+        "practicePhrases": [
+          "Stress haben",
+          "spazieren gehen",
+          "Musik hören"
+        ]
       },
       {
         "id": "point-4",
         "label": "Unterstützung",
         "question": "Wer hilft dir, wenn es dir nicht gut geht?",
         "starter": "Mir hilft ...",
-        "modelSentence": "Mir hilft ein Gespräch mit meiner Schwester. Danach fühle ich mich ruhiger."
+        "modelSentence": "Mir hilft ein Gespräch mit meiner Schwester. Danach fühle ich mich ruhiger.",
+        "practicePhrases": [
+          "mit der Schwester sprechen",
+          "um Hilfe bitten",
+          "sich ruhiger fühlen"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day26GefuehleInVerschiedenenSituationenWorkbookPage.js",
@@ -1263,28 +1763,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Apps und Geräte",
         "question": "Welche Apps und Geräte benutzt du?",
         "starter": "Ich benutze ...",
-        "modelSentence": "Ich benutze mein Handy und WhatsApp."
+        "modelSentence": "Ich benutze mein Handy und WhatsApp.",
+        "practicePhrases": [
+          "ein Handy benutzen",
+          "WhatsApp",
+          "Videoanrufe"
+        ]
       },
       {
         "id": "point-2",
         "label": "Mit wem?",
         "question": "Mit wem hältst du digital Kontakt?",
         "starter": "Ich schreibe ...",
-        "modelSentence": "Ich schreibe meinen Freunden und telefoniere mit meiner Familie."
+        "modelSentence": "Ich schreibe meinen Freunden und telefoniere mit meiner Familie.",
+        "practicePhrases": [
+          "Freunden schreiben",
+          "mit der Familie telefonieren",
+          "Kontakt halten"
+        ]
       },
       {
         "id": "point-3",
         "label": "Wann und wie oft?",
         "question": "Wann und wie oft schreibst oder telefonierst du?",
         "starter": "Ich ... jeden Tag.",
-        "modelSentence": "Ich schicke jeden Tag Nachrichten, aber bei der Arbeit bleibt mein Handy leise."
+        "modelSentence": "Ich schicke jeden Tag Nachrichten, aber bei der Arbeit bleibt mein Handy leise.",
+        "practicePhrases": [
+          "jeden Tag",
+          "bei der Arbeit",
+          "abends"
+        ]
       },
       {
         "id": "point-4",
         "label": "Vorteile und Probleme",
         "question": "Welche Vorteile und Probleme gibt es dabei?",
         "starter": "Ich finde ..., weil ...",
-        "modelSentence": "Ich finde Videoanrufe praktisch, weil meine Familie weit weg wohnt. Manchmal ist das Internet langsam."
+        "modelSentence": "Ich finde Videoanrufe praktisch, weil meine Familie weit weg wohnt. Manchmal ist das Internet langsam.",
+        "practicePhrases": [
+          "praktisch sein",
+          "langsames Internet",
+          "Zeit sparen"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day27DigitaleKommunikationWorkbookPage.js",
@@ -1309,28 +1829,48 @@ export const A2_WORKBOOK_PRESENTATIONS = {
         "label": "Deutsch und Ausbildung",
         "question": "Was möchtest du beim Deutschlernen und bei deiner Ausbildung erreichen?",
         "starter": "Nächstes Jahr möchte ich ...",
-        "modelSentence": "Nächstes Jahr möchte ich meine Deutschkenntnisse verbessern und einen Kurs besuchen."
+        "modelSentence": "Nächstes Jahr möchte ich meine Deutschkenntnisse verbessern und einen Kurs besuchen.",
+        "practicePhrases": [
+          "Deutschkenntnisse verbessern",
+          "einen Kurs besuchen",
+          "eine Ausbildung machen"
+        ]
       },
       {
         "id": "point-2",
         "label": "Beruf",
         "question": "Welchen Beruf möchtest du später haben?",
         "starter": "Später möchte ich ...",
-        "modelSentence": "Später möchte ich in einem Krankenhaus arbeiten."
+        "modelSentence": "Später möchte ich in einem Krankenhaus arbeiten.",
+        "practicePhrases": [
+          "im Krankenhaus arbeiten",
+          "einen neuen Beruf lernen",
+          "eine Stelle finden"
+        ]
       },
       {
         "id": "point-3",
         "label": "Persönliche Wünsche",
         "question": "Was wünschst du dir für dein Privatleben?",
         "starter": "Ich wünsche mir ...",
-        "modelSentence": "Ich wünsche mir eine eigene Wohnung und möchte mehr reisen."
+        "modelSentence": "Ich wünsche mir eine eigene Wohnung und möchte mehr reisen.",
+        "practicePhrases": [
+          "eine eigene Wohnung",
+          "mehr reisen",
+          "eine Familie gründen"
+        ]
       },
       {
         "id": "point-4",
         "label": "Vorbereitung und Grund",
         "question": "Wie bereitest du dich auf deine Zukunft vor und warum sind dir diese Ziele wichtig?",
         "starter": "Heute ..., weil ...",
-        "modelSentence": "Heute lerne ich jeden Tag, weil ich meine Ziele erreichen möchte."
+        "modelSentence": "Heute lerne ich jeden Tag, weil ich meine Ziele erreichen möchte.",
+        "practicePhrases": [
+          "jeden Tag lernen",
+          "sich vorbereiten",
+          "Ziele erreichen"
+        ]
       }
     ],
     "sourcePath": "web/src/components/A2Day28UeberDieZukunftSprechenWorkbookPage.js",
