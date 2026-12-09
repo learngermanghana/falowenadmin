@@ -52,7 +52,8 @@ const emailMessages = {
 function SubmissionReview({ submission, day, onReviewSaved }) {
   const reference = answerKeys[submission.lessonId] || {};
   const isLegacyDayFour = submission.lessonId === "swahili-day-4" && Number(submission.readingVersion || 1) < 2;
-  const readingReference = isLegacyDayFour ? reference.legacyReading : reference.reading;
+  const isLegacyDayThirteen = submission.lessonId === "swahili-day-13" && Number(submission.contentVersion) !== 4;
+  const readingReference = isLegacyDayFour || isLegacyDayThirteen ? reference.legacyReading : reference.reading;
   const listeningReference = isLegacyDayFour ? null : reference.listening;
   const [review, setReview] = useState(null);
   const [status, setStatus] = useState("reviewed");
