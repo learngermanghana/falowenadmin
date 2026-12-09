@@ -1,5 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
+import CityLocationAdventure from "../src/classroomGames/components/CityLocationAdventure.jsx";
 import { VISUAL_GAMES } from "../src/classroomGames/data/a1VisualGames.js";
 import ClassroomGame from "../src/components/ClassroomGame.jsx";
 import SwahiliClassroomGame from "../src/components/SwahiliClassroomGame.jsx";
@@ -28,6 +29,9 @@ if (clothingChapter) games.push({
 });
 const root = createRoot(document.querySelector("#root"));
 window.gameAudit = {
+  openCityLayout() {
+    root.render(React.createElement("article", { className: "city-games", key: "city-layout", style: { width: "100%", maxWidth: 860, padding: 8 } }, React.createElement(CityLocationAdventure, {kind:"station",storageKey:"audit:responsive-station",character:"kwame",onBest:()=>{}})));
+  },
   inventory: games.map(({ render, ...metadata }) => metadata),
   open(id) {
     const game = games.find(entry => entry.id === id);
