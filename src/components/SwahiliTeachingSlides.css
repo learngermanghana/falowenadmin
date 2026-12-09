@@ -375,11 +375,6 @@
 @media(max-width:650px){.swahili-classroom-role-grid{grid-template-columns:1fr}.swahili-classroom-passage{max-height:45vh}}
 
 /* Guided classroom activities: numbered sentences, assignment and evidence states. */
-.swahili-reading-unit{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:10px;padding:10px 6px;border-radius:8px;border-bottom:1px solid #e5eee8}
-.swahili-reading-unit:last-child{border-bottom:0}
-.swahili-reading-number{font-size:.85rem;font-weight:700;color:#286445;line-height:2;text-align:center}
-.swahili-reading-unit.is-assigned{background:#e9f5ff;box-shadow:inset 3px 0 #2876a7}
-.swahili-reading-unit.is-evidence{background:#e4f3e9;box-shadow:inset 3px 0 #278454}
 .swahili-reading-translation{border:1px solid #b7cec1;background:#fff;color:#28553b;border-radius:6px;padding:4px 8px;font-size:.8rem;cursor:pointer}
 .swahili-reading-english{font-size:.94rem;color:#43614f;margin-top:7px!important}
 .swahili-reading-evidence{border-left:3px solid #278454;background:#eaf6ed;padding:10px 14px;border-radius:6px}
@@ -387,7 +382,6 @@
 .swahili-classroom-check-head button{border:1px solid #26734a;border-radius:8px;background:#fff;color:#174c30;padding:8px 12px;font-weight:650;cursor:pointer}
 .swahili-classroom-check-head button[aria-pressed=true]{background:#dff3e6;border-color:#248354}
 .swahili-classroom-role-grid article p+p{margin-top:7px}
-@media(max-width:650px){.swahili-reading-unit{grid-template-columns:1.4rem minmax(0,1fr);gap:5px}}
 
 .sw-classroom-game{padding:10px;max-width:1400px;text-align:left}.sw-classroom-game .classroom-current-game-heading{margin-bottom:6px;gap:6px}.sw-classroom-game .classroom-current-game-heading button{min-height:44px;padding:6px 12px;border:1px solid #769e8f;border-radius:8px;background:#fff;color:#173c2b}.sw-classroom-game .sw-immersive-layout{gap:10px}.sw-classroom-game .world-mission{padding:8px}.sw-classroom-game .world-mission header h2{font-size:clamp(18px,2.2vw,30px);margin:4px 0}.sw-classroom-game .world-mission header p{font-size:clamp(14px,1.2vw,18px);margin:4px 0}.sw-classroom-game-expanded{position:fixed;inset:0;z-index:100000;max-width:none;width:100%;height:100dvh;overflow:auto;border-radius:0;padding:clamp(8px,1.5vw,20px);background:#f8fafc}.sw-classroom-game-expanded .curriculum-game-player{max-width:1400px!important;margin:auto}.sw-classroom-game-expanded .classroom-current-game-heading{max-width:1400px;margin:0 auto 8px}
 
@@ -512,3 +506,19 @@
 .swahili-classroom-choices {display:grid;gap:6px;margin:8px 0 12px;padding-inline-start:2rem;font-size:clamp(16px,1.4vw,22px);line-height:1.4;}
 .swahili-classroom-choices>li {padding:5px 8px;overflow-wrap:anywhere;}
 .swahili-classroom-choices>li::marker {font-weight:700;}
+
+/* Match the German continuous numbered reading: one paragraph, not one card per sentence. */
+.swahili-classroom-passage.swahili-connected-reading {max-height:none;overflow:visible;font-size:clamp(1.05rem,1.8vw,1.55rem);line-height:1.9}
+.swahili-connected-reading .swahili-reading-paragraph {display:block;white-space:normal;margin:0 0 1em}
+.swahili-connected-reading .swahili-reading-paragraph:last-child {margin-bottom:0}
+.swahili-reading-inline-sentence {display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:3px}
+.swahili-reading-inline-sentence.is-assigned {background:#e9f5ff}
+.swahili-reading-inline-sentence.is-evidence {background:#e4f3e9}
+.swahili-reading-inline-sentence.is-selected {background:#edf1f8}
+.swahili-reading-inline-number {display:inline-block;vertical-align:baseline;background:transparent;border:0;padding:0 .18em;color:#286445;font:inherit;font-weight:800;cursor:pointer}
+.swahili-reading-inline-number[aria-pressed=true] {background:#d9e9dc;border-radius:4px}
+.swahili-reading-translation-support {display:grid;gap:6px;justify-items:start}
+.swahili-reading-translation-support p {margin:0}
+.swahili-reading-translation-support button:disabled {opacity:.65;cursor:default}
+.swahili-reading-check-toggle {align-self:start;border:1px solid #26734a;border-radius:8px;background:white;color:#174c30;padding:8px 12px;font-weight:650;cursor:pointer}
+@media(max-width:650px){.swahili-classroom-passage.swahili-connected-reading{font-size:1.05rem;line-height:1.75;padding:12px}}
