@@ -25,24 +25,24 @@ export const SWAHILI_CLASSROOM_SUPPORT = {
     ],
     "checks": [
       [
-        "Neno gani linamaanisha ‘mother’?",
-        "mama"
+        "Huyu ni nani?",
+        "Mama."
       ],
       [
-        "Neno gani linamaanisha ‘chair’?",
-        "kiti"
+        "Mtoto anakaa kwenye nini?",
+        "Kwenye kiti."
       ],
       [
-        "Neno gani linamaanisha ‘child’?",
-        "mtoto"
+        "Mama ana nani?",
+        "Mtoto."
       ],
       [
-        "Neno gani linamaanisha ‘tea’?",
-        "chai"
+        "Mama anakunywa nini?",
+        "Chai."
       ],
       [
-        "Neno gani linamaanisha ‘chicken’?",
-        "kuku"
+        "Kuna nini nyumbani?",
+        "Kuku."
       ]
     ],
     "role": [
@@ -50,7 +50,26 @@ export const SWAHILI_CLASSROOM_SUPPORT = {
       "Soma mama, kiti na mtoto kwa sauti.",
       "Sikiliza, rudia maneno na taja vokali. Badilishaneni majukumu.",
       "Soma neno moja. Mwenzako ataje vokali."
-    ]
+    ],
+    "text": "Huyu ni mama. Mama ana mtoto. Mtoto anakaa kwenye kiti.\n\nMama anakunywa chai. Kuna kuku nyumbani.",
+    "readingTitle": "Mama na mtoto",
+    "readingSource": "Mazoezi ya darasani · Classroom practice",
+    "guidedReading": {
+      "en": [
+        "This is a mother.",
+        "The mother has a child.",
+        "The child sits on a chair.",
+        "The mother drinks tea.",
+        "There is a chicken at home."
+      ],
+      "evidence": [
+        0,
+        2,
+        1,
+        3,
+        4
+      ]
+    }
   },
   "swahili-day-2": {
     "glossary": [
@@ -164,24 +183,16 @@ export const SWAHILI_CLASSROOM_SUPPORT = {
   "swahili-day-6": {
     "glossary": [
       [
-        "CHAKULA",
-        "food"
+        "wali na kuku",
+        "rice with chicken"
       ],
       [
-        "wali kuku",
-        "rice and chicken"
+        "ugali na samaki",
+        "ugali with fish"
       ],
       [
-        "ugali samaki",
-        "ugali and fish"
-      ],
-      [
-        "pilau nyama",
-        "pilau and meat"
-      ],
-      [
-        "VINYWAJI",
-        "drinks"
+        "pilau na nyama",
+        "pilau with meat"
       ],
       [
         "juisi ya embe",
@@ -190,27 +201,43 @@ export const SWAHILI_CLASSROOM_SUPPORT = {
       [
         "maji",
         "water"
+      ],
+      [
+        "soda",
+        "soda"
+      ],
+      [
+        "mgahawa",
+        "restaurant"
+      ],
+      [
+        "mteja",
+        "customer"
+      ],
+      [
+        "vinywaji",
+        "drinks"
       ]
     ],
     "checks": [
       [
         "Ni chakula gani kina samaki?",
-        "Ugali samaki."
+        "Ugali na samaki."
       ],
       [
         "Ni chakula gani kina kuku?",
-        "Wali kuku."
+        "Wali na kuku."
       ],
       [
         "Ni chakula gani kina nyama?",
-        "Pilau nyama."
+        "Pilau na nyama."
       ],
       [
         "Taja kinywaji kimoja cha matunda.",
         "Juisi ya embe."
       ],
       [
-        "Taja vinywaji viwili kwenye menyu.",
+        "Taja vinywaji viwili.",
         "Maji, soda au juisi ya embe (taja viwili)."
       ]
     ],
@@ -219,12 +246,191 @@ export const SWAHILI_CLASSROOM_SUPPORT = {
       "Wewe ni mteja. Agiza chakula na kinywaji, kisha omba bili.",
       "Wewe ni mhudumu. Jibu maswali, thibitisha oda na taja bei ya mazoezi.",
       "Naomba … tafadhali. Jumla ni shilingi ngapi?"
-    ]
+    ],
+    "text": "Katika mgahawa huu kuna vyakula vitatu. Kuna wali na kuku, ugali na samaki, na pilau na nyama.\n\nPia kuna vinywaji vitatu: maji, soda na juisi ya embe. Mteja anaweza kuchagua chakula na kinywaji.",
+    "readingTitle": "Chakula na vinywaji mgahawani",
+    "readingSource": "Mazoezi ya darasani · Classroom practice",
+    "guidedReading": {
+      "en": [
+        "There are three dishes in this restaurant.",
+        "There is rice with chicken, ugali with fish, and pilau with meat.",
+        "There are also three drinks: water, soda and mango juice.",
+        "The customer can choose a meal and a drink."
+      ],
+      "evidence": [
+        1,
+        1,
+        1,
+        2,
+        2
+      ]
+    }
   },
   "swahili-day-10": {
-    "glossary": [["sokoni","at the market"],["dada yake","her sister"],["shilingi","shillings"],["maduka","shops"],["matunda","fruit"],["maua","flowers"],["muuzaji","seller"],["bei","price"],["embe","mango"],["maembe","mangoes"],["machungwa","oranges"],["mapapai","papayas"],["mayai","eggs"],["madafu","young coconuts"],["matofaa","apples"],["mananasi","pineapples"],["mabichi","unripe"],["bidhaa","goods"],["apunguze bei","reduce the price"],["chenji","change"],["manunuzi","purchases"],["maparachichi","avocados"],["malimau","lemons"],["mafungu","bundles"],["kilo","kilogram"],["kichane","bunch"]],
-    "checks": [["Amina na Zawadi walikwenda sokoni siku gani?","Amina na Zawadi walikwenda sokoni siku ya Jumamosi."],["Amina alinunua maembe mangapi?","Amina alinunua maembe matatu: embe kubwa moja na maembe madogo mawili."],["Zawadi alitaka kununua mayai mangapi, madafu mangapi na matofaa mangapi?","Zawadi alitaka kununua mayai matano, madafu sita na matofaa saba."],["Kwa nini Zawadi alimuomba muuzaji apunguze bei?","Zawadi alimuomba muuzaji apunguze bei kwa sababu aliona kuwa bei ilikuwa kubwa."],["Amina na Zawadi walilipa shilingi ngapi, na walipata chenji ya shilingi ngapi?","Amina na Zawadi walilipa shilingi mia tisa na walipata chenji ya shilingi mia moja."]],
-    "guidedReading": {"en":["On Saturday, Amina and her sister Zawadi went to the market.","They had one thousand shillings.","At the market there were large shops and small shops.","There were also many fruits and beautiful flowers.","Amina greeted the seller and asked about the price of the fruit.","She bought one large mango, two small mangoes, three oranges and four papayas.","The price of all the fruit was four hundred shillings.","Zawadi went into a small shop.","She wanted to buy five eggs, six young coconuts and seven red apples.","The seller also had eight pineapples and nine unripe mangoes.","The price of Zawadi's goods was seven hundred shillings.","Zawadi felt that the price was high.","She asked the seller to reduce the price.","The seller agreed and sold her the goods for five hundred shillings.","Amina and Zawadi paid nine hundred shillings.","The seller gave them one hundred shillings in change.","They thanked the seller and said goodbye.","They returned home with their purchases.","It was a very nice day."],"evidence":[0,5,8,[11,12],[14,15]]},
+    "glossary": [
+      [
+        "sokoni",
+        "at the market"
+      ],
+      [
+        "dada yake",
+        "her sister"
+      ],
+      [
+        "shilingi",
+        "shillings"
+      ],
+      [
+        "maduka",
+        "shops"
+      ],
+      [
+        "matunda",
+        "fruit"
+      ],
+      [
+        "maua",
+        "flowers"
+      ],
+      [
+        "muuzaji",
+        "seller"
+      ],
+      [
+        "bei",
+        "price"
+      ],
+      [
+        "embe",
+        "mango"
+      ],
+      [
+        "maembe",
+        "mangoes"
+      ],
+      [
+        "machungwa",
+        "oranges"
+      ],
+      [
+        "mapapai",
+        "papayas"
+      ],
+      [
+        "mayai",
+        "eggs"
+      ],
+      [
+        "madafu",
+        "young coconuts"
+      ],
+      [
+        "matofaa",
+        "apples"
+      ],
+      [
+        "mananasi",
+        "pineapples"
+      ],
+      [
+        "mabichi",
+        "unripe"
+      ],
+      [
+        "bidhaa",
+        "goods"
+      ],
+      [
+        "apunguze bei",
+        "reduce the price"
+      ],
+      [
+        "chenji",
+        "change"
+      ],
+      [
+        "manunuzi",
+        "purchases"
+      ],
+      [
+        "maparachichi",
+        "avocados"
+      ],
+      [
+        "malimau",
+        "lemons"
+      ],
+      [
+        "mafungu",
+        "bundles"
+      ],
+      [
+        "kilo",
+        "kilogram"
+      ],
+      [
+        "kichane",
+        "bunch"
+      ]
+    ],
+    "checks": [
+      [
+        "Amina na Zawadi walikwenda sokoni siku gani?",
+        "Amina na Zawadi walikwenda sokoni siku ya Jumamosi."
+      ],
+      [
+        "Amina alinunua maembe mangapi?",
+        "Amina alinunua maembe matatu: embe kubwa moja na maembe madogo mawili."
+      ],
+      [
+        "Zawadi alitaka kununua mayai mangapi, madafu mangapi na matofaa mangapi?",
+        "Zawadi alitaka kununua mayai matano, madafu sita na matofaa saba."
+      ],
+      [
+        "Kwa nini Zawadi alimuomba muuzaji apunguze bei?",
+        "Zawadi alimuomba muuzaji apunguze bei kwa sababu aliona kuwa bei ilikuwa kubwa."
+      ],
+      [
+        "Amina na Zawadi walilipa shilingi ngapi, na walipata chenji ya shilingi ngapi?",
+        "Amina na Zawadi walilipa shilingi mia tisa na walipata chenji ya shilingi mia moja."
+      ]
+    ],
+    "guidedReading": {
+      "en": [
+        "On Saturday, Amina and her sister Zawadi went to the market.",
+        "They had one thousand shillings.",
+        "At the market there were large shops and small shops.",
+        "There were also many fruits and beautiful flowers.",
+        "Amina greeted the seller and asked about the price of the fruit.",
+        "She bought one large mango, two small mangoes, three oranges and four papayas.",
+        "The price of all the fruit was four hundred shillings.",
+        "Zawadi went into a small shop.",
+        "She wanted to buy five eggs, six young coconuts and seven red apples.",
+        "The seller also had eight pineapples and nine unripe mangoes.",
+        "The price of Zawadi's goods was seven hundred shillings.",
+        "Zawadi felt that the price was high.",
+        "She asked the seller to reduce the price.",
+        "The seller agreed and sold her the goods for five hundred shillings.",
+        "Amina and Zawadi paid nine hundred shillings.",
+        "The seller gave them one hundred shillings in change.",
+        "They thanked the seller and said goodbye.",
+        "They returned home with their purchases.",
+        "It was a very nice day."
+      ],
+      "evidence": [
+        0,
+        5,
+        8,
+        [
+          11,
+          12
+        ],
+        [
+          14,
+          15
+        ]
+      ]
+    },
     "role": [
       "Sokoni",
       "Buy five lemons and a kilogram of carrots. Ask for the total and negotiate.",
@@ -290,7 +496,26 @@ export const SWAHILI_CLASSROOM_SUPPORT = {
       "Omba bidhaa mbili, uliza bei na omba punguzo.",
       "Wewe ni muuzaji. Taja idadi na bei za mazoezi. Kubalianeni kuhusu malipo.",
       "Nitanunua … Ni shilingi ngapi?"
-    ]
+    ],
+    "text": "Katika duka kuna bidhaa mbalimbali. Kuna sahani tatu, saa moja na kofia tatu. Pia kuna simu tatu na kalamu nne.\n\nMuuzaji ana redio moja na nyanya nne. Mteja anaangalia bidhaa dukani.",
+    "readingTitle": "Bidhaa katika duka",
+    "readingSource": "Mazoezi ya darasani · Classroom practice",
+    "guidedReading": {
+      "en": [
+        "There are various goods in the shop.",
+        "There are three plates, one clock/watch and three hats.",
+        "There are also three phones and four pens.",
+        "The seller has one radio and four tomatoes.",
+        "The customer looks at the goods in the shop."
+      ],
+      "evidence": [
+        1,
+        1,
+        2,
+        2,
+        3
+      ]
+    }
   },
   "swahili-day-12": {
     "glossary": [
