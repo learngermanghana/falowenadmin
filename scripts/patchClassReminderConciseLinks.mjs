@@ -135,7 +135,7 @@ if (!source.includes("Attendance Check-in")) {
     '    `Topic: ${topicForSession(session)}` ,',
     '    ...(assignments.length ? [`Assignment${assignments.length === 1 ? "" : "s"}: ${assignments.join(" + ")}`] : []),',
     '    `Date: ${formatDate(startsAt, timezone)}` ,',
-    '    `Time: ${formatTime(startsAt, timezone)} Ghana time` ,',
+    '    `Time: ${formatTime(startsAt, timezone)} ${timezone === TZ ? "Ghana time" : timezone}` ,',
     '  ];',
     '  if (zoom.url) lines.push("", "Join Zoom: use the Join Zoom button in this email.");',
     '  if (zoom.meetingId || zoom.passcode) {',
