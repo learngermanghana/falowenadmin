@@ -3,6 +3,7 @@ import { playAnswer, playAdvance } from "./gameAudio.js";
 import React,{useEffect,useState} from "react";
 import {BUDGET,PRODUCTS,SHOPPING_LIST,DIALOGUES,basketTotal,basketMatches,euros,newShop,restoreShop,changeBasket,goCheckout,answerDialogue,getCharacter} from "../data/falowenSupermarket";
 import "./A1AdventurePolish.css";
+import "./ResponsiveCityAdventure.css";
 import CityAvatar from "./CityAvatar";
 import GameMovement from "./GameMovement";
 import GameNpcDialogue from "./GameNpcDialogue";
@@ -39,12 +40,13 @@ export default function CitySupermarket({storageKey,character,onBack,onBest}){
   if(state.stage!=="done"&&!window.confirm("Restart the shopping mission?"))return;
   move(SHOP_STOPS.greeting,"idle");setStorageFailed(false);setState(newShop(state.best));setChoice(null);setNotice("");
  }
- return <section className="city-shop" aria-label="Supermarket mission">
+ return <section className="city-shop city-adventure" data-game-layout="classroom" aria-label="Supermarket mission">
   <header className="city-shop-header">
    <div><span className="city-eyebrow">A1–A2 · EINKAUFEN</span><h2>Supermarkt-Abenteuer</h2><p>Help {avatar.name} shop for groceries, talk to the shopkeeper and pay at the checkout.</p></div>
    <CityAvatar character={character} size={68}/>
   </header>
   <div className="city-shop-summary"><div><small>Restbudget</small><strong>{euros(BUDGET-total)}</strong></div><div><small>Warenkorb</small><strong>{euros(total)}</strong></div><div><small>Shopping best</small><strong>{state.best?100:0} XP</strong></div></div>
+  <div className="city-adventure-layout" data-wide-task={state.stage==="basket"}>
   <GameSceneLocations kind="shop" stage={state.stage}>
   <GameMovement character={character} {...motion} scene gesture={state.stage==="greeting"?"wave":undefined} expression={choice!==null?(correct?"happy":"retry"):state.stage==="done"?"happy":undefined} trolley={state.stage!=="greeting"&&state.stage!=="done"}>
    <div className="a1-market-world" data-stage={state.stage}>
@@ -56,6 +58,7 @@ export default function CitySupermarket({storageKey,character,onBack,onBest}){
    </div>
   </GameMovement>
   </GameSceneLocations>
+  <div className="city-adventure-task">
   {task&&<div className="city-dialogue">
    <GameNpcDialogue key={state.stage+":prompt"} speaker={task.speaker} line={task.line} character={state.stage==="greeting"?"amina":"lukas"} reaction={choice!==null?(correct?"happy":"retry"):"neutral"} greeting={state.stage==="greeting"&&choice===null}/>
    <h3 lang="de">{task.prompt}</h3>
@@ -82,6 +85,8 @@ export default function CitySupermarket({storageKey,character,onBack,onBest}){
    <div><span>Gesamt</span><strong>{euros(total)}</strong></div><div><span>Bar bezahlt</span><strong>{euros(BUDGET)}</strong></div><div><span>Wechselgeld</span><strong>{euros(BUDGET-total)}</strong></div>
    <button type="button" onClick={reset}>Play shopping again</button>
   </div>}
+  </div>
+  </div>
   {storageFailed&&<p role="status">Local storage is unavailable. Shopping progress may not survive a reload.</p>}
   <footer>{onBack&&<button type="button" className="city-secondary" aria-label="Back to city map" onClick={onBack}>← Back to city map</button>}{state.stage!=="done"&&<button type="button" className="city-secondary" onClick={reset}>Restart shopping</button>}<small>Optional practice · Fictional prices · No course grades</small></footer>
  </section>;

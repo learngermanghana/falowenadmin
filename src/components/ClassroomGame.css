@@ -20,3 +20,23 @@
 
 .classroom-current-game{width:100%;min-width:0;box-sizing:border-box;max-width:1400px;margin:auto;color:#142438;background:#f8fafc;border-radius:20px;padding:clamp(12px,2vw,24px);overflow-wrap:anywhere;font-family:system-ui,sans-serif;}
 .classroom-current-game-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px;}.classroom-current-game-heading h2{margin:4px 0;font-size:clamp(24px,3vw,38px);}.classroom-current-game-heading p{margin:4px 0;color:#42566d;}.classroom-current-game-heading>button{padding:12px 18px;border:1px solid #aebed1;border-radius:10px;background:white;color:#142438;font-weight:700;cursor:pointer;min-height:44px;}.classroom-current-game .curriculum-game-player.city-games{max-width:none;width:100%;}.classroom-current-game .city-games button{min-height:44px;}.classroom-current-game .city-games{font-size:clamp(16px,1.3vw,22px);}.classroom-current-game .decision-options button{font-size:inherit;}.classroom-current-game svg{max-width:100%;}.classroom-current-game .city-games :is(h2,h3){line-height:1.25;}
+
+/* Compact presenter chrome: preserve the teacher picker and all game controls. */
+.classroom-current-game {padding:clamp(6px,1vw,12px);border-radius:12px}
+.classroom-current-game-heading {gap:8px;margin-bottom:6px;align-items:center}
+.classroom-current-game-heading h2 {font-size:clamp(20px,2.4vw,29px);line-height:1.2;margin:2px 0}
+.classroom-current-game-heading p {font-size:.85rem;line-height:1.35;margin:2px 0}
+.classroom-current-game-heading>button {padding:6px 10px;min-height:36px}
+.classroom-current-game .curriculum-game-player.city-games {padding:clamp(6px,1vw,12px);border-radius:12px;font-size:clamp(14px,1.25vw,20px)}
+.classroom-current-game .a1-story-adventure {gap:6px}
+.classroom-current-game .story-header {gap:3px}
+.classroom-current-game .story-header h2 {font-size:clamp(18px,2vw,26px);line-height:1.2}
+.classroom-current-game .story-mission {padding:5px 8px}
+.classroom-current-game .story-toolbar button {min-height:32px;padding:4px 8px}
+.classroom-current-game .game-soundtrack {margin-bottom:5px}
+.classroom-current-game .city-adventure .game-location-shell[data-world] {position:static}
+@media(max-height:800px) and (min-width:768px) {
+ .classroom-current-game .city-adventure .city-dialogue .city-option {min-height:36px}
+ .classroom-current-game .city-adventure .city-dialogue>button:not(.city-option) {min-height:36px}
+ .classroom-current-game .city-adventure footer button {min-height:32px}
+}

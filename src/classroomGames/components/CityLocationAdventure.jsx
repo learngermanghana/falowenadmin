@@ -2,6 +2,7 @@ import { classroomStorage as localStorage } from "../classroomStorage.js";
 import { playAnswer, playAdvance } from "./gameAudio.js";
 import React,{useEffect,useState} from "react";
 import "./A1AdventurePolish.css";
+import "./ResponsiveCityAdventure.css";
 import CityAvatar from "./CityAvatar";
 import GameMovement from "./GameMovement";
 import GameNpcDialogue from "./GameNpcDialogue";
@@ -25,10 +26,11 @@ export default function CityLocationAdventure({kind,storageKey,character,onBack,
  function confirm(){const next=confirmAdventure(kind,state);if(next===state){playAnswer(false);setError(restaurant?"Bestelle ein Hauptgericht und ein Getränk für maximal 15 Euro.":"Wähle einen Zug nach Berlin: ab 10 Uhr, Ankunft bis 14 Uhr, maximal 35 Euro.");return;}playAnswer(true);move(restaurant?40:28,restaurant?"idle":"pickup",restaurant?"":"🎫");setState(next);setError("");}
  function advance(){const next=answerAdventure(kind,state,choice);playAdvance(next.stage==="done");move(restaurant?(next.stage==="done"?90:40):({selection:28,platform:68,done:78}[next.stage]??28),next.stage==="bill"&&restaurant?"idle":"walk",!restaurant&&next.stage==="platform"?"🎫":"");setState(next);setChoice(null);setError("");}
  function replay(){if(state.stage!=="done"&&!window.confirm("Restart this mission?"))return;move(restaurant?12:15,"idle");setState(newAdventure(kind,state.best));setChoice(null);setError("");}
- return <section className="city-shop" aria-label={restaurant?"Restaurant mission":"Train station mission"}>
+ return <section className="city-shop city-adventure" data-game-layout="classroom" aria-label={restaurant?"Restaurant mission":"Train station mission"}>
   <header className="city-shop-header"><div><span className="city-eyebrow">A1–A2 · {restaurant?"IM RESTAURANT":"AM BAHNHOF"}</span><h2>{restaurant?"Restaurant-Abenteuer":"Bahnhof-Abenteuer"}</h2><p>Help {getCharacter(character).name} {restaurant?"order a meal and ask for the bill.":"choose a train, buy a ticket and find the right platform."}</p></div><CityAvatar character={character} size={68}/></header>
   <div className="city-shop-summary"><div><small>Budget</small><strong>{euros(budget)}</strong></div><div><small>Gesamt</small><strong>{euros(total)}</strong></div><div><small>Restbudget</small><strong>{euros(budget-total)}</strong></div></div>
 
+  <div className="city-adventure-layout" data-wide-task={restaurant&&state.stage==="selection"}>
   <GameSceneLocations kind={restaurant?"restaurant":"station"} stage={state.stage}>
   {restaurant?<GameMovement character={character} {...motion} scene gesture={state.stage==="greeting"?"wave":state.stage==="selection"||state.stage==="order"||state.stage==="bill"?"sit":state.stage==="done"?"stand":undefined} expression={choice!==null?(correct?"happy":"retry"):state.stage==="done"?"happy":"neutral"}>
     <div className="a1-restaurant-world" data-stage={state.stage}>
@@ -50,6 +52,7 @@ export default function CityLocationAdventure({kind,storageKey,character,onBack,
     </div>
   </GameMovement>}
   </GameSceneLocations>
+  <div className="city-adventure-task">
   {task&&<div className="city-dialogue"><GameNpcDialogue key={state.stage+":prompt"} speaker={task.speaker} line={task.line} character={restaurant?"lukas":"amina"} reaction={choice!==null?(correct?"happy":"retry"):"neutral"} greeting={state.stage==="greeting"&&choice===null}/><h3 lang="de">{task.prompt}</h3>
   {task.choices.map((option,i)=><button type="button" key={i} className={"city-option "+(choice===i?(correct?"correct":"incorrect"):"")} disabled={!!correct} onClick={()=>{playAnswer(i===task.correct);setChoice(i);}}>{option}</button>)}
   {choice!==null&&<p role="status">{correct?"Richtig! "+task.feedback:"Nicht ganz richtig. Versuch es noch einmal!"}</p>}
@@ -63,6 +66,8 @@ export default function CityLocationAdventure({kind,storageKey,character,onBack,
   {state.stage==="done"&&<div className="city-receipt"><span className="city-eyebrow">MISSION ABGESCHLOSSEN</span><h3>Sehr gut gemacht!</h3><p>100 XP für diese Mission.</p>
    <h4>{restaurant?"Rechnung":"Fahrkarte"}</h4>{restaurant?MENU.filter(m=>state.selection.includes(m.id)).map(m=><div key={m.id}><span>{m.name}</span><strong>{euros(m.price)}</strong></div>):<><div><span>Reiseziel</span><strong>{train.destination}</strong></div><div><span>Zug</span><strong>{train.name}</strong></div><div><span>Abfahrt / Ankunft</span><strong>{train.departure} / {train.arrival}</strong></div><div><span>Gleis</span><strong>{train.platform}</strong></div></>}
    <div><span>Gesamt</span><strong>{euros(total)}</strong></div><button type="button" onClick={replay}>Play mission again</button></div>}
+  </div>
+  </div>
   {storageFailed&&<p role="status">Local storage is unavailable. Progress may not survive reload.</p>}
   <footer>{onBack&&<button type="button" className="city-secondary" onClick={onBack}>Back to city map</button>}{state.stage!=="done"&&<button type="button" className="city-secondary" onClick={replay}>Restart mission</button>}<small>Fictional menu and timetable · Optional practice, not graded.</small></footer>
  </section>;
