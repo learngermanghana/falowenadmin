@@ -351,7 +351,7 @@ export const SWAHILI_DAY_THIRTEEN_ADMIN_LESSON = Object.freeze({
       "type": "reading",
       "kicker": "Msamiati · Vocabulary",
       "title": "Shughuli za kila siku",
-      "content": "kuamka · wake up\nkupiga mswaki · brush teeth\nkuoga · bathe\nkuvaa nguo · get dressed\nkula kifungua kinywa · eat breakfast\nkwenda kazini · go to work\nkurudi nyumbani · return home\nkulala · sleep",
+      "content": "kuamka · wake up\nkupiga mswaki · brush teeth\nkunawa uso · wash one's face\nkutandika kitanda · make the bed\nkuoga · bathe\nkuvaa nguo · get dressed\nkiamsha kinywa · breakfast\nchuo kikuu · university\nmihadhara · lectures\nkupumzika · rest\nkazi za nyumbani · household chores\nkulala · sleep",
       "english": "Read aloud and practise in pairs.",
       "prompt": "Unasemaje ‘to brush teeth’ kwa Kiswahili?",
       "answer": "Kupiga mswaki."
@@ -361,8 +361,8 @@ export const SWAHILI_DAY_THIRTEEN_ADMIN_LESSON = Object.freeze({
       "type": "media-pending",
       "kicker": "Muziki · Music",
       "title": "Muziki · Kutaja Saa na Shughuli za Kila Siku",
-      "content": "Wimbo utaongezwa baadaye.",
-      "english": "Song, lyrics and song-specific questions will be connected when supplied.",
+      "content": "Wimbo bado haujaongezwa. Endelea na Kusikiliza.",
+      "english": "No song is available yet. Continue to the listening activity.",
       "status": "pending-media"
     },
     {
@@ -379,24 +379,97 @@ export const SWAHILI_DAY_THIRTEEN_ADMIN_LESSON = Object.freeze({
       "type": "teacher-listening",
       "kicker": "Kusikiliza · Recorded listening",
       "title": "Sikiliza ratiba ya kazi",
-      "content": "Sikiliza mazungumzo mara mbili.\n1. Saa ngapi sasa?\n2. B anafanya kazi gani?\n3. B anaanza kazi saa ngapi?\n4. B anamaliza kazi saa ngapi?\n5. B anafika nyumbani saa ngapi?",
-      "english": "Open the related Campus listening exercise to play the recording twice. Answer the five questions.",
-      "prompt": "Saa ngapi sasa?",
-      "answer": "Saa tatu asubuhi.",
+      "content": "Sikiliza mazungumzo mara mbili. Chagua jibu sahihi: A, B au C.",
+      "english": "Open the related Campus recording and listen twice. Discuss the five questions before revealing the answers.",
       "notes": "Play the linked Campus recording before showing the dialogue. Transcript:\nA: Hujambo jirani.\nB: Sijambo hujambo.\nA: Saa ngapi sasa?\nB: Saa tatu asubuhi.\nA: Unakwenda wapi sasa hivi?\nB: Ninakwenda kazini mjini.\nA: Unafanya kazi gani?\nB: Mimi ni mwalimu wa shule.\nA: Unaanza kazi saa ngapi?\nB: Ninaanza saa nne kamili.\nA: Unamaliza kazi saa ngapi?\nB: Ninamaliza saa kumi jioni.\nA: Unarudi nyumbani saa ngapi?\nB: Ninafika nyumbani saa kumi na moja.\nA: Unafanya nini usiku?\nB: Ninapika chakula na kulala.\nA: Safari njema kazini leo.\nB: Asante sana kwaheri.\n\nTutor references:\n1. Saa ngapi sasa?\nSaa tatu asubuhi.\n2. B anafanya kazi gani?\nNi mwalimu wa shule.\n3. B anaanza kazi saa ngapi?\nSaa nne kamili.\n4. B anamaliza kazi saa ngapi?\nSaa kumi jioni.\n5. B anafika nyumbani saa ngapi?\nSaa kumi na moja.",
-      "listeningWorkbookUrl": "https://www.falowen.app/campus/course/swahili/day-13?view=hoeren"
+      "listeningWorkbookUrl": "https://www.falowen.app/campus/course/swahili/day-13?view=hoeren",
+      "comprehension": [
+        {
+          "prompt": "Saa ngapi sasa?",
+          "choices": [
+            "Saa mbili asubuhi.",
+            "Saa nne asubuhi.",
+            "Saa tatu asubuhi."
+          ],
+          "answer": "Saa tatu asubuhi."
+        },
+        {
+          "prompt": "B anafanya kazi gani?",
+          "choices": [
+            "Ni mwalimu wa shule.",
+            "Ni daktari.",
+            "Ni muuzaji."
+          ],
+          "answer": "Ni mwalimu wa shule."
+        },
+        {
+          "prompt": "B anaanza kazi saa ngapi?",
+          "choices": [
+            "Saa tatu kamili.",
+            "Saa nne kamili.",
+            "Saa tano kamili."
+          ],
+          "answer": "Saa nne kamili."
+        },
+        {
+          "prompt": "B anamaliza kazi saa ngapi?",
+          "choices": [
+            "Saa kumi jioni.",
+            "Saa tisa alasiri.",
+            "Saa kumi na moja jioni."
+          ],
+          "answer": "Saa kumi jioni."
+        },
+        {
+          "prompt": "B anafika nyumbani saa ngapi?",
+          "choices": [
+            "Saa nane.",
+            "Saa kumi.",
+            "Saa kumi na moja."
+          ],
+          "answer": "Saa kumi na moja."
+        }
+      ]
     },
     {
       "id": "reading",
       "type": "reading-text",
       "kicker": "Kusoma · Reading",
       "title": "Ratiba yangu ya kila siku",
-      "content": "Kila siku ninaamka saa 12:00 asubuhi. Ninapiga mswaki, ninanawa uso na ninatandika kitanda changu. Kisha ninaoga na kuvaa nguo zangu. Saa 1:30 asubuhi ninakula kiamsha kinywa. Ninakula mkate na kunywa chai. Baada ya hapo, ninaenda chuo kikuu kwa basi. Nina mihadhara kuanzia saa 2:30 asubuhi hadi saa 8:00 mchana. Saa 8:30 mchana ninarudi nyumbani na kula chakula cha mchana. Baada ya chakula cha mchana, ninapumzika kidogo na kufanya kazi za nyumbani. Saa 2:00 usiku ninakula chakula cha jioni. Baada ya chakula cha jioni, ninaangalia televisheni au kusikiliza muziki. Saa 4:00 usiku ninaenda kitandani kulala.",
+      "content": "Kila siku ninaamka saa 12:00 asubuhi. Ninapiga mswaki, ninanawa uso na ninatandika kitanda changu. Kisha ninaoga na kuvaa nguo zangu. Saa 1:30 asubuhi ninakula kiamsha kinywa. Ninakula mkate na kunywa chai.\n\nBaada ya hapo, ninaenda chuo kikuu kwa basi. Nina mihadhara kuanzia saa 2:30 asubuhi hadi saa 8:00 mchana. Saa 8:30 mchana ninarudi nyumbani na kula chakula cha mchana. Baada ya chakula cha mchana, ninapumzika kidogo na kufanya kazi za nyumbani.\n\nSaa 2:00 usiku ninakula chakula cha jioni. Baada ya chakula cha jioni, ninaangalia televisheni au kusikiliza muziki. Saa 4:00 usiku ninaenda kitandani kulala.",
       "english": "Read the passage and answer the five multiple-choice questions. The times use the Kiswahili clock.",
       "prompt": "Mhusika anaamka saa ngapi?",
       "answer": "Saa 12:00 asubuhi.",
       "notes": "1. Mhusika anaamka saa ngapi?\nA. Saa 1:00 asubuhi.\nB. Saa 12:00 asubuhi.\nC. Saa 2:00 asubuhi.\nJibu: B. Saa 12:00 asubuhi.\n\n2. Mhusika anakula na kunywa nini wakati wa kiamsha kinywa?\nA. Mkate na maziwa.\nB. Matunda na kahawa.\nC. Mkate na chai.\nJibu: C. Mkate na chai.\n\n3. Mhusika anaenda chuo kikuu kwa usafiri gani?\nA. Kwa basi.\nB. Kwa baiskeli.\nC. Kwa treni.\nJibu: A. Kwa basi.\n\n4. Mhusika anarudi nyumbani saa ngapi?\nA. Saa 6:30 mchana.\nB. Saa 8:30 mchana.\nC. Saa 9:30 mchana.\nJibu: B. Saa 8:30 mchana.\n\n5. Mhusika anafanya nini baada ya chakula cha jioni?\nA. Anasoma vitabu au anaandika barua.\nB. Anapika chakula au anasafisha chumba.\nC. Anaangalia televisheni au anasikiliza muziki.\nJibu: C. Anaangalia televisheni au anasikiliza muziki.",
-      "listeningWorkbookUrl": "https://www.falowen.app/campus/course/swahili/day-13?view=lesen"
+      "listeningWorkbookUrl": "https://www.falowen.app/campus/course/swahili/day-13?view=lesen",
+      "readingInstruction": "Chagua jibu sahihi: A, B au C. Tumia saa za Kiswahili.",
+      "choices": [
+        [
+          "Saa 1:00 asubuhi.",
+          "Saa 12:00 asubuhi.",
+          "Saa 2:00 asubuhi."
+        ],
+        [
+          "Mkate na maziwa.",
+          "Matunda na kahawa.",
+          "Mkate na chai."
+        ],
+        [
+          "Kwa basi.",
+          "Kwa baiskeli.",
+          "Kwa treni."
+        ],
+        [
+          "Saa 6:30 mchana.",
+          "Saa 8:30 mchana.",
+          "Saa 9:30 mchana."
+        ],
+        [
+          "Anasoma vitabu au anaandika barua.",
+          "Anapika chakula au anasafisha chumba.",
+          "Anaangalia televisheni au anasikiliza muziki."
+        ]
+      ]
     },
     {
       "id": "dialogue",
@@ -405,8 +478,28 @@ export const SWAHILI_DAY_THIRTEEN_ADMIN_LESSON = Object.freeze({
       "title": "Mazungumzo · Saa na kazi",
       "content": "A: Hujambo jirani.\nB: Sijambo hujambo.\nA: Saa ngapi sasa?\nB: Saa tatu asubuhi.\nA: Unakwenda wapi sasa hivi?\nB: Ninakwenda kazini mjini.\nA: Unafanya kazi gani?\nB: Mimi ni mwalimu wa shule.\nA: Unaanza kazi saa ngapi?\nB: Ninaanza saa nne kamili.\nA: Unamaliza kazi saa ngapi?\nB: Ninamaliza saa kumi jioni.\nA: Unarudi nyumbani saa ngapi?\nB: Ninafika nyumbani saa kumi na moja.\nA: Unafanya nini usiku?\nB: Ninapika chakula na kulala.\nA: Safari njema kazini leo.\nB: Asante sana kwaheri.",
       "english": "Read in pairs and switch roles. Change the details and repeat.",
-      "prompt": "B anaanza kazi saa ngapi?",
-      "answer": "Saa nne kamili."
+      "comprehension": [
+        {
+          "prompt": "Saa ngapi sasa?",
+          "answer": "Saa tatu asubuhi."
+        },
+        {
+          "prompt": "B anafanya kazi gani?",
+          "answer": "Ni mwalimu wa shule."
+        },
+        {
+          "prompt": "B anaanza kazi saa ngapi?",
+          "answer": "Saa nne kamili."
+        },
+        {
+          "prompt": "B anamaliza kazi saa ngapi?",
+          "answer": "Saa kumi jioni."
+        },
+        {
+          "prompt": "B anafika nyumbani saa ngapi?",
+          "answer": "Saa kumi na moja."
+        }
+      ]
     },
     {
       "id": "scenario",

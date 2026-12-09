@@ -46,3 +46,26 @@ for (const lesson of [day12,day13]) {
   assert.equal(lesson.stages.find(s=>s.id==="writing").answer,ref.writing.Kuandika);
  });
 }
+
+import { buildSwahiliClassroomStages } from "../src/utils/swahiliClassroomStages.js";
+import { readingParagraphChunks } from "../src/utils/swahiliGuidedClassroom.js";
+test("Day 13 guided routine reading has translations, distributable paragraphs, choices and matching evidence",()=>{
+ const stages=buildSwahiliClassroomStages(day13);
+ const reading=stages.find(s=>s.id==="reading");
+ const listening=stages.find(s=>s.id==="listening");
+ const key=keys[day13.id];
+ assert.equal(reading.type,"classroom-reading");
+ assert.equal(reading.units.length,12);
+ assert.ok(reading.units.every(u=>u.english));
+ assert.equal(readingParagraphChunks(reading.units).length,3);
+ assert.deepEqual(reading.checks,Object.values(key.reading).map(q=>[q.prompt,q.answer]));
+ assert.deepEqual(reading.choices.map((choices,i)=>choices.indexOf(reading.checks[i][1])),[1,2,0,1,2]);
+ assert.deepEqual(reading.evidence,[0,4,5,7,10]);
+ assert.ok(reading.units[4].text.includes("mkate na kunywa chai"));
+ assert.ok(reading.units[7].english.includes("2:30 p.m."));
+ assert.deepEqual(listening.comprehension.map(q=>[q.prompt,q.answer]),Object.values(key.listening).map(q=>[q.prompt,q.answer]));
+ assert.ok(listening.comprehension.every(q=>q.choices.includes(q.answer)));
+ assert.equal(stages.find(s=>s.id==="music").type,"media-pending");
+ assert.equal(stages.find(s=>s.id==="scenario").situations.length,3);
+ assert.equal(stages.find(s=>s.id==="presentation").type,"classroom-presentation");
+});

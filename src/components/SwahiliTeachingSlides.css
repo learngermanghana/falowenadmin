@@ -507,3 +507,8 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* Optional multiple-choice answers within the existing guided classroom layout. */
+.swahili-classroom-choices {display:grid;gap:6px;margin:8px 0 12px;padding-inline-start:2rem;font-size:clamp(16px,1.4vw,22px);line-height:1.4;}
+.swahili-classroom-choices>li {padding:5px 8px;overflow-wrap:anywhere;}
+.swahili-classroom-choices>li::marker {font-weight:700;}

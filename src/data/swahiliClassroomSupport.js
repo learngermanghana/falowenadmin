@@ -351,28 +351,88 @@ export const SWAHILI_CLASSROOM_SUPPORT = {
   "swahili-day-13": {
     "glossary": [
       [
-        "huamka",
-        "usually wakes up"
+        "ninaamka",
+        "I wake up"
       ],
       [
-        "kupiga mswaki",
-        "to brush teeth"
+        "Ninapiga mswaki",
+        "I brush my teeth"
       ],
       [
-        "kifungua kinywa",
+        "ninanawa uso",
+        "I wash my face"
+      ],
+      [
+        "ninatandika kitanda",
+        "I make the bed"
+      ],
+      [
+        "ninaoga",
+        "I bathe"
+      ],
+      [
+        "kuvaa nguo",
+        "to get dressed"
+      ],
+      [
+        "kiamsha kinywa",
         "breakfast"
       ],
       [
-        "mchana",
-        "daytime/noon"
+        "chuo kikuu",
+        "university"
       ],
       [
-        "hurudi",
-        "usually returns"
+        "kwa basi",
+        "by bus"
       ],
       [
-        "mwishowe",
-        "finally"
+        "mihadhara",
+        "lectures"
+      ],
+      [
+        "kuanzia",
+        "from"
+      ],
+      [
+        "hadi",
+        "until"
+      ],
+      [
+        "ninarudi nyumbani",
+        "I return home"
+      ],
+      [
+        "chakula cha mchana",
+        "lunch"
+      ],
+      [
+        "ninapumzika",
+        "I rest"
+      ],
+      [
+        "kazi za nyumbani",
+        "household chores"
+      ],
+      [
+        "chakula cha jioni",
+        "dinner"
+      ],
+      [
+        "ninaangalia televisheni",
+        "I watch television"
+      ],
+      [
+        "kusikiliza muziki",
+        "to listen to music"
+      ],
+      [
+        "kitandani",
+        "in/to bed"
+      ],
+      [
+        "baada ya hapo",
+        "after that"
       ]
     ],
     "checks": [

@@ -330,7 +330,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
 
         {stage.teacherScript && <details className="swahili-classroom-check"><summary>Teacher script · Read aloud twice (open privately)</summary><p style={{whiteSpace:"pre-line"}}>{stage.notes}</p></details>}
         {stage.listeningWorkbookUrl && <a href={stage.listeningWorkbookUrl} target="_blank" rel="noreferrer">{stage.teacherScript ? "Open the separate recorded listening exercise in Campus" : "Open the related exercise in Campus"}</a>}
-        {stage.comprehension?.length > 0 && <section className="swahili-classroom-check" aria-label="Comprehension questions"><h2>Maswali ya ufahamu · {stage.comprehension.length}</h2><ol key={stage.id}>{stage.comprehension.map((q,i)=><li key={i}><p>{q.prompt}</p><details key={`${stage.id}-${i}`}><summary>Onyesha jibu · Show answer</summary><p className="swahili-a2-presenter__answer">{q.answer}</p></details></li>)}</ol></section>}
+        {stage.comprehension?.length > 0 && <section className="swahili-classroom-check" aria-label="Comprehension questions"><h2>Maswali ya ufahamu · {stage.comprehension.length}</h2><ol key={stage.id}>{stage.comprehension.map((q,i)=><li key={i}><p>{q.prompt}</p>{q.choices?.length > 0 && <ol type="A" className="swahili-classroom-choices">{q.choices.map((choice,j)=><li key={j}>{choice}</li>)}</ol>}<details key={`${stage.id}-${i}`}><summary>Onyesha jibu · Show answer</summary><p className="swahili-a2-presenter__answer">{q.choices?.includes(q.answer) ? `${String.fromCharCode(65+q.choices.indexOf(q.answer))}. ${q.answer}` : q.answer}</p></details></li>)}</ol></section>}
         {stageEnglish && <p className="swahili-a2-presenter__english" lang="en">{stageEnglish}</p>}
 
         {stageQuestion && (
