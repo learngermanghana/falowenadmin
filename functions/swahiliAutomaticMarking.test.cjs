@@ -118,3 +118,16 @@ test("retries transport failures once, then raises a marking issue without a sco
   assert.equal(records.get(path).markingAttempts, 2);
   assert.equal(records.has(reviewPath), false);
 });
+
+test("Day 13 uses the exact versioned reading key and never mixes old and new attempts", async () => {
+ const ref=references["swahili-day-13"];
+ for (const contentVersion of [3,4]) {
+  const reading=contentVersion===3?ref.legacyReading:ref.reading;
+  const work={...workbook("day-13"),contentVersion,readingAnswers:exactAnswers(reading),writing:{response:"Ninaamka saa kumi na mbili asubuhi."}};
+  const result=await assessSwahiliWorkbook(work,input=>{assert.equal(input.objective.length,0);return examiner(input);});
+  assert.equal(result.score,90);
+  assert.equal(result.audit.referenceVersion,contentVersion);
+  const mixed={...work,readingAnswers:exactAnswers(contentVersion===3?ref.reading:ref.legacyReading)};
+  assert.equal((await assessSwahiliWorkbook(mixed,()=>{throw Error("must not mark mixed versions");})).reason,"missing_reference_or_work");
+ }
+});
