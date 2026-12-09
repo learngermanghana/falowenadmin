@@ -321,6 +321,10 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if isStaff();
     }
+    // Class-specific meeting credentials are accessed only by authenticated server endpoints.
+    match /classPrivateZoomProfiles/{document=**} {
+      allow read, write: if false;
+    }
     match /zoomProfiles/{document=**} {
       allow read: if signedIn();
       allow write: if isStaff();
