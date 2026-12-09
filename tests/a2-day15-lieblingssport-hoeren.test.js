@@ -39,5 +39,5 @@ test('unlinked classroom audio has an explicit pending message and Days 14 and 1
   const source = readFileSync(new URL('../src/components/InteractiveLessonOpening.jsx', import.meta.url), 'utf8');
   assert.match(source, /!lesson\.listening\.audioKey \? \(/);
   assert.match(source, /Die Aufnahme ist noch nicht verknüpft/);
-  assert.match(source, /\[13, 14, 15\]\.includes\(lesson\.listening\.day\)/);
+  assert.match(source, /\[13, 14, 15, 16\]\.includes\(lesson\.listening\.day\)/);
 });

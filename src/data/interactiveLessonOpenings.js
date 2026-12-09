@@ -36,7 +36,10 @@ import { A2_DAY14_BERUF_KARRIERE_LISTENING } from './a2Day14BerufKarriereListeni
 
 import { A2_DAY15_LIEBLINGSSPORT_LISTENING } from './a2Day15LieblingssportListening.js';
 
+import { A2_DAY16_WOHLBEFINDEN_LISTENING } from './a2Day16WohlbefindenListening.js';
+
 const ENTRIES = {
+  'A2-6.16': { assignmentId: 'A2-6.16', title: 'Wohlbefinden und Entspannung', warmup: [], listening: A2_DAY16_WOHLBEFINDEN_LISTENING },
   'A2-6.15': {
     assignmentId: 'A2-6.15',
     title: 'Mein Lieblingssport',
