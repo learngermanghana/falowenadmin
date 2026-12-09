@@ -43,6 +43,7 @@ export function buildClassUrl(classRecord = {}) {
 
 export function validateIanaTimezone(timezone) {
   try {
+    if (typeof timezone !== "string" || !timezone.trim()) return false;
     new Intl.DateTimeFormat("en-US", { timeZone: timezone }).format(new Date());
     return true;
   } catch {
@@ -56,11 +57,22 @@ export function zonedLocalToUtcIso(dateIso, time = "00:00", timezone = "Africa/A
   if (!validateIanaTimezone(timezone)) throw new Error("timezone must be a valid IANA timezone");
   const [year, month, day] = dateIso.split("-").map(Number);
   const [hour, minute] = time.split(":").map(Number);
-  const utcGuess = new Date(Date.UTC(year, month - 1, day, hour, minute));
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: timezone, hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(utcGuess);
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  const asIfUtc = Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day), Number(values.hour), Number(values.minute), Number(values.second));
-  return new Date(utcGuess.getTime() - (asIfUtc - utcGuess.getTime())).toISOString();
+  const requested = Date.UTC(year, month - 1, day, hour, minute);
+  const target = new Date(requested);
+  if (hour > 23 || minute > 59 || target.toISOString().slice(0, 10) !== dateIso) throw new Error("Choose a valid date and time.");
+  const formatter = new Intl.DateTimeFormat("en-GB", { timeZone: timezone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const wallTime = (ms) => {
+    const parts = Object.fromEntries(formatter.formatToParts(new Date(ms)).map(part => [part.type, part.value]));
+    return Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute);
+  };
+  // Sample both sides of a possible offset transition and validate each candidate.
+  const offsets = new Set([-2, -1, 0, 1, 2].map(days => {
+    const ms = requested + days * 86400000;
+    return wallTime(ms) - ms;
+  }));
+  const matches = [...offsets].map(offset => requested - offset).filter(ms => wallTime(ms) === requested);
+  if (matches.length !== 1) throw new Error(matches.length ? "This local time occurs twice due to daylight saving. Choose another time." : "This local time does not exist due to daylight saving. Choose another time.");
+  return new Date(matches[0]).toISOString();
 }
 
 export function normalizeScheduleRules(scheduleRules = []) {

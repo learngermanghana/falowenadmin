@@ -189,3 +189,11 @@ test("Swahili A1 ends on the twentieth teaching day and skips school closures", 
   assert.equal(endDate, "2027-01-04");
   assert.equal(generateSessionOccurrences({ ...holidaySchedule, endDate }).length, 20);
 });
+
+ test("international class wall times respect DST and reject ambiguous or missing local times", () => {
+  assert.equal(zonedLocalToUtcIso("2027-01-18", "18:00", "Europe/Berlin"), "2027-01-18T17:00:00.000Z");
+  assert.equal(zonedLocalToUtcIso("2027-07-19", "18:00", "Europe/Berlin"), "2027-07-19T16:00:00.000Z");
+  assert.equal(zonedLocalToUtcIso("2027-07-19", "00:00", "Africa/Accra"), "2027-07-19T00:00:00.000Z");
+  assert.throws(() => zonedLocalToUtcIso("2027-03-28", "02:30", "Europe/Berlin"), /does not exist/);
+  assert.throws(() => zonedLocalToUtcIso("2027-10-31", "02:30", "Europe/Berlin"), /occurs twice/);
+});

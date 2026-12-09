@@ -145,7 +145,7 @@ test("formats selected class fee and schedule from class metadata", () => {
         { day: "Fri", startTime: "11:00", endTime: "12:00" },
       ],
     }),
-    "Thursday 11:00–12:00 · Friday 11:00–12:00",
+    "Thursday 11:00–12:00 · Friday 11:00–12:00 (Africa/Accra)",
   );
 });
 
@@ -163,7 +163,7 @@ test("brochure panel loads real classes and includes school background automatic
   assert.match(panel, /brochure_open/);
   assert.match(panel, /visitor_guide_open/);
   assert.match(panel, /registration_click/);
-  assert.match(panel, /school guide, location, Google Maps and registration link are added automatically/);
+  assert.match(panel, /school guide are added automatically/);
   assert.doesNotMatch(panel, /No attachment needed|Attach the brochure file|PDF attachment/i);
 
   assert.match(classes, /\/api\/public\/classes/);
@@ -214,4 +214,21 @@ test("browser catalogue request stays same-origin and avoids CORS preflight head
 test("does not build a WhatsApp link without a valid number or message", () => {
   assert.equal(buildBrochureWhatsappUrl("12345"), "");
   assert.equal(buildBrochureWhatsappUrl("0241234567", "  "), "");
+});
+
+ test("Kiswahili brochure uses the public enquiry path and an explicit class timezone", () => {
+  const klass = { language: "Swahili", title: "Kiswahili A1", slug: "kiswahili-a1", timezone: "Europe/Berlin", meetingDays: [{ day: "Mon", startTime: "18:00" }] };
+  assert.equal(new URL(buildClassBrochureUrl(klass)).hash, "#kiswahili-a1");
+  assert.equal(new URL(buildClassBrochureUrl(klass)).searchParams.has("open"), false);
+  assert.equal(new URL(buildRegistrationUrl(klass)).searchParams.get("program"), "swahili");
+  const message = buildClassBrochureMessage(klass);
+  assert.match(message, /Europe\/Berlin/);
+  assert.match(message, /Enquire about this Kiswahili class/);
+  assert.doesNotMatch(message, /program=german|Google Maps|Register now/);
+  assert.match(buildBrochureWhatsappUrl("+49 151 23456789", message), /^https:\/\/wa.me\/4915123456789\?/);
+});
+ test("brochure catalogue includes only explicitly public open Kiswahili rows", async () => {
+  const { loadShareablePublicClasses } = await import("../src/services/publicBrochureClassService.js");
+  const rows = await loadShareablePublicClasses(async () => ({ ok: true, json: async () => ({ classes: [{id:"g"}], swahiliClasses: [{id:"s", publicVisible:true, registrationOpen:true}, {id:"private",publicVisible:false,registrationOpen:true}] }) }));
+  assert.deepEqual(rows.map(row => row.id).sort(), ["g","s"]);
 });

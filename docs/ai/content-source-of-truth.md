@@ -123,3 +123,6 @@ catalogue. Personal Contacts stores the selected class ID, title, start date
 and published GHS tuition as a snapshot, so staff can read it after the intake
 closes. Existing Leads and language permissions apply to the contact. Only
 admins can change the selected class.
+
+## International live classes and brochure sharing
+Class creation and editing use IANA time-zone identifiers with an example conversion preview. Recurrence remains in the class zone; existing Ghana records default to Africa/Accra. UTC generation rejects ambiguous/nonexistent daylight-saving wall times. The session editor and preview use the class zone. The Admin brochure picker combines the existing German catalogue with explicitly public, open Kiswahili rows; German checkout and private cohort enrollment are unchanged. Kiswahili links open the public enquiry listing, not German payment or agreement. Explicit international WhatsApp numbers are accepted alongside legacy Ghana numbers. No scheduled jobs or data migration are introduced.

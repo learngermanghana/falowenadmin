@@ -1,3 +1,4 @@
+import ClassTimeZoneField from "./ClassTimeZoneField.jsx";
 import AssignedTutorSelect from "./AssignedTutorSelect.jsx";
 import { useEffect, useState } from "react";
 import { useToast } from "../context/ToastContext.jsx";
@@ -168,7 +169,7 @@ export default function ClassEditorCard({ klass, onSaved }) {
       <label>Graduation / end date<input type="date" required value={form.endDate} onChange={(event) => patch({ endDate: event.target.value })} /></label>
       <label>Tuition (GHS)<input type="number" min={form.language === "Swahili" ? "0" : "1"} value={form.tuitionGhs} onChange={(event) => patch({ tuitionGhs: Number(event.target.value) })} /></label>
       <label>Status<select value={form.status} onChange={(event) => patch({ status: event.target.value })}>{["draft", "upcoming", "active", "graduated", "archived"].map((status) => <option key={status}>{status}</option>)}</select></label>
-      <label>Timezone<input value={form.timezone} onChange={(event) => patch({ timezone: event.target.value })} /></label>
+      <ClassTimeZoneField form={form} onChange={timezone => patch({ timezone })} listId="edit-class-timezones" />
       <AssignedTutorSelect language={klass.language} value={form.tutorId} onChange={(tutorId) => patch({ tutorId })} />
       <label>Zoom profile ID<input value={form.zoomProfileId} onChange={(event) => patch({ zoomProfileId: event.target.value })} /></label>
     </div>
