@@ -223,3 +223,12 @@ test("does not build a WhatsApp link without a valid number or message", () => {
  assert.doesNotMatch(buildClassBrochureMessage(klass), /Google Maps|program=german/);
  assert.match(buildBrochureWhatsappUrl("+49 151 12345678"), /^https:\/\/wa.me\/4915112345678\?/);
  });
+
+ test("international class time conversion handles DST and midnight", async () => {
+ const {zonedLocalToUtcIso} = await import("../src/utils/liveClassScheduling.js");
+ assert.equal(zonedLocalToUtcIso("2027-01-18","18:00","Europe/Berlin"),"2027-01-18T17:00:00.000Z");
+ assert.equal(zonedLocalToUtcIso("2027-07-19","18:00","Europe/Berlin"),"2027-07-19T16:00:00.000Z");
+ assert.equal(zonedLocalToUtcIso("2027-07-19","00:00","Africa/Accra"),"2027-07-19T00:00:00.000Z");
+ assert.throws(()=>zonedLocalToUtcIso("2027-03-28","02:30","Europe/Berlin"),/does not exist/);
+ assert.equal(zonedLocalToUtcIso("2027-10-31","02:30","Europe/Berlin"),"2027-10-31T00:30:00.000Z");
+ });
