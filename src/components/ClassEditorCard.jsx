@@ -168,7 +168,7 @@ export default function ClassEditorCard({ klass, onSaved }) {
       <label>Graduation / end date<input type="date" required value={form.endDate} onChange={(event) => patch({ endDate: event.target.value })} /></label>
       <label>Tuition (GHS)<input type="number" min={form.language === "Swahili" ? "0" : "1"} value={form.tuitionGhs} onChange={(event) => patch({ tuitionGhs: Number(event.target.value) })} /></label>
       <label>Status<select value={form.status} onChange={(event) => patch({ status: event.target.value })}>{["draft", "upcoming", "active", "graduated", "archived"].map((status) => <option key={status}>{status}</option>)}</select></label>
-      <label>Timezone<input value={form.timezone} onChange={(event) => patch({ timezone: event.target.value })} /></label>
+      <label>Class time zone<input required list="edit-class-timezones" value={form.timezone} onChange={(event) => patch({ timezone: event.target.value })} /><datalist id="edit-class-timezones">{["Africa/Accra", "Europe/Berlin", "Africa/Dar_es_Salaam", "Africa/Nairobi", "Europe/London", "America/New_York", ...(Intl.supportedValuesOf?.("timeZone") || [])].filter((zone, index, all) => all.indexOf(zone) === index).map(zone => <option key={zone} value={zone} />)}</datalist><small>Weekly teaching times are in this zone, including daylight saving changes.</small></label>
       <AssignedTutorSelect language={klass.language} value={form.tutorId} onChange={(tutorId) => patch({ tutorId })} />
       <label>Zoom profile ID<input value={form.zoomProfileId} onChange={(event) => patch({ zoomProfileId: event.target.value })} /></label>
     </div>
