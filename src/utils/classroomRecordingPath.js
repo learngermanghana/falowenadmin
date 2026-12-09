@@ -25,6 +25,7 @@ export const CLASSROOM_RECORDING_KEYS=Object.freeze({
   "A2-18": "a2/day-18/bank-telefonat.mp3",
   "A2-13": "a2/day-13/falowen-a2-hoeren-ein-vorstellungsgesprach.mp3",
   "A2-14": "a2/day-14/falowen-a2-hoeren-beruf-und-karriere.mp3",
+  "A2-16": "a2/day-16/falowen-a2-hoeren-wohlbefinden-und-entspannung.mp3",
   "A2-15": "a2/day-15/falowen-a2-hoeren-mein-lieblingssport.mp3",
   "A2-20": "a2/day-20/reklamation-falsches-hemd.mp3",
   "A2-19": "a2/day-19/einkaufen-wo-und-wie.mp3",
