@@ -56,11 +56,21 @@ export function zonedLocalToUtcIso(dateIso, time = "00:00", timezone = "Africa/A
   if (!validateIanaTimezone(timezone)) throw new Error("timezone must be a valid IANA timezone");
   const [year, month, day] = dateIso.split("-").map(Number);
   const [hour, minute] = time.split(":").map(Number);
-  const utcGuess = new Date(Date.UTC(year, month - 1, day, hour, minute));
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: timezone, hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(utcGuess);
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  const asIfUtc = Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day), Number(values.hour), Number(values.minute), Number(values.second));
-  return new Date(utcGuess.getTime() - (asIfUtc - utcGuess.getTime())).toISOString();
+  const target = Date.UTC(year, month - 1, day, hour, minute);
+  if (hour > 23 || minute > 59 || new Date(target).toISOString().slice(0, 10) !== dateIso) throw new Error("Invalid local date or time");
+  const formatter = new Intl.DateTimeFormat("en-GB", { timeZone: timezone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const localMillis = (ms) => {
+    const values = Object.fromEntries(formatter.formatToParts(new Date(ms)).map(part => [part.type, part.value]));
+    return Date.UTC(+values.year, +values.month - 1, +values.day, +values.hour, +values.minute, +values.second);
+  };
+  // Sample both sides of a possible DST transition, then verify round trips.
+  const candidates = [...new Set([-86400000, 0, 86400000].map(delta => {
+    const probe = target + delta;
+    return target - (localMillis(probe) - probe);
+  }))].filter(ms => localMillis(ms) === target).sort((a, b) => a - b);
+  if (!candidates.length) throw new Error("This local time does not exist because of a timezone transition. Choose another time.");
+  // For an overlapping clock hour choose the earlier instant consistently.
+  return new Date(candidates[0]).toISOString();
 }
 
 export function normalizeScheduleRules(scheduleRules = []) {

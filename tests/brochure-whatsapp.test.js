@@ -145,7 +145,7 @@ test("formats selected class fee and schedule from class metadata", () => {
         { day: "Fri", startTime: "11:00", endTime: "12:00" },
       ],
     }),
-    "Thursday 11:00–12:00 · Friday 11:00–12:00",
+    "Thursday 11:00–12:00 · Friday 11:00–12:00 (Africa/Accra)",
   );
 });
 
@@ -163,7 +163,7 @@ test("brochure panel loads real classes and includes school background automatic
   assert.match(panel, /brochure_open/);
   assert.match(panel, /visitor_guide_open/);
   assert.match(panel, /registration_click/);
-  assert.match(panel, /school guide, location, Google Maps and registration link are added automatically/);
+  assert.match(panel, /school guide, applicable location details and registration link are added automatically/);
   assert.doesNotMatch(panel, /No attachment needed|Attach the brochure file|PDF attachment/i);
 
   assert.match(classes, /\/api\/public\/classes/);
@@ -215,3 +215,31 @@ test("does not build a WhatsApp link without a valid number or message", () => {
   assert.equal(buildBrochureWhatsappUrl("12345"), "");
   assert.equal(buildBrochureWhatsappUrl("0241234567", "  "), "");
 });
+
+ test("Kiswahili brochure uses the class language and timezone", () => {
+ const klass = { language: "Swahili", name: "Kiswahili A1", timezone: "Europe/Berlin", scheduleRules: [{day:"Mon",startTime:"18:00"}] };
+ assert.equal(new URL(buildRegistrationUrl(klass)).searchParams.get("program"), "swahili");
+ assert.match(formatBrochureSchedule(klass), /Europe\/Berlin/);
+ assert.doesNotMatch(buildClassBrochureMessage(klass), /Google Maps|program=german/);
+ assert.match(buildBrochureWhatsappUrl("+49 151 12345678"), /^https:\/\/wa.me\/4915112345678\?/);
+ });
+
+ test("international class time conversion handles DST and midnight", async () => {
+ const {zonedLocalToUtcIso} = await import("../src/utils/liveClassScheduling.js");
+ assert.equal(zonedLocalToUtcIso("2027-01-18","18:00","Europe/Berlin"),"2027-01-18T17:00:00.000Z");
+ assert.equal(zonedLocalToUtcIso("2027-07-19","18:00","Europe/Berlin"),"2027-07-19T16:00:00.000Z");
+ assert.equal(zonedLocalToUtcIso("2027-07-19","00:00","Africa/Accra"),"2027-07-19T00:00:00.000Z");
+ assert.throws(()=>zonedLocalToUtcIso("2027-03-28","02:30","Europe/Berlin"),/does not exist/);
+ assert.equal(zonedLocalToUtcIso("2027-10-31","02:30","Europe/Berlin"),"2027-10-31T00:30:00.000Z");
+ });
+
+ test("public catalogue includes eligible Kiswahili enquiry brochures without exposing private classes", async () => {
+ const {loadShareablePublicClasses} = await import("../src/services/publicBrochureClassService.js");
+ const rows = await loadShareablePublicClasses(async () => ({ok:true,json:async()=>({classes:[],swahiliClasses:[{slug:"public-a1",publicVisible:true,registrationOpen:true,timezone:"Europe/Berlin"},{slug:"private-a1",publicVisible:false},{slug:"invite-a1",invitationOnly:true}]})}));
+ assert.deepEqual(rows.map(r=>r.slug),["public-a1"]);
+ assert.equal(rows[0].language,"Swahili");
+ assert.equal(rows[0].availability,"enquiry");
+ assert.match(buildRegistrationUrl(rows[0]), /\/classes\/\?class=public-a1/);
+ assert.match(buildClassBrochureMessage(rows[0]), /Enquire about this course/);
+ assert.doesNotMatch(buildClassBrochureMessage(rows[0]), /\/signup/);
+ });

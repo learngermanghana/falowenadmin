@@ -10,23 +10,23 @@ const SESSION_CHANGE_REASONS = [
   { label: "Emergency", value: "The class cannot hold because of an emergency." },
 ];
 
-function ghanaParts(value) {
+function zonedParts(value, timezone) {
   const parsed = typeof value?.toDate === "function" ? value.toDate() : new Date(value);
   if (Number.isNaN(parsed.getTime())) return null;
   const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Africa/Accra",
+    timeZone: timezone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
+    hourCycle: "h23",
   }).formatToParts(parsed);
   return Object.fromEntries(parts.map((part) => [part.type, part.value]));
 }
 
-function toDateTimeLocal(value) {
-  const parts = ghanaParts(value);
+function toDateTimeLocal(value, timezone) {
+  const parts = zonedParts(value, timezone);
   if (!parts) return "";
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
 }
@@ -46,22 +46,23 @@ function sessionDurationMinutes(session = {}) {
   return minutes > 0 ? minutes : 60;
 }
 
-function formatDateTime(value) {
+function formatDateTime(value, timezone) {
   if (!value) return "-";
   const parsed = typeof value?.toDate === "function" ? value.toDate() : new Date(value);
   if (Number.isNaN(parsed.getTime())) return String(value);
   return parsed.toLocaleString("en-GB", {
-    timeZone: "Africa/Accra",
+    timeZone: timezone,
     day: "2-digit",
     month: "short",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
+    hourCycle: "h23",
   });
 }
 
 export default function LiveClassSessionEditor({ klass, sessions, session, initialAction, adminId, onSaved, onClose }) {
+  const timezone = klass.timezone || "Africa/Accra";
   const status = String(session.status || "scheduled").toLowerCase();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -72,7 +73,7 @@ export default function LiveClassSessionEditor({ klass, sessions, session, initi
       action: initialAction,
       moveMode: klass.scheduleRules?.length ? "following" : "single",
       scheduleRules: klass.scheduleRules || [],
-      startsAt: toDateTimeLocal(session.startsAt),
+      startsAt: toDateTimeLocal(session.startsAt, timezone),
       reason: status === "cancelled"
         ? ("This cancelled class has been rescheduled.")
         : (initialAction === "cancel" ? "This class has been cancelled." : "The class date or time has changed."),
@@ -80,7 +81,7 @@ export default function LiveClassSessionEditor({ klass, sessions, session, initi
       originalStatus: status,
   }));
   const changePreview = useMemo(() => {
-    if (sessionChange.action !== "cancel" && sessionChange.startsAt === toDateTimeLocal(session.startsAt)) {
+    if (sessionChange.action !== "cancel" && sessionChange.startsAt === toDateTimeLocal(session.startsAt, timezone)) {
       return { plan: null, error: "" };
     }
     try {
@@ -118,7 +119,7 @@ export default function LiveClassSessionEditor({ klass, sessions, session, initi
       }
 
       const parts = splitDateTimeLocal(sessionChange.startsAt);
-      if (!parts) throw new Error("Choose the new Ghana date and time.");
+      if (!parts) throw new Error("Choose the new date and time in the class time zone.");
       const rescheduleResult = await rescheduleSession(sessionChange.sessionId, {
         localDate: parts.localDate,
         localTime: parts.localTime,
@@ -137,8 +138,8 @@ export default function LiveClassSessionEditor({ klass, sessions, session, initi
         : "";
       const movedCount = Number(rescheduleResult?.movedSessions || 1);
       const successMessage = rescheduleResult?.moveMode === "following"
-        ? `${movedCount} sessions shifted. The selected lesson now starts ${formatDateTime(rescheduleResult?.startsAt || sessionChange.startsAt)}, and following lessons were recalculated using the selected weekly days. Attendance, class dates, reminders and calendar feed were updated atomically.${emailNote}`
-        : `Session moved to ${formatDateTime(rescheduleResult?.startsAt || sessionChange.startsAt)}. Only this lesson moved. Its day and content were preserved; Attendance, class dates, reminders and calendar feed were updated.${emailNote}`;
+        ? `${movedCount} sessions shifted. The selected lesson now starts ${formatDateTime(rescheduleResult?.startsAt || sessionChange.startsAt, timezone)}, and following lessons were recalculated using the selected weekly days. Attendance, class dates, reminders and calendar feed were updated atomically.${emailNote}`
+        : `Session moved to ${formatDateTime(rescheduleResult?.startsAt || sessionChange.startsAt, timezone)}. Only this lesson moved. Its day and content were preserved; Attendance, class dates, reminders and calendar feed were updated.${emailNote}`;
       await onSaved(successMessage);
     } catch (error) {
       setError(error?.message || "Session update failed");
@@ -153,13 +154,13 @@ export default function LiveClassSessionEditor({ klass, sessions, session, initi
 
     return (
       <form id="session-editor" tabIndex={-1} aria-label="Edit class session" onSubmit={handleSessionChangeSubmit} style={{ display: "grid", gap: 12, padding: 14, border: "1px solid #bfdbfe", borderRadius: 10, background: "#eff6ff" }}>
-        <h2 style={{ margin: 0 }}>{cancelling ? "Cancel" : alreadyCancelled ? "Reactivate" : "Reschedule"} · {session.topic || formatDateTime(session.startsAt)}</h2>
+        <h2 style={{ margin: 0 }}>{cancelling ? "Cancel" : alreadyCancelled ? "Reactivate" : "Reschedule"} · {session.topic || formatDateTime(session.startsAt, timezone)}</h2>
 
         {!cancelling ? (
           <>
             <label style={{ display: "grid", gap: 6 }}>
-              <strong>{shiftingFollowing ? "New date and time for this lesson (Ghana)" : "New Ghana date and time"}</strong>
-              <input type="datetime-local" value={sessionChange.startsAt} onChange={(event) => setSessionChange((current) => ({ ...current, startsAt: event.target.value }))} required />
+              <strong>{`New date and time (${timezone})`}</strong>
+              <input type="datetime-local" data-class-timezone={timezone} value={sessionChange.startsAt} onChange={(event) => setSessionChange((current) => ({ ...current, startsAt: event.target.value }))} required />
             </label>
 
             <label style={{ display: "grid", gap: 6 }}>
@@ -202,7 +203,7 @@ export default function LiveClassSessionEditor({ klass, sessions, session, initi
         </label>
 
         {error ? <p role="alert">{error}</p> : null}
-        <LiveClassChangePreview preview={changePreview} />
+        <LiveClassChangePreview preview={changePreview} timezone={timezone} />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button type="submit" disabled={busy || !changePreview.plan}>{busy ? "Saving…" : cancelling ? "Confirm cancellation" : alreadyCancelled ? "Reactivate lesson" : "Save new date"}</button>
           <button type="button" disabled={busy} onClick={onClose}>Close</button>

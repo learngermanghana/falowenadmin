@@ -102,22 +102,22 @@ function formatShortDate(value) {
   return parsed.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
-function formatSchedule(scheduleRules = []) {
+function formatSchedule(scheduleRules = [], timezone = "Africa/Accra") {
   const dayNames = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" };
   const rules = normalizeScheduleRules(scheduleRules);
   if (!rules.length) return "Schedule to be announced";
   const uniqueTimes = [...new Set(rules.map((rule) => rule.startTime))];
   if (uniqueTimes.length === 1) {
-    return `${rules.map((rule) => dayNames[rule.day] || rule.day).join(" • ")} | ${uniqueTimes[0]}`;
+    return `${rules.map((rule) => dayNames[rule.day] || rule.day).join(" • ")} | ${uniqueTimes[0]} (${timezone})`;
   }
-  return rules.map((rule) => `${dayNames[rule.day] || rule.day} ${rule.startTime}`).join(" • ");
+  return `${rules.map((rule) => `${dayNames[rule.day] || rule.day} ${rule.startTime}`).join(" • ")} (${timezone})`;
 }
 
-function formatFee(value) {
+function formatFee(value, currency = "GHS") {
   if (value == null || value === "") return "";
   const numeric = Number(String(value).replace(/[^0-9.]/g, ""));
   if (!Number.isFinite(numeric) || numeric <= 0) return String(value).trim();
-  return `GHS ${numeric.toLocaleString("en-GH", { maximumFractionDigits: 2 })}`;
+  return `${currency} ${numeric.toLocaleString("en-GH", { maximumFractionDigits: 2 })}`;
 }
 
 function daysUntil(value) {
@@ -143,7 +143,7 @@ function draftFromClass(klass = {}) {
   const name = textValue(klass.name, klass.className, klass.title, [level, language, "Class"].filter(Boolean).join(" "));
   const startDate = formatDate(klass.startDate);
   const mode = campaignLearningFormat(klass);
-  const fee = formatFee(textValue(klass.tuitionGhs || "", klass.tuitionFee, klass.fee, klass.price));
+  const fee = formatFee(textValue(klass.tuitionGhs || "", klass.tuitionFee, klass.fee, klass.price), klass.tuitionGhs ? "GHS" : (klass.currency || "GHS"));
   const classUrl = textValue(klass.classUrl, klass.registrationUrl, klass.url);
   const registerUrl = classUrl
     ? classUrl.startsWith("http") ? classUrl : `https://www.falowen.app${classUrl.startsWith("/") ? classUrl : `/${classUrl}`}`
@@ -154,7 +154,7 @@ function draftFromClass(klass = {}) {
     className: name,
     level: level || "German A1–C1",
     startDate: startDate || "Starting soon",
-    schedule: formatSchedule(klass.scheduleRules),
+    schedule: formatSchedule(klass.scheduleRules, klass.timezone || "Africa/Accra"),
     mode,
     fee,
     cta: language === "Swahili" ? "ENQUIRE NOW" : "REGISTER NOW",

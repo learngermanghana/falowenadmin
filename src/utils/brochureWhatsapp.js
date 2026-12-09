@@ -29,9 +29,10 @@ export function buildVisitorGuideUrl(klass = {}, baseUrl = FALOWEN_VISITOR_GUIDE
 }
 
 export function buildRegistrationUrl(klass = {}, engagementRef = "") {
+  if (isKiswahiliClass(klass) && klass.availability === "enquiry") return buildClassBrochureUrl(klass, FALOWEN_CLASSES_BASE_URL, engagementRef);
   const slug = brochureClassSlug(klass);
   const url = new URL(FALOWEN_REGISTRATION_URL);
-  url.searchParams.set("program", "german");
+  url.searchParams.set("program", isKiswahiliClass(klass) ? "swahili" : "german");
   addAdmissionsContext(url, { slug, engagementRef });
   return url.toString();
 }
@@ -53,6 +54,10 @@ Register now:
 ${FALOWEN_REGISTRATION_URL}
 
 If you have any further questions or need assistance with registration, simply reply to this message.`;
+
+export function isKiswahiliClass(klass = {}) {
+  return [klass.language, klass.program, klass.courseLanguage].some(value => /^(swahili|kiswahili)$/i.test(String(value || "").trim()));
+}
 
 function text(value) {
   return String(value ?? "").trim();
@@ -152,7 +157,7 @@ export function formatBrochureSchedule(klass = {}) {
       : [];
   if (!rules.length) return "Schedule to be announced";
 
-  return rules
+  const schedule = rules
     .map((rule) => {
       const day = formatDay(rule?.day);
       const start = text(rule?.startTime);
@@ -163,7 +168,10 @@ export function formatBrochureSchedule(klass = {}) {
       return day;
     })
     .filter(Boolean)
-    .join(" · ") || "Schedule to be announced";
+    .join(" · ");
+  if (!schedule) return "Schedule to be announced";
+  const zone = text(klass.timezone || klass.timeZone || "Africa/Accra");
+  return `${schedule} (${zone})`;
 }
 
 function money(value) {
@@ -233,11 +241,9 @@ export function buildClassBrochureMessage(klass = {}, studentName = "", engageme
     "*About the school & how Falowen works:*",
     visitorGuideUrl,
     "",
-    `*Location:* ${FALOWEN_LOCATION_LABEL}`,
-    "*Google Maps:*",
-    FALOWEN_MAPS_URL,
+    ...(isKiswahiliClass(klass) || /online|virtual/i.test(text(klass.deliveryMode || klass.mode)) ? [] : [`*Location:* ${FALOWEN_LOCATION_LABEL}`, "*Google Maps:*", FALOWEN_MAPS_URL]),
     "",
-    "*Register now:*",
+    isKiswahiliClass(klass) && klass.availability === "enquiry" ? "*Enquire about this course:*" : "*Register now:*",
     registrationUrl,
     "",
     "If you have any questions, simply reply to this message.",
@@ -254,8 +260,18 @@ export function normalizeGhanaWhatsappNumber(value) {
   return "";
 }
 
+export function normalizeInternationalWhatsappNumber(value) {
+  const raw = String(value || "").trim();
+  if (/^(\+|00)/.test(raw)) {
+    if (!/^(\+|00)[\d\s().-]+$/.test(raw)) return "";
+    const digits = raw.replace(/^00/, "").replace(/\D/g, "");
+    return /^[1-9]\d{7,14}$/.test(digits) ? digits : "";
+  }
+  return normalizeGhanaWhatsappNumber(raw);
+}
+
 export function buildBrochureWhatsappUrl(phone, message = BROCHURE_WHATSAPP_MESSAGE) {
-  const normalizedPhone = normalizeGhanaWhatsappNumber(phone);
+  const normalizedPhone = normalizeInternationalWhatsappNumber(phone);
   if (!normalizedPhone || !String(message).trim()) return "";
   return `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(String(message).trim())}`;
 }

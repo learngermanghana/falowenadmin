@@ -24,8 +24,12 @@ function startKey(course = {}) {
 }
 
 export async function loadShareablePublicClasses(fetchImpl = fetch) {
-  const { classes } = await loadPublicClassCatalogue(fetchImpl);
-  return [...classes].sort((left, right) => {
+  const { classes, swahiliClasses } = await loadPublicClassCatalogue(fetchImpl);
+  const publicSwahili = (Array.isArray(swahiliClasses) ? swahiliClasses : [])
+    .filter(course => course.publicVisible !== false && course.registrationOpen !== false && !course.private && !course.invitationOnly)
+    .map(course => ({ ...course, language: "Swahili", availability: "enquiry" }));
+  const unique = new Map([...classes, ...publicSwahili].filter(course => course.publicVisible !== false && course.registrationOpen !== false && !course.private && !course.invitationOnly).map(course => [course.slug || course.id, course]));
+  return [...unique.values()].sort((left, right) => {
     const dateDiff = startKey(left).localeCompare(startKey(right));
     if (dateDiff !== 0) return dateDiff;
     return String(left.title || left.name || "").localeCompare(String(right.title || right.name || ""));

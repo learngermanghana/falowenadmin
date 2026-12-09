@@ -58,7 +58,7 @@
     text-transform: uppercase;
   }
 
-  main[data-route="/live-classes"] table.live-class-sessions-table tbody td[data-label="Ghana date and time"] {
+  main[data-route="/live-classes"] table.live-class-sessions-table tbody td[data-label="Class date and time"] {
     font-variant-numeric: tabular-nums;
   }
 

@@ -33,7 +33,7 @@ function session(day, startsAt, status = "scheduled") {
   };
 }
 
-test("following reschedule uses every saved weekly timetable slot", () => {
+test("following reschedule uses saved weekly slots without moving cancelled history", () => {
   const sessions = [
     session(0, "2026-06-19T18:00:00.000Z"),
     session(1, "2026-06-20T08:00:00.000Z"),
@@ -55,9 +55,11 @@ test("following reschedule uses every saved weekly timetable slot", () => {
     [
       ["day-1", "2026-06-25T18:00:00.000Z", "scheduled"],
       ["day-2", "2026-06-26T18:00:00.000Z", "scheduled"],
-      ["day-3", "2026-06-27T08:00:00.000Z", "cancelled"],
     ],
   );
+  assert.ok(!plan.changes.some(change => change.session.id === "day-3"));
+  assert.equal(sessions[3].startsAt, "2026-06-26T18:00:00.000Z");
+  assert.equal(sessions[3].status, "cancelled");
 });
 
 test("object-shaped weekly rules place lessons on Thursday Friday and Saturday", () => {

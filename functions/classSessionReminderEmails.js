@@ -444,7 +444,7 @@ function buildReminderMessage({ student, klass, session, leadMin, zoom = {}, che
     `Topic: ${topicForSession(session)}`,
     ...(assignments.length ? [`Assignment${assignments.length === 1 ? "" : "s"}: ${assignments.join(" + ")}`] : []),
     `Date: ${formatDate(startsAt, timezone)}`,
-    `Time: ${formatTime(startsAt, timezone)} Ghana time`,
+    `Time: ${formatTime(startsAt, timezone)} ${timezone === TZ ? "Ghana time" : timezone}`,
   ];
   if (zoom.url || zoom.chatUrl || zoom.meetingId || zoom.passcode || zoom.sip) {
     lines.push("", "Join Zoom Meeting");
