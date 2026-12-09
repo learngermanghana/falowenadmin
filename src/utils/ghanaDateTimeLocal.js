@@ -64,7 +64,7 @@ export function applyGhanaDateTimeInputs(root = document) {
   let adjusted = 0;
 
   root.querySelectorAll(TARGET_SELECTOR).forEach((input) => {
-    if (!isRescheduleInput(input)) return;
+    if (input.hasAttribute("data-class-timezone") || !isRescheduleInput(input)) return;
     addGhanaTimeNotice(input);
     if (input.hasAttribute(ADJUSTED_ATTRIBUTE)) return;
 
