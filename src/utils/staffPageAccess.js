@@ -1,6 +1,7 @@
 export const STAFF_PAGES = Object.freeze([
   { id: "marking", label: "Marking", path: "/marking" },
   { id: "teaching-slides", label: "Teaching Slides", path: "/teaching-slides" },
+  { id: "live-classes", label: "Live Classes", path: "/live-classes" },
   { id: "attendance", label: "Attendance", path: "/attendance" },
   { id: "students", label: "Students", path: "/students" },
   { id: "leads", label: "Leads", path: "/leads" },
@@ -24,6 +25,7 @@ export function isTutorAttendance(path) {
 }
 
 export function canOpenStaffPage(path, pages) {
+  if (path === "/live-classes") return pages.includes("live-classes");
   if (path === "/students") return pages.includes("students");
   if (path === "/leads") return pages.includes("leads");
   if (path === "/student-results") return pages.includes("results");
