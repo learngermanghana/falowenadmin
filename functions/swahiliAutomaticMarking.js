@@ -16,10 +16,11 @@ const normalize = value => String(value || "").normalize("NFKC").toLowerCase()
 const option = value => normalize(value).match(/^([a-d])(?:\s*\)|$)/u)?.[1];
 
 function workbookEvidence(work) {
-  const reference = resolveDayFourAnswerReference(work.lessonId, work.readingVersion);
+  const reference = resolveDayFourAnswerReference(work.lessonId, work.readingVersion, work.contentVersion);
   const prompts = writingPrompts[work.lessonId];
   if (!reference || !prompts || work.lessonId === "swahili-day-8" || work.listeningTeacherLed === true || (work.lessonId === "swahili-day-4" && work.readingVersion !== 2)
-      || (["swahili-day-12", "swahili-day-13"].includes(work.lessonId) && work.contentVersion !== 3)) return null;
+      || (work.lessonId === "swahili-day-12" && work.contentVersion !== 3)
+      || (work.lessonId === "swahili-day-13" && ![3,4].includes(work.contentVersion))) return null;
   const optionalListeningSkipped = work.lessonId === "swahili-day-1" &&
     !Object.values(work.listeningAnswers || {}).some(value => typeof value === "string" && value.trim());
   const sections = optionalListeningSkipped ? ["reading"] : ["reading", "listening"];

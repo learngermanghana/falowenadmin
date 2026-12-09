@@ -3,8 +3,12 @@ const answerKeys = require("./swahili-answers.json");
 const { createHash } = require("node:crypto");
 const { resolveAnnouncementConfig, postAnnouncementRow } = require("./finalMockResultEmails");
 
-function resolveDayFourAnswerReference(lessonId, readingVersion) {
+function resolveDayFourAnswerReference(lessonId, readingVersion, contentVersion) {
   const reference = answerKeys[lessonId];
+  if (reference && lessonId === "swahili-day-13") {
+    const {legacyReading,...current} = reference;
+    return Number(contentVersion) === 4 ? current : {...current,version:3,reading:legacyReading};
+  }
   if (!reference || lessonId !== "swahili-day-4") return reference;
   const { legacyReading, listening, ...base } = reference;
   // Older Day 4 students completed three short-answer questions without Hören.
@@ -69,7 +73,7 @@ function createSwahiliResultWorker({ db, auth, runtimeConfig, postAnnouncement =
           return null;
         }
         if (delivery.exists) return delivery.data();
-        tx.set(snapshot.ref, { ...(review.lessonId === "swahili-b1-day-28" ? {} : { answerReference: resolveDayFourAnswerReference(review.lessonId, submission.data()?.readingVersion) }), sheetDelivery: "pending", emailDelivery: "pending" }, { merge: true });
+        tx.set(snapshot.ref, { ...(review.lessonId === "swahili-b1-day-28" ? {} : { answerReference: resolveDayFourAnswerReference(review.lessonId, submission.data()?.readingVersion, submission.data()?.contentVersion) }), sheetDelivery: "pending", emailDelivery: "pending" }, { merge: true });
         tx.set(scoreRef, {
           program: "swahili", language: "swahili", studentId: uid, studentCode, studentcode: studentCode,
           name: student.name || "", assignment, assignmentId: review.lessonId,
