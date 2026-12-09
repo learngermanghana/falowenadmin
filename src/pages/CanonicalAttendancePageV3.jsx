@@ -289,14 +289,16 @@ export default function CanonicalAttendancePageV3() {
   const checkinQuery = useMemo(() => new URLSearchParams({
     classId: String(klass?.id || ""),
     sessionId: String(selected?.id || ""),
-    date: selected ? localDate(selected.startsAt, TIMEZONE) : "",
+    date: selected ? localDate(selected.startsAt, timezone) : "",
+    timezone,
+    startsAt: selected?.startsAt ? String(asDate(selected.startsAt)?.getTime() || "") : "",
     sessionLabel,
     assignmentId,
-    startTime: localTime(selected?.startsAt, TIMEZONE),
-    endTime: localTime(selected?.endsAt, TIMEZONE),
+    startTime: localTime(selected?.startsAt, timezone),
+    endTime: localTime(selected?.endsAt, timezone),
     // Never place the class roster into a URL, browser history or QR code.
     expectedCount: String(rows.length),
-  }).toString(), [assignmentId, klass?.id, rows.length, selected, sessionLabel]);
+  }).toString(), [assignmentId, klass?.id, rows.length, selected, sessionLabel, timezone]);
 
   const checkinUrl = checkinQuery ? `${window.location.origin}/checkin?${checkinQuery}` : "";
   const displayUrl = checkinQuery ? `${window.location.origin}/checkin/display?${checkinQuery}` : "";

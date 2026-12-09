@@ -1,3 +1,4 @@
+import { resolveCheckinZone, checkinZoneLabel, checkinTimestamp } from "../utils/checkinClassTime.js";
 import { startVisiblePolling } from "../utils/visiblePolling.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -6,7 +7,6 @@ import { useToast } from "../context/ToastContext.jsx";
 import "./CheckinPage.css";
 
 const ATTENDANCE_TIME_ZONE = "Africa/Accra";
-const ATTENDANCE_TIME_ZONE_LABEL = "Ghana time";
 const RECENT_STUDENT_KEY = "falowen-checkin-recent-student";
 
 function resolveStatusApiUrl() {
@@ -15,14 +15,14 @@ function resolveStatusApiUrl() {
   return checkinUrl.replace(/\/checkin\/?$/, "/checkinStatus");
 }
 
-function formatClock(timestamp) {
+function formatClock(timestamp, timezone = ATTENDANCE_TIME_ZONE) {
   if (!timestamp) return "-";
   const d = new Date(Number(timestamp));
   if (Number.isNaN(d.getTime())) return "-";
   return d.toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
-    timeZone: ATTENDANCE_TIME_ZONE,
+    timeZone: timezone,
   });
 }
 
@@ -105,7 +105,10 @@ export default function CheckinPage() {
     [phoneNumber],
   );
 
-  const resolvedDate = String(date || checkinStatus?.date || scheduleInfo?.dateLabel || "").trim();
+  const timezone = resolveCheckinZone(checkinStatus?.timezone, sp.get("timezone"));
+  const zoneLabel = checkinZoneLabel(timezone);
+  const linkedStartsAt = checkinTimestamp(sp.get("startsAt"));
+  const resolvedDate = String(checkinStatus?.date || date || scheduleInfo?.dateLabel || "").trim();
   const resolvedAssignmentId = String(assignmentId || checkinStatus?.assignmentId || "").trim();
   const resolvedStartTime = String(startTime || checkinStatus?.startTime || "").trim();
 
@@ -202,17 +205,17 @@ export default function CheckinPage() {
   const preClassCountdown = useMemo(() => {
     const status = String(checkinStatus?.status || "");
     const startMs =
-      Number(checkinStatus?.startsAt || 0) ||
-      resolveFallbackStartTimestamp(resolvedDate, resolvedStartTime) ||
+      checkinTimestamp(checkinStatus?.startsAt) || linkedStartsAt ||
+      (timezone === ATTENDANCE_TIME_ZONE ? resolveFallbackStartTimestamp(resolvedDate, resolvedStartTime) : null) ||
       Number(checkinStatus?.openFrom || 0);
     if (!startMs || (checkinStatus && status !== "scheduled")) return null;
     const remainingMs = startMs - serverTimeMs;
     if (remainingMs <= 0) return null;
     return {
       remainingLabel: formatDuration(remainingMs),
-      startLabel: formatClock(startMs),
+      startLabel: formatClock(startMs, timezone),
     };
-  }, [checkinStatus, resolvedDate, resolvedStartTime, serverTimeMs]);
+  }, [checkinStatus, resolvedDate, resolvedStartTime, serverTimeMs, timezone, linkedStartsAt]);
 
   const statusSummary = useMemo(() => {
     const status = String(checkinStatus?.status || "");
@@ -232,7 +235,7 @@ export default function CheckinPage() {
         tone: "scheduled",
         label: "Check-in opens with your class",
         detail: preClassCountdown
-          ? `Class starts at ${preClassCountdown.startLabel} ${ATTENDANCE_TIME_ZONE_LABEL}.`
+          ? `Class starts at ${preClassCountdown.startLabel} ${zoneLabel}.`
           : "",
       };
     }
@@ -248,7 +251,7 @@ export default function CheckinPage() {
       label: "Check-in is not open yet",
       detail: "Wait for your teacher to open attendance.",
     };
-  }, [checkinStatus, serverTimeMs, preClassCountdown]);
+  }, [checkinStatus, serverTimeMs, preClassCountdown, zoneLabel]);
 
   const saveConfirmation = (data, fallbackEmail) => {
     const confirmation = {
@@ -362,7 +365,7 @@ export default function CheckinPage() {
           <div className="checkin-live-countdown" role="status" aria-live="polite">
             <div className="checkin-live-countdown-title">Class starts in</div>
             <div className="checkin-live-countdown-timer">{preClassCountdown.remainingLabel}</div>
-            <div className="checkin-live-countdown-note">{preClassCountdown.startLabel} · {ATTENDANCE_TIME_ZONE_LABEL}</div>
+            <div className="checkin-live-countdown-note">{preClassCountdown.startLabel} · {zoneLabel}</div>
           </div>
         ) : null}
 
@@ -389,7 +392,7 @@ export default function CheckinPage() {
                 minute: "2-digit",
                 timeZone: ATTENDANCE_TIME_ZONE,
               })}{" "}
-              {ATTENDANCE_TIME_ZONE_LABEL}
+              {zoneLabel}
             </div>
             {submittedInfo.maskedEmail ? <small>{submittedInfo.maskedEmail}{submittedInfo.maskedPhone ? ` · ${submittedInfo.maskedPhone}` : ""}</small> : null}
           </section>
