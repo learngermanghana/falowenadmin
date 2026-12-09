@@ -232,3 +232,14 @@ test("does not build a WhatsApp link without a valid number or message", () => {
  assert.throws(()=>zonedLocalToUtcIso("2027-03-28","02:30","Europe/Berlin"),/does not exist/);
  assert.equal(zonedLocalToUtcIso("2027-10-31","02:30","Europe/Berlin"),"2027-10-31T00:30:00.000Z");
  });
+
+ test("public catalogue includes eligible Kiswahili enquiry brochures without exposing private classes", async () => {
+ const {loadShareablePublicClasses} = await import("../src/services/publicBrochureClassService.js");
+ const rows = await loadShareablePublicClasses(async () => ({ok:true,json:async()=>({classes:[],swahiliClasses:[{slug:"public-a1",publicVisible:true,registrationOpen:true,timezone:"Europe/Berlin"},{slug:"private-a1",publicVisible:false},{slug:"invite-a1",invitationOnly:true}]})}));
+ assert.deepEqual(rows.map(r=>r.slug),["public-a1"]);
+ assert.equal(rows[0].language,"Swahili");
+ assert.equal(rows[0].availability,"enquiry");
+ assert.match(buildRegistrationUrl(rows[0]), /\/classes\/\?class=public-a1/);
+ assert.match(buildClassBrochureMessage(rows[0]), /Enquire about this course/);
+ assert.doesNotMatch(buildClassBrochureMessage(rows[0]), /\/signup/);
+ });
