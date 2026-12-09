@@ -57,6 +57,7 @@ const ClassScheduleSetupPage = lazy(() => import("./pages/ClassScheduleSetupPage
 const ClassOperationsPage = lazy(() => import("./pages/ClassOperationsPage"));
 const ClassArchivePage = lazy(() => import("./pages/ClassArchivePage"));
 const LiveClassesPage = lazy(() => import("./pages/LiveClassesPage"));
+const TutorLiveClassesPage = lazy(() => import("./pages/TutorLiveClassesPage.jsx"));
 const HolidayCalendarPage = lazy(() => import("./pages/HolidayCalendarPage"));
 const GoetheExamConfigPage = lazy(() => import("./pages/GoetheExamConfigPage.jsx"));
 const StudentResultsComparePage = lazy(() => import("./pages/StudentResultsComparePage.jsx"));
@@ -346,7 +347,8 @@ export default function App() {
           <Route path="/holiday-calendar" element={<ProtectedRoute><HolidayCalendarPage /></ProtectedRoute>} />
           <Route path="/class-operations" element={<ProtectedRoute><ClassOperationsPage /></ProtectedRoute>} />
           <Route path="/class-archive" element={<ProtectedRoute><ClassArchivePage /></ProtectedRoute>} />
-          <Route path="/live-classes" element={<ProtectedRoute><LiveClassesPage /></ProtectedRoute>} />
+          <Route path="/live-classes" element={<ProtectedRoute>{role === "staff" ? <TutorLiveClassesPage /> : <LiveClassesPage />}</ProtectedRoute>} />
+          <Route path="/live-classes/tutor-workspace" element={<ProtectedRoute>{role === "admin" ? <TutorLiveClassesPage /> : <Navigate to="/live-classes" replace />}</ProtectedRoute>} />
           <Route path="/lesson-dashboard" element={<ProtectedRoute><TeacherLessonDashboardPage /></ProtectedRoute>} />
           <Route path="/teaching-slides/course/:courseId" element={<ProtectedRoute><TeachingSlidesPage /></ProtectedRoute>} />
           <Route path="/teaching-slides/course/:courseId/:slideId" element={<ProtectedRoute><TeachingSlidesPage /></ProtectedRoute>} />

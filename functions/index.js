@@ -340,6 +340,7 @@ async function verifyAttendanceUser(req) {
 }
 require("./staffRecords").registerStaffRecords(app, { admin, db, verifyUser: verifyAttendanceUser });
 registerAssignedTutorAttendance(app, { admin, db, runtimeConfig, verifyUser: verifyAttendanceUser });
+require("./scopedTutorLiveClasses").registerScopedTutorLiveClasses(app, { admin, db, verifyUser: verifyAttendanceUser });
 
 const { presenterCompletionUpdates } = require("./attendancePresenterCompletion.js");
 const { sessionBelongsToAttendanceClass } = require("./attendanceSessionOwnership.js");

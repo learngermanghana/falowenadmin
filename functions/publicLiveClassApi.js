@@ -219,6 +219,8 @@ function registerPublicLiveClassApi(app, { db }) {
           levelId: text(klass.levelId || klass.level),
           level: text(klass.level || klass.levelId),
           timezone: text(klass.timezone) || "Africa/Accra",
+          language: text(klass.language),
+          ...(text(klass.zoomProfileId).startsWith("private-class:") ? {zoomProfileId: "private-class:"+classSnapshot.id} : {}),
           status: text(klass.status),
           startDate: toIso(klass.startDate) || text(klass.startDate),
           endDate: toIso(klass.endDate) || text(klass.endDate),

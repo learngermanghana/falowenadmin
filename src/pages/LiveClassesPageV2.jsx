@@ -421,7 +421,7 @@ export default function LiveClassesPageV2() {
     <section className="page-container">
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <div><h1>Live Classes</h1><p>Manage classes, sessions, students, attendance and teaching records from the same class.</p></div>
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}><Link to="/attendance">Attendance overview</Link><Link to="/class-schedule-setup">Class schedule page</Link></div>
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}><Link to="/attendance">Attendance overview</Link><Link to="/class-schedule-setup">Class schedule page</Link><Link to="/live-classes/tutor-workspace">Kiswahili tutor classes &amp; private Zoom</Link></div>
       </div>
 
       {message ? <div style={{ marginBottom: 14, padding: 12, borderRadius: 8, background: messageIsSuccess ? "#f0fdf4" : "#eff6ff", border: messageIsSuccess ? "1px solid #bbf7d0" : "1px solid #bfdbfe" }}>{message}</div> : null}

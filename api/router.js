@@ -1292,6 +1292,8 @@ const FALOWEN_PROXY_ROUTES = new Set([
   "migrateSessionIds",
   "openSession",
   "assigned-tutor-attendance",
+  "staff-live-classes",
+  "class-private-zoom",
   "staff-records",
   "class-reminder",
   "self-checkin-token",
@@ -1329,6 +1331,14 @@ export default async function handler(req, res) {
 
   if (path === "integrations/dispatch" || path === "integrations/health" || path === "integrations/export") return integrationHubHandler(req, res);
 
+  if (path === "class-private-zoom" || path === "staff-live-classes") {
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+    if (req.method === "OPTIONS") return res.status(204).end();
+    return proxyToFalowenFunction(req, res, path, url);
+  }
   if (FALOWEN_PROXY_ROUTES.has(path) || FALOWEN_PROXY_ROUTES.has(firstSegment)) {
     return proxyToFalowenFunction(req, res, path, url);
   }

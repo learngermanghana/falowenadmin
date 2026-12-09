@@ -414,6 +414,7 @@ function buildCheckinUrl({ klass = {}, session = {}, baseUrl = DEFAULT_CHECKIN_B
 }
 
 function zoomDetails(klass = {}, profile = {}) {
+  if (text(klass.zoomProfileId).startsWith("private-class:")) return {url:text(profile.url || profile.joinUrl), meetingId:text(profile.meetingId), passcode:text(profile.passcode), chatUrl:"", sip:""};
   return {
     url: text(
       klass.zoomUrl || klass.zoomLink || klass.meetingUrl || klass.joinUrl
@@ -564,6 +565,13 @@ async function loadHoliday(db, klass, session) {
 async function loadZoomProfile(db, klass) {
   const profileId = text(klass.zoomProfileId);
   if (!profileId) return {};
+  if (profileId.startsWith("private-class:")) {
+    const classId = text(klass.id);
+    if (!classId || profileId !== "private-class:"+classId) return {};
+    const privateDoc = await db.collection("classPrivateZoomProfiles").doc(classId).get();
+    const meeting = privateDoc.data();
+    return meeting?.classId === classId ? meeting : {};
+  }
   const snap = await db.collection("zoomProfiles").doc(profileId).get();
   return snap.exists ? { id: snap.id, ...snap.data() } : {};
 }
