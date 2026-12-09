@@ -47,18 +47,18 @@ function normalize(value) {
   return String(value || "").trim();
 }
 
-function formatDateTime(value) {
+function formatDateTime(value, timezone = "Africa/Accra") {
   if (!value) return "-";
   const parsed = typeof value?.toDate === "function" ? value.toDate() : new Date(value);
   if (Number.isNaN(parsed.getTime())) return String(value);
   return parsed.toLocaleString("en-GB", {
-    timeZone: "Africa/Accra",
+    timeZone: timezone,
     day: "2-digit",
     month: "short",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
+    hourCycle: "h23",
   });
 }
 
@@ -265,7 +265,7 @@ export default function LiveClassesPageV2() {
         topic,
       });
       await refreshDashboard(selectedClassId);
-      const successMessage = `${selectedIds.length} dictionary item(s) saved for ${formatDateTime(session.startsAt)}.`;
+      const successMessage = `${selectedIds.length} dictionary item(s) saved for ${formatDateTime(session.startsAt, dashboard.klass.timezone)}.`;
       setMessage(successMessage);
       toast.success(successMessage, { durationMs: 5000 });
     } catch (error) {
@@ -371,7 +371,7 @@ export default function LiveClassesPageV2() {
         {term && !sessions.length && !missingGroups.length ? <p>No saved sessions or official dictionary lessons match this search.</p> : null}
         <div className="live-class-session-table-wrap" style={{ overflowX: "auto" }}>
         <table className="live-class-sessions-table" style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr><th>Ghana date and time</th><th>Status</th><th>Topic</th><th>Complete dictionary selection</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Date and time ({dashboard.klass.timezone || "Africa/Accra"})</th><th>Status</th><th>Topic</th><th>Complete dictionary selection</th><th>Actions</th></tr></thead>
           <tbody>
             {sessions.map((session) => {
               const status = String(session.status || "scheduled").toLowerCase();
@@ -379,7 +379,7 @@ export default function LiveClassesPageV2() {
               const changeLocked = ["completed", "live"].includes(status);
               return (
                 <tr key={session.id} style={{ borderTop: "1px solid #e5e7eb", verticalAlign: "top" }}>
-                  <td data-label="Ghana date and time" style={{ padding: 8 }}>{formatDateTime(session.startsAt)}<br /><small>to {formatDateTime(session.endsAt)}</small></td>
+                  <td data-label="Class date and time" style={{ padding: 8 }}>{formatDateTime(session.startsAt, dashboard.klass.timezone)}<br /><small>to {formatDateTime(session.endsAt, dashboard.klass.timezone)}</small></td>
                   <td data-label="Status" style={{ padding: 8 }}>
                     <span style={{ ...statusStyle(status), padding: "4px 8px", borderRadius: 999, fontWeight: 700 }}>{completionLabel(session)}</span>
                     {status === "cancelled" && session.cancellationReason ? <small style={{ display: "block", marginTop: 6, color: "#991b1b" }}>{session.cancellationReason}</small> : null}
@@ -482,7 +482,7 @@ export default function LiveClassesPageV2() {
         <h2>Timetable</h2>
         <p><strong>Course dates:</strong> {dashboard.klass.startDate || "Not set"} to {getEffectiveClassEndDate(dashboard.klass, dashboard.sessions) || "Not set"}</p>
         <div style={{ display: "grid", gap: 8, margin: "14px 0" }}>{(dashboard.klass.scheduleRules || []).length ? dashboard.klass.scheduleRules.map((rule, index) => <div key={`${rule.day}-${rule.startTime}-${index}`} style={{ padding: 10, border: "1px solid #e2e8f0", borderRadius: 8 }}>{scheduleRuleLabel(rule)}</div>) : <p>No weekly teaching times are saved.</p>}</div>
-        <p>Next valid session: {formatDateTime(dashboard.nextSession?.startsAt)} {nextCountdown ? `(${nextCountdown.days}d ${nextCountdown.hours}h ${nextCountdown.minutes}m)` : ""}</p>
+        <p>Next valid session: {formatDateTime(dashboard.nextSession?.startsAt, dashboard.klass.timezone)} {nextCountdown ? `(${nextCountdown.days}d ${nextCountdown.hours}h ${nextCountdown.minutes}m)` : ""}</p>
         <p><Link to="/class-schedule-setup">Open Class Schedule Setup</Link> to review the base weekly schedule. Individual moved or cancelled lessons remain controlled by the shared session record here.</p>
       </article> : null}
 
@@ -506,8 +506,8 @@ export default function LiveClassesPageV2() {
 
       {!loading && dashboard && activeTab === "communication" ? <article className="card">
         <h2>Schedule and communication</h2>
-        <p>Next valid session: {formatDateTime(dashboard.nextSession?.startsAt)}</p>
-        <p>Latest completed: {formatDateTime(dashboard.latestCompletedSession?.startsAt)}</p>
+        <p>Next valid session: {formatDateTime(dashboard.nextSession?.startsAt, dashboard.klass.timezone)}</p>
+        <p>Latest completed: {formatDateTime(dashboard.latestCompletedSession?.startsAt, dashboard.klass.timezone)}</p>
         <p>Calendar: <a href={`/api/calendar/class/${dashboard.klass.id}.ics`}>Open class calendar feed</a></p>
         <h3>Email delivery status</h3>
         <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
