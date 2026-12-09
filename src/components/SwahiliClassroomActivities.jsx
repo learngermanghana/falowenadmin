@@ -11,6 +11,9 @@ export function SwahiliClassroomReading({stage, children, readingPhase, onReadin
   const [revealed,setRevealed] = useState(false);
   const checks = stage.checks || [];
   const current = checks[index];
+  const choices = stage.choices || [];
+  const choiceList = i => Array.isArray(choices[i]) && choices[i].length > 0 ? <ol type="A" className="swahili-classroom-choices">{choices[i].map((choice,j)=><li key={j}>{choice}</li>)}</ol> : null;
+  const answerText = (i, answer) => { const letter = choices[i]?.indexOf(answer); return letter >= 0 ? `${String.fromCharCode(65+letter)}. ${answer}` : answer; };
   const units = stage.units || [];
   const activeNumbers=readingPhase==="share"?assignment?.chunk?.numbers||[]:[];
   const evidenceIndexes = Array.isArray(stage.evidence?.[index]) ? stage.evidence[index] : [stage.evidence?.[index]];
@@ -42,11 +45,11 @@ export function SwahiliClassroomReading({stage, children, readingPhase, onReadin
         <button type="button" onClick={()=>{setReview(v=>!v);go(0);}}>{review?"Onyesha maswali yote":"Jadili majibu moja baada ya jingine"}</button></div>
       {stage.readingInstruction && <p className="swahili-classroom-instruction">{stage.readingInstruction}</p>}
       {review && current ? <>
-        <p className="swahili-classroom-instruction">Swali {index+1} / {checks.length}</p><h2>{current[0]}</h2>
+        <p className="swahili-classroom-instruction">Swali {index+1} / {checks.length}</p><h2>{current[0]}</h2>{choiceList(index)}
         <button type="button" aria-expanded={revealed} onClick={()=>setRevealed(v=>!v)}>{revealed?"Ficha jibu":"Onyesha jibu"}</button>
-        {revealed && <><p role="status" className="swahili-a2-presenter__answer">{current[1]}</p>{evidenceUnits.length>0&&<div className="swahili-reading-evidence"><strong>Ushahidi katika maandishi</strong>{evidenceUnits.map(u=><p key={u.number}>{u.number}. {u.text}</p>)}</div>}</>}
+        {revealed && <><p role="status" className="swahili-a2-presenter__answer">{answerText(index,current[1])}</p>{evidenceUnits.length>0&&<div className="swahili-reading-evidence"><strong>Ushahidi katika maandishi</strong>{evidenceUnits.map(u=><p key={u.number}>{u.number}. {u.text}</p>)}</div>}</>}
         <div className="swahili-classroom-check-head"><button type="button" disabled={index===0} onClick={()=>go(index-1)}>← Rudi</button><button type="button" disabled={index===checks.length-1} onClick={()=>go(index+1)}>Swali linalofuata →</button></div>
-      </> : <ol>{checks.map(([question],i)=><li key={i}>{question}</li>)}</ol>}
+      </> : <ol>{checks.map(([question],i)=><li key={i}>{question}{choiceList(i)}</li>)}</ol>}
     </div>}
   </section>;
 }
