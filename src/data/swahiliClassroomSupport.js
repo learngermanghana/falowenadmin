@@ -377,24 +377,24 @@ export const SWAHILI_CLASSROOM_SUPPORT = {
     ],
     "checks": [
       [
-        "Asha huamka saa ngapi?",
-        "Saa kumi na mbili asubuhi."
+        "Mhusika anaamka saa ngapi?",
+        "Saa 12:00 asubuhi."
       ],
       [
-        "Asha hufanya nini kwanza?",
-        "Huoga na kupiga mswaki."
+        "Mhusika anakula na kunywa nini wakati wa kiamsha kinywa?",
+        "Mkate na chai."
       ],
       [
-        "Anaenda shuleni saa ngapi?",
-        "Saa mbili asubuhi."
+        "Mhusika anaenda chuo kikuu kwa usafiri gani?",
+        "Kwa basi."
       ],
       [
-        "Hula chakula cha mchana saa ngapi?",
-        "Saa sita mchana."
+        "Mhusika anarudi nyumbani saa ngapi?",
+        "Saa 8:30 mchana."
       ],
       [
-        "Hulala saa ngapi?",
-        "Saa nne usiku."
+        "Mhusika anafanya nini baada ya chakula cha jioni?",
+        "Anaangalia televisheni au anasikiliza muziki."
       ]
     ],
     "role": [
