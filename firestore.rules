@@ -312,10 +312,23 @@ service cloud.firestore {
     }
 
     // Canonical live-class records are readable by signed-in students.
-    // Only admins and tutors can change scheduling and communication records.
-    match /classes/{document=**} {
+    // Scheduling, tutor assignment and meeting references must be server/admin-owned.
+    // Assigned teachers retain the live presenter controls used by teaching slides.
+    match /classes/{classId} {
       allow read: if signedIn();
-      allow write: if isStaff();
+      allow create, delete: if isManualLeadsAdmin();
+      allow update: if isManualLeadsAdmin() || (
+        signedIn() &&
+        request.auth.token.get('staff', false) == true &&
+        resource.data.get('tutorId', '') == request.auth.uid &&
+        exists(/databases/$(database)/documents/falowenStaffAccess/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/falowenStaffAccess/$(request.auth.uid)).data.get('active', false) == true &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'presenterSessions', 'presenterLiveSession', 'presenterActiveSessionKey',
+          'presenterActiveSessionUpdatedAt', 'presenterActiveSessionUpdatedAtMs',
+          'presenterLastCompletedSessionKey', 'presenterLastCompletedAt', 'presenterLastCompletedAtMs'
+        ])
+      );
     }
     match /classSessions/{document=**} {
       allow read: if signedIn();
