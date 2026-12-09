@@ -29,6 +29,7 @@ export function buildVisitorGuideUrl(klass = {}, baseUrl = FALOWEN_VISITOR_GUIDE
 }
 
 export function buildRegistrationUrl(klass = {}, engagementRef = "") {
+  if (isKiswahiliClass(klass) && klass.availability === "enquiry") return buildClassBrochureUrl(klass, FALOWEN_CLASSES_BASE_URL, engagementRef);
   const slug = brochureClassSlug(klass);
   const url = new URL(FALOWEN_REGISTRATION_URL);
   url.searchParams.set("program", isKiswahiliClass(klass) ? "swahili" : "german");
@@ -242,7 +243,7 @@ export function buildClassBrochureMessage(klass = {}, studentName = "", engageme
     "",
     ...(isKiswahiliClass(klass) || /online|virtual/i.test(text(klass.deliveryMode || klass.mode)) ? [] : [`*Location:* ${FALOWEN_LOCATION_LABEL}`, "*Google Maps:*", FALOWEN_MAPS_URL]),
     "",
-    "*Register now:*",
+    isKiswahiliClass(klass) && klass.availability === "enquiry" ? "*Enquire about this course:*" : "*Register now:*",
     registrationUrl,
     "",
     "If you have any questions, simply reply to this message.",
