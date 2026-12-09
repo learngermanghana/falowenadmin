@@ -390,12 +390,12 @@ export const SWAHILI_DAY_THIRTEEN_ADMIN_LESSON = Object.freeze({
       "id": "reading",
       "type": "reading-text",
       "kicker": "Kusoma · Reading",
-      "title": "Siku ya Asha",
-      "content": "Asha huamka saa kumi na mbili asubuhi. Kwanza, huoga na kupiga mswaki. Halafu, hula kifungua kinywa saa moja asubuhi. Anaenda shuleni saa mbili asubuhi. Hula chakula cha mchana saa sita mchana. Kisha, hurudi nyumbani saa kumi jioni. Mwishowe, hulala saa nne usiku.",
-      "english": "Read and answer the comprehension questions in Campus.",
-      "prompt": "Asha huamka saa ngapi?",
-      "answer": "Saa kumi na mbili asubuhi",
-      "notes": "1. Asha huamka saa ngapi?\nSaa kumi na mbili asubuhi\n2. Asha hufanya nini kwanza?\nHuoga na kupiga mswaki\n3. Asha anaenda shuleni saa ngapi?\nSaa mbili asubuhi\n4. Asha hula chakula cha mchana saa ngapi?\nSaa sita mchana\n5. Asha hulala saa ngapi?\nSaa nne usiku",
+      "title": "Ratiba yangu ya kila siku",
+      "content": "Kila siku ninaamka saa 12:00 asubuhi. Ninapiga mswaki, ninanawa uso na ninatandika kitanda changu. Kisha ninaoga na kuvaa nguo zangu. Saa 1:30 asubuhi ninakula kiamsha kinywa. Ninakula mkate na kunywa chai. Baada ya hapo, ninaenda chuo kikuu kwa basi. Nina mihadhara kuanzia saa 2:30 asubuhi hadi saa 8:00 mchana. Saa 8:30 mchana ninarudi nyumbani na kula chakula cha mchana. Baada ya chakula cha mchana, ninapumzika kidogo na kufanya kazi za nyumbani. Saa 2:00 usiku ninakula chakula cha jioni. Baada ya chakula cha jioni, ninaangalia televisheni au kusikiliza muziki. Saa 4:00 usiku ninaenda kitandani kulala.",
+      "english": "Read the passage and answer the five multiple-choice questions. The times use the Kiswahili clock.",
+      "prompt": "Mhusika anaamka saa ngapi?",
+      "answer": "Saa 12:00 asubuhi.",
+      "notes": "1. Mhusika anaamka saa ngapi?\nA. Saa 1:00 asubuhi.\nB. Saa 12:00 asubuhi.\nC. Saa 2:00 asubuhi.\nJibu: B. Saa 12:00 asubuhi.\n\n2. Mhusika anakula na kunywa nini wakati wa kiamsha kinywa?\nA. Mkate na maziwa.\nB. Matunda na kahawa.\nC. Mkate na chai.\nJibu: C. Mkate na chai.\n\n3. Mhusika anaenda chuo kikuu kwa usafiri gani?\nA. Kwa basi.\nB. Kwa baiskeli.\nC. Kwa treni.\nJibu: A. Kwa basi.\n\n4. Mhusika anarudi nyumbani saa ngapi?\nA. Saa 6:30 mchana.\nB. Saa 8:30 mchana.\nC. Saa 9:30 mchana.\nJibu: B. Saa 8:30 mchana.\n\n5. Mhusika anafanya nini baada ya chakula cha jioni?\nA. Anasoma vitabu au anaandika barua.\nB. Anapika chakula au anasafisha chumba.\nC. Anaangalia televisheni au anasikiliza muziki.\nJibu: C. Anaangalia televisheni au anasikiliza muziki.",
       "listeningWorkbookUrl": "https://www.falowen.app/campus/course/swahili/day-13?view=lesen"
     },
     {
