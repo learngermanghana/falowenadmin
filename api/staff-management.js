@@ -138,7 +138,7 @@ async function upsert(body, accessToken) {
   if (body.existingUid && account?.localId !== body.existingUid) fail("Search for the existing account again before saving.", 409);
   const existing = Boolean(account);
   const previousRole = parseAttributes(account).staffRole;
-  const staffRole = previousRole === "teacher" || pages.includes("attendance") || pages.includes("teaching-slides")
+  const staffRole = previousRole === "teacher" || pages.includes("attendance") || pages.includes("live-classes") || pages.includes("teaching-slides")
     ? "teacher" : "reviewer";
   if (account && (parseAttributes(account).admin === true || parseAttributes(account).role === "admin")) fail("Admin accounts cannot be altered through staff management.", 403);
   if (!account) {
