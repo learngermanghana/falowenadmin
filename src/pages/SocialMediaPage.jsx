@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { listClassCohorts } from "../services/liveClassService";
 import { normalizeScheduleRules } from "../utils/liveClassScheduling";
 import { useToast } from "../context/ToastContext";
+import { useAuth } from "../context/AuthContext";
+import { socialWorkspaceLanguages, socialClassLanguage, loadPublicSocialClasses } from "../utils/socialWorkspaceScope.js";
+import SocialKiswahiliPosts from "../components/SocialKiswahiliPosts.jsx";
 import SocialBookPromotions from "../components/SocialBookPromotions.jsx";
 import SocialAdsDictionary from "../components/SocialAdsDictionary.jsx";
 import SocialGermanChallenges from "../components/SocialGermanChallenges.jsx";
@@ -548,13 +551,29 @@ function Slider({ label, value, min, max, step = 1, onChange, suffix = "" }) {
 }
 
 export default function SocialMediaPage() {
+  const { role, staffLanguages, user } = useAuth();
+  const languages = socialWorkspaceLanguages(role, staffLanguages);
+  const [chosen, setChosen] = useState("german");
+  const language = languages.includes(chosen) ? chosen : languages[0];
+  if (!language) return <section role="alert">Assign a language in Staff Workspace to open Social Media Studio.</section>;
+  return <div>
+    {languages.length > 1 && <nav className="social-studio-tabs" aria-label="Social media language">
+      {languages.map(lang => <button key={lang} type="button" className="social-studio-tab" aria-pressed={language === lang} onClick={() => setChosen(lang)}>{lang === "swahili" ? "Kiswahili" : "German"}</button>)}
+    </nav>}
+    <SocialMediaWorkspace key={user?.uid + ":" + language + ":" + role} language={language} restricted={role === "staff"} />
+  </div>;
+}
+
+function SocialMediaWorkspace({language, restricted}) {
+  const swahili = language === "swahili";
+  const languageName = swahili ? "Kiswahili" : "German";
   const { pushToast } = useToast();
   const canvasRef = useRef(null);
   const qrCanvasRef = useRef(null);
   const renderVersionRef = useRef(0);
   const isNarrow = useNarrowWorkspace();
   const [activeTab, setActiveTab] = useState("posters");
-  const [campaignMode, setCampaignMode] = useState(true);
+  const [campaignMode, setCampaignMode] = useState(!swahili);
   const [campaignSlideId, setCampaignSlideId] = useState("registration");
   const [includeQr, setIncludeQr] = useState(true);
   const [exportingPack, setExportingPack] = useState(false);
@@ -568,13 +587,13 @@ export default function SocialMediaPage() {
   const [selectedClassId, setSelectedClassId] = useState("");
   const [templateId, setTemplateId] = useState(TEMPLATES[0].id);
   const [formatId, setFormatId] = useState(FORMATS[0].id);
-  const [photoSrc, setPhotoSrc] = useState(DEFAULT_CLASS_PHOTO.path);
-  const [selectedGalleryId, setSelectedGalleryId] = useState(DEFAULT_CLASS_PHOTO.id);
+  const [photoSrc, setPhotoSrc] = useState(restricted || swahili ? "" : DEFAULT_CLASS_PHOTO.path);
+  const [selectedGalleryId, setSelectedGalleryId] = useState(restricted || swahili ? "" : DEFAULT_CLASS_PHOTO.id);
   const [photoReading, setPhotoReading] = useState(false);
   const [photoControls, setPhotoControls] = useState(DEFAULT_PHOTO);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [draft, setDraft] = useState(draftFromClass({}));
+  const [draft, setDraft] = useState(() => swahili ? { ...draftFromClass({language:"Swahili",name:"Learn Kiswahili",levelId:"A1"}), startDate:"", schedule:"", mode:"", phone:"", cta:"LEARN MORE" } : draftFromClass({}));
   const [rendering, setRendering] = useState(true);
   const [renderedSignature, setRenderedSignature] = useState("");
 
@@ -605,14 +624,16 @@ export default function SocialMediaPage() {
       setError("");
       try {
         const today = accraToday();
-        const rows = (await listClassCohorts())
-          .filter((klass) => campaignClassEligibility(klass, today))
+        const source = restricted || swahili ? await loadPublicSocialClasses(language, today) : await listClassCohorts();
+        const rows = source
+          .filter(klass => socialClassLanguage(klass) === language && campaignClassEligibility(klass, today))
           .sort(classSort);
         setClasses(rows);
         const preferred = rows.find((item) => String(item.status || "").toLowerCase() === "upcoming") || rows[0] || null;
         if (preferred) {
           setSelectedClassId(preferred.id);
           setDraft(draftFromClass(preferred));
+          setCampaignMode(true);
         }
       } catch (err) {
         setError(err?.message || "Failed to load classes");
@@ -620,7 +641,7 @@ export default function SocialMediaPage() {
         setLoading(false);
       }
     })();
-  }, []);
+  }, [language, restricted]);
 
   useEffect(() => {
     if (activeTab !== "posters") return undefined;
@@ -786,8 +807,9 @@ export default function SocialMediaPage() {
 
   const caption = useMemo(() => {
     if (campaignMode && selectedCampaign) return selectedCampaign.caption;
-    return classCampaignCaption(selectedClass || {}, draft);
-  }, [draft, campaignMode, selectedCampaign, selectedClass]);
+    if (swahili && !selectedClass) return [draft.className, draft.eyebrow, draft.website, "#Falowen #Kiswahili #LearnSwahili"].filter(Boolean).join("\n");
+    return classCampaignCaption(selectedClass || {language:swahili?"Swahili":"German"}, draft);
+  }, [draft, campaignMode, selectedCampaign, selectedClass, swahili]);
 
   const copyCaption = async () => {
     try {
@@ -806,18 +828,22 @@ export default function SocialMediaPage() {
       <header className="social-studio-hero">
         <div>
           <span className="social-studio-kicker">Falowen Admin</span>
-          <h1>Social Media Studio</h1>
-          <p>Create ready-to-share campaigns for classes, books, student reviews, and Falowen promotions.</p>
+          <h1>{languageName} Social Media Studio</h1>
+          <p>Create ready-to-share {languageName} campaigns and learning content. Export locally; nothing is posted automatically.</p>
         </div>
       </header>
       <nav className="social-studio-tabs" aria-label="Social media tools">
         <button type="button" className="social-studio-tab" aria-pressed={activeTab === "posters"} onClick={() => setActiveTab("posters")}>Upcoming Classes</button>
+        {swahili ? <>
+          {["challenges","ads","books","reviews"].map(tab => <button key={tab} type="button" className="social-studio-tab" aria-pressed={activeTab === tab} onClick={() => setActiveTab(tab)}>{{challenges:"Kiswahili Challenges",ads:"Ads & Motivation",books:"Book Promotions",reviews:"Student Reviews"}[tab]}</button>)}
+        </> : <>
         <button type="button" className="social-studio-tab" aria-pressed={activeTab === "books"} onClick={() => setActiveTab("books")}>Book Promotions</button>
         <button type="button" className="social-studio-tab" aria-pressed={activeTab === "challenges"} onClick={() => setActiveTab("challenges")}>German Challenges</button>
         <button type="button" className="social-studio-tab" aria-pressed={activeTab === "ads"} onClick={() => setActiveTab("ads")}>Ads & Motivation</button>
-        <button type="button" className="social-studio-tab" aria-pressed={activeTab === "reviews"} onClick={() => setActiveTab("reviews")}>Student Reviews</button>
+        {!restricted && <button type="button" className="social-studio-tab" aria-pressed={activeTab === "reviews"} onClick={() => setActiveTab("reviews")}>Student Reviews</button>}
+        </>}
       </nav>
-      {activeTab === "books" ? <SocialBookPromotions /> : activeTab === "challenges" ? <SocialGermanChallenges /> : activeTab === "ads" ? <SocialAdsDictionary /> : activeTab === "reviews" ? <SocialStudentReviews /> : (
+      {swahili && activeTab !== "posters" ? <SocialKiswahiliPosts key={activeTab} category={activeTab} /> : activeTab === "books" ? <SocialBookPromotions /> : activeTab === "challenges" ? <SocialGermanChallenges /> : activeTab === "ads" ? <SocialAdsDictionary /> : activeTab === "reviews" && !restricted ? <SocialStudentReviews /> : (
         <div className="social-poster-workspace">
           <section className="social-poster-header">
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between" }}>
@@ -859,7 +885,7 @@ export default function SocialMediaPage() {
             <div className="social-campaign-top">
               <h3>2. Generate content</h3>
               <div className="social-campaign-switch" role="group" aria-label="Creation mode">
-                <button type="button" aria-pressed={campaignMode} onClick={() => setCampaignMode(true)}>Campaign</button>
+                <button type="button" aria-pressed={campaignMode} disabled={!selectedClass} onClick={() => setCampaignMode(true)}>Campaign</button>
                 <button type="button" aria-pressed={!campaignMode} onClick={() => setCampaignMode(false)}>Single poster</button>
               </div>
             </div>
@@ -887,7 +913,7 @@ export default function SocialMediaPage() {
           <section className="social-panel" style={{ display: "grid", gap: 10 }}>
             <h3 style={{margin:0,fontSize:16}}>3. Add music &amp; export class video</h3>
             <p className="social-campaign-help" style={{margin:0}}>Turn {campaignMode ? "all five campaign scenes" : "this poster"} into a TikTok, Instagram, or YouTube video with your Falowen music. Images and the existing ZIP export remain available.</p>
-            <SocialMusicPicker label="Falowen music for Upcoming Classes video" selection={musicSelection} onChange={setMusicSelection} disabled={exportingVideo} />
+            {!swahili ? <SocialMusicPicker label="Falowen music for Upcoming Classes video" selection={musicSelection} onChange={setMusicSelection} disabled={exportingVideo} /> : <small className="social-campaign-help">Kiswahili videos export without background music until the Kiswahili song catalogue is supported here.</small>}
             <label style={{fontSize:13}}>Video aspect ratio / platform
               <select value={videoAspect} disabled={exportingVideo} onChange={event=>setVideoAspect(event.target.value)} style={inputStyle}>
                 {SOCIAL_VIDEO_ASPECTS.map(row=><option key={row.id} value={row.id}>{row.label}</option>)}
@@ -921,7 +947,7 @@ export default function SocialMediaPage() {
           <details className="social-poster-details" open>
             <summary>4. Poster design</summary>
             <div style={{ display: "grid", gridTemplateColumns: isNarrow ? "1fr" : "repeat(2, minmax(0, 1fr))", gap: 8 }}>
-              {TEMPLATES.map((item) => (
+              {TEMPLATES.filter(item => !swahili || item.id !== "germany").map((item) => (
                 <button key={item.id} type="button" aria-pressed={templateId === item.id} onClick={() => setTemplateId(item.id)} style={{ minHeight: 76, borderRadius: 12, border: templateId === item.id ? `2px solid ${item.accent}` : "1px solid #cbd5e1", background: item.background, color: item.text, padding: 10, fontWeight: 800, textAlign: "left" }}>
                   <span style={{ display: "block", width: 26, height: 5, borderRadius: 999, background: item.accent, marginBottom: 8 }} />
                   {item.label}
@@ -940,12 +966,13 @@ export default function SocialMediaPage() {
                   <span><strong>{item.label}</strong> <small style={{ color: "#64748b" }}>({item.hint})</small></span>
                 </label>
               ))}
-              <SocialPhotoGallery activeId={selectedGalleryId} onSelect={(image, photo) => {
+              {!restricted && !swahili && <SocialPhotoGallery activeId={selectedGalleryId} onSelect={(image, photo) => {
                 setPhotoSrc(image);
                 setSelectedGalleryId(photo.id);
                 setPhotoControls(DEFAULT_PHOTO);
                 setPhotoReading(false);
-              }} />
+              }} />}
+              {(restricted || swahili) && <small>Use only photos you have permission to share publicly.</small>}
               <label style={{ display: "grid", gap: 6, marginTop: 6 }}>
                 <span style={{ fontSize: 13, fontWeight: 700 }}>Or upload your own student/class photo</span>
                 <input type="file" accept="image/*" onChange={(event) => uploadPhoto(event.target.files?.[0] || null)} />

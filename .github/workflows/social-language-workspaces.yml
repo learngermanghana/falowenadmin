@@ -1,0 +1,31 @@
+name: Social Media language workspaces
+on:
+  pull_request:
+    paths:
+      - 'src/pages/SocialMediaPage.jsx'
+      - 'src/components/SocialKiswahiliPosts.jsx'
+      - 'src/utils/socialWorkspaceScope.js'
+      - 'src/utils/staffPageAccess.js'
+      - 'tests/social-workspace-scope.test.js'
+      - '.github/workflows/social-language-workspaces.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/pages/SocialMediaPage.jsx'
+      - 'src/components/SocialKiswahiliPosts.jsx'
+      - 'src/utils/socialWorkspaceScope.js'
+      - 'src/utils/staffPageAccess.js'
+      - 'tests/social-workspace-scope.test.js'
+      - '.github/workflows/social-language-workspaces.yml'
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/social-workspace-scope.test.js tests/social-class-campaign.test.js tests/social-german-challenges.test.js tests/teaching-workspace-access.test.js
+      - run: npx vite build
