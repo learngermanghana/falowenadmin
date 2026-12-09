@@ -42,3 +42,9 @@
 
 /* Avoid running decorative animations while the document is hidden. */
 [data-game-audio][data-game-hidden="true"] *{animation-play-state:paused!important}
+
+/* Common responsive baseline for German and Kiswahili game frames. */
+[data-game-audio] {min-width:0;max-width:100%;box-sizing:border-box}
+[data-game-audio] :is(.world-mission,.interview-game,.a1-story-adventure,.sw-immersive-layout,.decision-options,.visual-mission-grid,.planning-layout) {min-width:0;max-width:100%;box-sizing:border-box}
+[data-game-audio] :is(.decision-options,.topic-game-options,.story-options) > button {white-space:normal;overflow-wrap:anywhere;min-width:0}
+[data-game-audio] :is(.game-scene-art,.rail-scene,.advanced-game-scene) {max-width:100%;min-width:0}
