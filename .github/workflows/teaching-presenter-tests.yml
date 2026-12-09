@@ -72,6 +72,8 @@ jobs:
         run: node --test tests/a2-day17-pharmacy-activities.test.js tests/a2-b1-reading-common-mistakes.test.js tests/a2-day19-listening.test.js tests/a2-day21-modern-music-hoeren-presenter.test.js tests/a2-day23-modern-presenter.test.js
       - name: Verify A2 Day 15 and Day 16 classroom listening
         run: node --test tests/a2-day15-lieblingssport-hoeren.test.js tests/a2-day16-wohlbefinden-hoeren.test.js tests/a2-day16-relaxation-sync.test.js
+      - name: Verify standardized Kiswahili reading and classroom activities
+        run: node --test tests/swahili-guided-classroom.test.js tests/swahili-classroom-standard.test.js tests/swahili-sokoni-classroom.test.js tests/swahili-a1-day-eleven-teaching-slides.test.js tests/swahili-a1-day12-13-teaching-slides.test.js tests/swahili-presenter-sequence.test.js
       - name: Verify image assets and non-displacing presenter layout
         run: node --test tests/presenter-slide-photos.test.js
       - name: Apply B2/C1 speaking-model patch
