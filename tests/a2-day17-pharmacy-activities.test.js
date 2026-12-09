@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { getSlidesByCourse } from "../src/data/teachingSlides.js";
 import { buildTeachingPresenterStages } from "../src/utils/teachingPresenter.js";
+import { A2_DAY16_WOHLBEFINDEN_AUDIO_KEY } from "../src/data/a2Day16WohlbefindenListening.js";
 import { A2_DAY17_AUDIO_KEY, A2_DAY17_TRANSCRIPT, A2_DAY17_WARMUP, A2_DAY17_LISTENING } from "../src/data/a2Day17Opening.js";
 import { INTERACTIVE_LESSON_OPENINGS, getInteractiveLessonOpening, isInteractiveOpeningStage } from "../src/data/interactiveLessonOpenings.js";
 import { B1_DAY25_AUDIO_KEY, B1_DAY25_LISTENING, B1_DAY25_LISTENING_QUESTIONS, B1_DAY25_TRANSCRIPT } from "../src/data/b1Day25Listening.js";
@@ -28,7 +29,9 @@ test("A2 Day 17 opens with music and retains its pharmacy listening", () => {
   assert.ok(stages.some((stage) => stage.id === "reading"));
   assert.ok(stages.some((stage) => stage.id === "grammar-check" || stage.type === "grammar-check"));
   const day16 = getSlidesByCourse("A2").find(lesson => lesson.dayNumber === 16);
-  assert.ok(!buildTeachingPresenterStages(day16).some(stage => stage.variant === "interactive-listening"));
+  const day16Listening = buildTeachingPresenterStages(day16, day16.topic).find(stage => stage.variant === "interactive-listening");
+  assert.equal(day16Listening.audioKey, A2_DAY16_WOHLBEFINDEN_AUDIO_KEY);
+  assert.notEqual(day16Listening.audioKey, listening.audioKey);
 });
 
 test("other A2/B1 lessons keep their opening slot and short reading", () => {
@@ -184,7 +187,11 @@ test("A2 Day 18 Hören maps uploaded Bank Richtig/Falsch items without changing 
   assert.equal(knowledge.listeningItems.length, 5);
   assert.equal(isInteractiveOpeningStage("A2-7.18", "knowledge"), true);
   assert.ok(stages.find(s => s.id === "reading"), "Existing reading is restored");
-  assert.ok(!buildTeachingPresenterStages({ ...slide, assignmentId: "A2-6.16" }, slide.topic).some(s => s.id === "knowledge"));
+  const day16 = getSlidesByCourse("A2").find(s => s.assignmentId === "A2-6.16");
+  const day16Knowledge = buildTeachingPresenterStages(day16, day16.topic).find(s => s.id === "knowledge");
+  assert.equal(day16Knowledge.variant, "interactive-listening");
+  assert.equal(day16Knowledge.audioKey, A2_DAY16_WOHLBEFINDEN_AUDIO_KEY);
+  assert.notEqual(day16Knowledge.audioKey, knowledge.audioKey);
 });
 
 
@@ -227,7 +234,11 @@ test("A2 Day 20 Reklamation preserves the uploaded Richtig/Falsch answers and wo
   assert.equal(knowledge.suggestedMinutes,6);
   assert.equal(knowledge.listeningItems.length,5);
   assert.ok(stages.find(s=>s.id==="reading"),"Restore original Lesen");
-  assert.ok(!buildTeachingPresenterStages({ ...slide, assignmentId: "A2-6.16" }, slide.topic).some(s => s.id === "knowledge"));
+  const day16 = getSlidesByCourse("A2").find(s => s.assignmentId === "A2-6.16");
+  const day16Knowledge = buildTeachingPresenterStages(day16, day16.topic).find(s => s.id === "knowledge");
+  assert.equal(day16Knowledge.variant, "interactive-listening");
+  assert.equal(day16Knowledge.audioKey, A2_DAY16_WOHLBEFINDEN_AUDIO_KEY);
+  assert.notEqual(day16Knowledge.audioKey, knowledge.audioKey);
   assert.equal(isInteractiveOpeningStage("A2-7.20","knowledge"),true);
 });
 
