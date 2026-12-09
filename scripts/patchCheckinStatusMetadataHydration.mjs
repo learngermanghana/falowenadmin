@@ -56,7 +56,9 @@ if (!apiSource.includes("checkinMetadataHydrated: true")) {
       const millis = parsed.getTime();
       return Number.isFinite(millis) ? millis : null;
     };
-    const timezone = String(attendanceSession.timezone || classSession.timezone || "Africa/Accra").trim() || "Africa/Accra";
+    const storedTimezone = String(attendanceSession.timezone || classSession.timezone || "").trim();
+    let timezone = "Africa/Accra";
+    try { if (storedTimezone) { new Intl.DateTimeFormat("en-GB", { timeZone: storedTimezone }).format(); timezone = storedTimezone; } } catch {}
     const formatDateValue = (millis) => {
       if (!Number.isFinite(millis)) return "";
       const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
@@ -137,6 +139,7 @@ if (!apiSource.includes("checkinMetadataHydrated: true")) {
       endTime: String(attendanceSession.endTime || "").trim() || formatTimeValue(endsAt),
       startsAt,
       endsAt,
+      timezone: storedTimezone === timezone ? timezone : null,
       checkinMetadataHydrated: true,
     };
 
