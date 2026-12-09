@@ -1,0 +1,34 @@
+{
+  "mode": "course",
+  "level": "A2",
+  "examPart": "",
+  "title": "Wohlbefinden und Entspannung",
+  "kind": "richtig-falsch",
+  "questions": [
+    {
+      "question": "Lisa war am Abend zuvor in einem Yoga-Kurs für Anfänger.",
+      "evidence": "Ich war gestern Abend in einem Yoga-Kurs für Anfänger.",
+      "answer": "Richtig"
+    },
+    {
+      "question": "Tom fühlt sich nach der Arbeit immer sehr entspannt.",
+      "evidence": "Ich fühle mich oft gestresst und brauche etwas Ruhe.",
+      "answer": "Falsch"
+    },
+    {
+      "question": "Der Yoga-Kurs findet direkt im Büro statt.",
+      "evidence": "Es gibt einen Kurs direkt im Büro.",
+      "answer": "Richtig"
+    },
+    {
+      "question": "Der Kurs findet immer dienstags statt.",
+      "evidence": "Immer mittwochs um siebzehn Uhr im großen Konferenzraum.",
+      "answer": "Falsch"
+    },
+    {
+      "question": "Tom soll bequeme Kleidung und eine eigene Matte mitbringen.",
+      "evidence": "Bring einfach bequeme Kleidung und eine eigene Matte mit.",
+      "answer": "Richtig"
+    }
+  ]
+}
