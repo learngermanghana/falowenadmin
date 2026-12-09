@@ -12,7 +12,7 @@ import {
   formatBrochureDate,
   formatBrochureFee,
   formatBrochureSchedule,
-  normalizeGhanaWhatsappNumber,
+  normalizeInternationalWhatsappNumber,
 } from "../utils/brochureWhatsapp.js";
 
 const ENGAGEMENT_STATUS_URL = "https://www.falowen.app/api/public/admissions-engagement";
@@ -86,7 +86,7 @@ export default function BrochureWhatsappPanel({ pushToast }) {
     [selectedClass, engagementRef],
   );
 
-  const normalizedPhone = useMemo(() => normalizeGhanaWhatsappNumber(phone), [phone]);
+  const normalizedPhone = useMemo(() => normalizeInternationalWhatsappNumber(phone), [phone]);
   const whatsappLink = useMemo(
     () => selectedClass ? buildBrochureWhatsappUrl(phone, message) : "",
     [phone, message, selectedClass],
@@ -139,7 +139,7 @@ export default function BrochureWhatsappPanel({ pushToast }) {
       return;
     }
     if (!whatsappLink) {
-      pushToast?.({ type: "error", message: "Enter a valid Ghana WhatsApp number." });
+      pushToast?.({ type: "error", message: "Enter a valid WhatsApp number with country code." });
       return;
     }
     window.open(whatsappLink, "_blank", "noopener,noreferrer");
@@ -147,7 +147,7 @@ export default function BrochureWhatsappPanel({ pushToast }) {
 
   const copyWhatsappLink = async () => {
     if (!whatsappLink) {
-      pushToast?.({ type: "error", message: selectedClass ? "Enter a valid Ghana WhatsApp number first." : "Select an available class first." });
+      pushToast?.({ type: "error", message: selectedClass ? "Enter a valid WhatsApp number with country code first." : "Select an available class first." });
       return;
     }
     try {
@@ -309,11 +309,11 @@ export default function BrochureWhatsappPanel({ pushToast }) {
           autoComplete="tel"
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
-          placeholder="024 123 4567 or +233 24 123 4567"
+          placeholder="024 123 4567 or +49 …"
           style={{ width: "100%", padding: "11px 12px", borderRadius: 8, border: "1px solid #cbd5e1" }}
         />
         <small style={{ color: normalizedPhone ? "#15803d" : "#64748b" }}>
-          {normalizedPhone ? `WhatsApp number: +${normalizedPhone}` : "Use a 10-digit Ghana number or include the +233 country code."}
+          {normalizedPhone ? `WhatsApp number: +${normalizedPhone}` : "Use a Ghana local number or an international number beginning with + and the country code."}
         </small>
       </label>
 
@@ -343,7 +343,7 @@ export default function BrochureWhatsappPanel({ pushToast }) {
       </div>
 
       <p style={{ margin: 0, padding: 12, borderRadius: 8, background: "#ecfdf5", color: "#166534" }}>
-        The class brochure, school guide, location, Google Maps and registration link are added automatically.
+        The class brochure and school guide are added automatically, with location and registration or enquiry details appropriate to the course.
       </p>
     </div>
   );
