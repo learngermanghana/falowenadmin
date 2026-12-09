@@ -27,3 +27,23 @@ test("all published packs have aligned translations, five evidence references, t
  }
  assert.deepEqual(presentationPresets("A2"),[1,1.5]);
 });
+
+test("A1 and B1 reading passages are complete numbered sentences, not isolated vocabulary rows",()=>{
+ for(const level of ["A1","B1"])for(const lesson of swahiliSlidePacks[level]){
+  const reading=buildSwahiliClassroomStages(lesson).find(s=>s.id==="reading");
+  assert.equal(reading.type,"classroom-reading",lesson.id);
+  assert.ok(reading.units.length>=2,lesson.id);
+  assert.ok(reading.units.every(u=>/[.!?]$/.test(u.text.trim())&&u.text.trim().split(/\s+/).length>=2),lesson.id);
+  assert.equal(reading.units.map(u=>u.text).join(" "),reading.content.trim().replace(/\s+/g," "),lesson.id);
+  assert.equal(reading.checks.length,5,lesson.id);
+  assert.ok(reading.units.every(u=>u.english),lesson.id);
+ }
+ const reading=buildSwahiliClassroomStages(swahiliSlidePacks.A1.find(l=>l.dayNumber===11)).find(s=>s.id==="reading");
+ assert.match(reading.content,/Kuna sahani tatu, saa moja na kofia tatu/);
+ assert.match(reading.content,/simu tatu na kalamu nne/);
+ assert.match(reading.content,/redio moja na nyanya nne/);
+ assert.equal(readingParagraphChunks(reading.units).length,2);
+ assert.match(reading.referenceText,/sahani tatu\nsaa moja/);
+ assert.match(reading.readingSource,/Classroom practice/);
+ assert.deepEqual(reading.evidence,[1,1,2,2,3]);
+});

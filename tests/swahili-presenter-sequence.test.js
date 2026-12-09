@@ -21,12 +21,15 @@ test("all authored Swahili packs use one stable sequence without dropping stages
     }
   }
 });
-test("B1 Day 27 and 28 open with music, then listening, then reading", () => {
+test("B1 lessons open with music, then listening, then reading", () => {
   for (const lesson of swahiliSlidePacks.B1) {
     const stages = standardizeSwahiliStages(lesson.stages || lesson.classroomStages);
     assert.deepEqual([...new Set(stages.map(swahiliStageSection))].slice(0,4), ["intro","music","listening","reading"]);
   }
-  const day27 = swahiliSlidePacks.B1.find(lesson => lesson.dayNumber === 27);
+  const day27 = swahiliSlidePacks.B1.find(lesson => lesson.id === "swahili-b1-day-27");
+  assert.ok(day27, "B1 environmental pollution lesson must exist");
+  assert.equal(day27.dayNumber, 19);
+  assert.equal(day27.legacyDay, 27);
   assert.equal(day27.stages.find(stage => stage.id === "music").type, "media-pending");
   assert.equal(day27.stages.find(stage => stage.id === "knowledge").listening.questions.length, 5);
 });
