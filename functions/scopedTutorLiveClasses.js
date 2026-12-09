@@ -56,7 +56,10 @@ function authorizedLearner(student, klass, uid) {
     student.cohortId === "university-hamburg-kiswahili-a1" &&
     student.institutionVerification === "approved" && student.accessType === "complimentary";
   const placement = student.program === "swahili" ? student : student.secondaryProgram === "swahili" ? student.coursePlacements?.swahili : null;
-  return Boolean(placement && (approved || placement.paymentStatus === "paid"));
+  if (!placement) return false;
+  const explicitIds = [placement.classId, placement.classRecordId, placement.assignedClassId].map(clean).filter(Boolean);
+  if (explicitIds.length && explicitIds.some(id=>id!==klass.id)) return false;
+  return Boolean(approved || placement.paymentStatus === "paid");
 }
 async function loadStaff(db,user) {
   if (canAdministerAttendance(user)) return null;
@@ -64,6 +67,7 @@ async function loadStaff(db,user) {
 }
 async function canReadMeeting(db,user,staff,klass) {
   if (mayManageClass(user,staff,klass)) return true;
+  if (user.staff === true || ["staff","tutor"].includes(user.role)) return false;
   if (!["active","upcoming","ongoing"].includes(clean(klass.status).toLowerCase()) || klass.language !== "Swahili") return false;
   const rows = await db.collection("students").where("uid","==",user.uid).limit(10).get();
   return rows.docs.some(row => authorizedLearner(row.data(),klass,user.uid));
