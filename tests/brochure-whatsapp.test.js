@@ -145,7 +145,7 @@ test("formats selected class fee and schedule from class metadata", () => {
         { day: "Fri", startTime: "11:00", endTime: "12:00" },
       ],
     }),
-    "Thursday 11:00–12:00 · Friday 11:00–12:00",
+    "Thursday 11:00–12:00 · Friday 11:00–12:00 (Africa/Accra)",
   );
 });
 
@@ -163,7 +163,7 @@ test("brochure panel loads real classes and includes school background automatic
   assert.match(panel, /brochure_open/);
   assert.match(panel, /visitor_guide_open/);
   assert.match(panel, /registration_click/);
-  assert.match(panel, /school guide, location, Google Maps and registration link are added automatically/);
+  assert.match(panel, /school guide, applicable location details and registration link are added automatically/);
   assert.doesNotMatch(panel, /No attachment needed|Attach the brochure file|PDF attachment/i);
 
   assert.match(classes, /\/api\/public\/classes/);
@@ -215,3 +215,11 @@ test("does not build a WhatsApp link without a valid number or message", () => {
   assert.equal(buildBrochureWhatsappUrl("12345"), "");
   assert.equal(buildBrochureWhatsappUrl("0241234567", "  "), "");
 });
+
+ test("Kiswahili brochure uses the class language and timezone", () => {
+ const klass = { language: "Swahili", name: "Kiswahili A1", timezone: "Europe/Berlin", scheduleRules: [{day:"Mon",startTime:"18:00"}] };
+ assert.equal(new URL(buildRegistrationUrl(klass)).searchParams.get("program"), "swahili");
+ assert.match(formatBrochureSchedule(klass), /Europe\/Berlin/);
+ assert.doesNotMatch(buildClassBrochureMessage(klass), /Google Maps|program=german/);
+ assert.match(buildBrochureWhatsappUrl("+49 151 12345678"), /^https:\/\/wa.me\/4915112345678\?/);
+ });
