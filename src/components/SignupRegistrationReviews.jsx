@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { collection, doc, getDocs, limit, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -8,7 +8,43 @@ const OPEN_STATUSES = ["pending", "ip_flag"];
 export default function SignupRegistrationReviews() {
   const { role, user } = useAuth();
   if (role !== "admin" || !user) return null;
-  return <><PendingSignupQueue user={user}/><ReviewQueue user={user} /></>;
+  return <><SignupDiagnosticLookup/><PendingSignupQueue user={user}/><ReviewQueue user={user} /></>;
+}
+
+
+const SUPPORT_REFERENCE=/^(?:REG-)?[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+function diagnosticTime(value){const date=value?.toDate?.()||(typeof value==="number"||typeof value==="string"?new Date(value):null);return date&&Number.isFinite(date.getTime())?date.toLocaleString("en-GB"):"Not recorded";}
+function SignupDiagnosticLookup(){
+  const [reference,setReference]=useState(""),[record,setRecord]=useState(null),[error,setError]=useState(""),[loading,setLoading]=useState(false);
+  const lookup=async()=>{
+    const match=reference.trim().match(/(?:REG-)?[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/i);
+    const id=match?.[0];
+    if(!id||!SUPPORT_REFERENCE.test(id)){setError("Paste a registration reference ID.");setRecord(null);return;}
+    setLoading(true);setError("");setRecord(null);
+    try{
+      const snap=await getDoc(doc(db,"signupDiagnostics",id));
+      if(!snap.exists()){setError("No saved report for this reference. If the WhatsApp message says not synced, use its attached details. For an interrupted account, use the existing Firebase registration lookup.");return;}
+      setRecord({id,...snap.data()});
+    }catch{setError("Could not read the registration diagnostic. Check admin permissions or retry.");}
+    finally{setLoading(false);}
+  };
+  return <section aria-label="Signup support diagnostics" style={{border:"1px solid #d1d5db",borderRadius:10,padding:12,marginBottom:16,display:"grid",gap:10}}>
+    <strong>Signup support diagnostics</strong>
+    <p style={{margin:0,color:"#475569",fontSize:13}}>Paste the reference from WhatsApp. This is an on-demand lookup, not a student account or trial approval. Applicant name and explanation are in WhatsApp, not stored here.</p>
+    <label>Registration reference <input value={reference} onChange={event=>{setReference(event.target.value);setRecord(null);setError("");}} disabled={loading} placeholder="REG-…" style={{width:"100%",maxWidth:480,boxSizing:"border-box"}}/></label>
+    <button type="button" onClick={lookup} disabled={loading||!reference.trim()} style={{justifySelf:"start"}}>{loading?"Looking up…":"Find diagnostic"}</button>
+    {error&&<p role="alert" style={{color:"#991b1b",margin:0}}>{error}</p>}
+    {record&&<article style={{border:"1px solid #e2e8f0",borderRadius:8,padding:10,display:"grid",gap:6,overflowWrap:"anywhere"}}>
+      <strong>{record.reference||record.id} · {record.code||"Unknown error"}</strong>
+      <span>Status: {record.status??"Not recorded"} · Source: {record.source||"Backend registration verification"}</span>
+      <span>Step: {record.step||record.stage||"Not recorded"} · {record.program||"Unspecified"} {record.level||""} · {record.className||"No class recorded"}</span>
+      <span>Last action: {record.lastAction||record.stage||"Not recorded"} · Device: {record.device||"Not recorded"}</span>
+      <span>Affected fields: {Array.isArray(record.error?.fields)?record.error.fields.join(", ")||"None recorded":"None recorded"}</span>
+      <span>Reported: {diagnosticTime(record.createdAt)} · Error: {diagnosticTime(record.error?.at)}</span>
+      {record.error?.backendReference&&<span>Backend reference: {record.error.backendReference} <button type="button" onClick={()=>{setReference(record.error.backendReference);setRecord(null);}}>Use backend reference</button></span>}
+      {Array.isArray(record.history)&&record.history.length>0&&<details><summary>Recent error history ({record.history.length})</summary>{record.history.map((entry,index)=><p key={index} style={{margin:"6px 0"}}>{diagnosticTime(entry.at)} · {entry.code} · {entry.action} · {entry.status} · {Array.isArray(entry.fields)?entry.fields.join(", "):""}</p>)}</details>}
+    </article>}
+  </section>;
 }
 
 function ReviewQueue({ user }) {
