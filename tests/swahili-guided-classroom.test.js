@@ -4,13 +4,13 @@ import { swahiliSlidePacks } from "../src/data/swahiliSlidePacks.js";
 import { buildSwahiliClassroomStages } from "../src/utils/swahiliClassroomStages.js";
 import { readingParagraphChunks, presentationPresets } from "../src/utils/swahiliGuidedClassroom.js";
 import { buildFairReadingAssignments } from "../src/utils/presenterReadingShare.js";
-test("all published packs have aligned translations, five evidence references, three scenarios and a presentation",()=>{
+test("all published packs have aligned translations, question-matched evidence references, three scenarios and a presentation",()=>{
  for(const [level,lessons] of Object.entries(swahiliSlidePacks))for(const lesson of lessons){
   const stages=buildSwahiliClassroomStages(lesson);
   const reading=stages.find(s=>s.type==="classroom-reading");
   assert.ok(reading.units.length,lesson.id);
   assert.ok(reading.units.every((u,i)=>u.number===i+1&&u.english),lesson.id+" translations");
-  assert.equal(reading.evidence.length,5,lesson.id);
+  assert.equal(reading.evidence.length,reading.checks.length,lesson.id);
   for(const entry of reading.evidence)for(const i of [entry].flat())assert.ok(reading.units[i],lesson.id+" evidence");
   const chunks=readingParagraphChunks(reading.units);
   assert.deepEqual(chunks.flatMap(c=>c.numbers),reading.units.map(u=>u.number));
@@ -33,17 +33,23 @@ test("A1 and B1 reading passages are complete numbered sentences, not isolated v
   const reading=buildSwahiliClassroomStages(lesson).find(s=>s.id==="reading");
   assert.equal(reading.type,"classroom-reading",lesson.id);
   assert.ok(reading.units.length>=2,lesson.id);
-  assert.ok(reading.units.every(u=>/[.!?]$/.test(u.text.trim())&&u.text.trim().split(/\s+/).length>=2),lesson.id);
+  assert.ok(reading.units.every(u=>/[.!?][”"]?$/.test(u.text.trim())&&u.text.trim().split(/\s+/).length>=2),lesson.id);
   assert.equal(reading.units.map(u=>u.text).join(" "),reading.content.trim().replace(/\s+/g," "),lesson.id);
-  assert.equal(reading.checks.length,5,lesson.id);
+  assert.equal(reading.checks.length,lesson.id==="swahili-day-11"?6:5,lesson.id);
   assert.ok(reading.units.every(u=>u.english),lesson.id);
  }
  const reading=buildSwahiliClassroomStages(swahiliSlidePacks.A1.find(l=>l.dayNumber===11)).find(s=>s.id==="reading");
- assert.match(reading.content,/Kuna sahani tatu, saa moja na kofia tatu/);
- assert.match(reading.content,/simu tatu na kalamu nne/);
- assert.match(reading.content,/redio moja na nyanya nne/);
- assert.equal(readingParagraphChunks(reading.units).length,2);
+ assert.equal(reading.title,"Tabasamu alienda dukani");
+ assert.match(reading.content,/Wikendi iliyopita, Tabasamu alienda dukani/);
+ assert.match(reading.content,/vikombe vikubwa vinne, vijiko vidogo vitano na visu vidogo viwili/);
+ assert.match(reading.content,/shilingi elfu hamsini/);
+ assert.match(reading.content,/chenji ya shilingi elfu kumi/);
+ assert.equal(readingParagraphChunks(reading.units).length,5);
+ assert.equal(reading.units.length,16);
  assert.match(reading.referenceText,/sahani tatu\nsaa moja/);
- assert.match(reading.readingSource,/Classroom practice/);
- assert.deepEqual(reading.evidence,[1,1,2,2,3]);
+ assert.match(reading.readingSource,/Teacher-supplied reading/);
+ assert.deepEqual(reading.evidence,[0,[2,3,6,8,9],4,6,11,13]);
+ assert.equal(reading.checks.length,6);
+ assert.equal(reading.readingGrammar.exercises.length,8);
+ assert.deepEqual(reading.readingGrammar.exercises.map(x=>x[1]),["Vikombe vikubwa","Vijiko vidogo","Visu viwili","Kikombe cheupe","Vitabu vipya","Vikapu vizuri","Viazi vitamu","Vitunguu vikubwa vitatu"]);
 });
