@@ -8,6 +8,7 @@ export function SwahiliClassroomReading({stage, children, readingPhase, onReadin
   const [translation,setTranslation] = useState(null);
   const [translationOpen,setTranslationOpen] = useState(false);
   const [checksVisible,setChecksVisible] = useState(false);
+  const [grammarAnswers,setGrammarAnswers] = useState({});
   const [review,setReview] = useState(false);
   const [index,setIndex] = useState(0);
   const [revealed,setRevealed] = useState(false);
@@ -56,7 +57,7 @@ export function SwahiliClassroomReading({stage, children, readingPhase, onReadin
     {children && <details><summary>Picha za menyu</summary>{children}</details>}
     {checks.length>0 && <button type="button" className="swahili-reading-check-toggle" aria-expanded={checksVisible} onClick={()=>setChecksVisible(v=>!v)}>{checksVisible?"Ficha maswali":"Onyesha maswali ya ufahamu"}</button>}
     {checks.length>0 && checksVisible && <div className="swahili-classroom-check">
-      <div className="swahili-classroom-check-head"><strong>Maswali ya ufahamu · {checks.length}</strong>
+      <div className="swahili-classroom-check-head"><strong>{stage.readingGrammar?"A. ":""}Maswali ya ufahamu · {checks.length}</strong>
         <button type="button" onClick={()=>{setReview(v=>!v);go(0);}}>{review?"Onyesha maswali yote":"Jadili majibu moja baada ya jingine"}</button></div>
       {stage.readingInstruction && <p className="swahili-classroom-instruction">{stage.readingInstruction}</p>}
       {review && current ? <>
@@ -66,6 +67,15 @@ export function SwahiliClassroomReading({stage, children, readingPhase, onReadin
         <div className="swahili-classroom-check-head"><button type="button" disabled={index===0} onClick={()=>go(index-1)}>← Rudi</button><button type="button" disabled={index===checks.length-1} onClick={()=>go(index+1)}>Swali linalofuata →</button></div>
       </> : <ol>{checks.map(([question],i)=><li key={i}>{question}{choiceList(i)}</li>)}</ol>}
     </div>}
+    {stage.readingGrammar && <details className="swahili-classroom-check swahili-reading-grammar">
+      <summary><strong>{stage.readingGrammar.title}</strong></summary>
+      <p className="swahili-classroom-instruction">{stage.readingGrammar.instruction}</p>
+      <ol>{stage.readingGrammar.exercises.map(([question,answer],i)=><li key={i}>
+        <p>{question}</p>
+        <button type="button" aria-expanded={Boolean(grammarAnswers[i])} onClick={()=>setGrammarAnswers(prev=>({...prev,[i]:!prev[i]}))}>{grammarAnswers[i]?"Ficha jibu":"Onyesha jibu"}</button>
+        {grammarAnswers[i]&&<p className="swahili-a2-presenter__answer" role="status">{answer}</p>}
+      </li>)}</ol>
+    </details>}
   </section>;
 }
 
