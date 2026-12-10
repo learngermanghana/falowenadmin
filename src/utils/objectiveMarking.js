@@ -1154,7 +1154,7 @@ function a1Day4FormValueMatches(expectedRaw, studentRaw) {
     // Alter is a numeric form field: accept the correct age even when the
     // optional unit is misspelled (e.g. "26 Jaher"). Do not apply this
     // leniency to the street field or Teil 2's German number-word spelling.
-    if (expected === "26" && /^26\\s*(?:jahr(?:e)?|jaher)$/.test(student)) return true;
+    if (expected === "26" && /^26\s*(?:jahr(?:e)?|jaher)$/.test(student)) return true;
     return false;
   }
 
