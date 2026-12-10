@@ -1,5 +1,7 @@
 import storyCatalog from "../data/a1StoryCatalog.js";
 import StoryAdventure from "./StoryAdventure.jsx";
+import B1StoryAdventure from "./B1StoryAdventure.jsx";
+import { getB1Story } from "../data/b1StoryCatalog.js";
 import { A1_STORY_SERIES } from "../data/storySeries.js";
 import GameSoundFrame from "./GameSoundFrame.jsx";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
@@ -35,11 +37,13 @@ export function getGameIdentity(chapter,topic){
 }
 export default function CurriculumGame({chapter,topic,storageKey}){
  const identity=getGameIdentity(chapter,topic);
+ const b1Story=getB1Story(identity);
  const kind=CHAPTER_ADVENTURES[identity];
  let character="kwame";
  if(storageKey)try{character=getCharacter(localStorage.getItem(storageKey+":character")).id;}catch{}
  let game;
- if(A1_STARTER[identity])game=<A1StarterWorld id={identity} storageKey={storageKey}/>;
+ if(b1Story)game=<B1StoryAdventure episode={b1Story} characters={storyCatalog.characters} />;
+ else if(A1_STARTER[identity])game=<A1StarterWorld id={identity} storageKey={storageKey}/>;
  else if(A2_PLANNING[identity])game=<A2PlanningMission id={identity} storageKey={storageKey}/>;
  else if(A2_VISUAL[identity])game=<A2VisualMission id={identity} storageKey={storageKey}/>;
  else if(identity==="A2:11")game=<RailwayJourney storageKey={storageKey}/>;
