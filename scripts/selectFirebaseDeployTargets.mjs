@@ -11,6 +11,7 @@ export const WORKER_TARGETS = {
   "scripts/snippets/operationalSheetAutoSyncJobs.js.txt": ["autoSyncNewStudentToOrientationSheet","autoRemoveIneligibleStudentFromOrientationSheet","autoRemoveDeletedStudentFromOrientationSheet","syncPendingOperationalSheets"],
   "functions/levelEnrollmentSheetSync.js": ["api","syncLevelEnrollmentSheet"],
   "functions/studentLevelEnrollments.js": ["api","syncLevelEnrollmentSheet"],
+  "functions/levelPaymentReceipts.js": ["api","syncLevelEnrollmentSheet"],
   "functions/effectiveEnrollmentProfile.js": ["api","reconcileStudentEnrollmentProfile"],
   "functions/effectiveEnrollmentProfile.test.cjs": [],
   "functions/pendingStudentCleanup.js": ["cleanupExpiredPendingStudents"],
@@ -28,7 +29,7 @@ export const WORKER_TARGETS = {
   // Avoid redeploying unrelated Cloud Run workers for an editor feature.
   "functions/musicStudioLyrics.js": ["api"],
   "functions/automaticMarkingPipeline.cjs": ["api", "markCourseSubmissionAutomatically"],
-  "functions/studentPaymentUpdateEmails.js": ["sendStudentPaymentUpdateEmail"],
+  "functions/studentPaymentUpdateEmails.js": ["sendStudentPaymentUpdateEmail","api","syncLevelEnrollmentSheet"],
   "functions/automaticCourseMarking.js": ["markCourseSubmissionAutomatically", "syncAutomaticCourseScore"],
   "functions/resultAnswerReference.cjs": ["markCourseSubmissionAutomatically"],
   "functions/automaticCourseMarking.test.cjs": [],
