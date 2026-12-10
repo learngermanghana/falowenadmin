@@ -182,3 +182,21 @@ test("Kiswahili classroom order moves the avatar and localizes the NPC reply", a
   await expect(page.locator(".game-npc-dialogue .avatar-art")).toHaveAttribute("data-expression", "happy");
   await expect(page.getByRole("button", { name: "Endelea", exact: true })).toBeEnabled();
 });
+
+test("B1 Day 1 explains the missing diary and unlocks the conversation on one click",async ({page,context})=>{
+  await openGame(page,context,"B1:1");
+  const story=page.locator(".b1-story-adventure");
+  await expect(story.locator('[data-scene-kind="bedroom"]')).toBeVisible();
+  const next=story.getByRole("button",{name:"Mit Anna sprechen",exact:true});
+  await story.getByRole("button",{name:"Handy",exact:true}).click();
+  await story.getByRole("button",{name:"Traumbild",exact:true}).click();
+  await expect(story.getByText("2 / 3 entdeckt",{exact:true})).toBeVisible();
+  await expect(next).toBeDisabled();
+  await expect(story.getByText("Entdecke noch: Tagebuch.",{exact:true})).toBeVisible();
+  await story.getByRole("button",{name:"Tagebuch",exact:true}).click();
+  await expect(story.getByText("Hier kannst du deine Wünsche festhalten.",{exact:true})).toBeVisible();
+  await expect(story.getByText("3 / 3 entdeckt",{exact:true})).toBeVisible();
+  await expect(next).toBeEnabled();
+  await next.click();
+  await expect(story.getByRole("group",{name:"Wähle eine Antwort"})).toBeVisible();
+});
