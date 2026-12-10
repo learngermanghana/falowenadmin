@@ -1,0 +1,12 @@
+.b1-story-adventure .b1-story-world{border:1px solid #c4d4df;border-radius:14px;overflow:hidden;background:linear-gradient(#dcebf3,#f5ead8);padding:8px;color:#18354a}
+.b1-story-adventure .b1-story-hotspots,.b1-story-adventure .b1-story-plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.b1-story-adventure .b1-story-hotspots button,.b1-story-adventure .b1-story-plan button{min-width:0;min-height:52px;white-space:normal;overflow-wrap:anywhere;border:1px solid #b3c7d4;border-radius:10px;background:#fff;color:#173b50;padding:8px}
+.b1-story-adventure .b1-story-hotspots button span{display:block;font-size:1.7rem}
+.b1-story-adventure button[aria-pressed=true]{outline:2px solid #267590;outline-offset:-2px;background:#dcecf5;color:#173b50}
+.b1-story-adventure .b1-story-controls button{min-height:44px}
+.b1-story-adventure .story-card>button{min-height:44px;white-space:normal}
+.b1-story-adventure .story-options button{min-height:48px;white-space:normal;overflow-wrap:anywhere}
+.b1-story-adventure .story-card h4{margin:0}
+@media(max-width:480px){.b1-story-adventure .b1-story-hotspots{grid-template-columns:repeat(3,minmax(0,1fr))}.b1-story-adventure .b1-story-hotspots button{font-size:.82rem;padding:5px}.b1-story-adventure .b1-story-plan{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.b1-story-extra{display:grid;gap:8px;border:1px solid #cbdbe3;border-radius:12px;padding:12px}.b1-story-extra textarea{box-sizing:border-box;width:100%;max-width:100%;min-height:110px;padding:10px;font:inherit;border:1px solid #a9bdca;border-radius:8px;color:#172d42;background:#fff}.b1-story-extra label{line-height:1.45}
