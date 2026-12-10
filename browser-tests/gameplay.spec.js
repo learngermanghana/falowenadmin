@@ -71,16 +71,45 @@ for (const [id, name, control] of [
   });
 }
 
-for (const id of ["B1:4"]) {
-  test(id + " decision keeps the avatar in view while it walks", async ({ page, context }) => {
-    await openGame(page, context, id);
-    const choice = page.locator(".decision-options button").first();
-    await choice.scrollIntoViewIfNeeded();
-    await walk(page, ".advanced-scene-view .game-motion-position", () => choice.click());
-    await expect(page.locator(".advanced-game-scene")).toHaveAttribute("data-phase", "selected");
-    await expect(page.locator(".advanced-game-scene .avatar-art")).toHaveAttribute("data-expression", "neutral");
-  });
-}
+test("B1 apartment story walks between listings and completes a budget mission", async ({page,context}) => {
+  await openGame(page,context,"B1:4");
+  const story=page.locator(".b1-story-adventure");
+  const world=story.locator(".b1-story-world");
+  const actor=world.locator(".game-motion-position");
+  const hotspots=world.locator(".b1-story-hotspots button");
+  const inspect=story.getByRole("button",{name:/^Untersuchen:/});
+  await inspect.click();
+  await expect(story.getByText("1 / 3 entdeckt",{exact:true})).toBeVisible();
+  await world.scrollIntoViewIfNeeded();
+  await actor.scrollIntoViewIfNeeded();
+  await expect(actor).toBeInViewport({ratio:1});
+  await expect(hotspots.nth(1)).toBeInViewport({ratio:1});
+  await walk(page,".b1-story-world .game-motion-position",()=>hotspots.nth(1).click());
+  await expect(hotspots.nth(1)).toHaveAttribute("aria-pressed","true");
+  await inspect.click();
+  await hotspots.nth(2).click();
+  await inspect.click();
+  await expect(story.getByText("3 / 3 entdeckt",{exact:true})).toBeVisible();
+  await story.getByRole("button",{name:"Zum Gespräch",exact:true}).click();
+  await story.locator(".story-options button").nth(1).click();
+  await expect(story.getByText("Dann stelle ich Ihnen die Mitbewohner vor.",{exact:true})).toBeVisible();
+  await story.getByRole("button",{name:"Weiter zur Mission",exact:true}).click();
+  const plan=story.locator(".b1-story-plan").first();
+  await plan.getByRole("button").nth(0).click();
+  await plan.getByRole("button").nth(1).click();
+  const finish=story.getByRole("button",{name:"Mission abschließen",exact:true});
+  await expect(finish).toBeDisabled();
+  await story.getByRole("button",{name:/Große Wohnung · 850/}).click();
+  await expect(finish).toBeDisabled();
+  await expect(story.getByText(/überschreitet dein Budget/)).toBeVisible();
+  await story.getByRole("button",{name:/WG-Zimmer · 430/}).click();
+  await expect(finish).toBeEnabled();
+  await finish.click();
+  await expect(story.getByRole("heading",{name:"Mission abgeschlossen!"})).toBeVisible();
+  await expect(story.getByText(/Fortsetzung folgt: Folge 5/)).toBeVisible();
+  await story.getByRole("button",{name:"Abenteuer erneut spielen"}).click();
+  await expect(story.getByRole("button",{name:"Abenteuer starten",exact:true})).toBeVisible();
+});
 
 test("station dialogue sends the learner to the timetable", async ({ page, context }) => {
   await openGame(page, context, "A1-8");
