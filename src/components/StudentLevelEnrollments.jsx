@@ -86,8 +86,9 @@ export default function StudentLevelEnrollments({student,pushToast,classes=[],mo
    if(currentStudent.current!==id)return;
    const issues=result.results.filter(r=>r.error);
    const paid=result.results.filter(r=>r.status==="paid"&&r.sheetStatus==="synced");
-   if(issues.length)setVerifyMessage(issues.map(r=>r.reference+": "+r.error).join("; "));
-   else if(paid.length)setVerifyMessage(paid.length+" verified payment(s); sheet synchronized.");
+   const receiptSummary=result.results.filter(r=>r.receiptStatus).map(r=>r.reference+": receipt "+(r.receiptStatus==="submitted"?"submitted to email service":r.receiptStatus==="already_submitted"?"already submitted (not resent)":r.receiptStatus)+(r.receiptError?" — "+r.receiptError:"")).join("; ");
+   if(issues.length)setVerifyMessage(issues.map(r=>r.reference+": "+r.error).join("; ")+(receiptSummary?" · "+receiptSummary:""));
+   else if(paid.length)setVerifyMessage(paid.length+" verified payment(s); sheet synchronized."+(receiptSummary?" · "+receiptSummary:""));
    else if(!silent)setVerifyMessage(result.results.length?"Paystack payment not completed yet.":"No pending level payment links found. Enter an exact reference to retry a paid transaction.");
    const refreshed=await request(id);if(currentStudent.current!==id)return;setRows(refreshed.enrollments);setLegacyCourses(refreshed.legacyCourses||[]);
    if(paid.length)await refreshProfile();
@@ -97,7 +98,7 @@ export default function StudentLevelEnrollments({student,pushToast,classes=[],mo
  // No persistent polling, timers after unmount, or new cloud scheduler.
  useEffect(()=>{setVerifyReference("");setVerifyMessage("");setVerifyBusy(false);setCheckout(null);if(mode==="links")verifyPayments("",true);},[id,mode]);
  useEffect(()=>{if(mode!=="links"||!checkout?.reference)return;const timer=setTimeout(()=>verifyPayments(checkout.reference,true),90000);return()=>clearTimeout(timer);},[id,mode,checkout?.reference]);
- const recoveryControls=<div style={{display:"grid",gap:6}}><label>Payment reference (optional)<input value={verifyReference} onChange={e=>setVerifyReference(e.target.value)} placeholder="FAL-..." disabled={verifyBusy}/></label><button type="button" disabled={verifyBusy} onClick={()=>verifyPayments(verifyReference)}>{verifyBusy?"Verifying Paystack…":"Verify Paystack / recover payment"}</button>{verifyMessage&&<p role="status">{verifyMessage}</p>}</div>;
+ const recoveryControls=<div style={{display:"grid",gap:6}}><label>Payment reference (optional)<input value={verifyReference} onChange={e=>setVerifyReference(e.target.value)} placeholder="FAL-..." disabled={verifyBusy}/></label><button type="button" disabled={verifyBusy} onClick={()=>verifyPayments(verifyReference)}>{verifyBusy?"Verifying Paystack…":"Verify Paystack / recover payment & receipt"}</button>{verifyMessage&&<p role="status">{verifyMessage}</p>}</div>;
  useEffect(()=>{setCheckout(null);setLinkAmount("");},[selected]);
  const generate=async()=>{setPaymentBusy(true);setPaymentError("");try{
  const token=await auth.currentUser?.getIdToken();
