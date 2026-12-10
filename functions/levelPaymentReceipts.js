@@ -46,6 +46,7 @@ async function sendLevelPaymentReceipt({db,admin,studentId,enrollmentId,referenc
   if(s.data().billingResponsibility==="organisation"||s.data().organisationSubmissionId)return {status:"organisation"};
   const allocation=a.data(),unique=l.data();
   for(const k of ["studentId","enrollmentId","reference","amount","receivedDate","method","source","currency"])if(allocation[k]!==unique[k])throw Error("Payment reference ledger mismatch.");
+  if(JSON.stringify(allocation.receiptTotals||null)!==JSON.stringify(unique.receiptTotals||null))throw Error("Receipt snapshot does not match reference ledger.");
   const row=receiptData({student:s.data(),studentId,enrollment:e.data(),enrollmentId,payment:p.data(),allocation,reference});
   const prior=previous.data()||{},oldState=old.data()||{};
   if(prior.status==="submitted"||prior.status==="sent"||(oldState.status==="sent"&&oldState.lastReference===reference))return {status:"already_submitted"};
