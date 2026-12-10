@@ -15,3 +15,5 @@ test("held signup approvals and IP-only acknowledgements are separate",()=>{
  for(const state of ["approved","rejected","acknowledged"]) assert.ok(queue.includes('decide(row,"'+state+'")'));
  assert.match(queue,/reviewedBy:user.uid,reviewedAt:serverTimestamp\(\)/);
 });
+
+test("signup support lookup reuses protected diagnostics with one document read",()=>{assert.match(queue,/getDoc\(doc\(db,"signupDiagnostics",id\)\)/);assert.match(queue,/SUPPORT_REFERENCE/);assert.match(queue,/Recent error history/);assert.doesNotMatch(queue,/onSnapshot|setInterval/);});
