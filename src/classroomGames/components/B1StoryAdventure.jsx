@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from "react";
 import GameMovement from "./GameMovement.jsx";
+import B1StoryWorld from "./B1StoryWorld.jsx";
 import GameListen from "./GameListen.jsx";
 import {getMuted,subscribeToMute,playGameSound} from "./gameAudio.js";
 import {B1_STORY_TITLE,B1_STORIES} from "../data/b1StoryCatalog.js";
@@ -45,15 +46,14 @@ export default function B1StoryAdventure({episode,characters,storageKey,storage,
  const key=storageKey?storageKey+":b1-story:v1:"+episode.id:null;
  const [state,setState]=useState(()=>load(storage,key,episode));
  const [english,setEnglish]=useState(false),[muted,setMuted]=useState(getMuted);
- const [active,setActive]=useState(0),[revision,setRevision]=useState(0);
+ const [active,setActive]=useState(()=>state.seen[state.seen.length-1]??0),[revision,setRevision]=useState(0);
  const {stage,seen,choice,plan,note,basket,spoken}=state;
  const budget=shoppingTasks[episode.day],writing=writingTasks[episode.day];
  const total=budget?basket.reduce((sum,i)=>sum+budget.options[i][1],0):0;
  useEffect(()=>subscribeToMute(()=>setMuted(getMuted())),[]);
  useEffect(()=>{if(muted)try{window.speechSynthesis?.cancel();}catch{}},[muted]);
  useEffect(()=>{if(key&&storage)try{storage.setItem(key,JSON.stringify(state));}catch{}},[key,storage,state]);
- const move=(i)=>{setActive(i);setRevision(v=>v+1);};
- const inspect=()=>{setState(s=>({...s,seen:s.seen.includes(active)?s.seen:[...s.seen,active]}));playGameSound("next");};
+ const discover=i=>{setActive(i);setRevision(v=>v+1);setState(s=>({...s,seen:s.seen.includes(i)?s.seen:[...s.seen,i]}));playGameSound("next");};
  const advance=(n)=>{setState(s=>({...s,stage:n}));playGameSound(n===4?"complete":"next");};
  const togglePlan=i=>setState(s=>({...s,plan:s.plan.includes(i)?s.plan.filter(n=>n!==i):s.plan.length<3?[...s.plan,i]:s.plan}));
  const restart=()=>{setState(empty());setActive(0);setRevision(v=>v+1);};
@@ -61,24 +61,27 @@ export default function B1StoryAdventure({episode,characters,storageKey,storage,
  if(episode.day>1&&storage&&storageKey){const first=load(storage,storageKey+":b1-story:v1:B1:1",B1_STORIES[0]);dreams=first.plan.map(i=>B1_STORIES[0].plan[i]);}
  const speaker=characters[episode.speaker]?.name||episode.speaker;
  const next=episode.next&&B1_STORIES[episode.day];
+ const remaining=episode.objects.filter((_,i)=>!seen.includes(i));
+ const nextSpeaker=speaker.split(" ")[0]==="Frau"||speaker.split(" ")[0]==="Herr"||speaker.startsWith("Dr.")?speaker:speaker.split(" ")[0];
  return <section className="a1-story-adventure b1-story-adventure" lang="de" aria-label={B1_STORY_TITLE}>
   <header className="story-header"><small className="story-kicker">{B1_STORY_TITLE} · Folge {episode.day} / 28</small><h2>{episode.title}</h2><p className="story-location">{episode.location}</p>
    <div className="story-toolbar"><progress aria-label="Abenteuerfortschritt" value={stage} max={4}/><button type="button" className="story-secondary" aria-pressed={english} onClick={()=>setEnglish(v=>!v)}>{english?"Hide English":"English help"}</button></div></header>
   <div className="story-mission"><p><strong>Mission:</strong> {episode.mission}</p>{english&&<p className="story-translation" lang="en">{episode.help}</p>}</div>
   {stage===0&&<div className="story-card"><p>{episode.intro}</p>{dreams.length>0&&[18,28].includes(episode.day)&&<p><strong>Meine Ziele vom ersten Tag:</strong> {dreams.join(" · ")}</p>}{!muted&&<GameListen text={episode.intro}/>}<div className="story-actions"><button type="button" className="story-primary" onClick={()=>advance(1)}>Abenteuer starten</button></div></div>}
-  {stage===1&&<div className="story-card"><h3>{episode.location} entdecken</h3><p>Bewege Lukas zu den Gegenständen und untersuche sie.</p>
-    <div className="b1-story-world"><div className="b1-story-hotspots">{episode.objects.map((o,i)=><button key={o.label} type="button" aria-pressed={active===i} onClick={()=>move(i)}><span aria-hidden="true">{o.icon}</span>{o.label}{seen.includes(i)?" ✓":""}</button>)}</div><GameMovement character="lukas" scene position={20+60*active/Math.max(1,episode.objects.length-1)} action="walk" revision={revision} item={seen.includes(active)?episode.objects[active].icon:""}/></div>
-    <div className="story-actions b1-story-controls"><button type="button" aria-label="Nach links" disabled={active===0} onClick={()=>move(active-1)}>←</button><button type="button" aria-label="Nach rechts" disabled={active===episode.objects.length-1} onClick={()=>move(active+1)}>→</button><button type="button" className="story-primary" onClick={inspect}>Untersuchen: {episode.objects[active].label}</button></div>
-    {seen.includes(active)&&<p className="story-dialogue" role="status">{episode.objects[active].detail}</p>}
-    <p>{seen.length} / {episode.objects.length} entdeckt</p><button type="button" disabled={seen.length!==episode.objects.length} onClick={()=>advance(2)}>Zum Gespräch</button></div>}
-  {stage===2&&<div className="story-card"><h3>Gespräch mit {speaker}</h3><div className="story-dialogue"><strong>{speaker}:</strong><p>{episode.dialogue}</p></div>{!muted&&<GameListen text={episode.dialogue}/>}
-    <p>Wie möchtest du reagieren? Mehrere Wege sind möglich.</p><div className="story-options">{episode.choices.map((o,i)=><button type="button" key={o.text} aria-pressed={choice===i} disabled={choice!==null} onClick={()=>{setState(s=>({...s,choice:i}));playGameSound("next");}}>{o.text}</button>)}</div>
+  {stage===1&&<div className="story-card b1-exploration"><h3>{episode.location} entdecken</h3><p>Tippe auf jeden Gegenstand. Lukas geht dorthin und zeigt dir, was er entdeckt.</p>{english&&<p lang="en" className="story-translation">Tap each object to discover it. You can also drag Lukas to an object. Discover all three to continue.</p>}
+    <B1StoryWorld episode={episode} active={active} seen={seen} revision={revision} onDiscover={discover}/>
+    <div className="story-dialogue b1-discovery-detail" role="status">{seen.includes(active)?<><strong>{episode.objects[active].label}</strong><p>{episode.objects[active].detail}</p></>:<p>Wähle einen Gegenstand, um ihn zu entdecken.</p>}</div>
+    <div className="b1-discovery-progress"><p>{seen.length} / {episode.objects.length} entdeckt</p><progress aria-label="Entdeckte Gegenstände" value={seen.length} max={episode.objects.length}/></div>
+    <button type="button" className="story-primary b1-continue" aria-describedby="b1-discovery-hint" disabled={remaining.length>0} onClick={()=>advance(2)}>Mit {nextSpeaker} sprechen</button>
+    <p id="b1-discovery-hint" className="b1-discovery-hint">{remaining.length?"Entdecke noch: "+remaining.map(o=>o.label).join(", ")+".":"Alles entdeckt! Jetzt kannst du weitergehen."}</p></div>}
+  {stage===2&&<div className="story-card"><h3>Gespräch mit {speaker}</h3><div className="story-dialogue"><strong>{speaker}:</strong><p>{episode.dialogue}</p></div>{!muted&&choice===null&&<GameListen text={episode.dialogue}/>}
+    <p>Wie möchtest du reagieren? Mehrere Wege sind möglich.</p><div className="story-options" role="group" aria-label="Wähle eine Antwort">{episode.choices.map((o,i)=><button type="button" key={o.text} aria-pressed={choice===i} disabled={choice!==null} onClick={()=>{setState(s=>({...s,choice:i}));playGameSound("next");}}>{o.text}</button>)}</div>
     {choice!==null&&<><GameMovement character="lukas" position={75} action="talk" revision={choice} expression="happy"/><div role="status" className="story-dialogue"><strong>{speaker}:</strong><p>{episode.choices[choice].outcome}</p></div>{!muted&&<GameListen text={episode.choices[choice].outcome}/>}<button type="button" onClick={()=>advance(3)}>Weiter zur Mission</button></>}</div>}
   {stage===3&&<div className="story-card"><h3>{episode.planTitle}</h3><p>{episode.day===1?"Wähle drei Ziele für dein Tagebuch.":"Wähle zwei oder drei Punkte für deinen persönlichen Plan."}</p><div className="b1-story-plan">{episode.plan.map((p,i)=><button type="button" key={p} aria-pressed={plan.includes(i)} disabled={!plan.includes(i)&&plan.length===3} onClick={()=>togglePlan(i)}>{plan.includes(i)?"✓ ":""}{p}</button>)}</div>
     {budget&&<section className="b1-story-extra"><h4>{budget.title}</h4><p>Budget: {budget.limit} € · Ausgewählt: {total} €</p><div className="b1-story-plan">{budget.options.map(([name,price],i)=><button key={name} type="button" aria-pressed={basket.includes(i)} onClick={()=>setState(s=>({...s,basket:s.basket.includes(i)?s.basket.filter(n=>n!==i):budget.count===1?[i]:[...s.basket,i]}))}>{basket.includes(i)?"✓ ":""}{name} · {price} €</button>)}</div>{total>budget.limit&&<p role="status">Das überschreitet dein Budget. Passe deine Auswahl an.</p>}</section>}
     {writing&&<section className="b1-story-extra"><h4>{writing.title}</h4><label htmlFor={"b1-note-"+episode.day}>{writing.prompt}</label><textarea id={"b1-note-"+episode.day} value={note} maxLength={1500} rows={4} onChange={e=>setState(s=>({...s,note:e.target.value}))}/><small>Dein eigener Entwurf · keine automatische Bewertung.</small></section>}
     {episode.day===23&&<section className="b1-story-extra"><h4>{speakingTask.title}</h4><p>{speakingTask.prompt}</p><button type="button" aria-pressed={spoken} onClick={()=>setState(s=>({...s,spoken:!s.spoken}))}>{spoken?"✓ Laut geübt":"Ich habe laut geübt"}</button></section>}
-    <div className="story-dialogue"><strong>Mein Tagebuch</strong><p>{plan.map(i=>episode.plan[i]).join(" · ")||"Noch keine Einträge"}</p></div><button type="button" className="story-primary" disabled={plan.length<(episode.day===1?3:2)||!extraReady(episode.day,state)} onClick={()=>advance(4)}>Mission abschließen</button></div>}
+    <div className="story-dialogue"><strong>Mein Tagebuch</strong><p>{plan.map(i=>episode.plan[i]).join(" · ")||"Noch keine Einträge"}</p></div><button type="button" className="story-primary" aria-describedby="b1-plan-hint" disabled={plan.length<(episode.day===1?3:2)||!extraReady(episode.day,state)} onClick={()=>advance(4)}>Mission abschließen</button><p className="b1-discovery-hint" id="b1-plan-hint">{plan.length<(episode.day===1?3:2)?"Wähle noch "+((episode.day===1?3:2)-plan.length)+" Punkte für deinen Plan.":!extraReady(episode.day,state)?budget?"Wähle passende Angebote innerhalb des Budgets.":writing?"Schreibe deinen kurzen Entwurf.":"Bestätige, dass du laut geübt hast.":"Deine Mission ist bereit!"}</p></div>}
   {stage===4&&<div className="story-card"><h3>{next?"Mission abgeschlossen!":"B1-Abenteuer abgeschlossen!"}</h3><p>{episode.closing}</p><h4>Wichtige Wörter</h4><p>{episode.vocabulary.join(" · ")}</p><div className="story-dialogue"><strong>{episode.planTitle}</strong><p>{plan.map(i=>episode.plan[i]).join(" · ")}</p></div>{next&&<p>Fortsetzung folgt: Folge {next.day} – {next.title}</p>}{note&&<div className="story-dialogue"><strong>Mein Entwurf</strong><p>{note}</p></div>}<small>Freiwillige Übung · keine Prüfungsbewertung</small>{completion}<button type="button" onClick={restart}>Abenteuer erneut spielen</button></div>}
  </section>;
 }
