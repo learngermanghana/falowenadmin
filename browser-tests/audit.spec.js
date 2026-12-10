@@ -20,6 +20,7 @@ const engines = [
   ["railway", ".rail-journey"],
   ["interview", ".interview-game"],
   ["restaurant", ".restaurant-service"],
+  ["B1 story", ".b1-story-adventure"],
   ["decision", ".decision-world"],
   ["C1 focused", "[data-c1-focused]"],
   ["B2 focused", "[data-b2-focused]"],
@@ -30,7 +31,7 @@ const engines = [
 ];
 const engineSelector = engines.map(([, selector]) => selector).join(",");
 const inputs = [
-  ".city-dialogue .city-option", ".city-controls button", ".sw-market-products button", ".a1-state button", ".a1-scene button:not([data-game-silent])",
+  ".b1-story-controls button.story-primary", ".city-dialogue .city-option", ".city-controls button", ".sw-market-products button", ".a1-state button", ".a1-scene button:not([data-game-silent])",
   ".kasus-bank button", ".starter-tile-bank button", ".starter-clock-controls button",
   ".visual-mission-grid button", ".decision-options button", ".topic-game-options button", ".world-options button", ".rail-board button",
   ".interview-documents button", ".restaurant-menu button:not(:disabled)",
@@ -68,6 +69,7 @@ test("each registered game renders and accepts an initial interaction", async ({
       result.control = await control.getAttribute("aria-label") || (await control.innerText()).trim();
       if (info.project.name === "mobile") await control.tap({ timeout: 3500 });
       else await control.click({ timeout: 3500 });
+      if (result.engine === "B1 story") await expect(heading.getByText("1 / 3 entdeckt", {exact:true})).toBeVisible();
       result.horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       result.result = "mounted; initial input dispatched";
     } catch (error) {
