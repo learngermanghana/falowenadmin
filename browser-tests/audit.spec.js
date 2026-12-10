@@ -31,7 +31,7 @@ const engines = [
 ];
 const engineSelector = engines.map(([, selector]) => selector).join(",");
 const inputs = [
-  ".b1-story-controls button.story-primary", ".city-dialogue .city-option", ".city-controls button", ".sw-market-products button", ".a1-state button", ".a1-scene button:not([data-game-silent])",
+  ".b1-story-hotspots button", ".city-dialogue .city-option", ".city-controls button", ".sw-market-products button", ".a1-state button", ".a1-scene button:not([data-game-silent])",
   ".kasus-bank button", ".starter-tile-bank button", ".starter-clock-controls button",
   ".visual-mission-grid button", ".decision-options button", ".topic-game-options button", ".world-options button", ".rail-board button",
   ".interview-documents button", ".restaurant-menu button:not(:disabled)",
