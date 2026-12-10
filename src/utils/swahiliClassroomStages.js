@@ -21,7 +21,7 @@ export function buildSwahiliClassroomStages(lesson) {
     if (reading) {
       const text = support.text || reading.content || reading.items?.join("\n\n") || "";
       stages = stages.filter(s => !/^reading-/.test(s.id));
-      stages = stages.map(s => s === reading ? {...s,type:"classroom-reading",title:support.readingTitle || s.title,content:text,readingSource:support.readingSource,referenceText:support.readingSource ? reading.content : undefined,glossary:support.glossary,checks,...buildGuidedReading(lesson.id,text,support),prompt:undefined,answer:undefined,english:undefined}:s);
+      stages = stages.map(s => s === reading ? {...s,type:"classroom-reading",title:support.readingTitle || s.title,content:text,readingSource:support.readingSource,referenceText:support.readingSource ? reading.content : undefined,glossary:support.glossary,checks,readingGrammar:support.readingGrammar,...buildGuidedReading(lesson.id,text,support),prompt:undefined,answer:undefined,english:undefined}:s);
     }
     const [title,roleA,roleB,phrase] = support.role;
     const guide=getSpeakingGuide(lesson.id,support);
