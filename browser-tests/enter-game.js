@@ -1,9 +1,15 @@
+import {getB1Story} from "../src/classroomGames/data/b1StoryCatalog.js";
 import storyCatalog from "../src/classroomGames/data/a1StoryCatalog.js";
 
 // Exercise the real story UI, not a test-only bypass. The correct response
 // comes from the same curriculum catalog that the game renders.
 export async function enterGame(root, id) {
   const identity = id.replace(/:clothing$/, "");
+  if (getB1Story(identity)) {
+    await root.locator(".b1-story-adventure").getByRole("button", {name:"Abenteuer starten",exact:true}).click({timeout:6000});
+    await root.locator(".b1-story-world").waitFor({timeout:6000});
+    return;
+  }
   const episode = storyCatalog.episodes.find(entry =>
     entry.lessonId === identity || entry.aliases.includes(identity));
   if (episode) {
