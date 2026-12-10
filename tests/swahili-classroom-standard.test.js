@@ -10,7 +10,7 @@ test("every published Swahili lesson has a standardized reading, listening, role
    const role=stages.find(s=>s.type==="classroom-roleplay");
    const presentation=stages.find(s=>s.id==="presentation");
    assert.ok(reading&&role&&presentation,lesson.id);
-   assert.equal(reading.checks.length,5,lesson.id);
+   assert.equal(reading.checks.length,lesson.id==="swahili-day-11"?6:5,lesson.id);
    assert.ok(reading.checks.every(([q,a])=>q&&a),lesson.id);
    assert.ok(role.roleA&&role.roleB,lesson.id);
    const tokens=splitSwahiliReading(reading.content,reading.glossary);

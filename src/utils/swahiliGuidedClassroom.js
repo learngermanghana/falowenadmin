@@ -2,7 +2,7 @@ import { GUIDED_READING, SPEAKING_GUIDE } from "../data/swahiliGuidedClassroom.j
 export function readingUnits(text = "") {
   let number = 0;
   return String(text).split(/\n+/).filter(line=>line.trim()).flatMap((line, paragraph)=>
-    line.trim().split(/(?<=[.!?])\s+(?=[A-Z])/u).map(sentence=>({number:++number,paragraph,text:sentence})));
+    line.trim().split(/(?<=[.!?]|[.!?][”"])\s+(?=[A-Z])/u).map(sentence=>({number:++number,paragraph,text:sentence})));
 }
 export function buildGuidedReading(lessonId, text, support = {}) {
   const units = readingUnits(text);
