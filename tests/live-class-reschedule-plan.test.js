@@ -28,7 +28,7 @@ const klass = {
   id: "a1-test",
   levelId: "A1",
   startDate: "2026-06-19",
-  endDate: "2026-08-13",
+  endDate: "2026-08-08",
   timezone: "Africa/Accra",
 };
 
@@ -56,7 +56,6 @@ const A1_MUNICH_DATES = [
   "2026-08-06T18:00:00.000Z",
   "2026-08-07T18:00:00.000Z",
   "2026-08-08T08:00:00.000Z",
-  "2026-08-13T18:00:00.000Z",
 ];
 
 test("interval overlap detects partial collisions, not only equal start times", () => {
@@ -180,8 +179,8 @@ test("completed history still counts toward all current A1 class sessions withou
     enforceEndDate: true,
   });
 
-  assert.equal(report.actualCount, 24);
-  assert.equal(report.expectedCount, 24);
+  assert.equal(report.actualCount, 23);
+  assert.equal(report.expectedCount, 23);
   assert.equal(report.healthy, true, JSON.stringify(report.issues, null, 2));
   assert.equal(report.issues.some((issue) => ["duplicate-time", "overlap", "curriculum-order"].includes(issue.code)), false);
 });
