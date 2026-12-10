@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { Fragment, useMemo, useState } from "react";
+import InlineReadingTranslations from "./InlineReadingTranslations.jsx";
 import { splitSwahiliReading } from "../utils/swahiliClassroomStages.js";
 import { presentationPresets } from "../utils/swahiliGuidedClassroom.js";
 import PresenterActivityTimer, { usePresenterActivityTimer } from "./PresenterActivityTimer.jsx";
@@ -7,6 +8,9 @@ export function SwahiliClassroomReading({stage, children, readingPhase, onReadin
   const [word,setWord] = useState(null);
   const [translation,setTranslation] = useState(null);
   const [translationOpen,setTranslationOpen] = useState(false);
+  const [fullEnglishOpen,setFullEnglishOpen] = useState(false);
+  const isA1 = stage.readingLevel === "A1";
+  const phraseEntries = useMemo(() => (stage.glossary || []).map(([de,en])=>({de,en})).sort((a,b)=>b.de.length-a.de.length),[stage.glossary]);
   const [checksVisible,setChecksVisible] = useState(false);
   const [grammarAnswers,setGrammarAnswers] = useState({});
   const [review,setReview] = useState(false);
@@ -18,6 +22,7 @@ export function SwahiliClassroomReading({stage, children, readingPhase, onReadin
   const choiceList = i => Array.isArray(choices[i]) && choices[i].length > 0 ? <ol type="A" className="swahili-classroom-choices">{choices[i].map((choice,j)=><li key={j}>{choice}</li>)}</ol> : null;
   const answerText = (i, answer) => { const letter = choices[i]?.indexOf(answer); return letter >= 0 ? `${String.fromCharCode(65+letter)}. ${answer}` : answer; };
   const units = stage.units || [];
+  const hasFullEnglish = units.length > 0 && units.every(unit => Boolean(unit.english?.trim()));
   const grouped = new Map();
   for (const unit of units) { const paragraph=grouped.get(unit.paragraph)||[]; paragraph.push(unit); grouped.set(unit.paragraph,paragraph); }
   const paragraphs = [...grouped.entries()];
@@ -33,26 +38,27 @@ export function SwahiliClassroomReading({stage, children, readingPhase, onReadin
     </div>
     {readingPhase==="silent"&&<p className="swahili-classroom-instruction">Soma kimya. Tumia Activity timer kupanga muda.</p>}
     {readingPhase==="share"&&<div className="swahili-classroom-meaning" role="status">{assignment?<><strong>{assignment.reader?.name}</strong><span>{assignment.chunk?.label} · Sentensi {activeNumbers.join(", ")}</span></>:<span>Chagua darasa kwenye orodha ya wanafunzi ili kugawa sehemu.</span>}</div>}
-    <p className="swahili-classroom-instruction">Soma maandishi. Chagua namba ya sentensi kwa tafsiri, au neno lililoangaziwa kwa maana yake.</p>
+    <p className="swahili-classroom-instruction">{isA1?"Soma maandishi. Bonyeza maneno yaliyopigiwa mstari kuona maana. · Click an underlined phrase for its English meaning.":"Soma maandishi. Chagua namba ya sentensi kwa tafsiri, au neno lililoangaziwa kwa maana yake."}</p>
     {stage.readingSource && <p className="swahili-classroom-instruction">{stage.readingSource}</p>}
+    {isA1 && <div className="swahili-full-english-control"><button type="button" className="swahili-reading-translation" aria-expanded={fullEnglishOpen} disabled={!hasFullEnglish} onClick={()=>{setFullEnglishOpen(v=>!v);setTranslationOpen(false);}}>{fullEnglishOpen?"Hide English":"Show English"}</button>{!hasFullEnglish&&<small>English translation not yet available for the complete passage.</small>}</div>}
     <div className="swahili-classroom-passage swahili-connected-reading" lang="sw" aria-label="Maandishi ya kusoma">
-      {paragraphs.map(([paragraph, paragraphUnits]) => <p key={paragraph} className="swahili-reading-paragraph">
+      {paragraphs.map(([paragraph, paragraphUnits]) => <Fragment key={paragraph}><p className="swahili-reading-paragraph">
         {paragraphUnits.map(unit => {
           const i=unit.number-1;
           return <span key={unit.number} className={"swahili-reading-inline-sentence"+(activeNumbers.includes(unit.number)?" is-assigned":"")+(evidenceUnits.includes(unit)?" is-evidence":"")+(translation===i?" is-selected":"")}>
             <button type="button" className="swahili-reading-inline-number" aria-label={`Chagua sentensi ${unit.number}`} aria-pressed={translation===i} onClick={()=>{setTranslation(translation===i?null:i);setTranslationOpen(false);}}>{unit.number}.</button>{" "}
-            {splitSwahiliReading(unit.text,stage.glossary || []).map((token,j)=>token.word ?
+            {isA1 ? <InlineReadingTranslations text={unit.text} level="A1" language="sw" phraseEntries={phraseEntries} maxMatches={phraseEntries.length || 1} /> : splitSwahiliReading(unit.text,stage.glossary || []).map((token,j)=>token.word ?
               <button type="button" className="swahili-classroom-word" aria-pressed={word?.word===token.word} key={j} onClick={()=>setWord(word?.word===token.word?null:token)}>{token.text}</button> : <span key={j}>{token.text}</span>)}{" "}
           </span>;
         })}
-      </p>)}
+      </p>{isA1&&fullEnglishOpen&&hasFullEnglish&&<p className="swahili-reading-paragraph-english" lang="en">{paragraphUnits.map(unit=>unit.english).join(" ")}</p>}</Fragment>)}
     </div>
-    <div className="swahili-reading-translation-support">
+    {!(isA1&&fullEnglishOpen) && <div className="swahili-reading-translation-support">
       <button type="button" className="swahili-reading-translation" disabled={translation===null||!units[translation]?.english} aria-expanded={translationOpen} onClick={()=>setTranslationOpen(v=>!v)}>{translationOpen?"Ficha tafsiri":translation===null?"Chagua sentensi · English":`English · Sentensi ${translation+1}`}</button>
       {translationOpen&&units[translation]?.english&&<p className="swahili-reading-english" lang="en" role="status">{units[translation].english}</p>}
-    </div>
+    </div>}
     {stage.referenceText && <details><summary>Msamiati na mifano · Reference</summary><p style={{whiteSpace:"pre-line"}}>{stage.referenceText}</p></details>}
-    {word && <div className="swahili-classroom-meaning" role="status"><strong>{word.word}</strong><span lang="en">{word.meaning}</span><button type="button" onClick={()=>setWord(null)} aria-label="Ficha maana">×</button></div>}
+    {!isA1 && word && <div className="swahili-classroom-meaning" role="status"><strong>{word.word}</strong><span lang="en">{word.meaning}</span><button type="button" onClick={()=>setWord(null)} aria-label="Ficha maana">×</button></div>}
     {stage.priceList && <details><summary>{stage.priceListLabel || "Orodha ya bei · Reference price list"}</summary><p style={{whiteSpace:"pre-line"}}>{stage.priceList}</p></details>}
     {children && <details><summary>Picha za menyu</summary>{children}</details>}
     {checks.length>0 && <button type="button" className="swahili-reading-check-toggle" aria-expanded={checksVisible} onClick={()=>setChecksVisible(v=>!v)}>{checksVisible?"Ficha maswali":"Onyesha maswali ya ufahamu"}</button>}
