@@ -82,11 +82,13 @@ function sanitizeSession(row = {}, attendance = null) {
     cancellationReason: text(row.cancellationReason),
     rescheduleReason: text(row.rescheduleReason),
     rescheduledAt: toIso(row.rescheduledAt),
+    sessionType: assignmentIds.length === 1 && assignmentIds[0].toUpperCase() === "A1-5.10" ? "app_assessment" : text(row.sessionType || attendance?.sessionType),
   };
 }
 
 function activeForNext(session = {}, nowMs = Date.now()) {
   const status = text(session.status).toLowerCase();
+  if (session.sessionType === "app_assessment" || idsFrom(session).map(id=>id.toUpperCase()).every(id=>id==="A1-5.10") && idsFrom(session).length) return false;
   if (["completed", "complete", "done", "cancelled", "canceled", "superseded", "deleted"].includes(status)) return false;
   const end = toDate(session.endsAt)?.getTime() || 0;
   const start = toDate(session.startsAt)?.getTime() || 0;
@@ -178,6 +180,22 @@ function dedupeCompatibleSessions(sessions = [], classId = "") {
     .sort((left, right) => (toDate(left.startsAt)?.getTime() || 0) - (toDate(right.startsAt)?.getTime() || 0));
 }
 
+function filterObsoleteTeachingSlots(klass, sessions, rawSessions, attendanceById) {
+  if (text(klass.language).toLowerCase() === "swahili" || klass.historical === true || ["graduated","archived","deleted"].includes(text(klass.status).toLowerCase())) return sessions;
+  const level = text(klass.levelId || klass.level).toUpperCase();
+  const raw = new Map(rawSessions.map(s=>[s.id,s]));
+  const protectedRow = s => { const r=raw.get(s.id)||{}, a=attendanceById.get(s.id)||{}; return s.status !== "scheduled" || r.manualDateOverride || r.rescheduledAt || r.previousStartsAt || Number(r.attendanceCount||a.attendanceCount||0)>0 || Object.keys(a.students||r.students||{}).length>0; };
+  const only = (s,id) => idsFrom(s).length===1 && idsFrom(s)[0].toUpperCase()===id;
+  if(level==="A1") return sessions.filter(s=>!(only(s,"A1-5.10") && s.curriculumDay>=23 && !protectedRow(s)));
+  if(level!=="B1")return sessions;
+  const orientations=sessions.filter(s=>only(s,"B1-ORIENTATION")&&!["cancelled","superseded"].includes(s.status));
+  if(orientations.length<2)return sessions;
+  const retained=orientations.filter(protectedRow);
+  const keep=new Set((retained.length?retained:[orientations[0]]).map(s=>s.id));
+  const hidden=new Set(orientations.filter(s=>!keep.has(s.id)).map(s=>s.id));
+  return sessions.filter(s=>!hidden.has(s.id));
+}
+
 function registerPublicLiveClassApi(app, { db }) {
   app.get("/public-live-class", async (req, res) => {
     res.set("Access-Control-Allow-Origin", "*");
@@ -197,11 +215,12 @@ function registerPublicLiveClassApi(app, { db }) {
         loadCompatibleAttendance(db, classId, klass),
       ]);
 
-      const sessions = dedupeCompatibleSessions(rawSessions, classId)
+      const mappedSessions = dedupeCompatibleSessions(rawSessions, classId)
         .map((session) => sanitizeSession(session, attendanceById.get(session.id)))
         .filter((session) => session.startsAt)
         .sort((left, right) => new Date(left.startsAt) - new Date(right.startsAt));
 
+      const sessions = filterObsoleteTeachingSlots(klass, mappedSessions, rawSessions, attendanceById);
       const now = new Date();
       const nextSession = sessions.find((session) => activeForNext(session, now.getTime())) || null;
       const completed = sessions.filter((session) => text(session.status).toLowerCase() === "completed");

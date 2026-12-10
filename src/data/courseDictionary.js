@@ -28,7 +28,7 @@ export const courseDictionary = {
     "A1-12.3": { assignment_id: "A1-12.3", chapter: "12.3", de: "Einführung ins Briefeschreiben", en: "Introduction to Letter Writing" },
     "A1-13": { assignment_id: "A1-13", chapter: "13", de: "Wetter", en: "Weather" },
     "A1-14.1": { assignment_id: "A1-14.1", chapter: "14.1", de: "Gesundheit und Körperteile", en: "Health and Body Parts" },
-    "A1-5.10": { assignment_id: "A1-5.10", chapter: "5.10", de: "A1 Abschluss-Modellprüfung", en: "A1 Final Mock Exam" },
+    "A1-5.10": { assignment_id: "A1-5.10", chapter: "5.10", de: "A1 Abschluss-Modellprüfung", en: "A1 Final Mock Exam", sessionType: "app_assessment", attendanceRequired: false, selfStudyOnly: true },
   },
   A2: {
     "A2-1.1": { assignment_id: "A2-1.1", chapter: "1.1", de: "Small Talk", en: "Small Talk" },

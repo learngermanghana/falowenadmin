@@ -231,6 +231,25 @@ export function suppressNormalCurriculumDuplicates(sessions = []) {
   });
 }
 
+// Restrict deduplication to orientation; legitimate repeated teaching days remain.
+export function filterObsoleteTeachingSlots(klass = {}, sessions = []) {
+  if (String(klass.language || "").toLowerCase() === "swahili" || klass.historical === true || ["graduated","archived","deleted"].includes(normalize(klass.status).toLowerCase())) return sessions;
+  const level = normalize(klass.levelId || klass.level).toUpperCase();
+  const ordered = [...sessions].sort((a,b) => sessionTime(a)-sessionTime(b));
+  if (level === "A1") {
+    // Only remove explicit final-mock tail records, never repurpose an earlier
+    // teaching slot with stale assignment metadata.
+    return ordered.filter(session => !(Number(session.curriculumDay) >= 23 && sameAssignmentSet(assignmentIdsForSession(session), ["A1-5.10"]) && isPlainGeneratedScheduledSession(session)));
+  }
+  if (level !== "B1") return sessions;
+  const orientation = ordered.filter(session => sameAssignmentSet(assignmentIdsForSession(session), ["B1-ORIENTATION"]) && !["cancelled","superseded"].includes(normalize(session.status).toLowerCase()));
+  if (orientation.length < 2) return sessions;
+  const protectedRows = orientation.filter(session => !isPlainGeneratedScheduledSession(session) || Number(session.attendanceCount || session.attendeeCount || 0)>0 || session.students && Object.keys(session.students).length);
+  const keep = protectedRows.length ? new Set(protectedRows.map(s=>s.id)) : new Set([orientation[0].id]);
+  const hidden = new Set(orientation.filter(s=>!keep.has(s.id)).map(s=>s.id));
+  return sessions.filter(session=>!hidden.has(session.id));
+}
+
 function enrichCompleteSessionSet(ordered = [], groups = []) {
   if (isChronologicalDayCurriculum(groups) && !ordered.some(hasManualScheduleChange)) {
     return ordered.map((session, index) => applyCurriculumGroup(session, groups[index] || null, index));
@@ -287,7 +306,7 @@ export function hasAdminRebuiltA2Schedule(klass = {}) {
 }
 
 export function enrichSessionsWithStableCurriculum(klass = {}, sessions = [], groups = []) {
-  const ordered = [...sessions].sort((left, right) => sessionTime(left) - sessionTime(right));
+  const ordered = [...filterObsoleteTeachingSlots(klass, sessions)].sort((left, right) => sessionTime(left) - sessionTime(right));
 
   if (hasAdminRebuiltA2Schedule(klass)) {
     // The rebuild assigns each session explicitly. Repeated meetings in the

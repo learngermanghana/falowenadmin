@@ -76,7 +76,7 @@ export function getCourseTaskDay(levelId, assignmentId, fallbackIndex = 0) {
 
 export function getCourseSessionGroups(levelId) {
   const level = normalizeLevel(levelId);
-  const dictionaryEntries = Object.values(courseDictionary[level] || {}).sort(compareCourseDictionaryEntries);
+  const dictionaryEntries = Object.values(courseDictionary[level] || {}).filter(entry => entry.selfStudyOnly !== true).sort(compareCourseDictionaryEntries);
   const orientationEntry = ORIENTATION_ENTRY_BY_LEVEL[level];
   const entries = orientationEntry ? [orientationEntry, ...dictionaryEntries] : dictionaryEntries;
   const groups = new Map();
