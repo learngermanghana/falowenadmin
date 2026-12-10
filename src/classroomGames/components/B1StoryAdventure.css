@@ -37,3 +37,5 @@
 .b1-story-adventure .b1-continue:disabled,.b1-story-adventure .story-primary:disabled{background:#dbe3e9;color:#455c6c;opacity:1;cursor:not-allowed}
 .b1-story-adventure .b1-discovery-hint{font-size:.85rem;text-align:center;color:#365568;line-height:1.4}
 @media(max-width:480px){.b1-story-adventure .b1-story-world{padding:5px}.b1-story-adventure .b1-story-hotspots button{min-height:76px;padding:4px}.b1-story-adventure .b1-scene-view .game-motion-scene{height:clamp(110px,32vw,155px)}}
+
+[data-game-compact] .b1-story-adventure .b1-scene-view .game-scene-art,[data-game-streamlined] .b1-story-adventure .b1-scene-view .game-scene-art{max-height:none;object-fit:cover}
