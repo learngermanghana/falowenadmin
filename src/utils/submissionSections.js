@@ -29,7 +29,7 @@ export function normalizeSubmissionPart(label = "", explicitNumber = "") {
   if (explicitPart === 2 && /(?:teil|tiel|part)\s*2\s*·\s*(?:h[oö]ren|hoeren|listening|audio)\b/i.test(rawLabel)) return "teil4";
 
   if (explicitPart) return `teil${explicitPart}`;
-  const numbered = normalized.match(/(?:teil|tiel|part)([1-5]|iv|v|i{1,3})(?![a-z0-9])/i);
+  const numbered = normalized.match(/(?:teil|tiel|part)([1-5]|iv|v|i{1,3})/i);
   const numberedPart = partNumberFromToken(numbered?.[1]);
   if (numberedPart) return `teil${numberedPart}`;
   if (/schreiben|writing/.test(normalized)) return "teil2";
@@ -180,7 +180,7 @@ export function parseSubmissionSections(text = "") {
       normalizeQSectionAliases(normalizeLeadingShortAnswerBlock(normalizeInlineObjectiveHeadings(text))),
     ),
   );
-  const markerRegex = /(?:^|\n)[ \t]*((?:teil|tiel|part)[ \t]*([1-5]|IV|V|I{1,3})(?![a-z0-9])(?:[ \t]*(?:[.:;|·•–-][ \t]*)?(?:lesen|reading|h[oö]ren|hoeren|listening|schreiben|writing))?|lesen|reading|h[oö]ren|hoeren|listening|schreiben|writing)[ \t]*(?:\([^\n)]*\))?[ \t]*[.:;]?[ \t]*/gi;
+  const markerRegex = /(?:^|\n)[ \t]*((?:teil|tiel|part)[ \t]*([1-5]|(?:IV|V|I{1,3})(?![a-z0-9]))(?:[ \t]*(?:[.:;|·•–-][ \t]*)?(?:lesen|reading|h[oö]ren|hoeren|listening|schreiben|writing))?|lesen|reading|h[oö]ren|hoeren|listening|schreiben|writing)[ \t]*(?:\([^\n)]*\))?[ \t]*[.:;]?[ \t]*/gi;
   const markers = [];
   let match;
 
