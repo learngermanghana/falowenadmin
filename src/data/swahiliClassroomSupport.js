@@ -441,54 +441,118 @@ export const SWAHILI_CLASSROOM_SUPPORT = {
   "swahili-day-11": {
     "glossary": [
       [
-        "sahani",
-        "plate"
+        "wikendi iliyopita",
+        "last weekend"
       ],
       [
-        "saa",
-        "clock/watch"
+        "dukani",
+        "at the shop"
       ],
       [
-        "kofia",
-        "hat"
+        "vitu mbalimbali",
+        "various things"
       ],
       [
-        "simu",
-        "phone"
+        "vikombe",
+        "cups"
       ],
       [
-        "kalamu",
-        "pen"
+        "vijiko",
+        "spoons"
       ],
       [
-        "redio",
-        "radio (object)"
+        "visu",
+        "knives"
       ],
       [
-        "nyanya",
-        "tomatoes"
+        "viungo vya kupika",
+        "cooking spices"
+      ],
+      [
+        "muuzaji",
+        "shopkeeper"
+      ],
+      [
+        "alimwonyesha",
+        "showed"
+      ],
+      [
+        "vitabu vipya",
+        "new books"
+      ],
+      [
+        "vikapu",
+        "baskets"
+      ],
+      [
+        "vioo vidogo",
+        "small mirrors"
+      ],
+      [
+        "kikapu",
+        "basket"
+      ],
+      [
+        "kiberiti",
+        "matches"
+      ],
+      [
+        "vitunguu",
+        "onions"
+      ],
+      [
+        "viazi vitamu",
+        "sweet potatoes"
+      ],
+      [
+        "jumla",
+        "total"
+      ],
+      [
+        "elfu hamsini",
+        "fifty thousand"
+      ],
+      [
+        "elfu sitini",
+        "sixty thousand"
+      ],
+      [
+        "elfu kumi",
+        "ten thousand"
+      ],
+      [
+        "chenji",
+        "change"
+      ],
+      [
+        "karibu tena",
+        "come again"
       ]
     ],
     "checks": [
       [
-        "Kuna sahani ngapi?",
-        "Sahani tatu."
+        "Tabasamu alienda dukani lini?",
+        "Wikendi iliyopita."
       ],
       [
-        "Kuna saa ngapi?",
-        "Saa moja."
+        "Tabasamu alinunua nini?",
+        "Alinunua vikombe vikubwa vinne, vijiko vidogo vitano, visu vidogo viwili, kikombe kimoja, viungo vya kupika, vitabu viwili vya Kiswahili, kikapu kimoja kikubwa, kiberiti kimoja, vitunguu vikubwa vitatu na viazi vitamu."
       ],
       [
-        "Kuna simu ngapi?",
-        "Simu tatu."
+        "Muuzaji alimwonyesha Tabasamu vitu gani vingine?",
+        "Vitabu vipya, vikapu vizuri na vioo vidogo."
       ],
       [
-        "Kuna kalamu ngapi?",
-        "Kalamu nne."
+        "Tabasamu alinunua vitabu vingapi?",
+        "Vitabu viwili vya Kiswahili."
       ],
       [
-        "Kuna redio ngapi?",
-        "Redio moja."
+        "Vitu vyote vilikuwa shilingi ngapi?",
+        "Shilingi elfu hamsini."
+      ],
+      [
+        "Muuzaji alimpa Tabasamu chenji ya shilingi ngapi?",
+        "Shilingi elfu kumi."
       ]
     ],
     "role": [
@@ -497,23 +561,79 @@ export const SWAHILI_CLASSROOM_SUPPORT = {
       "Wewe ni muuzaji. Taja idadi na bei za mazoezi. Kubalianeni kuhusu malipo.",
       "Nitanunua … Ni shilingi ngapi?"
     ],
-    "text": "Katika duka kuna bidhaa mbalimbali. Kuna sahani tatu, saa moja na kofia tatu. Pia kuna simu tatu na kalamu nne.\n\nMuuzaji ana redio moja na nyanya nne. Mteja anaangalia bidhaa dukani.",
-    "readingTitle": "Bidhaa katika duka",
-    "readingSource": "Mazoezi ya darasani · Classroom practice",
+    "text": "Wikendi iliyopita, Tabasamu alienda dukani kununua vitu mbalimbali. Dukani kulikuwa na vitu vingi vizuri. Tabasamu alinunua vikombe vikubwa vinne, vijiko vidogo vitano na visu vidogo viwili. Pia alinunua kikombe kimoja na viungo vingi vya kupika.\n\nMuuzaji alimwonyesha Tabasamu vitu vingine kama vile vitabu vipya, vikapu vizuri na vioo vidogo. Muuzaji akamuuliza anataka kununua vitabu? Tabasamu alinunua vitabu viwili vya Kiswahili.\n\nDukani kulikuwa pia na vikapu vikubwa na vikapu vidogo. Tabasamu alichukua kikapu kimoja kikubwa. Pia alinunua kiberiti kimoja, vitunguu vikubwa vitatu na viazi vitamu.\n\nBaada ya kununua vitu hivyo, Tabasamu aliuliza, “Jumla ni shilingi ngapi?” Muuzaji akajibu, “Vitu vyote ni shilingi elfu hamsini.”\n\nTabasamu alilipa shilingi elfu sitini na akaomba chenji yake. Muuzaji akampa chenji ya shilingi elfu kumi. Tabasamu akachukua vitu vyake na akasema, “Asante sana, kwa heri!” Muuzaji akasema, “Kwa heri, karibu tena siku nyingine!”",
+    "readingTitle": "Tabasamu alienda dukani",
+    "readingSource": "Maandishi ya Dkt. Ruth · Teacher-supplied reading",
     "guidedReading": {
       "en": [
-        "There are various goods in the shop.",
-        "There are three plates, one clock/watch and three hats.",
-        "There are also three phones and four pens.",
-        "The seller has one radio and four tomatoes.",
-        "The customer looks at the goods in the shop."
+        "Last weekend, Tabasamu went to the shop to buy various things.",
+        "There were many nice things in the shop.",
+        "Tabasamu bought four large cups, five small spoons and two small knives.",
+        "Tabasamu also bought one cup and many cooking spices.",
+        "The shopkeeper showed Tabasamu other things such as new books, nice baskets and small mirrors.",
+        "The shopkeeper asked Tabasamu if they wanted to buy books.",
+        "Tabasamu bought two Kiswahili books.",
+        "There were also large and small baskets in the shop.",
+        "Tabasamu took one large basket.",
+        "Tabasamu also bought one box of matches, three large onions and sweet potatoes.",
+        "After buying those things, Tabasamu asked, “How many shillings is the total?”",
+        "The shopkeeper replied, “Everything costs fifty thousand shillings.”",
+        "Tabasamu paid sixty thousand shillings and asked for the change.",
+        "The shopkeeper gave Tabasamu ten thousand shillings in change.",
+        "Tabasamu took the purchases and said, “Thank you very much, goodbye!”",
+        "The shopkeeper said, “Goodbye, come again another day!”"
       ],
       "evidence": [
-        1,
-        1,
-        2,
-        2,
-        3
+        0,
+        [
+          2,
+          3,
+          6,
+          8,
+          9
+        ],
+        4,
+        6,
+        11,
+        13
+      ]
+    },
+    "readingGrammar": {
+      "title": "B. Zoezi la sarufi",
+      "instruction": "Fill the gaps with the correct adjectives.",
+      "exercises": [
+        [
+          "Vikombe __________ (-kubwa)",
+          "Vikombe vikubwa"
+        ],
+        [
+          "Vijiko __________ (-dogo)",
+          "Vijiko vidogo"
+        ],
+        [
+          "Visu __________ (-wili)",
+          "Visu viwili"
+        ],
+        [
+          "Kikombe __________ (-eupe)",
+          "Kikombe cheupe"
+        ],
+        [
+          "Vitabu __________ (-pya)",
+          "Vitabu vipya"
+        ],
+        [
+          "Vikapu __________ (-zuri)",
+          "Vikapu vizuri"
+        ],
+        [
+          "Viazi __________ (-tamu)",
+          "Viazi vitamu"
+        ],
+        [
+          "Vitunguu __________ __________ (-kubwa, -tatu)",
+          "Vitunguu vikubwa vitatu"
+        ]
       ]
     }
   },
