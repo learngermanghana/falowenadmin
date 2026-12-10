@@ -8,6 +8,7 @@ test("all published packs have aligned translations, question-matched evidence r
  for(const [level,lessons] of Object.entries(swahiliSlidePacks))for(const lesson of lessons){
   const stages=buildSwahiliClassroomStages(lesson);
   const reading=stages.find(s=>s.type==="classroom-reading");
+  assert.equal(reading.readingLevel,level,lesson.id);
   assert.ok(reading.units.length,lesson.id);
   assert.ok(reading.units.every((u,i)=>u.number===i+1&&u.english),lesson.id+" translations");
   assert.equal(reading.evidence.length,reading.checks.length,lesson.id);
@@ -52,4 +53,14 @@ test("A1 and B1 reading passages are complete numbered sentences, not isolated v
  assert.equal(reading.checks.length,6);
  assert.equal(reading.readingGrammar.exercises.length,8);
  assert.deepEqual(reading.readingGrammar.exercises.map(x=>x[1]),["Vikombe vikubwa","Vijiko vidogo","Visu viwili","Kikombe cheupe","Vitabu vipya","Vikapu vizuri","Viazi vitamu","Vitunguu vikubwa vitatu"]);
+});
+
+test("Dukani English remains aligned with the complete teacher-supplied passage",()=>{
+ const stage=buildSwahiliClassroomStages(swahiliSlidePacks.A1.find(l=>l.dayNumber===11)).find(s=>s.id==="reading");
+ assert.equal(stage.units.length,16);
+ assert.equal(stage.units[0].english,"Last weekend, Tabasamu went to the shop to buy various things.");
+ assert.match(stage.units[13].english,/ten thousand shillings in change/);
+ assert.match(stage.units[15].english,/come again another day/);
+ assert.equal(stage.checks.length,6);
+ assert.equal(stage.readingGrammar.exercises.length,8);
 });
