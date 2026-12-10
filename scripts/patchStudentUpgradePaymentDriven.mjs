@@ -313,6 +313,8 @@ app.post("/payments/restore-paid-contract", async (req, res) => {
     content = content.replace(marker,enrollmentRoute+"\n"+marker);
   }
   // A webhook replay retries the same sheet version without re-crediting tuition.
+  // Remove the older generated block on repeated builds before inserting the receipt-aware block.
+  content = content.replace("    if (result.enrollmentId && !result.requiresAllocation) { const ref = db.collection(\"students\").doc(result.studentId).collection(\"levelEnrollments\").doc(result.enrollmentId); const sync = await require(\"./levelEnrollmentSheetSync\").syncEnrollmentRef({ref,db,admin}); if (sync.status !== \"synced\") throw new Error(sync.error || \"Enrollment sheet synchronization incomplete\"); }\n", '');
   content = replaceRequired(content,
     '    console.log("paystack_payment_applied", result);',
     '    if (result.enrollmentId && !result.requiresAllocation) { const ref = db.collection("students").doc(result.studentId).collection("levelEnrollments").doc(result.enrollmentId); const sync = await require("./levelEnrollmentSheetSync").syncEnrollmentRef({ref,db,admin}); const receipt = await require("./levelPaymentReceipts").safeLevelPaymentReceipt({db,admin,studentId:result.studentId,enrollmentId:result.enrollmentId,reference:result.reference}); console.log("level_payment_receipt",receipt); if (sync.status !== "synced") throw new Error(sync.error || "Enrollment sheet synchronization incomplete"); }\n    console.log("paystack_payment_applied", result);',
