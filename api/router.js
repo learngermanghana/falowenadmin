@@ -15,7 +15,7 @@ import { autoMarkSubmission } from "../src/utils/autoMarking.js";
 const OBJECTIVE_WEIGHT = 0.5;
 const WRITING_WEIGHT = 0.5;
 const OBJECTIVE_OPTION_LETTERS = "ABCDEFX";
-const VALID_PART_IDS = new Set(["main", "teil1", "teil2", "teil3", "teil4"]);
+const VALID_PART_IDS = new Set(["main", "teil1", "teil2", "teil3", "teil4", "teil5"]);
 
 const FALOWEN_FUNCTION_BASE_URL =
   process.env.FALOWEN_FUNCTION_BASE_URL ||
@@ -83,6 +83,7 @@ function inferLevelFromAssignment(value = "") {
 
 function inferPartId(value = "") {
   const normalized = normalizeForCompare(value).replace(/\s+/g, "");
+  if (/teil(?:5|funf|fuenf)|part(?:5|five)/.test(normalized)) return "teil5";
   if (/teil(?:2|zwei)|part(?:2|two)|schreiben|writing/.test(normalized)) return "teil2";
   if (/teil(?:3|drei)|part(?:3|three)|lesen|reading/.test(normalized)) return "teil3";
   if (/teil(?:4|vier)|part(?:4|four)|audio|horen|hoeren|listening/.test(normalized)) return "teil4";
@@ -288,7 +289,7 @@ function splitAnswersIntoParts(answers = {}) {
 
   const entries = Object.entries(answers || {});
   const answerKeyPattern = /^(?:answer|antwort|frage|aufgabe|task|exercise|question|q|nr\.?)?[\s_-]*\d{1,3}$/i;
-  const partIdPattern = /teil\s*[1-4]|part\s*[1-4]|lesen|h[oö]ren|hoeren|schreiben|writing|reading|listening/i;
+  const partIdPattern = /teil\s*[1-5]|part\s*[1-5]|lesen|h[oö]ren|hoeren|schreiben|writing|reading|listening/i;
   const looksFlat = !entries.length || entries.every(([key, nested]) => answerKeyPattern.test(key) && (["string", "number", "boolean"].includes(typeof nested) || nested == null || (nested && typeof nested === "object" && !Array.isArray(nested) && (nested.correctLetter || nested.correctText || nested.rawCorrectAnswer || nested.raw))));
 
   if (looksFlat) return { main: normalizePart("main", answers) };
@@ -391,12 +392,12 @@ function splitSubmissionIntoParts(submissionText = "") {
   if (!text) return [{ partId: "main", title: "Main", text: "", confidence: 0 }];
 
   // Preserve compact same-line parts with the shared submission parser.
-  if (/^\s*(?:teil|tiel|part)\s*[1-4]\b/i.test(text)
-      && /\b(?:teil|tiel|part)\s*[1-4](?:\s+(?:\d+\s*[).:]|hallo\b|liebe\w*\b|sehr\s+geehrt)|\s*·\s*(?:lesen|h[oö]ren|hoeren)\b)/i.test(text)) {
+  if (/^\s*(?:teil|tiel|part)\s*[1-5]\b/i.test(text)
+      && /\b(?:teil|tiel|part)\s*[1-5](?:\s+(?:\d+\s*[).:]|hallo\b|liebe\w*\b|sehr\s+geehrt)|\s*·\s*(?:lesen|h[oö]ren|hoeren)\b)/i.test(text)) {
     return parseSubmissionSections(text);
   }
 
-  const markerRegex = /(?:^|\n)\s*((?:teil|part)\s*(?:[1-4]|eins|zwei|drei|vier|one|two|three|four)\b[^\n]*|(?:schreiben|lesen|h[oö]ren|hoeren|writing|reading|listening)\b[^\n]*)\s*:?\s*(?=\n|$)/gi;
+  const markerRegex = /(?:^|\n)\s*((?:teil|part)\s*(?:[1-5]|eins|zwei|drei|vier|fünf|fuenf|funf|one|two|three|four|five)\b[^\n]*|(?:schreiben|lesen|h[oö]ren|hoeren|writing|reading|listening)\b[^\n]*)\s*:?\s*(?=\n|$)/gi;
   const markers = [];
   let match;
 
