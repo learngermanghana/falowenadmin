@@ -222,7 +222,7 @@ export function sessionDateInTimezone(value, timezone = "Africa/Accra") {
 
 export function latestSessionDateInTimezone(sessions = [], timezone = "Africa/Accra") {
   const latest = [...sessions]
-    .filter((session) => String(session.status || "scheduled").toLowerCase() !== "cancelled")
+    .filter((session) => String(session.status || "scheduled").toLowerCase() !== "cancelled" && !((session.assignmentIds || session.chapterIds || [session.assignment_id]).length === 1 && (session.assignmentIds || session.chapterIds || [session.assignment_id])[0] === "A1-5.10"))
     .filter((session) => Boolean(toSessionDate(session.startsAt)))
     .sort((left, right) => toSessionDate(left.startsAt).getTime() - toSessionDate(right.startsAt).getTime())
     .at(-1);

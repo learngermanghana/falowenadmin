@@ -19,6 +19,7 @@ import {
   assignmentIdsForSession,
   dedupeCompatibleSessionRecords,
   enrichSessionsWithStableCurriculum,
+  filterObsoleteTeachingSlots,
   recoverA1MissingGreetings,
 } from "../utils/liveClassSessionDedupe.js";
 import { syncClassCurriculum as syncBaseClassCurriculum } from "./liveClassService.js";
@@ -285,8 +286,9 @@ export async function getCompatibleClassDashboard(classId) {
     }
   }
   const groups = normalizedClass.language === "Swahili" ? [] : getCourseSessionGroups(normalizedClass.levelId);
+  const teachingSessions = filterObsoleteTeachingSlots(normalizedClass, rawSessions);
   const stuttgartRepair = isA1StuttgartGreetingsCohort(normalizedClass)
-    ? recoverA1MissingGreetings(rawSessions, groups)
+    ? recoverA1MissingGreetings(teachingSessions, groups)
     : null;
   const restoredA1 = stuttgartRepair
     && sessionDateInTimezone(stuttgartRepair[1].startsAt, "Africa/Accra") === "2026-11-16"

@@ -1,0 +1,9 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {getCourseSessionGroups,getCourseSessionDictionary} from "../src/data/courseSessionGroups.js";
+import {courseDictionary} from "../src/data/courseDictionary.js";
+import {filterObsoleteTeachingSlots,enrichSessionsWithStableCurriculum} from "../src/utils/liveClassSessionDedupe.js";
+import {isAppAssessment} from "../src/utils/appAssessment.js";
+const row=(id,assignment,day,status="scheduled")=>({id,assignmentIds:[assignment],curriculumDay:day,status,startsAt:new Date(Date.UTC(2026,11,10+Number(id))).toISOString()});
+test("A1 ends with health; final mock remains available but is not a teaching slot",()=>{const groups=getCourseSessionGroups("A1");assert.equal(groups.length,23);assert.deepEqual(groups.at(-1).assignmentIds,["A1-14.1"]);assert.ok(courseDictionary.A1["A1-5.10"]);assert.equal(getCourseSessionDictionary("A1").some(e=>e.assignment_id==="A1-5.10"),false);assert.equal(isAppAssessment(row("1","A1-5.10",23)),true);const health=row("1","A1-14.1",22),mock=row("2","A1-5.10",23);assert.deepEqual(filterObsoleteTeachingSlots({levelId:"A1"},[health,mock]),[health]);});
+test("B1 only suppresses generated duplicate orientation, not repeated teaching or completed history",()=>{const a=row("0","B1-ORIENTATION",0),b=row("1","B1-ORIENTATION",0),d=row("2","B1-1.1",1),r=row("3","B1-1.1",1);assert.deepEqual(filterObsoleteTeachingSlots({levelId:"B1"},[a,b,d,r]),[a,d,r]);const c={...b,status:"completed"};assert.deepEqual(filterObsoleteTeachingSlots({levelId:"B1"},[a,c,d,r]),[c,d,r]);assert.deepEqual(filterObsoleteTeachingSlots({levelId:"B1",language:"Swahili"},[a,b]),[a,b]);const full=getCourseSessionGroups("B1").map((g,i)=>row(String(i+2),g.assignmentIds[0],g.day));const visible=enrichSessionsWithStableCurriculum({levelId:"B1"},[a,...full],getCourseSessionGroups("B1"));assert.equal(visible.filter(s=>s.curriculumDay===0).length,1);assert.equal(visible.at(-1).curriculumDay,28);});

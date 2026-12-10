@@ -209,7 +209,7 @@ jobs:
         run: node --test tests/live-class-superseded-status.test.js
 
       - name: Test A1 official lesson and repeat meeting views
-        run: node --test tests/live-class-a1-duplicate-session-view.test.js
+        run: node --test tests/live-class-a1-duplicate-session-view.test.js tests/live-class-orientation-self-study.test.js tests/live-class-a1-official-end-date.test.js tests/a1-current-live-curriculum.test.js
 
       - name: Run existing live class session tests
         run: >-

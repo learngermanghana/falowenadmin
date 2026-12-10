@@ -44,7 +44,6 @@ function damagedSessions() {
     sessionForDay(20, "2026-07-31T18:00:00.000Z"),
     sessionForDay(21, "2026-08-01T18:00:00.000Z"),
     sessionForDay(22, "2026-08-02T08:00:00.000Z"),
-    sessionForDay(23, "2026-08-07T18:00:00.000Z"),
   ];
 }
 
@@ -79,7 +78,7 @@ test("restores each following lesson to the next valid weekly slot instead of ap
   assert.equal(targetByDay.get(20), "2026-07-31T18:00:00.000Z");
   assert.equal(targetByDay.get(21), "2026-08-01T08:00:00.000Z");
   assert.equal(targetByDay.get(22), "2026-08-06T18:00:00.000Z");
-  assert.equal(targetByDay.get(23), "2026-08-07T18:00:00.000Z");
+  assert.equal(targetByDay.has(23), false);
 
   const movedDays = plan.restorableItems.map((item) => Number(item.group.day));
   assert.deepEqual(movedDays, [16, 18, 19, 21, 22]);

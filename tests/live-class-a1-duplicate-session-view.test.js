@@ -21,9 +21,9 @@ const meeting = (day, date, extra = {}) => {
 };
 
 test("A1 Hamburg: repeated Day 16/17 meetings are not shown as extra official lessons", () => {
-  assert.equal(groups.length, 24);
-  assert.deepEqual(groups.slice(-3).map(group => [group.day, group.assignmentIds[0]]), [
-    [21, "A1-13"], [22, "A1-14.1"], [23, "A1-5.10"],
+  assert.equal(groups.length, 23);
+  assert.deepEqual(groups.slice(-2).map(group => [group.day, group.assignmentIds[0]]), [
+    [21, "A1-13"], [22, "A1-14.1"],
   ]);
   const records = [
     meeting(15, "2026-11-03"),
@@ -59,7 +59,7 @@ test("unmapped meeting records remain accessible rather than being silently disc
   assert.equal(repeats.length, 0);
 });
 
-test("six absent A1 curriculum positions are reported as missing despite 25 saved meetings", () => {
+test("five absent A1 curriculum positions are reported as missing despite 25 saved meetings", () => {
   const base = groups.slice(0, 18).map(group => meeting(group.day, "2026-10-05"));
   const repeated = Array.from({ length: 7 }, (_, index) => ({
     ...meeting(index % 2 ? 16 : 17, "2026-11-05"),
@@ -71,8 +71,8 @@ test("six absent A1 curriculum positions are reported as missing despite 25 save
   const mapped = new Set(records.map(session => resolveOfficialSessionNumber(session, groups, "A1")).filter(Boolean));
   const absent = groups.filter(group => !mapped.has(group.index + 1));
   assert.equal(records.length, 25);
-  assert.equal(absent.length, 6);
-  assert.deepEqual(absent.map(group => group.day), [18, 19, 20, 21, 22, 23]);
+  assert.equal(absent.length, 5);
+  assert.deepEqual(absent.map(group => group.day), [18, 19, 20, 21, 22]);
 });
 
 test("Live Classes and timetable repair expose history and official counts separately", async () => {
