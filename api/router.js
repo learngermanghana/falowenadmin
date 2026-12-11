@@ -686,9 +686,8 @@ function chooseBestFlatStudentAnswers(entries = [], sections = []) {
 }
 
 function normalizeReferenceEntry(referenceEntry = {}) {
-  const explicitObjectiveParts = (referenceEntry.referenceAnswerParts || []).map(normalizeExpectedPartId);
-  const writingPartIds = declaredWritingPartIds(referenceEntry);
-  const excludeObjectivePart = partId => writingPartIds.includes(partId) || (partId === "teil2" && !explicitObjectiveParts.includes(partId));
+  const day2 = isA1Day2Assignment(referenceEntry.assignmentKey, referenceEntry.assignmentId, referenceEntry.assignment_id);
+  const excludeObjectivePart = partId => day2 ? declaredWritingPartIds(referenceEntry).includes(partId) : partId === "teil2";
   const rawParts = referenceEntry.parts && Object.keys(referenceEntry.parts || {}).length
     ? Object.entries(referenceEntry.parts).reduce((parts, [key, part]) => {
         const partId = inferPartId(key) || key;
@@ -718,7 +717,7 @@ function objectiveMarkerForRouter(referenceEntry = {}, submissionText = "") {
 
   for (const [partId, part] of Object.entries(normalizedReference.parts || {})) {
     const entries = part.answers || [];
-    if (!entries.length || declaredWritingPartIds(normalizedReference).includes(partId) || (partId === "teil2" && !normalizedReference.referenceAnswerParts?.includes("teil2"))) continue;
+    if (!entries.length || (isA1Day2Assignment(normalizedReference.assignmentKey, normalizedReference.assignmentId, normalizedReference.assignment_id) ? declaredWritingPartIds(normalizedReference).includes(partId) : partId === "teil2")) continue;
 
     let result;
     if (partId === "main") {
@@ -975,11 +974,9 @@ function buildDeterministicObjectiveResult(payload = {}, existingResult = {}) {
   const supplementalWriting = hasWritingPart(existingResult) && allowExistingWriting ? null : buildSupplementalWritingResult(payload);
   const writingScore = resolveWritingScore(existingResult, supplementalWriting, allowExistingWriting);
   const hasWriting = writingScore !== null;
-  const objectiveScore = deterministicObjective.objectiveScore;
   const day2 = isA1Day2Assignment(referenceEntry.assignmentKey, payload.assignmentKey);
-  const objectiveWeight = day2 ? 0.8 : OBJECTIVE_WEIGHT;
-  const writingWeight = day2 ? 0.2 : WRITING_WEIGHT;
-  const finalScore = hasWriting ? Math.round((objectiveScore * objectiveWeight) + (writingScore * writingWeight)) : day2 ? Math.round(objectiveScore * objectiveWeight) : objectiveScore;
+  const objectiveScore = deterministicObjective.objectiveScore;
+  const finalScore = hasWriting ? Math.round((objectiveScore * OBJECTIVE_WEIGHT) + (writingScore * WRITING_WEIGHT)) : objectiveScore;
 
   const objectiveFeedback = buildObjectiveFeedback({
     name,
@@ -1007,7 +1004,7 @@ function buildDeterministicObjectiveResult(payload = {}, existingResult = {}) {
   return {
     ...(existingResult || {}),
     score: finalScore,
-    passed: finalScore >= 60 && (!day2 || hasWriting),
+    passed: finalScore >= 60,
     level: referenceEntry.level || payload.level || existingResult.level || "UNKNOWN",
     assignmentKey: referenceEntry.assignmentKey || payload.assignmentKey || existingResult.assignmentKey || "",
     detectedParts: [
@@ -1041,8 +1038,8 @@ function buildDeterministicObjectiveResult(payload = {}, existingResult = {}) {
     ai: {
       ...(existingResult.ai || {}),
       deterministicObjectiveMarked: true,
-      deterministicObjectiveWeight: hasWriting ? objectiveWeight : 1,
-      deterministicWritingWeight: hasWriting ? writingWeight : 0,
+      deterministicObjectiveWeight: hasWriting ? OBJECTIVE_WEIGHT : 1,
+      deterministicWritingWeight: hasWriting ? WRITING_WEIGHT : 0,
       supplementalWritingMarked: Boolean(supplementalWriting?.writingParts?.length),
       note: "Objective score calculated deterministically from the answer key; writing feedback is only included for real writing sections.",
     },
