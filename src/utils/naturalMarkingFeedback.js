@@ -355,5 +355,8 @@ export function buildNaturalStudentFeedback(result = {}, submissionText = "") {
   if (tip) sentences.push(tip);
 
   const comment = sentences.join(" ").replace(/\s+/g, " ").trim();
-  // Never cut an exact answer correction in the middle of an answer. The\n  // ordinary coaching-only comment remains bounded to 60 words.\n  const completeCorrections = resolvedObjectiveScore !== null && resolvedObjectiveScore >= 60 && exactCorrections.length > 0;\n  return stripMarkingEmojis(sanitizeFalseWritingFeedback(completeCorrections ? comment : comment.split(/\s+/).slice(0, 60).join(" "), submissionText));
+  // Never cut an exact answer correction in the middle of an answer. The
+  // ordinary coaching-only comment remains bounded to 60 words.
+  const completeCorrections = resolvedObjectiveScore !== null && resolvedObjectiveScore >= 60 && exactCorrections.length > 0;
+  return stripMarkingEmojis(sanitizeFalseWritingFeedback(completeCorrections ? comment : comment.split(/\s+/).slice(0, 60).join(" "), submissionText));
 }
