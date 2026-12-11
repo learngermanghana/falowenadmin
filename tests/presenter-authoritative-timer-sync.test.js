@@ -61,3 +61,43 @@ test("attendance status uses the defined presenter status value", () => {
   assert.match(source, /detail: slideSyncStatus\.message \|\| presenterStatus \|\|/);
   assert.doesNotMatch(source, /presenterStatusText/);
 });
+
+test("Attendance timer recovery does not cancel its own write when repairing state changes", () => {
+  const source=read("src/components/PresenterSessionTimer.jsx");
+  const block=source.slice(source.indexOf("const repairKey ="),source.indexOf("const verifyTimer ="));
+  assert.match(block,/void \(async \(\) =>/);
+  assert.match(block,/repairAttendancePresenterTimer\(presenterLive.classRecordId, presenterLive.sessionKey, classStartedAtMs/);
+  assert.doesNotMatch(block,/clearTimeout\(repairTimer\)|setTimeout\(async/);
+});
+test("reconnect repairs an unexpired stopped Attendance timer even with a duration already initialized", () => {
+  const source=read("src/pages/CheckinDisplayPage.jsx");
+  const block=source.slice(source.indexOf("const timerNeverInitialized ="),source.indexOf("const canRepairSharedTimer ="));
+  assert.match(block,/!shared.timerExpired/);
+  assert.match(block,/!shared.timerRunning/);
+  assert.doesNotMatch(block,/sharedTimerDuration <= 0/);
+});
+test("transactional timer recovery preserves the recorded start and refuses to revive ended or stale sessions", async () => {
+  const source=read("src/services/presenterLiveSessionService.js");
+  const functionSource=source.slice(source.indexOf("export async function repairAttendancePresenterTimer")).replace("export async function","async function");
+  const start=Date.now()-60_000;
+  let state={isActiveSession:true,classStartSource:"checkin",classStartedAtMs:start,sessionTimingAuthority:"attendance",timerRunning:false};
+  let writes=[];
+  const repair=new Function("db","doc","runTransaction","normalize","sessionStateFromClassData","sessionUpdates",functionSource+"; return repairAttendancePresenterTimer")(
+    {},()=>({}),async (_db,callback)=>callback({get:async()=>({exists:()=>true,data:()=>({})}),update:(_ref,patch)=>writes.push(patch)}),
+    value=>String(value||"").trim(),()=>state,(_key,patch)=>patch);
+  const patch={timerLevel:"A1",timerDurationSeconds:3600,timerWarned:[]};
+  assert.equal((await repair("class","session",start,patch)).ok,true);
+  assert.equal(writes[0].timerEndAt,start+3600000);
+  assert.ok(writes[0].timerRunning);
+  assert.ok(writes[0].timerRemaining<=3540);
+  assert.equal(writes[0].classStartedAtMs,undefined);
+  writes=[];
+  for(const override of [{classLifecycleStatus:"ended"},{isActiveSession:false},{classStartedAtMs:start+1},{classEndedAtMs:start+1000}]){
+    const original=state;state={...state,...override};
+    assert.equal((await repair("class","session",start,patch)).ok,false);
+    assert.equal(writes.length,0);state=original;
+  }
+  state={...state,timerExpired:true};
+  assert.equal((await repair("class","session",start,patch)).unchanged,true);
+  assert.equal(writes.length,0);
+});

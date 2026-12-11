@@ -367,3 +367,39 @@ export async function endPresenterLiveSession(classRecordId, sessionKey, patch =
 export function isPresenterLiveSessionForToday(state = {}, now = new Date()) {
   return normalize(state.sessionDate) === presenterLocalDateKey(now);
 }
+
+/** Repair only an existing, active Attendance-owned clock. Never restart an ended class. */
+export async function repairAttendancePresenterTimer(classRecordId, sessionKey, expectedStartMs, patch = {}) {
+  const id = normalize(classRecordId);
+  const key = normalize(sessionKey);
+  if (!id || !key || !(Number(expectedStartMs) > 0)) return { ok: false, reason: "missing-session-identity" };
+  return runTransaction(db, async (transaction) => {
+    const ref = doc(db, "classes", id);
+    const snapshot = await transaction.get(ref);
+    if (!snapshot.exists()) return { ok: false, reason: "missing-class-record" };
+    const data = snapshot.data() || {};
+    const state = sessionStateFromClassData(data, key);
+    if (!state.isActiveSession || state.classStartSource !== "checkin"
+      || normalize(state.sessionTimingAuthority || "attendance") !== "attendance"
+      || Number(state.classStartedAtMs) !== Number(expectedStartMs)
+      || state.classLifecycleStatus === "ended" || state.classStatus === "ended"
+      || Number(state.classEndedAtMs || 0) > 0) return { ok: false, reason: "session-no-longer-running" };
+    if (state.timerExpired || (state.timerRunning && Number(state.timerEndAt) > 0)) return { ok: true, unchanged: true };
+    const duration = Math.max(0, Number(patch.timerDurationSeconds || 0));
+    if (!duration) return { ok: false, reason: "missing-duration" };
+    const deadline = Number(expectedStartMs) + duration * 1000;
+    const remaining = Math.max(0, Math.min(duration, Math.ceil((deadline - Date.now()) / 1000)));
+    transaction.update(ref, sessionUpdates(key, {
+      timerLevel: patch.timerLevel,
+      timerDurationSeconds: duration,
+      timerRunning: remaining > 0,
+      timerEndAt: remaining > 0 ? deadline : 0,
+      timerRemaining: remaining,
+      timerWarned: patch.timerWarned || [],
+      timerExpired: remaining <= 0,
+      timerRepairSource: "presenter-auto-repair",
+      timerUpdatedAtMs: Date.now(),
+    }));
+    return { ok: true };
+  });
+}

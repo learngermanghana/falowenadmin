@@ -1594,9 +1594,9 @@ export default function CheckinDisplayPage() {
         const timerNeverInitialized = shared.classStartSource === "checkin"
           && sharedStart > 0
           && durationSeconds > 0
-          && sharedTimerDuration <= 0
-          && sharedTimerEndAt <= 0
-          && timerStamp <= sharedStart + 1000;
+          && !shared.timerExpired
+          && !shared.timerRunning
+          && sharedTimerEndAt <= 0;
         const canRepairSharedTimer = !sharedEnd
           && shared.classStatus !== "ended"
           && shared.classLifecycleStatus !== "ended"
