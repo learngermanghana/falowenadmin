@@ -6,7 +6,7 @@ export const courseDictionary = {
   A1: {
     "A1-Tutorial": { assignment_id: "A1-Tutorial", chapter: "0", de: "Einführung und Orientierung", en: "Orientation and Tutorial" },
     "A1-0.1": { assignment_id: "A1-0.1", chapter: "0.1", de: "Begrüßungen und Wohlbefinden", en: "Greetings and Asking About Well-being" },
-    "A1-0.2_1.1": { assignment_id: "A1-0.2_1.1", chapter: "0.2", de: "Alphabet, Personalpronomen und erste Verben", en: "German Alphabet, Personal Pronouns and First Verbs" },
+    "A1-0.2_1.1": { assignment_id: "A1-0.2_1.1", chapter: "0.2", de: "Alphabet und Personalpronomen", en: "German Alphabet and Personal Pronouns" },
     "A1-1.2": { assignment_id: "A1-1.2", chapter: "1.2", de: "Verbkonjugation im Präsens üben", en: "Present-Tense Verb Conjugation and First W-Questions" },
     "A1-2": { assignment_id: "A1-2", chapter: "2", de: "Zahlen, Telefonnummern und Adressen", en: "Numbers, Phone Numbers and Addresses" },
     "A1-1.3": { assignment_id: "A1-1.3", chapter: "1.3", de: "Sich vorstellen und Artikel üben", en: "Self-Introduction Practice with Articles" },
