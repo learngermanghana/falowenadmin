@@ -1,3 +1,4 @@
+import { B1_DAY2_LISTENING } from "./b1Day2Listening.js";
 import { B1_DAY1_LISTENING } from "./b1Day1Listening.js";
 import { A2_DAY12_TRAUMBERUF_LISTENING } from './a2Day12TraumberufListening.js';
 import { A2_DAY11_VERKEHRSMITTEL_LISTENING } from './a2Day11VerkehrsmittelListening.js';
@@ -712,6 +713,7 @@ ENTRIES["B1-10.27"] = {
 
 
 ENTRIES["B1-1.1"] = {assignmentId:"B1-1.1",title:"Traumwelten",warmup:[],listening:B1_DAY1_LISTENING};
+ENTRIES["B1-1.2"] = {assignmentId:"B1-1.2",title:"Freunde fürs Leben",warmup:[],listening:B1_DAY2_LISTENING};
 
 ENTRIES["B1-10.28"] = {
   assignmentId: "B1-10.28", title: "Klimafreundlich leben", warmup: [],

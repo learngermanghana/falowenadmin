@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { B1_DAY2_AUDIO_KEY, B1_DAY2_LISTENING } from "../src/data/b1Day2Listening.js";
+import { getInteractiveLessonOpening, isInteractiveOpeningStage } from "../src/data/interactiveLessonOpenings.js";
+import { classroomRecordingPath } from "../src/utils/classroomRecordingPath.js";
+import { getSlidesByCourse } from "../src/data/teachingSlides.js";
+import { buildTeachingPresenterStages } from "../src/utils/teachingPresenter.js";
+test("B1 Day 2 uses the exact teacher recording and five source statements",()=>{
+ const slide=getSlidesByCourse("B1").find(s=>s.assignmentId==="B1-1.2");
+ assert.equal(slide.id,"b1-day-2-freunde-fuers-leben");
+ assert.equal(getInteractiveLessonOpening(slide.assignmentId).listening,B1_DAY2_LISTENING);
+ assert.equal(isInteractiveOpeningStage(slide.assignmentId,"knowledge"),true);
+ assert.equal(isInteractiveOpeningStage(slide.assignmentId,"warmup"),false);
+ assert.equal(B1_DAY2_AUDIO_KEY,"b1/day-02/falowen-b1-hoeren-freunde-furs-leben.mp3");
+ assert.equal(classroomRecordingPath(B1_DAY2_LISTENING),"https://www.falowen.app/api/course-media/classroom/b1/2/audio-url");
+ assert.equal(classroomRecordingPath({...B1_DAY2_LISTENING,audioKey:"other.mp3"}),"");
+ assert.deepEqual(B1_DAY2_LISTENING.questions.map(q=>[q.prompt,q.evidence,q.answer]),[["Das Sommerfest findet im Jugendzentrum statt.","Das Fest findet im Stadtpark statt","Falsch"],["Das Fest fängt am Samstag um vierzehn Uhr an.","beginnt am Samstag um vierzehn Uhr","Richtig"],["Man muss Eintritt bezahlen, um auf das Fest zu kommen.","Der Eintritt ist komplett frei","Falsch"],["Man muss sich unbedingt vor dem Fest online anmelden.","Man muss sich auch nicht vorher anmelden","Falsch"],["Helfer beim Aufbau bekommen ein kostenloses T-Shirt.","bekommt ein gratis T-Shirt","Richtig"]]);
+ assert.deepEqual(B1_DAY2_LISTENING.questions.map(q=>q.correctIndex),[1,0,1,1,0]);
+ assert.equal(buildTeachingPresenterStages(slide,slide.topic).filter(s=>s.id==="knowledge").length,1);
+});

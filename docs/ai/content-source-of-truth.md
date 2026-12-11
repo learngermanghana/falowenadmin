@@ -123,3 +123,8 @@ catalogue. Personal Contacts stores the selected class ID, title, start date
 and published GHS tuition as a snapshot, so staff can read it after the intake
 closes. Existing Leads and language permissions apply to the contact. Only
 admins can change the selected class.
+
+
+## German B1 Day 2 · Freunde fürs Leben · classroom Hören
+
+The active `b1-day-2-freunde-fuers-leben` presenter (assignment `B1-1.2`) uses `src/data/b1Day2Listening.js` for the five source-order Richtig/Falsch items, teacher-provided evidence and answers from `falowen-b1-hoeren-freunde-furs-leben-questions-key.json`. The existing interactive knowledge/Hören stage plays the exact private R2 recording `b1/day-02/falowen-b1-hoeren-freunde-furs-leben.mp3` via the staff-authenticated learner signer `/api/course-media/classroom/b1/2/audio-url`. The learner repository must register the same key before production release. The original music stage and learner workbook/graded Teil 4 are unchanged. Confirm playback after release.
