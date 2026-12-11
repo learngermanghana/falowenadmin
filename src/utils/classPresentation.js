@@ -41,7 +41,7 @@ export function studentPresentationTimer(timer) {
 export function matchingPresentationSessions(sessions=[], assignmentId="") {
  const key=String(assignmentId).toUpperCase();
  return sessions.filter(session=>{
-  const ids=session.assignmentIds||session.chapterIds||session.curriculumIds||[session.assignment_id];
-  return session.id && !session.superseded && !session.selfStudyOnly && !["cancelled","canceled","superseded"].includes(String(session.status||"").toLowerCase()) && Array.isArray(ids) && ids.some(id=>String(id).toUpperCase()===key);
+  const ids=[session.assignmentId,session.assignment_id,...[session.assignmentIds,session.assignments,session.chapterIds,session.curriculumIds].flatMap(value=>Array.isArray(value)?value:[])];
+  return session.id && !session.superseded && !session.selfStudyOnly && session.sessionType!=="app_assessment" && !["cancelled","canceled","deleted","superseded"].includes(String(session.status||"").toLowerCase()) && Array.isArray(ids) && ids.some(id=>String(id).toUpperCase()===key);
  });
 }
