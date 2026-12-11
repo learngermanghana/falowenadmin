@@ -33,6 +33,7 @@ function WorkbookConnection({ connection, slide }) {
   const a1Path = getA1LearningPath(slide);
   const parts = Array.isArray(connection.parts) ? connection.parts : [];
   const grammarHref = falowenHref(connection.grammarUrl);
+  const aiGrammarVideoHref = falowenHref(connection.aiGrammarVideoUrl);
   const workbookHref = falowenHref(connection.workbookUrl);
   const subtitle = connection.subtitle ||
     "Teach toward the same Grammar, Sprechen, Schreiben, Lesen and Hören tasks students see in Falowen.";
@@ -47,6 +48,7 @@ function WorkbookConnection({ connection, slide }) {
         />
         <div className="teacher-workbook-links no-print">
           {grammarHref ? <a href={grammarHref} target="_blank" rel="noreferrer">Open grammar notes</a> : null}
+          {aiGrammarVideoHref ? <a href={aiGrammarVideoHref} target="_blank" rel="noreferrer">AI grammar video</a> : null}
           {workbookHref ? <a href={workbookHref} target="_blank" rel="noreferrer">{a1Path?.actionLabel || "Open student workbook"}</a> : null}
         </div>
       </div>
