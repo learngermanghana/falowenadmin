@@ -4,6 +4,8 @@ import { enterGame } from "./enter-game.js";
 test.use({ video: "off", trace: "off" });
 
 const engines = [
+  ["A1 focused", "[data-focused-a1]"],
+  ["B1 focused", "[data-focused-b1]"],
   ["supermarket", ".city-shop .a1-market-world"],
   ["station", ".city-shop .a1-station-world"],
   ["directions", ".chapter-directions"],
@@ -31,6 +33,7 @@ const engines = [
 ];
 const engineSelector = engines.map(([, selector]) => selector).join(",");
 const inputs = [
+  "[data-focused-a1]:visible .command", "[data-focused-b1]:visible .command",
   ".b1-story-controls button.story-primary", ".city-dialogue .city-option", ".city-controls button", ".sw-market-products button", ".a1-state button", ".a1-scene button:not([data-game-silent])",
   ".kasus-bank button", ".starter-tile-bank button", ".starter-clock-controls button",
   ".visual-mission-grid button", ".decision-options button", ".topic-game-options button", ".world-options button", ".rail-board button",
@@ -57,7 +60,7 @@ test("each registered game renders and accepts an initial interaction", async ({
         window.gameAudit.open(id);
       }, entry.id);
       const heading = page.locator(`article[data-game=${JSON.stringify(entry.id)}]`);
-      await enterGame(heading, entry.id);
+      await enterGame(heading, entry.id, {practice:false});
       if (entry.id.endsWith(":clothing")) await heading.getByRole("button", { name: "Play visual game" }).click({ timeout: 6000 });
       await heading.locator(engineSelector).first().waitFor({ timeout: 6000 });
       const mounted = await heading.locator(engineSelector).evaluateAll((nodes, selectors) =>

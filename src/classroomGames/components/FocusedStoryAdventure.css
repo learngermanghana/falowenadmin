@@ -1,0 +1,226 @@
+.focused-story-adventure {
+  color-scheme: dark;
+  container: story-adventure / inline-size;
+  border-radius: 16px;
+  overflow: hidden;
+  font-family: "Avenir Next", Avenir, "Century Gothic", system-ui, sans-serif;
+  background: #171321;
+  color: #fbf4e6;
+  --paper: #fbf4e6;
+  --muted: #c6bccd;
+  --faint: #ae9db9;
+  --gold: #efbe72;
+  --gold-light: #ffdb9d;
+  --line: #44354e;
+  --panel: #231b2f;
+  --serif: Charter, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+.focused-story-adventure * { box-sizing: border-box; }
+.focused-story-adventure {
+  margin: 0;
+  background: radial-gradient(ellipse at 23% 32%, #30213a 0%, #1e172a 44%, #161220 82%);
+}
+.focused-story-adventure button { font: inherit; }
+.focused-story-adventure button:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 4px; }
+.focused-story-adventure .site-header { border-bottom: 1px solid #33283e; background: #191424; }
+.focused-story-adventure .header-inner, .focused-story-adventure .game { width: calc(100% - 52px); margin-inline: auto; }
+.focused-story-adventure .header-inner { display: flex; justify-content: space-between; align-items: center; min-height: 65px; gap: 12px; }
+.focused-story-adventure .language {
+  min-height: 44px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #4b3a57;
+  border-radius: 10px;
+  color: var(--paper);
+  background: #251c30;
+  font-size: .875rem;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.focused-story-adventure .language:hover, .focused-story-adventure .language[aria-pressed="true"] { border-color: #aa8258; }
+.focused-story-adventure .language-icon { position: relative; display: block; width: 15px; height: 15px; border: 1px solid var(--gold); border-radius: 50%; }
+.focused-story-adventure .language-icon::before, .focused-story-adventure .language-icon::after { content: ""; position: absolute; }
+.focused-story-adventure .language-icon::before { inset: -1px 3px; border: 1px solid var(--gold); border-radius: 50%; }
+.focused-story-adventure .language-icon::after { top: 6px; left: 0; right: 0; border-top: 1px solid var(--gold); }
+.focused-story-adventure .switch { width: 27px; height: 15px; border-radius: 12px; background: #534259; padding: 3px; }
+.focused-story-adventure .switch::after { content: ""; display: block; width: 9px; height: 9px; border-radius: 50%; background: #f5e8f5; transition: transform 150ms; }
+.focused-story-adventure .language[aria-pressed="true"] .switch { background: var(--gold); }
+.focused-story-adventure .language[aria-pressed="true"] .switch::after { transform: translateX(12px); background: #302038; }
+.focused-story-adventure .game { padding-top: 25px; padding-bottom: max(26px, env(safe-area-inset-bottom)); }
+.focused-story-adventure .masthead { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 25px; }
+.focused-story-adventure .eyebrow { margin: 0 0 8px; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .875rem; font-weight: 650; }
+.focused-story-adventure .level { padding: 2px 8px; border: 1px solid #8d6a54; color: var(--gold-light); border-radius: 5px; background: #39283b; font-size: .8125rem; font-weight: 750; }
+.focused-story-adventure h1, .focused-story-adventure h2 { font-family: var(--serif); font-weight: 600; }
+.focused-story-adventure h1 { margin: 0; font-size: clamp(2.7rem, 6cqw, 4.2rem); line-height: 1.03; letter-spacing: -.059em; }
+.focused-story-adventure .progress { flex: 0 0 173px; padding-bottom: 6px; }
+.focused-story-adventure .progress p { margin: 0 0 9px; font-size: .875rem; font-weight: 700; color: var(--muted); }
+.focused-story-adventure .progress-track { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.focused-story-adventure .progress-step { height: 5px; border-radius: 6px; background: #46354f; }
+.focused-story-adventure .progress-step[data-state="current"] { background: var(--gold); box-shadow: 0 0 8px #e9a85151; }
+.focused-story-adventure .progress-step[data-state="done"] { background: #ba925c; }
+.focused-story-adventure .game-grid { display: grid; grid-template-columns: minmax(0, 1.59fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+.focused-story-adventure .world {
+  --start: 23%;
+  --destination: 79%;
+  --feet: 16%;
+  margin: 0;
+  min-height: 435px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #63495d;
+  border-radius: 18px;
+  background: radial-gradient(at 63% 53%, #7a4c42, #39283a 44%, #211a31 78%);
+}
+.focused-story-adventure .world-image, .focused-story-adventure .world-shading { position: absolute; inset: 0; }
+.focused-story-adventure .world-image {
+  background: center 62% / cover no-repeat var(--scene-art, none);
+}
+.focused-story-adventure .world-shading { background: linear-gradient(180deg, #1209179e, transparent 24%, transparent 62%, #130c20df), linear-gradient(90deg, #19102257, transparent 35%); }
+.focused-story-adventure .world-top { position: absolute; z-index: 2; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.focused-story-adventure .placard, .focused-story-adventure .world-time {
+  background: #1b1425df;
+  border: 1px solid #b090a16b;
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: #fff1dd;
+  font-size: .875rem;
+  font-weight: 650;
+}
+.focused-story-adventure .placard { display: flex; gap: 9px; align-items: center; }
+.focused-story-adventure .place-icon { width: 9px; height: 12px; border: 1.5px solid #ffcd87; border-radius: 7px 7px 7px 0; transform: rotate(-45deg); position: relative; }
+.focused-story-adventure .place-icon::after { content: ""; position: absolute; width: 2px; height: 2px; border-radius: 50%; left: 2px; top: 3px; background: #ffcd87; }
+.focused-story-adventure .world-time { font-variant-numeric: tabular-nums; }
+.focused-story-adventure .lukas { position: absolute; z-index: 1; left: var(--start); bottom: var(--feet); transform: translateX(-50%); height: clamp(110px, 42%, 224px); }
+.focused-story-adventure .lukas img { display: block; height: 100%; width: auto; position: relative; user-select: none; filter: drop-shadow(0 2px 5px #1c1224aa); transform-origin: center bottom; }
+.focused-story-adventure .lukas-shadow { position: absolute; inset: auto 1% -2% 13%; height: 7%; background: #0d0a16b5; filter: blur(4px); border-radius: 50%; }
+.focused-story-adventure .world.arrived .lukas { left: var(--destination); }
+.focused-story-adventure .world.walking .lukas { transition: left 690ms cubic-bezier(.42, 0, .55, 1); }
+.focused-story-adventure .world.walking .lukas img { animation: story-adventure-walk 176ms ease-in-out 4; }
+@keyframes story-adventure-walk { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+.focused-story-adventure .target { position: absolute; z-index: 1; left: var(--destination); bottom: calc(var(--feet) + 1%); width: 34px; height: 10px; border-radius: 50%; transform: translateX(-50%); border: 2px solid #ffd993; box-shadow: 0 0 12px #ffb75a; opacity: .9; transition: opacity 180ms; }
+.focused-story-adventure .world.arrived .target { opacity: 0; }
+.focused-story-adventure .world-caption { position: absolute; z-index: 2; inset: auto 16px 16px; display: flex; align-items: center; gap: 10px; width: fit-content; color: var(--paper); text-shadow: 0 1px 4px #160a1a; }
+.focused-story-adventure .world-caption strong, .focused-story-adventure .world-caption small { display: block; }
+.focused-story-adventure .world-caption strong { font-size: .95rem; font-weight: 720; }
+.focused-story-adventure .world-caption small { font-size: .8125rem; color: #ebd9e9; }
+.focused-story-adventure .caption-icon { position: relative; display: block; width: 35px; height: 35px; border-radius: 50%; background: #36253dea; border: 1px solid #9b725d; }
+.focused-story-adventure .caption-icon::before, .focused-story-adventure .caption-icon::after { position: absolute; left: 50%; transform: translateX(-50%); content: ""; background: var(--gold-light); }
+.focused-story-adventure .caption-icon::before { top: 8px; width: 6px; height: 6px; border-radius: 50%; }
+.focused-story-adventure .caption-icon::after { top: 16px; width: 13px; height: 9px; border-radius: 10px 10px 3px 3px; }
+.focused-story-adventure .story { min-width: 0; min-height: 435px; display: flex; flex-direction: column; padding: clamp(21px, 2.45vw, 38px); border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(151deg, #2b2136, #221a2c 78%); }
+.focused-story-adventure .story-kicker { margin: 0 0 12px; color: var(--gold-light); font-size: .875rem; font-weight: 720; }
+.focused-story-adventure h2 { margin: 0; font-size: clamp(1.8rem, 3.65cqw, 2.85rem); line-height: 1.05; letter-spacing: -.042em; text-wrap: balance; }
+.focused-story-adventure h2:focus { outline: none; }
+.focused-story-adventure .story-copy, .focused-story-adventure .response-note, .focused-story-adventure .english-copy { margin: 14px 0 0; color: var(--muted); line-height: 1.55; }
+.focused-story-adventure .story-copy strong { color: var(--paper); font-weight: 680; }
+.focused-story-adventure .story-brief { margin: 15px 0 0; padding-left: 12px; border-left: 2px solid #ba8d58; color: #f3e3ce; line-height: 1.48; }
+.focused-story-adventure .story-brief p { margin: 0; }
+.focused-story-adventure .english-copy { padding-left: 11px; border-left: 2px solid #80658b; color: #e1d1e7; font-size: .9rem; }
+.focused-story-adventure .english-copy strong { margin-right: 7px; color: var(--gold-light); font-size: .76rem; }
+.focused-story-adventure .actions { display: grid; gap: 8px; margin-top: auto; padding-top: 18px; }
+.focused-story-adventure .command {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #5a4764;
+  border-radius: 9px;
+  color: var(--paper);
+  background: #30243c;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  font-size: .95rem;
+  line-height: 1.35;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: #cfad6c44;
+}
+.focused-story-adventure .command:hover { border-color: #d2a674; background: #3b2c47; }
+.focused-story-adventure .command[aria-disabled="true"] { cursor: wait; }
+.focused-story-adventure .command-icon { display: grid; place-items: center; flex: 0 0 26px; min-height: 26px; border-radius: 6px; color: var(--gold-light); font-size: .78rem; font-weight: 800; background: #44324c; }
+.focused-story-adventure .command-label { display: block; overflow-wrap: anywhere; }
+.focused-story-adventure .command-help { display: block; margin-top: 4px; color: #e1d1e7; font-size: .875rem; font-weight: 450; }
+.focused-story-adventure .command-primary { justify-content: center; min-height: 50px; background: var(--gold); border-color: var(--gold); color: #24182b; font-weight: 780; }
+.focused-story-adventure .command-primary:hover { background: var(--gold-light); border-color: var(--gold-light); }
+.focused-story-adventure .command-primary .command-help { color: #442b39; }
+.focused-story-adventure .feedback-quote { margin: 16px 0 0; padding: 12px 13px; border: 1px solid #5b4563; border-radius: 9px; background: #31243b; color: #f9ebdc; line-height: 1.44; font-size: .94rem; }
+.focused-story-adventure .response-note { color: #e8d5eb; }
+.focused-story-adventure .reference { color: var(--gold-light); font-weight: 680; }
+.focused-story-adventure .results { margin: 16px 0 0; padding: 0; list-style: none; }
+.focused-story-adventure .results li { display: flex; justify-content: space-between; gap: 14px; padding: 6px 0; border-bottom: 1px solid #4a3955; color: var(--muted); font-size: .875rem; }
+.focused-story-adventure .results strong { color: var(--paper); text-align: right; }
+.focused-story-adventure .play-guide { display: flex; align-items: center; gap: 8px; margin: 17px 0 0; color: var(--faint); font-size: .875rem; line-height: 1.4; }
+@container story-adventure (max-width: 1000px) {
+  .focused-story-adventure .header-inner, .focused-story-adventure .game { width: calc(100% - max(32px, env(safe-area-inset-left)) - max(32px, env(safe-area-inset-right))); }
+  .focused-story-adventure .game-grid { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); gap: 15px; }
+}
+@container story-adventure (max-width: 740px) {
+  .focused-story-adventure .header-inner, .focused-story-adventure .game { width: calc(100% - max(18px, env(safe-area-inset-left)) - max(18px, env(safe-area-inset-right))); }
+  .focused-story-adventure .header-inner { min-height: 66px; }
+  .focused-story-adventure .game { padding-top: 23px; }
+  .focused-story-adventure .masthead { gap: 10px; margin-bottom: 17px; }
+  .focused-story-adventure h1 { font-size: clamp(2rem, 8cqw, 3.5rem); }
+  .focused-story-adventure .eyebrow { margin-bottom: 6px; gap: 7px; font-size: .8125rem; }
+  .focused-story-adventure .progress { flex-basis: 97px; padding-bottom: 4px; }
+  .focused-story-adventure .progress p { font-size: .775rem; margin-bottom: 6px; }
+  .focused-story-adventure .progress-step { height: 4px; }
+  .focused-story-adventure .game-grid { grid-template-columns: 1fr; gap: 12px; }
+  .focused-story-adventure .world { min-height: clamp(200px, 47cqw, 328px); border-radius: 14px; --feet: 18%; }
+  .focused-story-adventure .world-top { inset: 11px 11px auto; }
+  .focused-story-adventure .placard, .focused-story-adventure .world-time { font-size: .78rem; padding: 5px 8px; }
+  .focused-story-adventure .world-caption { inset: auto 11px 10px; gap: 7px; }
+  .focused-story-adventure .world-caption strong { font-size: .84rem; }
+  .focused-story-adventure .world-caption small { font-size: .75rem; }
+  .focused-story-adventure .caption-icon { width: 29px; height: 29px; }
+  .focused-story-adventure .caption-icon::before { top: 5px; }
+  .focused-story-adventure .caption-icon::after { top: 13px; }
+  .focused-story-adventure .lukas { height: clamp(91px, 50%, 152px); }
+  .focused-story-adventure .target { width: 25px; height: 8px; }
+  .focused-story-adventure .story { border-radius: 14px; min-height: auto; padding: 20px; }
+  .focused-story-adventure h2 { font-size: clamp(1.75rem, 7cqw, 2.65rem); }
+  .focused-story-adventure .story-kicker { margin-bottom: 9px; }
+  .focused-story-adventure .play-guide { margin-top: 12px; }
+}
+@container story-adventure (max-width: 380px) {
+  .focused-story-adventure .header-inner, .focused-story-adventure .game { width: calc(100% - 28px); }
+  .focused-story-adventure .language { padding-inline: 8px; gap: 6px; }
+  .focused-story-adventure .language-icon { display: none; }
+  .focused-story-adventure .progress { flex-basis: 82px; }
+  .focused-story-adventure .progress p { font-size: .72rem; white-space: nowrap; }
+  .focused-story-adventure h1 { font-size: 1.85rem; }
+  .focused-story-adventure .story { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focused-story-adventure *, .focused-story-adventure *::before, .focused-story-adventure *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+.focused-story-adventure .adventure-back {
+  color: var(--paper);
+  font-size: .875rem;
+  font-weight: 650;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 4px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.focused-story-adventure .adventure-back:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+@container story-adventure (max-width: 380px) {
+  .focused-story-adventure .adventure-back { font-size: .78rem; }
+  .focused-story-adventure .progress { flex-basis: 72px; }
+  .focused-story-adventure .progress p { white-space: normal; }
+  .focused-story-adventure .world-top { gap: 5px; }
+  .focused-story-adventure .placard { overflow-wrap: anywhere; }
+  .focused-story-adventure .results li > * { min-width: 0; overflow-wrap: anywhere; }
+}
