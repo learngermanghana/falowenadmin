@@ -23,10 +23,10 @@ export const MUSIC_SONG_DRAFTS_B1_PART2 = Object.freeze([
   },
   {
     "assignmentKey": "B1-6.18",
-    "title": "Ein Weg zu meinem Traumberuf",
-    "musicStyle": "Afro-Soul, 88 BPM: warm Afro-soul with Rhodes electric piano, rounded bass and soft syncopated percussion; expressive, unhurried and emotionally clear. One lead singer, clear German phrases, quiet instrumental mix.",
-    "lyrics": "[Verse 1]\nSeit meiner Schulzeit möchte ich Kindern helfen.\nDoch lange wusste ich nicht,\nwelche Ausbildung zu meinem Wunsch passt,\nund wen ich dazu fragen könnte.\n\n[Chorus]\nNicht jeder Weg beginnt ganz gerade,\nmanchmal braucht ein Traum etwas Zeit.\nIch gehe los und lerne unterwegs.\n\n[Verse 2]\nEine Beraterin erklärt mir die Möglichkeiten.\nDanach besuche ich eine Schule für Erzieher.\nDort spreche ich mit zwei Auszubildenden,\ndie mir ehrlich von ihrem Alltag erzählen.\n\n[Chorus]\nNicht jeder Weg beginnt ganz gerade,\nmanchmal braucht ein Traum etwas Zeit.\nIch gehe los und lerne unterwegs.\n\n[Outro]\nJetzt weiß ich, was ich tun möchte.\nIm Herbst schicke ich meine Bewerbung ab.\nBei Falowen lerne ich, meine beruflichen Ziele zu erklären.",
-    "genre": "Afro-Soul"
+    "title": "Fällt durch andere Türen Licht",
+    "musicStyle": "Upbeat tropical Afro-Pop, 118 BPM, bright youthful male tenor, clear German diction, bouncy bass, tropical keyboards, crisp percussion and light harmonies. No humming, vocal fillers, heavy vocals or slow ballad sections.",
+    "lyrics": "[Verse 1]\nIch wollte hoch hinaus,\nDoch manchmal blieb ich stehen.\nNicht alles lief nach Plan,\nDas musste ich verstehen.\n\n[Chorus]\nNicht jeder Traum wird wahr,\nDoch ich gebe mein Bestes.\nWas auch immer morgen kommt,\nIch verliere meinen Mut nicht.\n\n[Verse 2]\nManche Chancen sind vorbei,\nAndere warten noch auf mich.\nManchmal muss ich etwas ändern,\nDenn das Leben ändert sich.\n\nAuch wenn ich mein Ziel verfehle,\nWar die Mühe nicht umsonst.\nIch bin stolz auf meine Reise,\nWeil ich jeden Tag dazulerne.\n\n[Chorus]\nNicht jeder Traum wird wahr,\nDoch ich gebe mein Bestes.\nWas auch immer morgen kommt,\nIch verliere meinen Mut nicht.\n\nIch muss nicht alles haben,\nUm glücklich zu sein.\nAuch wenn ein Traum zerbricht,\nFällt durch andere Türen Licht.\n\n[Outro]\nIch kann nicht alles lenken,\nDoch ich kann mir Hoffnung schenken.",
+    "genre": "Tropical Afro-Pop"
   },
   {
     "assignmentKey": "B1-6.19",

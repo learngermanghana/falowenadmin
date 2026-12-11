@@ -138,11 +138,11 @@ export const MUSIC_QUESTION_SEEDS_B1 = Object.freeze([
   ],
   [
     "B1-6.18",
-    "Warum weiß die Person lange nicht, wie sie ihren Wunschberuf erreichen kann?",
-    "Sie kennt die passende Ausbildung und die zuständigen Ansprechpartner nicht.",
-    "Welche Schritte helfen ihr weiter?",
-    "Sie spricht mit einer Beraterin und besucht eine Schule für Erzieher.",
-    "Wie informierst du dich über Ausbildung und Berufschancen?"
+    "Was musste die Person verstehen?",
+    "Dass nicht alles nach Plan lief.",
+    "Warum war die Mühe nicht umsonst, auch wenn die Person ihr Ziel verfehlt?",
+    "Sie ist stolz auf ihre Reise und lernt jeden Tag dazu.",
+    "Was kannst du tun, wenn du deinen Wunschberuf nicht sofort erreichst? Begründe deine Meinung."
   ],
   [
     "B1-6.19",
