@@ -62,9 +62,9 @@ test("each registered game renders and accepts an initial interaction", async ({
       const heading = page.locator(`article[data-game=${JSON.stringify(entry.id)}]`);
       await enterGame(heading, entry.id, {practice:false});
       if (entry.id.endsWith(":clothing")) await heading.getByRole("button", { name: "Play visual game" }).click({ timeout: 6000 });
-      await heading.locator(engineSelector).first().waitFor({ timeout: 6000 });
+      await heading.locator(engines.map(([, selector]) => selector + ":visible").join(",")).first().waitFor({ timeout: 6000 });
       const mounted = await heading.locator(engineSelector).evaluateAll((nodes, selectors) =>
-        selectors.filter(([, selector]) => nodes.some(node => node.matches(selector))).map(([engine]) => engine), engines);
+        selectors.filter(([, selector]) => nodes.some(node => node.matches(selector) && node.getClientRects().length > 0)).map(([engine]) => engine), engines);
       result.engine = entry.id.endsWith(":clothing") ? "A1 visual" : mounted[0] || "unclassified";
       let control = heading.locator(inputs).first();
       if (!(await control.count())) control = heading.locator(engineSelector).locator("button:not([data-game-silent]):enabled").first();
