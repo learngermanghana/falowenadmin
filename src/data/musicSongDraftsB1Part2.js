@@ -44,10 +44,10 @@ export const MUSIC_SONG_DRAFTS_B1_PART2 = Object.freeze([
   },
   {
     "assignmentKey": "B1-7.21",
-    "title": "Unser Leben in der WG",
-    "musicStyle": "Afro-Fusion, 90 BPM: warm gentle Afro-fusion with subtle polyrhythmic hand percussion, soft electric guitar, quiet synth textures and a relaxed bass groove. One lead singer, clear German phrases, quiet instrumental mix.",
-    "lyrics": "[Verse 1]\nSeit einem Monat wohne ich in einer WG.\nWir teilen Küche, Bad und viele Geschichten.\nAm Anfang stand das Geschirr oft herum,\nweil niemand sich zuständig fühlte.\n\n[Chorus]\nZusammen wohnen heißt zusammen reden,\nmanchmal geben und manchmal nehmen.\nWir finden Platz für jeden Menschen.\n\n[Verse 2]\nAn einem Sonntag setzen wir uns an den Tisch.\nWir machen einen Plan für die Hausarbeit.\nJetzt kocht jeder einmal in der Woche,\nund wir fragen öfter, wie es den anderen geht.\n\n[Chorus]\nZusammen wohnen heißt zusammen reden,\nmanchmal geben und manchmal nehmen.\nWir finden Platz für jeden Menschen.\n\n[Outro]\nUnser Zuhause ist nicht immer perfekt.\nAber es fühlt sich inzwischen richtig gut an.\nMit Falowen spreche ich offen über das Zusammenleben.",
-    "genre": "Afro-Fusion"
+    "title": "Das ist meine Zeit",
+    "musicStyle": "Upbeat melodic Lovers Rock reggae, 104 BPM. Bright youthful male tenor, smooth singing, warm rolling bass, offbeat rhythm guitar, electric piano, lively reggae drums and light harmonies. Stable chorus melody and clear German diction; no humming, vocal fillers or heavy baritone.",
+    "lyrics": "[Verse 1]\nFrüher wohnte ich bei meinen Eltern,\nJeden Abend aßen wir zusammen.\nDoch ich wollte selbst entscheiden,\nUnd mein eigenes Leben gestalten.\n\n[Chorus]\nDas ist mein Leben,\nDas ist meine Zeit.\nIch gehe meinen eigenen Weg,\nIch bin für Neues bereit.\n\n[Verse 2]\nMit zwei Freunden zog ich in eine WG,\nWir teilten die Miete jeden Monat.\nManchmal haben wir uns gestritten,\nDoch wir haben auch viel gelacht.\n\nHeute wohne ich lieber allein,\nUnd genieße meine Freiheit.\nVielleicht gründe ich mal eine Familie,\nDoch dafür brauche ich noch Zeit.\n\n[Chorus]\nDas ist mein Leben,\nDas ist meine Zeit.\nIch gehe meinen eigenen Weg,\nIch bin für Neues bereit.\n\nDas ist mein Leben,\nDas ist meine Zeit.\nIch gehe meinen eigenen Weg,\nMein Herz ist dafür bereit.\n\n[Outro]\nOb allein oder zu zweit,\nFür mein Glück nehme ich mir Zeit.",
+    "genre": "Lovers Rock / Reggae"
   },
   {
     "assignmentKey": "B1-7.22",
