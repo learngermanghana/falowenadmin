@@ -261,10 +261,10 @@ test("A2 deterministic feedback includes exact corrections instead of only quest
   }, "Hallo Alex,\nwie geht es dir?\nLiebe Grüße\nJoel");
 
   assert.match(feedback, /Correct answers:/);
-  assert.match(feedback, /teil3 question 1 → C\) Nudeln, Pizza und Salat/i);
-  assert.match(feedback, /teil3 question 2 → C\) Den grünen Salat/i);
-  assert.match(feedback, /teil3 question 3 → C\) Schokoladenkuchen und Tiramisu/i);
-  assert.match(feedback, /teil3 question 5 → C\) In bar/i);
+  assert.match(feedback, /teil\s*3 question 1 → C\) Nudeln, Pizza und Salat/i);
+  assert.match(feedback, /teil\s*3 question 2 → C\) Den grünen Salat/i);
+  assert.match(feedback, /teil\s*3 question 3 → C\) Schokoladenkuchen und Tiramisu/i);
+  assert.match(feedback, /teil\s*3 question 5 → C\) In bar/i);
 });
 
 test("tutor score increase records AI too strict calibration", () => {
