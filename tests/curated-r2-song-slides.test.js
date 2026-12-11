@@ -7,7 +7,7 @@ import { getReusableSongDraft } from '../src/data/reusableMusicSongbook.js';
 
 test('only selected approved R2 music songs activate in teaching slides and attendance', () => {
   const published=CURATED_MUSIC_DAYS.filter(item=>item.status==='published');
-  assert.deepEqual(published.map(x=>x.assignmentKey),['A1-5', 'A1-12.1', 'B1-5.14', 'A1-4', 'B1-4.13', 'A1-0.2', 'A1-1.1', 'B1-4.12', 'B1-4.10', 'B1-6.20', 'B1-6.19', 'A1-2', 'A1-3.5', 'A1-3.6', 'A1-4.7', 'A1-9', 'A1-13', 'A1-14.1', 'A2-3.8', 'A2-4.10', 'A2-4.11', 'A2-9.23', 'A2-9.24', 'A2-10.27', 'A2-9.25', 'A2-7.18']);
+  assert.deepEqual(published.map(x=>x.assignmentKey),['B1-6.18', 'B1-2.6', 'A1-5', 'A1-12.1', 'B1-5.14', 'A1-4', 'B1-4.13', 'A1-0.2', 'A1-1.1', 'B1-4.12', 'B1-4.10', 'B1-6.20', 'B1-6.19', 'A1-2', 'A1-3.5', 'A1-3.6', 'A1-4.7', 'A1-9', 'A1-13', 'A1-14.1', 'A2-3.8', 'A2-4.10', 'A2-4.11', 'A2-9.23', 'A2-9.24', 'A2-10.27', 'A2-9.25', 'A2-7.18']);
   for(const item of published){
     if (item.discover) {
       assert.ok(['A1-3.5','A1-4.7'].includes(item.assignmentKey));
@@ -103,4 +103,20 @@ test('A2 Day 23 school cycling song is linked to the exact uploaded recording wi
   assert.equal(getReusableMusicQuestions('A2-9.23').questions[0].answer, 'Weil sie die Umwelt schützen will.');
   assert.equal(getReusableMusicQuestions('A2-9.23').questions[1].answer, 'Den Bus.');
   assert.equal(track.cues, undefined, 'Never publish guessed vocal timings');
+});
+
+
+test('B1 Day 18 uses the teacher-uploaded recording and matching lyrics, not Day 17', () => {
+  const track = getCuratedMusicByAssignment('B1-6.18');
+  const song = getReusableSongDraft('B1-6.18');
+  assert.equal(track.day, 18);
+  assert.equal(track.objectKey, "music/b1/day-18/Fällt durch andere Türen Licht.mp3");
+  assert.equal(Buffer.from(track.trackId.split('b64_')[1], 'base64url').toString('utf8'), "Fällt durch andere Türen Licht.mp3");
+  assert.equal(track.audioUrl, 'https://www.falowen.app/api/music?track=' + track.trackId);
+  assert.equal(getCuratedMusicForSession({level:'B1',day:18}), track);
+  assert.equal(getCuratedMusicByAssignment('B1-5.17'), null);
+  assert.equal(song.title, track.title);
+  assert.match(song.lyrics, /Nicht jeder Traum wird wahr/);
+  assert.equal(song.lyrics.split('\n').filter(line=>line.trim()&&!line.startsWith('[')).length,26);
+  assert.equal(track.cues,undefined);
 });
