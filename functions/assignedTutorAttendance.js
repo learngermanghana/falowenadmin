@@ -64,7 +64,7 @@ function registerAssignedTutorAttendance(app, { admin, db, runtimeConfig, verify
       if (action === "list") {
         const docs = await db.collection("classes").where("tutorId", "==", user.uid).get();
         const classes = docs.docs.map(doc => ({ ...doc.data(), id: doc.id })).filter(klass => allowsClass(user, staff, klass));
-        return res.json({ ok: true, classes: classes.map(({ id, name, language }) => ({ id, name, language })) });
+        return res.json({ ok: true, classes: classes.map(({ id, name, language, levelId, level, courseLevel, className }) => ({ id, name, language, levelId, level, courseLevel, className })) });
       }
 
       if (typeof classId !== "string" || !classId || classId.includes("/")) {
