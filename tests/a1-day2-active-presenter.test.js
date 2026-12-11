@@ -16,6 +16,8 @@ test('combined Day 2 permalink routes through the same active A1 presenter that 
   assert.equal(A1_DAY2_LESSON_ID,'a1-0-2-1-1');
   assert.equal(getTeachingSlideById(A1_DAY2_LESSON_ID)?.assignmentId,'A1-0.2_1.1');
   assert.equal(A1_DAY2_CLASSROOM_STAGES.length,11);
-  assert.deepEqual(A1_DAY2_PRONOUNS.map(p=>p.de),['ich','du','er','sie','es']);
+  assert.deepEqual(A1_DAY2_PRONOUNS.map(p=>p.de),['ich','du','er','sie','es','Sie']);
+  assert.equal(A1_DAY2_CLASSROOM_STAGES.some(s=>s.step==='verbs'),false);
+  assert.ok(A1_DAY2_CLASSROOM_STAGES.some(s=>s.step==='formality'));
   assert.deepEqual(A1_DAY2_CLASSROOM_STAGES.slice(-2).map(s=>s.step),['music','recap']);
 });

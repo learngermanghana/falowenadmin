@@ -80,3 +80,8 @@ Deploy the Admin result and automatic marking workers before the learner
 submission API. Use staging accounts to check a passing and flagged
 submission, a resubmission during marking, the learner Results page and one
 Sheet row/email. The automated tests stub examiner and delivery requests.
+
+
+## A1 Day 2 V3
+
+For canonical assignment `A1-0.2_1.1`, the explicit `A1-DAY2-ALPHABET-PRONOUNS-V3` submission marker selects the revised reference; untagged V2 work retains its historical reference. Four objective parts contribute 80 marks and guided introduction contributes 20. Manual tutor preview and saved calculated totals use the same 80/20 calculation as the marking policy (80% objective and 20% writing yields 68/100); missing writing remains review-required and cannot pass. Existing published grades are not retroactively changed. The two classroom presenters share `a1Day2Classroom.js` and `A1Day2TeachingStage.jsx`, covering spelling, singular subject pronouns and formal Sie without conjugation tables. Day 3 teaches full conjugation.

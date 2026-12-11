@@ -154,7 +154,7 @@ export const A1_DAYS1_TO5_QUICK_CHECKS = Object.freeze({
 export const A1_DAYS1_TO5_APPLICATION_CHECKS = Object.freeze({
   "A1-0.2_1.1": [
     check("Buchstabiere „Weg“ langsam.", "W-E-G.", "Name the three letters in order with clear German sounds."),
-    check("Du, ihr oder Sie: Wie sprichst du deinen Lehrer an?", "Sie.", "Formal address uses Sie."),
+    check("Du oder Sie: Wie sprichst du deinen Lehrer an?", "Sie.", "Formal address uses Sie."),
   ],
   "A1-0.1": [
     check("Wähle die höfliche Frage: „Wie geht es dir?“ oder „Wie geht es Ihnen?“", "Wie geht es Ihnen?", "A formal conversation requires Ihnen."),
