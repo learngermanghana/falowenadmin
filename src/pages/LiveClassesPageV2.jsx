@@ -178,7 +178,6 @@ export default function LiveClassesPageV2({ initialClassId = "", onClassChange }
 
   useEffect(() => {
     let active = true;
-    if (selectedClassId) onClassChange?.(selectedClassId);
     if (!selectedClassId) {
       setDashboard(null);
       return () => { active = false; };
@@ -199,6 +198,10 @@ export default function LiveClassesPageV2({ initialClassId = "", onClassChange }
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [selectedClassId]);
+
+  useEffect(() => {
+    if (selectedClassId) onClassChange?.(selectedClassId);
+  }, [selectedClassId, onClassChange]);
 
   const levelId = useMemo(() => resolveCourseDictionaryLevel(dashboard?.klass || {}), [dashboard?.klass]);
   const isSwahili = dashboard?.klass?.language === "Swahili";
