@@ -1,4 +1,5 @@
 import { parseSubmissionSections } from "../src/utils/submissionSections.js";
+import { isA1Day2Assignment, selectA1Day2Reference } from "../src/utils/a1Day2VersionedReference.js";
 import { extractNamedChoiceAnswer } from "../src/utils/namedChoiceAnswer.js";
 import { Buffer } from "node:buffer";
 import socialMetricsHandler from "./social-metrics.js";
@@ -685,10 +686,13 @@ function chooseBestFlatStudentAnswers(entries = [], sections = []) {
 }
 
 function normalizeReferenceEntry(referenceEntry = {}) {
+  const explicitObjectiveParts = (referenceEntry.referenceAnswerParts || []).map(normalizeExpectedPartId);
+  const writingPartIds = declaredWritingPartIds(referenceEntry);
+  const excludeObjectivePart = partId => writingPartIds.includes(partId) || (partId === "teil2" && !explicitObjectiveParts.includes(partId));
   const rawParts = referenceEntry.parts && Object.keys(referenceEntry.parts || {}).length
     ? Object.entries(referenceEntry.parts).reduce((parts, [key, part]) => {
         const partId = inferPartId(key) || key;
-        if (partId === "teil2") return parts;
+        if (excludeObjectivePart(partId)) return parts;
         parts[partId] = normalizePart(partId, part?.answers || part);
         return parts;
       }, {})
@@ -714,7 +718,7 @@ function objectiveMarkerForRouter(referenceEntry = {}, submissionText = "") {
 
   for (const [partId, part] of Object.entries(normalizedReference.parts || {})) {
     const entries = part.answers || [];
-    if (!entries.length || partId === "teil2") continue;
+    if (!entries.length || declaredWritingPartIds(normalizedReference).includes(partId) || (partId === "teil2" && !normalizedReference.referenceAnswerParts?.includes("teil2"))) continue;
 
     let result;
     if (partId === "main") {
@@ -770,6 +774,10 @@ function objectiveMarkerForRouter(referenceEntry = {}, submissionText = "") {
 async function hydrateMarkingPayloadWithManifest(req, path) {
   if (req.method !== "POST" || path !== "marking/ai") return;
   let payload = req.body && typeof req.body === "object" ? req.body : {};
+  const assignmentKey = readPayloadAssignmentKey(payload);
+  if (isA1Day2Assignment(assignmentKey)) {
+    payload = { ...payload, referenceEntry: selectA1Day2Reference(payload.referenceEntry || {}, payload.submissionText || payload.submission?.text || "", assignmentKey) };
+  }
 
   if (!(payload.referenceEntry?.parts && Object.keys(payload.referenceEntry.parts || {}).length)) {
     const assignmentKey = readPayloadAssignmentKey(payload);
@@ -968,7 +976,10 @@ function buildDeterministicObjectiveResult(payload = {}, existingResult = {}) {
   const writingScore = resolveWritingScore(existingResult, supplementalWriting, allowExistingWriting);
   const hasWriting = writingScore !== null;
   const objectiveScore = deterministicObjective.objectiveScore;
-  const finalScore = hasWriting ? Math.round((objectiveScore * OBJECTIVE_WEIGHT) + (writingScore * WRITING_WEIGHT)) : objectiveScore;
+  const day2 = isA1Day2Assignment(referenceEntry.assignmentKey, payload.assignmentKey);
+  const objectiveWeight = day2 ? 0.8 : OBJECTIVE_WEIGHT;
+  const writingWeight = day2 ? 0.2 : WRITING_WEIGHT;
+  const finalScore = hasWriting ? Math.round((objectiveScore * objectiveWeight) + (writingScore * writingWeight)) : objectiveScore;
 
   const objectiveFeedback = buildObjectiveFeedback({
     name,
@@ -1030,8 +1041,8 @@ function buildDeterministicObjectiveResult(payload = {}, existingResult = {}) {
     ai: {
       ...(existingResult.ai || {}),
       deterministicObjectiveMarked: true,
-      deterministicObjectiveWeight: hasWriting ? OBJECTIVE_WEIGHT : 1,
-      deterministicWritingWeight: hasWriting ? WRITING_WEIGHT : 0,
+      deterministicObjectiveWeight: hasWriting ? objectiveWeight : 1,
+      deterministicWritingWeight: hasWriting ? writingWeight : 0,
       supplementalWritingMarked: Boolean(supplementalWriting?.writingParts?.length),
       note: "Objective score calculated deterministically from the answer key; writing feedback is only included for real writing sections.",
     },
