@@ -162,11 +162,11 @@ export const MUSIC_QUESTION_SEEDS_B1 = Object.freeze([
   ],
   [
     "B1-7.21",
-    "Warum gibt es zunächst Streit in der Wohngemeinschaft?",
-    "Niemand fühlt sich für das Geschirr verantwortlich.",
-    "Welche Regelung verbessert später das Zusammenleben?",
-    "Die Mitbewohner machen einen Hausarbeitsplan und kochen abwechselnd.",
-    "Welche Regeln wären dir in einer WG besonders wichtig?"
+    "Warum wollte die Person nicht mehr bei ihren Eltern wohnen?",
+    "Sie wollte selbst entscheiden und ihr eigenes Leben gestalten.",
+    "Wie hat die Person das Leben in der WG erlebt?",
+    "Sie teilte die Miete mit zwei Freunden. Sie stritten sich manchmal, lachten aber auch viel.",
+    "Welche Lebensform passt zu dir: allein, in einer WG oder mit einer Familie? Begründe deine Meinung."
   ],
   [
     "B1-7.22",
