@@ -5404,3 +5404,5 @@
 .presenter-b1-standard-scenario .presenter-practice-details{border:1px solid #86c9ab;background:#ecfdf5;border-radius:12px;padding:1rem}
 .presenter-b1-standard-scenario .presenter-practice-details summary{color:#065f46;font-weight:800;cursor:pointer}
 .presenter-b1-scenario-grid{grid-template-columns:minmax(0,1fr)!important}
+
+.presenter-flow-wrapper{display:contents}
