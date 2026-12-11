@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { buildReassessmentAnnouncement, validateReassessment, voidedSubmissionPatch, isVoidedReassessment } from "../src/utils/penaltyFreeReassessment.js";
 import { markingInboxCategory, filterMarkingInbox } from "../src/utils/markingInbox.js";
@@ -45,4 +46,12 @@ test("reassessment email uses only the registered address, individual mode and a
   assert.match(payload.announcement,/previous attempt will not count/);
   assert.match(payload.announcement,/A1-0.2/);
   for(const email of ["","one@example.com,two@example.com","one@example.com;two@example.com","not-an-address"]) assert.throws(()=>buildReassessmentAnnouncement({student:{email},assignmentKey:"A1-0.2",note:"Complete the assignment.",eventId:"reassessment_123"}));
+});
+
+test("reassessment uses the existing communication service and never writes notification records",()=>{
+  const source=readFileSync(new URL("../src/services/penaltyFreeReassessmentService.js",import.meta.url),"utf8");
+  assert.match(source,/await saveAnnouncementRow\(announcement\)/);
+  assert.doesNotMatch(source,/studentNotifications|profile\.ref\.path,"notifications"/);
+  assert.ok(source.indexOf("await fetchIntegrationHealth()") < source.indexOf("await runTransaction("));
+  assert.ok(source.indexOf("tx.delete(exactLocks[0].ref)") < source.indexOf("return deliverReassessmentEmail"));
 });
