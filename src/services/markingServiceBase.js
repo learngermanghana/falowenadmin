@@ -340,6 +340,10 @@ export async function createMarkingJob({ submissionId, submissionPath, assignmen
 }
 
 export async function saveMarkingResult({ submissionId, submissionPath, result, status = "marked", sentToStudent = false }) {
+  if (submissionPath) {
+    const work = await getDoc(doc(db, submissionPath));
+    if (work.data()?.reassessmentVoided) throw new Error("This submission was voided for reassessment.");
+  }
   const now = new Date().toISOString();
   const safeSubmissionId = safeFirestoreId(submissionId || submissionPath || globalThis.crypto?.randomUUID?.() || `${Date.now()}`);
   const markingRef = doc(db, "markingResults", safeSubmissionId);

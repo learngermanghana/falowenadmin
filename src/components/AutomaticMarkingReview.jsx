@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { grantPenaltyFreeReassessment } from '../services/penaltyFreeReassessmentService.js';
+import { REASSESSMENT_REASONS } from '../utils/penaltyFreeReassessment.js';
 import { filterMarkingInbox, markingInboxCategory } from '../utils/markingInbox.js';
 import './AutomaticMarkingReview.css';
 import { closeAutomaticMarkingReview, loadAutomaticMarkingPage, loadMarkingHealth, openAutomaticMarking, saveAutomaticMarkingReview } from '../services/automaticMarkingReviewService.js';
@@ -25,6 +27,9 @@ export default function AutomaticMarkingReview() {
   const [score, setScore] = useState('');
   const [feedback, setFeedback] = useState('');
   const [reason, setReason] = useState('');
+  const [reassessmentReason, setReassessmentReason] = useState('curriculum');
+  const [reassessmentNote, setReassessmentNote] = useState('');
+  const [reassessmentOpen, setReassessmentOpen] = useState(false);
   const [inboxView, setInboxView] = useState('review');
   const [search, setSearch] = useState('');
   const [level, setLevel] = useState('');
@@ -54,7 +59,7 @@ export default function AutomaticMarkingReview() {
       // For retakes the editor must show the NEW AI grade, not the old failed score.
       setScore(String(next.priorFailedAttempt ? (row.finalScore ?? row.result?.finalScore ?? row.result?.score ?? '') : (next.score?.score ?? row.finalScore ?? row.result?.finalScore ?? row.result?.score ?? '')));
       setFeedback(next.priorFailedAttempt ? (row.feedback || row.result?.feedback || '') : (next.score?.comments || row.feedback || row.result?.feedback || ''));
-      setReason('');
+      setReason(''); setReassessmentOpen(false); setReassessmentReason('curriculum'); setReassessmentNote('');
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
   async function save(event) {
@@ -76,6 +81,15 @@ export default function AutomaticMarkingReview() {
       setDetail(null); setMessage('AI result approved and published to the student.'); await load();
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
+  async function grantReassessment(event) {
+    event.preventDefault();
+    if (!detail || !window.confirm("Void this unpublished attempt and reopen the assignment without a failure? The original work and AI evidence will be preserved.")) return;
+    setBusy(true); setError(''); setMessage('');
+    try {
+      await grantPenaltyFreeReassessment({ submissionPath: detail.row.submissionPath, reason: reassessmentReason, note: reassessmentNote });
+      setDetail(null); setMessage('Reassessment granted. The assignment is unlocked and the original attempt will not count.'); await load();
+    } catch (err) { setError(err.message); } finally { setBusy(false); }
+  }
   async function closeReview() {
     if ((String(detail.score?.score ?? detail.row.finalScore ?? '') !== score
       || (detail.score?.comments || detail.row.feedback || detail.row.result?.feedback || '') !== feedback || reason)
@@ -89,7 +103,7 @@ export default function AutomaticMarkingReview() {
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
   const visibleRows = filterMarkingInbox(page.rows, { view: inboxView, search, level });
-  const views = [['review', 'Needs attention'], ['failed', 'Failed results'], ['issues', 'Marking issues'], ['published', 'Published'], ['all', 'All results']];
+  const views = [['review', 'Needs attention'], ['failed', 'Failed results'], ['issues', 'Marking issues'], ['published', 'Published'], ['reassessment', 'Reassessment'], ['all', 'All results']];
   const reviewReasonSummary = row => {
     const reasons = (row.publicationReviewReasons || row.result?.reviewReasons || [])
       .map(reason => typeof reason === 'string' ? reason : reason?.message || reason?.reason || reason?.code || '')
@@ -168,7 +182,16 @@ export default function AutomaticMarkingReview() {
           {review.createdAt} · {review.previousScore} → {review.score}/100 · {review.reason} · Tutor: {review.tutorUid}
         </li>)}</ul>
       </details>}
-      {detail.studentPath ? <div>
+      {detail.row.reassessmentVoided ? <p role="status"><strong>Reassessment granted.</strong> {detail.row.reassessmentMessage} The original score is retained internally only.</p> : detail.studentPath ? <div>
+        {!detail.score && !isAutomaticResultPublished(detail.row) && <section style={{marginBottom: 16}}>
+          <button type="button" disabled={busy} onClick={() => setReassessmentOpen(value => !value)}>{reassessmentOpen ? 'Cancel reassessment' : 'Grant penalty-free reassessment'}</button>
+          {reassessmentOpen && <form onSubmit={grantReassessment} style={{display:'grid',gap:10,marginTop:12}}>
+            <label>Reason<select value={reassessmentReason} onChange={event => setReassessmentReason(event.target.value)}>{Object.entries(REASSESSMENT_REASONS).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+            <label>Message to student<textarea required maxLength={1000} rows={4} value={reassessmentNote} onChange={event => setReassessmentNote(event.target.value)} placeholder="Explain why the assignment was reopened." /></label>
+            <p>The original attempt will be excluded from grading and the student can submit again. Already published grades and timed exams cannot be reopened here.</p>
+            <button type="submit" disabled={busy || !reassessmentNote.trim()}>Reopen without penalty</button>
+          </form>}
+        </section>}
         {!isAutomaticResultPublished(detail.row) && <button type="button" disabled={busy || !Number.isFinite(Number(original?.finalScore ?? original?.score)) || !original?.feedback} onClick={approveResult}>Approve {original?.finalScore ?? original?.score ?? 'AI result'}/100 & publish</button>}
         <button type="button" disabled={busy} onClick={() => setEditing(value => !value)}>{editing ? 'Hide editor' : 'Edit & publish'}</button>
         {editing && <form onSubmit={save} style={{ display: 'grid', gap: 12, marginTop: 16 }}>
@@ -179,7 +202,7 @@ export default function AutomaticMarkingReview() {
         <label>Reason for correction<textarea required value={reason} onChange={event => setReason(event.target.value)} disabled={busy} style={{ display: 'block', width: '100%' }} /></label>
         <button type="submit" disabled={busy}>Save & publish to student</button>
       </form>}</div> : <p>The registered student could not be resolved. Reopen this result or use Submissions to mark.</p>}
-      {isAutomaticResultPublished(detail.row)
+      {detail.row.reassessmentVoided ? <button type="button" onClick={() => setDetail(null)}>Back to list</button> : isAutomaticResultPublished(detail.row)
         ? <button type="button" disabled={busy} onClick={closeReview}>Close review · mark reviewed</button>
         : <><p>Approve or edit and publish before marking this work reviewed.</p><button type="button" disabled={busy} onClick={() => setDetail(null)}>Back to pending list</button></>}
     </article>}

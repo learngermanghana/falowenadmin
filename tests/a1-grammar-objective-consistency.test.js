@@ -81,8 +81,8 @@ test("scores Josh A1-1.2 with strict pronoun and verb conjugation", () => {
   const result = computeObjectiveScore("A1-1.2", joshSubmission);
 
   assert.equal(result.totalCount, 14);
-  assert.equal(result.correctCount, 11);
-  assert.deepEqual(wrongQuestions(result), [2, 5, 9]);
+  assert.equal(result.correctCount, 12);
+  assert.deepEqual(wrongQuestions(result), [2, 5]);
   assert.equal(result.details[2].student, "Ich heißt Max");
   assert.equal(result.details[5].student, "Ihr komme aus Brasilien");
   assert.match(result.details[9].student, /Sie wohnen in Wien/i);
@@ -94,14 +94,14 @@ test("scores shortened A1-1.2 conjugation answers against the verb in each refer
   const result = computeObjectiveScore("A1-1.2", nanayaaSubmission);
 
   assert.equal(result.totalCount, 14);
-  assert.equal(result.correctCount, 13);
-  assert.deepEqual(wrongQuestions(result), [9]);
+  assert.equal(result.correctCount, 14);
+  assert.deepEqual(wrongQuestions(result), []);
   assert.equal(result.details[1].student, "heiBe");
   assert.equal(result.details[1].correct, true);
   assert.equal(result.details[2].correct, true);
   assert.equal(result.details[3].correct, true);
   assert.equal(result.details[9].student, "wohnen");
-  assert.equal(result.details[9].correct, false);
+  assert.equal(result.details[9].correct, true);
 });
 
 test("does not award a shortened conjugation point for a pronoun, preposition, or place", () => {
@@ -111,7 +111,7 @@ test("does not award a shortened conjugation point for a pronoun, preposition, o
 
     assert.equal(result.details[4].student, incompleteAnswer);
     assert.equal(result.details[4].correct, false);
-    assert.equal(result.correctCount, 12);
+    assert.equal(result.correctCount, 13);
   }
 });
 
@@ -136,13 +136,13 @@ Teil 3
   const result = computeObjectiveScore("A1-1.2", submission);
 
   assert.equal(result.totalCount, 14);
-  assert.equal(result.correctCount, 13);
+  assert.equal(result.correctCount, 14);
   assert.equal(result.details[5].student, "ihr kommt Brasilien");
   assert.equal(result.details[5].correct, true);
   assert.equal(result.details[6].student, "Sie kommen/kommt aus Russland Sie(They/She)");
   assert.equal(result.details[6].correct, true);
-  assert.equal(result.details[9].correct, false);
-  assert.deepEqual(wrongQuestions(result), [9]);
+  assert.equal(result.details[9].correct, true);
+  assert.deepEqual(wrongQuestions(result), []);
 });
 
 test("strict grammar still requires the complete normalized sentence", () => {
@@ -163,10 +163,16 @@ test("strict grammar still requires the complete normalized sentence", () => {
   assert.equal(exactSentence.correctCount, 1);
 });
 
-test("A1-4 no longer treats Mary's obsolete neighbours quiz as part of the current key", () => {
+test("untagged historical A1-4 preserves its seven reading and five listening answers", () => {
   const result = computeObjectiveScore("A1-4", marySubmission);
-  assert.equal(result.totalCount, 5);
-  assert.ok(result.correctCount >= 0 && result.correctCount <= 5);
+  assert.equal(result.totalCount, 12);
+  assert.equal(Object.keys(result.details).length, 12);
+  assert.ok(result.correctCount >= 0 && result.correctCount <= 12);
+});
+test("formal Sie does not accept the singular verb ending", () => {
+  const result = computeObjectiveScore("A1-1.2", joshSubmission.replace("Sie wohnen in Wien(formal Sie)", "Sie wohnt in Wien"));
+  assert.equal(result.details[9].correct, false);
+  assert.equal(result.correctCount, 11);
 });
 
 test("deterministic reconciliation replaces contradictory AI part counts", () => {
@@ -185,14 +191,14 @@ test("deterministic reconciliation replaces contradictory AI part counts", () =>
   }, objectiveResult, joshSubmission);
 
   const main = result.detectedParts.find((part) => part.partId === "main");
-  assert.equal(result.objectiveCorrect, 11);
+  assert.equal(result.objectiveCorrect, 12);
   assert.equal(result.objectiveTotal, 14);
-  assert.equal(Math.round(result.objectiveScore), 79);
+  assert.equal(Math.round(result.objectiveScore), 86);
   assert.equal(main.answerCount, 14);
-  assert.equal(main.correct, 11);
-  assert.equal(main.wrong, 3);
-  assert.match(main.summary, /14 objective found, 11 correct, 3 wrong/);
-  assert.deepEqual(result.wrongAnswers.map((row) => Number(row.question)), [2, 5, 9]);
+  assert.equal(main.correct, 12);
+  assert.equal(main.wrong, 2);
+  assert.match(main.summary, /14 objective found, 12 correct, 2 wrong/);
+  assert.deepEqual(result.wrongAnswers.map((row) => Number(row.question)), [2, 5]);
 });
 
 test("objective-only assignments cannot claim completed writing task points", () => {
@@ -227,7 +233,7 @@ test("objective-only assignments cannot claim completed writing task points", ()
   assert.equal(finalResult.ai.taskCompletion, null);
   assert.doesNotMatch(finalResult.feedback, /task points?/i);
   assert.match(finalResult.feedback, /Guten Tag, ich heiße Josh|verb conjugation/i);
-  assert.match(finalResult.feedback, /11 of 14 objective answers are correct|Review 2, 5, and 9/i);
+  assert.match(finalResult.feedback, /12 of 14 objective answers are correct|Review 2 and 5/i);
 });
 
 test("registered writing uses the singular form for one task point", () => {

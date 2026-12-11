@@ -1,6 +1,7 @@
 import { isAutomaticResultPublished } from './automaticReviewStatus.js';
 
 export function markingInboxCategory(row = {}) {
+  if (row.reassessmentVoided) return 'reassessment';
   if (isAutomaticResultPublished(row)) return 'published';
   const result = row.result || {};
   const reasons = [...(row.publicationReviewReasons || []), ...(result.reviewReasons || []), ...(result.consistencyWarnings || [])];
@@ -18,7 +19,7 @@ export function filterMarkingInbox(rows = [], { view = 'review', search = '', le
   const needle = search.trim().toLowerCase();
   return rows.filter(row => {
     const category = markingInboxCategory(row);
-    if (view === 'review' ? category === 'published' : view !== 'all' && category !== view) return false;
+    if (view === 'review' ? ['published', 'reassessment'].includes(category) : view !== 'all' && category !== view) return false;
     if (level && String(row.level || row.assignmentId?.split('-')[0] || '').toUpperCase() !== level) return false;
     return !needle || [row.studentName, row.studentEmail, row.studentCode, row.studentId, row.assignmentId, row.assignmentTitle]
       .some(value => String(value || '').toLowerCase().includes(needle));

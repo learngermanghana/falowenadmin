@@ -86,7 +86,12 @@ function authoritativeWrongRows(result = {}) {
       const identity = readQuestionIdentity(detail?.question || detail?.questionNumber || `${index + 1}`, detail || {});
       if (!identity.question) return;
       const key = `${identity.part || "main"}:${identity.question}`;
-      rowsByIdentity.set(key, { ...identity, correct: false });
+      rowsByIdentity.set(key, {
+        ...identity,
+        correct: false,
+        expected: String(detail?.expectedDisplay || detail?.expected || "").trim(),
+        student: String(detail?.student || detail?.submitted || "").trim(),
+      });
     });
     return [...rowsByIdentity.values()];
   }
@@ -103,6 +108,17 @@ function groupedWrongQuestions(result = {}) {
     groups.set(key, current);
   });
   return groups;
+}
+
+function exactObjectiveCorrections(result = {}) {
+  return authoritativeWrongRows(result)
+    .filter((row) => row.question && row.expected)
+    .slice(0, 6)
+    .map((row) => {
+      const location = row.part && row.part !== "main" ? `${row.part.replace(/^Teil /, "Teil ")} question ${row.question}` : `question ${row.question}`;
+      const submitted = row.student ? ` (your answer: ${row.student})` : "";
+      return `${location} → ${row.expected}${submitted}`;
+    });
 }
 
 function perfectObjectiveParts(result = {}) {
@@ -302,6 +318,7 @@ export function buildNaturalStudentFeedback(result = {}, submissionText = "") {
   const objectiveCorrect = resolveObjectiveCorrect(result, objectiveTotal, objectiveScore);
   const wrongGroups = groupedWrongQuestions(result);
   const perfectParts = perfectObjectiveParts(result);
+  const exactCorrections = exactObjectiveCorrections(result);
   const objectiveSentences = [];
 
   const strongestPart = perfectParts.includes("Teil 4") ? "Teil 4" : perfectParts[0];
@@ -321,6 +338,11 @@ export function buildNaturalStudentFeedback(result = {}, submissionText = "") {
     objectiveSentences.push(`Review ${humanList(descriptions)} carefully`);
   }
 
+  const resolvedObjectiveScore = objectiveScore ?? (objectiveTotal > 0 ? Math.round((objectiveCorrect / objectiveTotal) * 100) : null);
+  if (resolvedObjectiveScore !== null && resolvedObjectiveScore >= 60 && exactCorrections.length) {
+    objectiveSentences.push(`Correct answers: ${exactCorrections.join("; ")}`);
+  }
+
   const essayFeedback = buildEvidenceEssayFeedback({ result, submissionText, objectiveSentences });
   if (essayFeedback) return stripMarkingEmojis(sanitizeFalseWritingFeedback(essayFeedback, submissionText));
 
@@ -333,5 +355,8 @@ export function buildNaturalStudentFeedback(result = {}, submissionText = "") {
   if (tip) sentences.push(tip);
 
   const comment = sentences.join(" ").replace(/\s+/g, " ").trim();
-  return stripMarkingEmojis(sanitizeFalseWritingFeedback(comment.split(/\s+/).slice(0, 60).join(" "), submissionText));
+  // Never cut an exact answer correction in the middle of an answer. The
+  // ordinary coaching-only comment remains bounded to 60 words.
+  const completeCorrections = resolvedObjectiveScore !== null && resolvedObjectiveScore >= 60 && exactCorrections.length > 0;
+  return stripMarkingEmojis(sanitizeFalseWritingFeedback(completeCorrections ? comment : comment.split(/\s+/).slice(0, 60).join(" "), submissionText));
 }

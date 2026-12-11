@@ -27,7 +27,7 @@ const assignmentTitle = (...values) => values.find(value => typeof value === 'st
 function eligible(submission, level, assignmentKey) {
   return ['A1', 'A2', 'B1'].includes(level)
     && new RegExp(`^${level}-[0-9]+(?:[._][0-9]+)*$`).test(assignmentKey)
-    && !['draft', 'cancelled', 'deleted'].includes(String(submission.status || '').toLowerCase())
+    && !submission.reassessmentVoided && !['draft', 'cancelled', 'deleted', 'voided_reassessment'].includes(String(submission.status || '').toLowerCase())
     && !submission.examTask && !submission.mockAttemptId && !submission.courseSpeakingAttemptId
     && !/mock|exam-speaking/i.test(String(submission.source || submission.type || ''));
 }
@@ -189,7 +189,8 @@ function createCourseMarkingWorker({ admin, db, loadReference, callAi, mark, now
     const token = crypto.randomUUID();
     const claimed = await db.runTransaction(async tx => {
       const fresh = (await tx.get(jobRef)).data();
-      if (['marked', 'needs_review'].includes(fresh.status)) return false;
+      const currentSubmission = (await tx.get(submissionRef)).data() || {};
+      if (!eligible(currentSubmission, job.level, job.assignmentKey) || ['marked', 'needs_review', 'voided_reassessment'].includes(fresh.status)) return false;
       if (fresh.status === 'marking' && fresh.leaseUntil > now()) throw new Error('Marking lease is still active');
       if ((fresh.attempts || 0) >= 2) {
         tx.set(jobRef, { status: 'needs_review', error: 'Automatic marking retry limit reached' }, { merge: true });
@@ -269,7 +270,7 @@ function createCourseMarkingWorker({ admin, db, loadReference, callAi, mark, now
         const fresh = (await tx.get(jobRef)).data();
         const existingScore = await tx.get(scoreRef);
         const currentSubmission = (await tx.get(submissionRef)).data();
-        if (fresh.token !== token || currentSubmission.markingStatus === 'marked') return;
+        if (fresh.token !== token || fresh.status === 'voided_reassessment' || currentSubmission.reassessmentVoided || currentSubmission.markingStatus === 'marked') return;
         // A saved score for this exact, already-published automatic attempt is
         // not a *second* attempt requiring teacher approval. Respect the saved
         // result and never recreate the Sheet outbox or notification.
@@ -391,7 +392,7 @@ function createCourseMarkingWorker({ admin, db, loadReference, callAi, mark, now
       const transient = isTransientMarkingError(error);
       await db.runTransaction(async tx => {
         const fresh = (await tx.get(jobRef)).data();
-        if (fresh.token !== token) return;
+        if (fresh.token !== token || fresh.status === 'voided_reassessment') return;
         const retry = transient && Number(fresh.attempts || 0) < 2;
         const status = retry ? 'pending' : 'needs_review';
         const message = String(error?.message || error || 'Unknown marking failure').slice(0, 500);

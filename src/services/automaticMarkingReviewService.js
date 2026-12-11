@@ -91,6 +91,7 @@ export async function saveAutomaticMarkingReview(detail, { score, feedback, reas
   await runTransaction(db, async tx => {
     const [saved, marking, submission, registered] = await Promise.all([tx.get(scoreRef), tx.get(markingRef), tx.get(submissionRef), tx.get(studentRef)]);
     if (!marking.exists() || !submission.exists() || !registered.exists()) throw new Error('This result is no longer available.');
+    if (marking.data().reassessmentVoided || submission.data().reassessmentVoided) throw new Error('This attempt was voided for reassessment. It cannot be published.');
     if ((registered.data().studentCode || registered.data().studentcode) !== studentCode) throw new Error('Student identity changed. Reopen the result.');
     const current = saved.data() || {};
     const student = registered.data();
