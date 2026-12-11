@@ -1,9 +1,20 @@
 import { calculateWeightedMarkingOutcome } from "./markingScorePolicy.js";
+import { isA1Day2Assignment } from "./a1Day2VersionedReference.js";
 
 export function calculateFinalScore(objectivePercentage, schreibenMark = "", options = {}) {
   const hasObjective = options.hasObjective !== false && objectivePercentage !== null && objectivePercentage !== undefined;
   const objectiveScore = Number(objectivePercentage);
   const safeObjectiveScore = Number.isFinite(objectiveScore) ? objectiveScore : 0;
+
+  if (isA1Day2Assignment(options.assignmentId, options.assignmentKey)) {
+    const hasWriting = schreibenMark !== "" && schreibenMark !== null && schreibenMark !== undefined && Number.isFinite(Number(schreibenMark));
+    return calculateWeightedMarkingOutcome({
+      ...options,
+      objectiveScore: hasObjective ? safeObjectiveScore : null,
+      writingPercent: hasWriting ? Number(schreibenMark) : null,
+      hasWriting,
+    }).finalScore;
+  }
 
   if (schreibenMark === "" || schreibenMark === null || schreibenMark === undefined) {
     return safeObjectiveScore;
