@@ -1246,7 +1246,7 @@ function TutorMarkingWorkspace() {
                 if (!reason) return;
                 const note = window.prompt("Message to student", "Your tutor has reopened this assignment for a penalty-free reassessment.");
                 if (!note || !window.confirm("Void the unpublished attempt and unlock the assignment?")) return;
-                try { await grantPenaltyFreeReassessment({submissionPath:selectedSubmission.path,reason,note}); dismissQueueRow(selectedSubmission); setSubmissions(previous => previous.filter(row => row.path !== selectedSubmission.path)); setSelectedAttemptPath(""); success("Reassessment granted."); }
+                try { const result = await grantPenaltyFreeReassessment({submissionPath:selectedSubmission.path,reason,note}); dismissQueueRow(selectedSubmission); setSubmissions(previous => previous.filter(row => row.path !== selectedSubmission.path)); setSelectedAttemptPath(""); if (result.emailAccepted) success("Reassessment granted. Announcement email request accepted."); else error("Reassessment granted; email unconfirmed. Check Communication History / System events. Reference: " + result.emailEventId); }
                 catch (exception) { error(exception.message || "Could not reopen assignment."); }
               }}>Grant penalty-free reassessment</button>}
             </details>
