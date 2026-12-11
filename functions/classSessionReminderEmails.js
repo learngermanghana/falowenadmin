@@ -1,6 +1,7 @@
 const { isAppAssessment } = require("./appAssessment.js");
 const crypto = require("crypto");
 const { runAutoOpenCheckins } = require("./classSessionAutoCheckin.js");
+const { sessionBelongsToAttendanceClass } = require("./attendanceSessionOwnership.js");
 
 const TZ = "Africa/Accra";
 const DEFAULT_LEADS = [15];
@@ -514,7 +515,7 @@ function sendId({ classId, session, leadMin }) {
   ].join("::")).digest("hex");
 }
 
-async function reserveSend({ db, admin, klass, session, leadMin, now }) {
+async function reserveSend({ db, admin, klass, session, leadMin, now, manual }) {
   const classId = text(klass.id || klass.classId || klass.classRecordId);
   const ref = db.collection("classReminderSends").doc(sendId({ classId, session, leadMin }));
   const sessionRef = db.collection("classSessions").doc(text(session.id));
@@ -526,6 +527,7 @@ async function reserveSend({ db, admin, klass, session, leadMin, now }) {
     if (!currentSessionSnap.exists) return;
     const currentSession = { id: currentSessionSnap.id, ...currentSessionSnap.data() };
     if (sessionStart(currentSession)?.toISOString() !== expectedStart || isSuppressedSession(currentSession)) return;
+    if (manual && !sessionBelongsToAttendanceClass(currentSession, klass, classId)) return;
 
     const existing = sendSnap.exists ? sendSnap.data() || {} : {};
     const updated = asDate(existing.updatedAt || existing.processingStartedAt);
@@ -609,13 +611,13 @@ function classReminderEnabled(klass = {}) {
   return !["off", "disabled"].includes(comparable(klass.classReminderEmailMode));
 }
 
-async function sendTutorCopy({ admin, db, klass, session, config, now, fetchImpl, zoom, checkinUrl }) {
+async function sendTutorCopy({ admin, db, klass, session, config, now, fetchImpl, zoom, checkinUrl, manual }) {
   const uid = text(klass.tutorId);
   if (!uid || uid.includes("/")) return;
   const staff = (await db.collection("falowenStaffAccess").doc(uid).get()).data();
   const language = comparable(klass.language) === "swahili" ? "swahili" : "german";
   if (!staff?.active || staff.staffRole !== "teacher" || !staff.languages?.includes(language) || !text(staff.email)) return;
-  const ref = await reserveSend({ db, admin, klass, session, leadMin: "tutor", now });
+  const ref = await reserveSend({ db, admin, klass, session, leadMin: "tutor", now, manual });
   if (!ref) return;
   const timestamp = admin.firestore.FieldValue.serverTimestamp();
   try {
@@ -662,7 +664,7 @@ async function processReminder({ admin, db, due, classes, students, config, now,
   );
   if (!recipients.length) return { sent: 0, skipped: "no_recipients" };
 
-  const sendRef = await reserveSend({ db, admin, klass, session, leadMin, now });
+  const sendRef = await reserveSend({ db, admin, klass, session, leadMin, now, manual: due.manual });
   if (!sendRef) return { sent: 0, skipped: "already_sent_or_changed" };
 
   const profile = await loadZoomProfile(db, klass);
@@ -707,7 +709,7 @@ async function processReminder({ admin, db, due, classes, students, config, now,
     }
     let tutorCopyFailed = false;
     try {
-      await sendTutorCopy({ admin, db, klass, session, config, now, fetchImpl, zoom, checkinUrl });
+      await sendTutorCopy({ admin, db, klass, session, config, now, fetchImpl, zoom, checkinUrl, manual: due.manual });
     } catch {
       tutorCopyFailed = true;
       console.warn("class_reminder_tutor_copy_failed", { classId: klass.id, sessionId: session.id });
@@ -954,7 +956,7 @@ function createClassSessionReminderEmailJob({ admin, db, onSchedule, runtimeConf
   }, async () => runClassSessionReminderEmailJob({ admin, db, runtimeConfig }));
 }
 
-async function sendManualClassReminder({ admin, db, classId, sessionId, runtimeConfig }) {
+async function sendManualClassReminder({ admin, db, classId, sessionId, runtimeConfig, now = new Date(), fetchImpl = fetch }) {
   const [classDoc, sessionDoc] = await Promise.all([
     db.collection("classes").doc(classId).get(),
     db.collection("classSessions").doc(sessionId).get(),
@@ -962,13 +964,12 @@ async function sendManualClassReminder({ admin, db, classId, sessionId, runtimeC
   if (!classDoc.exists || !sessionDoc.exists) throw new Error("Class or session not found.");
   const klass = { ...classDoc.data(), id: classId };
   const session = { ...sessionDoc.data(), id: sessionId };
-  if (text(session.classRecordId || session.classId) !== classId) throw new Error("Session does not belong to this class.");
-  const now = new Date();
+  if (!sessionBelongsToAttendanceClass(session, klass, classId)) throw new Error("Session does not belong to this class.");
   if (isSuppressedSession(session) || sessionEnd(session)?.getTime() <= now.getTime()) throw new Error("This session can no longer receive a reminder.");
   const students = await loadStudentsForDueClasses(db, [klass]);
   return processReminder({
     admin, db, due: { session, leadMin: DEFAULT_LEADS[0], manual: true }, classes: [klass], students,
-    config: resolveWebhookConfig(runtimeConfig), now, runtimeConfig,
+    config: resolveWebhookConfig(runtimeConfig), now, runtimeConfig, fetchImpl,
   });
 }
 
