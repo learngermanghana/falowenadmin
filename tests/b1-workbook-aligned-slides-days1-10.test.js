@@ -71,6 +71,14 @@ test("Day 2 follows the rendered adjective plus weil grammar rather than stale c
   assert.match(grammar.detailEn, /deshalb/i);
 });
 
+test("Day 2 exposes the corrected AI grammar video without changing the workbook", () => {
+  const slide = getTeachingSlideByAssignmentId("B1-1.2");
+  assert.equal(slide.workbookConnection.aiGrammarVideoUrl, "https://youtu.be/uyj1X_QysZo");
+  assert.equal(slide.workbookConnection.grammarUrl, "/campus/course/lesson/B1/2?view=grammar");
+  assert.equal(slide.workbookConnection.workbookUrl, "/campus/course/lesson/B1/2?view=workbook");
+  assert.deepEqual(slide.workbookConnection.parts.map(part => part.label), STANDARD_PARTS);
+});
+
 test("Day 3 follows the rendered adjective-declension grammar across three cases", () => {
   const slide = getB1WorkbookAlignedSlideDay1To10("B1-1.3");
   const grammar = slide.workbookConnection.parts.find((part) => part.label === "Grammar");
