@@ -2085,6 +2085,47 @@
           "Answer5": "ist"
         }
       },
+      "workbookRevisions": {
+        "a1-day2-alphabet-pronouns-v3": {
+          "workbookVersion": "A1-DAY2-ALPHABET-PRONOUNS-V3",
+          "answers": {
+            "Teil 3": {
+              "Answer1": "A) ich",
+              "Answer2": "B) er",
+              "Answer3": "C) sie",
+              "Answer4": "D) wir",
+              "Answer5": "B) es"
+            },
+            "Teil 4": {
+              "Answer1": "A) H-A-U-S",
+              "Answer2": "B) L-I-N-A",
+              "Answer3": "C) Ö",
+              "Answer4": "D) N-A-M-E",
+              "Answer5": "A) W"
+            }
+          },
+          "partGrading": {
+            "teil3": {
+              "label": "Personalpronomen · 20 marks",
+              "hasReferenceAnswers": true,
+              "gradingMode": "answer_key",
+              "instruction": "Match each person or English meaning to the correct personal pronoun. No verb conjugation is assessed."
+            },
+            "teil4": {
+              "label": "Buchstabieren · 20 marks",
+              "hasReferenceAnswers": true,
+              "gradingMode": "answer_key",
+              "instruction": "Five multiple-choice alphabet and spelling tasks. 4 marks each."
+            },
+            "teil5": {
+              "label": "Guided introduction · 20 marks",
+              "hasReferenceAnswers": false,
+              "gradingMode": "ai_written_response",
+              "instruction": "Award 4 marks each for greeting, name, residence, language being learned and correctly spelling the name. Accept simple equivalent phrases, including ich bin, ich heisse and ich heiße. Ignore hyphens, dashes, spaces and case when comparing spelled letters. Do not require full verb conjugation, connectors, a letter format or advanced grammar."
+            }
+          }
+        }
+      },
       "workbookVersion": "A1-DAY2-FOUNDATIONS-V2",
       "answerLayout": "multipart",
       "expectedParts": [
