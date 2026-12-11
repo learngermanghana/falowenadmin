@@ -21,6 +21,8 @@ import { stripMarkingEmojis } from "../utils/markingFeedbackText.js";
 import { evaluateWritingStructureReview } from "../utils/writingStructureReview.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import answersDictionary from "../data/answers_dictionary.json";
+import { grantPenaltyFreeReassessment } from "../services/penaltyFreeReassessmentService.js";
+import { isVoidedReassessment } from "../utils/penaltyFreeReassessment.js";
 import { createMarkingJob, deleteSubmission, fetchSubmissionByPath, fetchSubmissions, hideSubmissionFromQueue, loadRoster, loadSubmissions, markSubmissionWithAI, saveMarkingResult, saveScoreRow } from "../services/markingService.js";
 import { buildAssignmentId } from "../utils/assignmentId.js";
 import { computeObjectiveScore } from "../utils/objectiveMarking.js";
@@ -624,6 +626,7 @@ function TutorMarkingWorkspace() {
   };
 
   const handleAutoMark = async () => {
+    if (isVoidedReassessment(selectedSubmission?.raw)) { error('This attempt was voided for reassessment.'); return; }
     const startedIdentity = reviewIdentity;
     const submissionText = selectedSubmission?.text || "";
     if (!submissionText.trim()) {
@@ -706,6 +709,11 @@ function TutorMarkingWorkspace() {
   const qualityNeedsReview = consistencyWarnings.length > 0 && qualityAcknowledgement !== qualitySignature;
 
   const handleSave = async (shareFeedback = false) => {
+    if (isVoidedReassessment(selectedSubmission?.raw)) { error('This attempt was voided for reassessment.'); return; }
+    if (selectedSubmission?.path) {
+      const fresh = await fetchSubmissionByPath(selectedSubmission.path).catch(() => null);
+      if (!fresh || isVoidedReassessment(fresh.raw)) { error('The submission changed or is unavailable. Refresh before publishing.'); return; }
+    }
     if (qualityNeedsReview) { error("Review the score and feedback warnings and confirm the review before saving."); return; }
     if (!selectedStudent) {
       error("Pick a student before saving.");
@@ -1233,6 +1241,14 @@ function TutorMarkingWorkspace() {
               <summary>More actions</summary>
               <button className="marking-report-action" type="button" disabled={!selectedSubmission} onClick={handleCopyMarkingReport}>Copy full report</button>
               <p>Includes student work, reference, answer mapping, feedback and scores for reporting issues.</p>
+              {selectedSubmission?.path && !isVoidedReassessment(selectedSubmission.raw) && !selectedSubmission.feedbackSentToStudent && !autoMarking && !savingScore && <button type="button" onClick={async () => {
+                const reason = window.prompt("Reassessment reason: curriculum, marking, technical or discretion", "curriculum");
+                if (!reason) return;
+                const note = window.prompt("Message to student", "Your tutor has reopened this assignment for a penalty-free reassessment.");
+                if (!note || !window.confirm("Void the unpublished attempt and unlock the assignment?")) return;
+                try { await grantPenaltyFreeReassessment({submissionPath:selectedSubmission.path,reason,note}); dismissQueueRow(selectedSubmission); setSubmissions(previous => previous.filter(row => row.path !== selectedSubmission.path)); setSelectedAttemptPath(""); success("Reassessment granted."); }
+                catch (exception) { error(exception.message || "Could not reopen assignment."); }
+              }}>Grant penalty-free reassessment</button>}
             </details>
           </section>
         </aside>
