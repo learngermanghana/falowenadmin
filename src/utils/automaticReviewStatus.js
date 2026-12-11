@@ -1,5 +1,5 @@
 export const isAutomaticResultPublished = row => row?.sentToStudent === true;
-export const automaticPublicationLabel = row => !isAutomaticResultPublished(row)
+export const automaticPublicationLabel = row => row?.reassessmentVoided ? 'Voided · reassessment available' : !isAutomaticResultPublished(row)
   ? 'Tutor review required' : row.tutorReview?.action === 'approve' ? 'Published to student'
     : row.tutorReview ? 'Tutor corrected' : 'Published to student';
 export function automaticReviewReasons(detail) {
