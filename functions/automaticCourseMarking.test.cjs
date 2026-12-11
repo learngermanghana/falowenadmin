@@ -625,3 +625,17 @@ for (const revision of ['a1-5.9-tutor-speaking-v1', undefined]) test(`Day 19 AI 
   assert.equal(review.result.transcriptOnly, true);
   assert.equal(store.rows.has('scores/ST1__A1-5.9'), false);
 });
+
+
+test('B1 Day 2 worker publishes the same version-specific answers as the objective score', () => {
+  const { selectSubmittedWorkbookReference } = require('./automaticCourseMarking');
+  const { resultAnswerReference } = require('./resultAnswerReference.cjs');
+  const current = Object.values(require('../src/data/answers_dictionary.json')).find(row => row.assignment_id === 'B1-1.2');
+  for (const [text, expected] of [['B1-1.2-HOEREN-V2\nTEIL 4\n1. B', ['B','A','B','A','B']], ['TEIL 4\n1. A', ['A','A','A','B','B']]]) {
+    const selected = selectSubmittedWorkbookReference({ ...current, assignmentKey: 'B1-1.2' }, 'B1-1.2', text);
+    const published = resultAnswerReference(selected, 'B1-1.2');
+    assert.deepEqual(published.parts.find(p=>p.id==='teil4').answers.map(a=>a.answer[0]), expected);
+    assert.equal(published.parts.find(p=>p.id==='teil3').answers.length, 7);
+    assert.equal(selected.totalAnswers, 12);
+  }
+});
