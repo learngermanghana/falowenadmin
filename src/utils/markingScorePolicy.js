@@ -1,4 +1,5 @@
 import { getA2B1WritingRequirement } from "./a2B1WritingCadence.js";
+import { isA1Day2Assignment } from "./a1Day2VersionedReference.js";
 
 export const MARKING_PASS_PERCENT = 60;
 export const A2_B1_WRITING_MIN_PERCENT = 40;
@@ -90,7 +91,13 @@ export function calculateWeightedMarkingOutcome({
   let policy = "legacy-50-50";
   let scoreBreakdown = null;
 
-  if (isA2B1 && writingRequirement === false && objective !== null) {
+  if (isA1Day2Assignment(assignmentId, assignmentKey) && writingAvailable && objective !== null) {
+    policy = "a1-day2-80-20";
+    const objectivePoints = roundPoint(objective * 0.8);
+    const writingPoints = roundPoint(writing * 0.2);
+    finalScore = Math.round(objectivePoints + writingPoints);
+    scoreBreakdown = { policy, passMark: MARKING_PASS_PERCENT, objective: { percent: objective, points: objectivePoints, maxPoints: 80 }, teil5: { percent: writing, points: writingPoints, maxPoints: 20 }, finalScore };
+  } else if (isA2B1 && writingRequirement === false && objective !== null) {
     policy = "a2-b1-objective-only";
     finalScore = Math.round(objective);
     scoreBreakdown = {
