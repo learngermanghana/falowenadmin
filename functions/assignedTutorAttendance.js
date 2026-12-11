@@ -58,9 +58,38 @@ function registerAssignedTutorAttendance(app, { admin, db, runtimeConfig, verify
   app.post("/assigned-tutor-attendance", async (req, res) => {
     try {
       const user = await verifyUser(req);
+      const { action, classId, sessionId, marks } = req.body || {};
+      // QR class discovery is read-only and requires teaching-slides permission,
+      // not attendance permission. Never return a roster or attendance records.
+      if (action === "presentation-list" || action === "presentation-sessions") {
+        const hasSlides = pages => Array.isArray(pages) && pages.includes("teaching-slides");
+        const role = user.staff === true || ["staff", "tutor"].includes(user.role);
+        const tokenAccess = Array.isArray(user.staffPages) ? hasSlides(user.staffPages) : user.staffRole === "teacher";
+        if (!role || !tokenAccess || !user.staffLanguages?.includes("german")) return res.status(403).json({ error: "German teaching access required." });
+        const staff = (await db.collection("falowenStaffAccess").doc(user.uid).get()).data();
+        const staffAccess = Array.isArray(staff?.pages) ? hasSlides(staff.pages) : staff?.staffRole === "teacher";
+        if (!staff?.active || !staffAccess || !staff.languages?.includes("german")) return res.status(403).json({ error: "Active German teaching access required." });
+        const allowed = klass => klass && allowsClass(user, staff, klass) && String(klass.language || "German").toLowerCase() !== "swahili";
+        const metadata = ({ id, name, className, language, levelId, level, courseLevel, timezone }) => ({ id, name, className, language, levelId, level, courseLevel, timezone });
+        if (action === "presentation-list") {
+          const docs = await db.collection("classes").where("tutorId", "==", user.uid).get();
+          return res.json({ ok: true, classes: docs.docs.map(doc => ({ ...doc.data(), id: doc.id })).filter(allowed).map(metadata) });
+        }
+        if (typeof classId !== "string" || !classId || classId.includes("/")) return res.status(400).json({ error: "Select a class." });
+        const record = (await db.collection("classes").doc(classId).get()).data();
+        if (!allowed(record)) return res.status(403).json({ error: "This class is not assigned to you." });
+        const docs = await db.collection("classSessions").where("classId", "==", classId).get();
+        const sessions = docs.docs.map(doc => {
+          const row = doc.data();
+          return { id: doc.id, status: row.status, topic: row.topic,
+            assignmentIds: [row.assignmentId, row.assignment_id, ...[row.assignmentIds, row.assignments, row.chapterIds, row.curriculumIds].flatMap(value => Array.isArray(value) ? value : [])].filter(Boolean),
+            startsAt: row.startsAt?.toDate?.().toISOString() || row.startsAt,
+            superseded: row.superseded === true, selfStudyOnly: row.selfStudyOnly === true, sessionType: row.sessionType };
+        }).filter(row => !isAppAssessment(row) && !row.superseded && !["cancelled", "canceled", "deleted", "superseded"].includes(String(row.status || "").toLowerCase()));
+        return res.json({ ok: true, klass: metadata({ ...record, id: classId }), sessions });
+      }
       const staff = await loadTeachingStaff(db, user);
       if (!staff) return res.status(403).json({ error: "Active teaching access required." });
-      const { action, classId, sessionId, marks } = req.body || {};
       if (action === "list") {
         const docs = await db.collection("classes").where("tutorId", "==", user.uid).get();
         const classes = docs.docs.map(doc => ({ ...doc.data(), id: doc.id })).filter(klass => allowsClass(user, staff, klass));
