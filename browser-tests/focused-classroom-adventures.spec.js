@@ -10,6 +10,7 @@ test("A1 classroom adventure completes and restarts without saving student data"
  const root=await open(page,"A1-0.1");
  const game=root.locator("[data-focused-a1]");
  await expect(game).toBeVisible();
+ await expect(root.getByRole("button",{name:"Vertiefung spielen",exact:true})).toHaveCount(0);
  await game.getByRole("button",{name:"English help"}).click();
  for(const [i,scene] of getFocusedA1Story("A1-0.1").scenes.entries()){
   await game.locator(".command").nth(scene.answer).click();
@@ -20,17 +21,15 @@ test("A1 classroom adventure completes and restarts without saving student data"
  await root.getByRole("button",{name:"Neu starten",exact:true}).click();
  await expect(game.getByRole("progressbar")).toHaveAttribute("aria-valuenow","0");
 });
-test("B1 classroom returns from practice to the same focused decision",async({page})=>{
+test("B1 classroom completes the focused story without exposing the old game",async({page})=>{
  const root=await open(page,"B1:4");
  const game=root.locator("[data-focused-b1]");
  await expect(game).toBeVisible();
  await game.locator(".command").first().click();
  await game.getByRole("button",{name:"Weiter",exact:true}).click();
  await expect(game.getByRole("progressbar")).toHaveAttribute("aria-valuenow","1");
- await game.getByRole("button",{name:"Vertiefung spielen",exact:true}).click();
- await expect(root.locator(".b1-story-adventure")).toBeVisible();
- await root.getByRole("button",{name:"Zurück zum Abenteuer",exact:true}).click();
- await expect(game.getByRole("progressbar")).toHaveAttribute("aria-valuenow","1");
+ await expect(root.getByRole("button",{name:"Vertiefung spielen",exact:true})).toHaveCount(0);
+ await expect(root.locator(".b1-story-adventure")).toHaveCount(0);
  for(let i=0;i<2;i++){
   await game.locator(".command").first().click();
   await game.getByRole("button",{name:i===1?"Zum Tagebuch":"Weiter",exact:true}).click();

@@ -58,7 +58,7 @@ function getScenes(episode, help) {
   ];
 }
 
-export default function B1FocusedAdventure({episode, characters, onPractice}) {
+export default function B1FocusedAdventure({episode, characters}) {
   const help = B1_FOCUSED_HELP[episode.day];
   const scenes = getScenes(episode, help);
   const [progress, setProgress] = useState(START);
@@ -155,7 +155,6 @@ export default function B1FocusedAdventure({episode, characters, onPractice}) {
           </div>
         </section>
       </div>
-      {onPractice && <button type="button" className="b1-practice-link" onClick={onPractice}>Vertiefung spielen</button>}
     </div>
   </section>;
 }

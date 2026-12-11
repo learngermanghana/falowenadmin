@@ -9,7 +9,7 @@ import { getB1Story } from "../data/b1StoryCatalog.js";
 import { A1_STORY_SERIES } from "../data/storySeries.js";
 import GameSoundFrame from "./GameSoundFrame.jsx";
 import { classroomStorage as localStorage } from "../classroomStorage.js";
-import React,{lazy,Suspense,useState} from "react";
+import React,{lazy,Suspense} from "react";
 import {CHAPTER_ADVENTURES,WORLDS,getDecisionWorld} from "../data/curriculumGameMetadata";
 import {A1_STARTER} from "../data/a1StarterWorlds";
 import {A2_PLANNING} from "../data/a2PlanningMissions";
@@ -39,13 +39,12 @@ class GameLoadBoundary extends React.Component {
 export function getGameIdentity(chapter,topic){
  return chapter?.id || (topic ? topic.level+":"+topic.day : "");
 }
-export default function CurriculumGame({chapter,topic,storageKey}){
+export default function CurriculumGame({chapter,topic,storageKey,legacyForTest=false}){
  const identity=getGameIdentity(chapter,topic);
  const b1Story=getB1Story(identity);
  const focusedA1=chapter&&getFocusedA1Story(identity);
- const [practice,setPractice]=useState(false);
  const focusedB1=b1Story&&B1_FOCUSED_HELP[b1Story.day];
- const focused=Boolean(focusedA1||focusedB1);
+ const focused=!legacyForTest&&Boolean(focusedA1||focusedB1);
  const kind=CHAPTER_ADVENTURES[identity];
  let character="kwame";
  if(storageKey)try{character=getCharacter(localStorage.getItem(storageKey+":character")).id;}catch{}
@@ -65,6 +64,6 @@ export default function CurriculumGame({chapter,topic,storageKey}){
  else return null;
  const episode=chapter&&storyCatalog.episodes.find(e=>e.lessonId===identity||e.aliases.includes(identity));
  const legacy=episode?<StoryAdventure series={A1_STORY_SERIES} episode={episode} characters={storyCatalog.characters}>{game}</StoryAdventure>:game;
- const adventure=focusedA1?<A1DayOneAdventure identity={identity} onPractice={identity==="A1-0.1"?undefined:()=>setPractice(true)}/>:focusedB1?<B1FocusedAdventure episode={b1Story} characters={storyCatalog.characters} onPractice={()=>setPractice(true)}/>:null;
- return <GameSoundFrame className="curriculum-game-player city-games" level={topic?.level || (chapter ? "A1" : null)} day={chapter?.day || topic?.day} key={storageKey+":"+identity}><GameLoadBoundary><Suspense fallback={<p role="status">Loading game…</p>}>{focused?<><div style={practice?{display:"none"}:undefined}>{adventure}</div>{practice&&<><button type="button" className="city-secondary" onClick={()=>setPractice(false)}>Zurück zum Abenteuer</button>{legacy}</>}</>:legacy}</Suspense></GameLoadBoundary></GameSoundFrame>;
+ const adventure=focusedA1?<A1DayOneAdventure identity={identity}/>:focusedB1?<B1FocusedAdventure episode={b1Story} characters={storyCatalog.characters}/>:null;
+ return <GameSoundFrame className="curriculum-game-player city-games" level={topic?.level || (chapter ? "A1" : null)} day={chapter?.day || topic?.day} key={storageKey+":"+identity}><GameLoadBoundary><Suspense fallback={<p role="status">Loading game…</p>}>{focused?adventure:legacy}</Suspense></GameLoadBoundary></GameSoundFrame>;
 }
