@@ -209,6 +209,7 @@ function getLegacyClassroomGame(slide = {}) {
 // Shared Campus source snapshot: 8a04765d0b5e2d67fdbbcd69ee8885404cec3cc4.
 import storyCatalog from "../classroomGames/data/a1StoryCatalog.js";
 import {getFocusedA1Story} from "../classroomGames/components/A1DayOneAdventure/focusedStories.js";
+import {getFocusedA2Story} from "../classroomGames/data/a2FocusedStories.js";
 import {getB1Story} from "../classroomGames/data/b1StoryCatalog.js";
 import { missionById } from "../classroomGames/data/a1ChapterGames.js";
 import { A1_STARTER } from "../classroomGames/data/a1StarterWorlds.js";
@@ -224,6 +225,6 @@ export function getClassroomGame(slide={}){
  const chapter=legacy.level==="A1"?missionById(identity):null;
  const topic=chapter?null:getTopicGame(legacy.level,legacy.day);
  if(!chapter&&!topic)return null;
- const title=(chapter&&getFocusedA1Story(identity)?.episode.title)||getB1Story(identity)?.title||(chapter&&storyCatalog.episodes.find(e=>e.lessonId===identity||e.aliases.includes(identity))?.title)||A1_STARTER[identity]?.name||A2_PLANNING[identity]?.title||A2_VISUAL[identity]?.title||getDecisionWorld(identity)?.title||WORLDS[identity]?.title||currentTitles[identity]||chapter?.name||topic?.title||legacy.title;
+ const title=(chapter&&getFocusedA1Story(identity)?.episode.title)||getFocusedA2Story(identity)?.episode.title||getB1Story(identity)?.title||(chapter&&storyCatalog.episodes.find(e=>e.lessonId===identity||e.aliases.includes(identity))?.title)||A1_STARTER[identity]?.name||A2_PLANNING[identity]?.title||A2_VISUAL[identity]?.title||getDecisionWorld(identity)?.title||WORLDS[identity]?.title||currentTitles[identity]||chapter?.name||topic?.title||legacy.title;
  return {...legacy,title,identity,chapter,topic,pilot:false,engine:"curriculum"};
 }
