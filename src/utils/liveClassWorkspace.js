@@ -3,6 +3,8 @@ import { resolveOfficialSessionNumber } from "./liveClassLessonOrder.js";
 import { toSessionDate, zonedLocalToUtcIso, sessionDateInTimezone } from "./liveClassScheduling.js";
 import { buildSessionReschedulePlan } from "./liveClassReschedulePlan.js";
 
+export { nextTeachingSession } from "./attendanceClassVisibility.js";
+
 const status = session => String(session.status || "scheduled").toLowerCase();
 export function orderedWorkspaceSessions(sessions = [], levelId = "", filter = "remaining", sort = "lesson") {
   const groups = getCourseSessionGroups(levelId);
@@ -66,20 +68,6 @@ export function groupA1OfficialAndRepeatSessions(sessions = []) {
   };
 }
 
-export function nextTeachingSession(sessions = [], now = new Date(), klass = {}) {
-  const active = orderedWorkspaceSessions(sessions, "", "remaining", "date");
-  const upcoming = active.filter(session => (toSessionDate(session.endsAt)?.getTime() || 0) >= now.getTime());
-  const first = upcoming[0];
-  const anchorTime = toSessionDate(klass.scheduleAnchorStartsAt)?.getTime();
-  if (first && anchorTime && toSessionDate(first.startsAt)?.getTime() === anchorTime) {
-    const anchor = upcoming.find(session =>
-      toSessionDate(session.startsAt)?.getTime() === anchorTime &&
-      Number(session.curriculumIndex) === Number(klass.scheduleAnchorSessionNumber)
-    );
-    if (anchor) return anchor;
-  }
-  return first || null;
-}
 export function completionLabel(session = {}) {
   if (status(session) !== "completed") return status(session);
   const automatic = session.completionSource === "automatic" || String(session.completedBy || "").startsWith("system:");

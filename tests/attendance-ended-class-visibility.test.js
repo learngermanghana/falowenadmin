@@ -7,6 +7,7 @@ import {
   isActiveLiveClass,
 } from "../src/utils/attendanceClassVisibility.js";
 import { classTimingSummary } from "../src/utils/attendanceClassTiming.js";
+import { nextTeachingSession } from "../src/utils/liveClassWorkspace.js";
 
 const now = new Date("2026-11-20T18:00:00.000Z");
 const bonn = {
@@ -63,19 +64,39 @@ test("an overdue live session stays available for staff to end it", () => {
   assert.equal(chooseAttendanceSession([live], klass, "", now)?.id, "ongoing");
 });
 
+test("attendance and Live Classes open the same upcoming lesson after a timetable change", () => {
+  const day2 = { id: "day-2", curriculumIndex: 3, status: "scheduled", assignmentIds: ["B1-1.2"],
+    startsAt: "2026-12-11T19:00:00Z", endsAt: "2026-12-11T21:00:00Z" };
+  const day3 = { id: "day-3", curriculumIndex: 4, status: "scheduled", assignmentIds: ["B1-1.3"],
+    startsAt: "2026-12-17T19:00:00Z", endsAt: "2026-12-17T21:00:00Z" };
+  const overlap = { ...day3, startsAt: day2.startsAt, endsAt: day2.endsAt };
+  const today = new Date("2026-12-11T17:37:00Z");
+  const klass = { ...bonn, endDate: "2026-12-30", scheduleAnchorStartsAt: day2.startsAt, scheduleAnchorSessionNumber: 3 };
+
+  for (const sessions of [[day3, day2], [overlap, day2]]) {
+    assert.equal(nextTeachingSession(sessions, today, klass)?.id, day2.id);
+    assert.equal(chooseAttendanceSession(sessions, klass, "", today)?.id, day2.id);
+    assert.equal(chooseAttendanceSession(sessions, klass, day3.id, today)?.id, day3.id);
+  }
+  assert.equal(chooseAttendanceSession([day3, day2], klass, "", new Date("2026-12-11T21:01:00Z"))?.id, day3.id);
+});
+
 test("attendance overview and session page keep history, but do not auto-pick past sessions", async () => {
   const [overview, checkin] = await Promise.all([
     readFile(new URL("../src/pages/AttendanceOverviewPage.jsx", import.meta.url), "utf8"),
     readFile(new URL("../src/pages/CanonicalAttendancePageV3.jsx", import.meta.url), "utf8"),
   ]);
   assert.match(overview, /isActiveLiveClass\(klass, todayAnchor\)/);
-  assert.match(checkin, /chooseAttendanceSession\(visibleSessions, dashboard\.klass, requestedId\)/);
+  assert.match(checkin, /const requestedId = searchParams\.get\("session"\)/);
+  assert.match(checkin, /chooseAttendanceSession\(sessions, klass, requestedId, now\)/);
+  assert.match(checkin, /selectSession\(event\.target\.value\)/);
+  assert.doesNotMatch(checkin, /setSearchParams\(\{ session: selectedId \}/);
   assert.match(checkin, /View past sessions/);
   assert.match(checkin, /No new check-in can be opened/);
   assert.match(checkin, /selectedIsActiveCheckin/);
-  assert.match(checkin, /selectRecoveredSession\(visibleSessions, saved, requestedId/);
+  assert.match(checkin, /selectRecoveredSession\(sessions, savedCheckins, requestedId, today\)/);
   const end = checkin.slice(checkin.indexOf("const nextSessions = sessions.map"), checkin.indexOf('success("Class ended.'));
   assert.match(end, /status: "completed"/);
-  assert.match(end, /setShowAttendanceHistory\(true\)/);
-  assert.doesNotMatch(end, /setSelectedId\(/);
+  assert.match(checkin, /if \(action === "open" \|\| action === "end"\) selectSession\(selected\.id\)/);
+  assert.match(end, /setViewingHistory\(true\)/);
 });

@@ -6,7 +6,7 @@ const TERMINAL_CLASS_STATUSES = new Set([
   "completed", "closed", "draft",
 ]);
 const NON_LIVE_SESSION_STATUSES = new Set([
-  "cancelled", "canceled", "completed", "complete", "done", "superseded",
+  "cancelled", "canceled", "completed", "complete", "done", "superseded", "deleted",
 ]);
 
 function normalize(value) {
@@ -60,15 +60,26 @@ export function isActiveCheckinSession(session = {}, klass = {}, now = new Date(
   return true;
 }
 
+export function nextTeachingSession(sessions = [], now = new Date(), klass = { status: "active" }) {
+  const upcoming = sessions
+    .filter((session) => isActiveCheckinSession(session, klass, now))
+    .sort((left, right) => toSessionDate(left.startsAt) - toSessionDate(right.startsAt));
+  const first = upcoming[0];
+  const anchorTime = toSessionDate(klass.scheduleAnchorStartsAt)?.getTime();
+  if (first && anchorTime && toSessionDate(first.startsAt)?.getTime() === anchorTime) {
+    const anchor = upcoming.find((session) =>
+      toSessionDate(session.startsAt)?.getTime() === anchorTime &&
+      Number(session.curriculumIndex) === Number(klass.scheduleAnchorSessionNumber));
+    if (anchor) return anchor;
+  }
+  return first || null;
+}
+
 /**
  * Directly linked historical records are always reviewable, but navigating
  * to attendance without a session ID must never select a finished meeting.
  */
 export function chooseAttendanceSession(sessions = [], klass = {}, requestedId = "", now = new Date()) {
   const requested = sessions.find((session) => session.id === requestedId);
-  if (requested) return requested;
-
-  return [...sessions]
-    .filter((session) => isActiveCheckinSession(session, klass, now))
-    .sort((left, right) => toSessionDate(left.startsAt) - toSessionDate(right.startsAt))[0] || null;
+  return requested || nextTeachingSession(sessions, now, klass);
 }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { runClassSessionReminderEmailJob } = require("../functions/classSessionReminderEmails.js");
+const { runClassSessionReminderEmailJob, sendManualClassReminder } = require("../functions/classSessionReminderEmails.js");
 
 function createFirestore(seed = {}) {
   const collections = new Map();
@@ -106,6 +106,45 @@ const admin = {
     },
   },
 };
+
+test("a backup reminder accepts the class's legacy session owner and still rejects foreign ownership", async () => {
+  const classId = "example-class-document";
+  const name = "A1 Example Klasse";
+  const sessionId = `${name}_2026-12-12_0800`;
+  const klass = { name, status: "active", levelId: "A1", timezone: "Africa/Accra" };
+  const session = {
+    classId: name, startsAt: "2026-12-12T08:00:00Z", endsAt: "2026-12-12T09:30:00Z",
+    status: "scheduled", assignmentIds: ["A1-1.2"],
+  };
+  const db = createFirestore({
+    classes: { [classId]: klass },
+    classSessions: { [sessionId]: session },
+    students: {
+      enrolled: { classId, role: "student", status: "active", name: "Learner", email: "learner@example.test" },
+      other: { classId: "foreign-class", role: "student", status: "active", email: "other@example.test" },
+    },
+  });
+  const delivered = [];
+  const send = () => sendManualClassReminder({
+    admin, db, classId, sessionId, now: new Date("2026-12-11T17:37:00Z"),
+    runtimeConfig: { communication: { announcement_webhook_url: "https://mailer.example.test/reminder" } },
+    fetchImpl: async (_url, { body }) => {
+      delivered.push(...JSON.parse(body).rows);
+      return { ok: true, json: async () => ({ ok: true, count: 1 }) };
+    },
+  });
+
+  const result = await send();
+  assert.equal(result.sent, 1);
+  assert.equal(new URL(result.checkinUrl).searchParams.get("classId"), classId);
+  assert.equal(new URL(result.checkinUrl).searchParams.get("sessionId"), sessionId);
+  assert.equal((await send()).skipped, "already_sent_or_changed");
+  assert.deepEqual(delivered.map((row) => row.email), ["learner@example.test"]);
+
+  await db.collection("classSessions").doc(sessionId).set({ classRecordId: "foreign-class" }, { merge: true });
+  await assert.rejects(send, /Session does not belong to this class/);
+  assert.equal(delivered.length, 1);
+});
 
 test("scheduler opens check-in at 30 minutes and sends one email at 15 despite legacy lead settings", async () => {
   const classId = "Y4xjoaF5wK0RmDyIEvkY";
