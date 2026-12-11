@@ -50,19 +50,19 @@ function directUnderstandingPrompt(questionDe, lessonLabel) {
 }
 
 const A1_PRESENTER_UNDERSTANDING_OVERRIDES = {
-  // Canonical grouped Day 2: merged alphabet and first verb lesson.
+  // Canonical grouped Day 2: alphabet and pronoun recognition.
   "A1-0.2_1.1": [
     check("Wie viele Buchstaben hat das deutsche Standardalphabet?", "26 Buchstaben.", "The standard alphabet has 26 letters; additional German characters are taught separately."),
     check("Welche drei Umlautbuchstaben gibt es?", "Ä, Ö und Ü.", "Distinguish the three umlauts from ß (Eszett)."),
     check("Wie heißt der Buchstabe ß?", "Eszett oder scharfes S.", "ß is not the letter B."),
     check("Buchstabiere „Haus“ auf Deutsch.", "H-A-U-S.", "Ask learners to pronounce each letter name clearly."),
     check("Nenne die Personalpronomen für ich, du, wir und ihr.", "ich, du, wir, ihr.", "Identify first- and second-person subjects in singular and plural."),
-    check("Welche Endung bekommt lernen bei ich?", "-e: ich lerne.", "The first-person singular of regular verbs takes -e."),
-    check("Welche Endung bekommt lernen bei du?", "-st: du lernst.", "Use du + -st, not the infinitive lernen."),
-    check("Ergänze: Er ___ Deutsch. (lernen)", "Er lernt Deutsch.", "The third-person singular er takes -t."),
-    check("Korrigiere: „Wir lernt Deutsch.“", "Wir lernen Deutsch.", "wir takes the plural ending -en."),
-    check("Korrigiere: „Ihr lernen Deutsch.“", "Ihr lernt Deutsch.", "ihr takes -t, not -en."),
-    check("Exit-Check: Buchstabiere „Bus“ und ergänze: ich ___, du ___, wir ___ (lernen).", "B-U-S; ich lerne, du lernst, wir lernen.", "Check both correct letter names and subject-verb agreement without repeating the class questions."),
+    check("Welches Pronomen bedeutet I?", "ich.", "Recognise the first-person singular pronoun."),
+    check("Welches Pronomen passt zu einem Freund?", "du.", "Use du for one familiar person."),
+    check("Welches Pronomen passt zu Peter?", "er.", "Recognise he."),
+    check("Welches Pronomen passt zu Anna und mir?", "wir.", "We includes the speaker."),
+    check("Welches Pronomen benutzt du für mehrere Freunde?", "ihr.", "Use ihr for familiar plural address."),
+    check("Exit-Check: Buchstabiere „Bus“ und nenne das Pronomen für einen Lehrer.", "B-U-S; Sie.", "Check spelling and formal address."),
   ],
 
   "A1-0.2": [
