@@ -200,19 +200,21 @@ service cloud.firestore {
     function hasNoMarkingFields() {
       return !request.resource.data.keys().hasAny([
         'markingStatus', 'finalScore', 'aiFeedback', 'feedbackSentToStudent',
-        'automaticMarking', 'resultUrl', 'markingUpdatedAt'
+        'automaticMarking', 'resultUrl', 'markingUpdatedAt',
+        'reassessmentVoided', 'reassessmentReason', 'reassessmentMessage', 'reassessmentGrantedAt', 'reassessmentGrantedBy'
       ]);
     }
     function markingFieldsUnchanged() {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny([
         'markingStatus', 'finalScore', 'aiFeedback', 'feedbackSentToStudent',
-        'automaticMarking', 'resultUrl', 'markingUpdatedAt'
+        'automaticMarking', 'resultUrl', 'markingUpdatedAt',
+        'reassessmentVoided', 'reassessmentReason', 'reassessmentMessage', 'reassessmentGrantedAt', 'reassessmentGrantedBy'
       ]);
     }
     match /submissions/{submissionId} {
       allow create: if (canWriteCourseWork(request.resource.data, false) && ownsStudentIncoming() && hasNoMarkingFields()) || isStaff();
       allow read: if ownsStudentResource() || isStaff();
-      allow update: if (canWriteCourseWork(request.resource.data, false) && ownsStudentResource() && ownsStudentIncoming() && ownershipFieldsUnchanged() && markingFieldsUnchanged()) || isStaff();
+      allow update: if (canWriteCourseWork(request.resource.data, false) && ownsStudentResource() && ownsStudentIncoming() && ownershipFieldsUnchanged() && resource.data.get('reassessmentVoided', false) != true && markingFieldsUnchanged()) || isStaff();
       allow delete: if isStaff();
     }
 
