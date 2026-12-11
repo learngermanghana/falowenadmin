@@ -18,21 +18,20 @@ const SPECIAL_LETTERS = [
   ['ß', 'Eszett', 'ess-tsett. In a word it sounds like “ss”.', 'Straße'],
 ];
 const SENTENCES=[
-  'Ich heiße Anna.','Du wohnst in Accra.','Er kommt aus Ghana.',
-  'Sie heißt Maria.','Das Kind heißt Leo. Es kommt aus Berlin.',
+  'Hallo!','Ich heiße Anna.','Ich wohne in Accra.',
+  'Ich lerne Deutsch.','A – N – N – A.',
 ];
-const ANSWER_CHECKS=[['Buchstabiere deinen Namen.','Beispiel: F – E – L – I – X.'],['Nenne fünf Personalpronomen.','ich, du, er, sie, es'],['Ich ___ in Accra.','wohne'],['Du ___ aus Ghana.','kommst']];
+const ANSWER_CHECKS=[['Buchstabiere deinen Namen.','Beispiel: F – E – L – I – X.'],['Nenne die Personalpronomen von heute.','ich, du, er, sie, es, Sie'],['Maria → ?','sie'],['Wie sprichst du einen Lehrer höflich an?','Sie']];
 function BasicCard({children}){return <div className="a1-day2-card">{children}</div>;}
 export default function A1Day2TeachingStage({step}){
   const [show,setShow]=useState(false);
   const [question,setQuestion]=useState(0);
   const [choice,setChoice]=useState(-1);
-  const [verb,setVerb]=useState('heißen');
-  useEffect(()=>{setShow(false);setQuestion(0);setChoice(-1);setVerb('heißen');},[step]);
+  useEffect(()=>{setShow(false);setQuestion(0);setChoice(-1);},[step]);
   if(step==='music')return <PublishedSongLessonStage assignmentKey="A1-0.2" courseDay={2} compact nextLyricOnly />;
   return <section className="a1-day2-lesson" lang="de">
     {step==='welcome'&&<><h1>Das Alphabet und die Personalpronomen</h1><p>Heute lernen wir:</p>
-      <div className="a1-day2-grid">{['Das Alphabet','ich · du · er · sie · es','heißen · wohnen · kommen','Fragen und Antworten'].map(t=><BasicCard key={t}><h2>{t}</h2></BasicCard>)}</div>
+      <div className="a1-day2-grid">{['Das Alphabet','ich · du · er · sie · es · Sie','du oder Sie?','Sich vorstellen'].map(t=><BasicCard key={t}><h2>{t}</h2></BasicCard>)}</div>
       <p>Erst lernen, dann sprechen und zuletzt mit Musik üben.</p></>}
     {step==='alphabet'&&<><h1>Das deutsche Alphabet</h1><p>Sprich jeden Buchstaben nach.</p>
       <ul className="a1-day2-letters">
@@ -59,16 +58,13 @@ export default function A1Day2TeachingStage({step}){
       {show?<p className="a1-day2-biganswer">F – E – L – I – X</p>:<p>Sprich die Buchstaben laut.</p>}
       <button type="button" onClick={()=>setShow(v=>!v)}>{show?'Antwort verbergen':'Antwort zeigen'}</button></BasicCard>
       <p>Jetzt du: Buchstabiere deinen Namen, Accra und Berlin.</p></>}
-    {step==='pronouns'&&<><h1>Die Personalpronomen</h1><p>Heute nur die fünf Singularformen.</p>
-      <table><thead><tr><th>Deutsch</th><th>English</th></tr></thead><tbody>{A1_DAY2_PRONOUNS.map(p=><tr key={p.de}><th scope="row">{p.de}</th><td>{p.en}</td></tr>)}</tbody></table>
+    {step==='pronouns'&&<><h1>Die Personalpronomen</h1><p>Heute lernen wir die Singularformen und das höfliche Sie.</p>
+      <table><thead><tr><th>Deutsch</th><th>English</th><th>Beispiel</th><th>Translation</th></tr></thead><tbody>{A1_DAY2_PRONOUNS.map(p=><tr key={p.de}><th scope="row">{p.de}</th><td>{p.en}</td><td>{p.example}</td><td lang="en">{p.translation}</td></tr>)}</tbody></table>
       <p><strong>es</strong>: Das Kind heißt Leo. Es wohnt in Berlin.</p></>}
-    {step==='verbs'&&<><h1>Die Verbkonjugation</h1><p>ich: -e · du: -st · er/sie/es: -t</p>
-      <div className="a1-day2-verb-switch">{['heißen','wohnen','kommen'].map(v=><button type="button" key={v} className={verb===v?'is-selected':''} aria-pressed={verb===v} onClick={()=>setVerb(v)}>{v}</button>)}</div>
-      <table><thead><tr><th>Pronomen</th><th>{verb}</th></tr></thead><tbody>{A1_DAY2_PRONOUNS.map(p=><tr key={p.de}><th scope="row">{p.de}</th><td>{p[verb]}</td></tr>)}</tbody></table>
-      <p>Wichtig: <strong>du heißt</strong> (nicht „heißst“). Alle Formen: heißen, wohnen und kommen.</p></>}
-    {step==='sentences'&&<><h1>Bilde ganze Sätze!</h1><p>Pronomen + Verb + weitere Informationen.</p>
+    {step==='formality'&&<><h1>du oder Sie?</h1><div className="a1-day2-grid"><BasicCard><h2>du · informal</h2><p>Ein Freund oder ein Familienmitglied.</p><p>Wie heißt du?</p><p lang="en">What is your name? (informal)</p></BasicCard><BasicCard><h2>Sie · formal</h2><p>Ein Kunde oder ein Lehrer.</p><p>Wie heißen Sie?</p><p lang="en">What is your name? (formal)</p></BasicCard></div><p lang="en">Formal Sie is always capitalized; sie meaning she is lowercase except at the start of a sentence. Full conjugation is taught on Day 3.</p></>}
+    {step==='sentences'&&<><h1>Stell dich vor!</h1><p>Benutze die Beispielsätze. <span lang="en">Use these ready-made phrases.</span></p>
       <div className="a1-day2-sentences">{SENTENCES.map(t=><BasicCard key={t}><h2>{t}</h2></BasicCard>)}</div></>}
-    {step==='practice'&&<><h1>Welches Verb ist richtig?</h1><BasicCard>
+    {step==='practice'&&<><h1>Welches Pronomen ist richtig?</h1><BasicCard>
       <p className="a1-day2-label">FRAGE {question+1} / {A1_DAY2_QUIZ.length}</p>
       <h2>{A1_DAY2_QUIZ[question].prompt}</h2>
       <div className="a1-day2-options">{A1_DAY2_QUIZ[question].options.map((option,i)=><button type="button" key={i} aria-pressed={choice===i} className={choice===i?'is-selected':''} onClick={()=>setChoice(i)}>{String.fromCharCode(65+i)}. {option}</button>)}</div>
@@ -83,6 +79,6 @@ export default function A1Day2TeachingStage({step}){
     {step==='recap'&&<><h1>Was hast du heute gelernt?</h1><BasicCard><ol>
       {ANSWER_CHECKS.map(([prompt,answer])=><li key={prompt}><p>{prompt}</p>{show&&<strong>{answer}</strong>}</li>)}
     </ol><button type="button" onClick={()=>setShow(v=>!v)}>{show?'Antworten verbergen':'Antworten zeigen'}</button></BasicCard>
-      <p>Gut gemacht! Übe die Namen, Pronomen und drei Verben zu Hause.</p></>}
+      <p>Gut gemacht! Übe das Buchstabieren und die Personalpronomen zu Hause.</p></>}
   </section>;
 }

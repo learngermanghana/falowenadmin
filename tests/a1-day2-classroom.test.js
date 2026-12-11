@@ -8,19 +8,16 @@ test('the combined A1 Day 2 curriculum uses eleven unique teaching stages after 
   assert.ok(getTeachingSlideById(A1_DAY2_LESSON_ID));
   assert.equal(A1_DAY2_CLASSROOM_STAGES.length,11);
   assert.deepEqual(A1_DAY2_CLASSROOM_STAGES.map(stage=>stage.step),[
-    'welcome','alphabet','special','spell','pronouns','verbs','sentences',
+    'welcome','alphabet','special','spell','pronouns','formality','sentences',
     'practice','partners','music','recap',
   ]);
   assert.equal(new Set(A1_DAY2_CLASSROOM_STAGES.map(stage=>stage.id)).size,11);
   assert.ok(buildTeachingPresenterStages(getTeachingSlideById(A1_DAY2_LESSON_ID)).length>0);
 });
-test('Day 2 exclusively teaches singular pronouns and exact reviewed conjugations',()=>{
-  assert.deepEqual(A1_DAY2_PRONOUNS.map(p=>p.de),['ich','du','er','sie','es']);
-  for(const [verb,forms] of Object.entries({
-    heißen:['heiße','heißt','heißt','heißt','heißt'],
-    wohnen:['wohne','wohnst','wohnt','wohnt','wohnt'],
-    kommen:['komme','kommst','kommt','kommt','kommt'],
-  })) assert.deepEqual(A1_DAY2_PRONOUNS.map(p=>p[verb]),forms);
+test('Day 2 teaches singular pronouns, formal Sie and recognition without conjugation',()=>{
+  assert.deepEqual(A1_DAY2_PRONOUNS.map(p=>p.de),['ich','du','er','sie','es','Sie']);
+  assert.ok(A1_DAY2_PRONOUNS.every(p=>p.example && p.translation && !('heißen' in p)));
   assert.equal(A1_DAY2_QUIZ.length,5);
-  assert.ok(A1_DAY2_QUIZ.every(q=>q.options[q.answer]));
+  assert.deepEqual(A1_DAY2_QUIZ.map(q=>q.options[q.answer]),['ich','er','sie','es','Sie']);
+  assert.ok(A1_DAY2_QUIZ.every(q=>q.options.every(option=>A1_DAY2_PRONOUNS.some(p=>p.de===option))));
 });

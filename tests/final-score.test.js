@@ -15,3 +15,12 @@ test("rounds composite scores upward and treats zero writing as a valid score", 
   assert.equal(calculateFinalScore(91.6666666667, 18), 55);
   assert.equal(calculateFinalScore(92.04, 0), 47);
 });
+
+
+test("Day 2 saves the same 80/20 total as the versioned marking policy", () => {
+  const options = { level: "A1", assignmentId: "A1-0.2_1.1" };
+  assert.equal(calculateFinalScore(80, 20, options), 68);
+  assert.equal(calculateFinalScore(80, "", options), 64);
+  assert.equal(calculateFinalScore(100, 0, options), 80);
+  assert.equal(calculateFinalScore(80, 20, { level: "A1", assignmentKey: "A1-1.2" }), 50);
+});
