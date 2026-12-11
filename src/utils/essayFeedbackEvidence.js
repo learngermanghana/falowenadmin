@@ -512,7 +512,9 @@ export function buildEvidenceEssayFeedback({ result = {}, submissionText = "", o
     anchoredNextStep,
     ...supplementalSentences,
   ];
-  const feedbackMaximum = forceContextDepth
+  // For ordinary A2 feedback, preserve the exact correction within the 60-word limit.
+  // Explicit detailed-context mode keeps its separate, larger budget.
+  const feedbackMaximum = !forceContextDepth && level === "A2" && correctionEvidence ? 60 : forceContextDepth
     ? (level === "B1" ? 100 : level === "A2" ? 90 : 70)
     : hasPriorityWritingEvidence
       ? level === "B1" ? 90 : level === "A2" ? 75 : 60
