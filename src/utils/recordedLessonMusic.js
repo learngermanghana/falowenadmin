@@ -27,7 +27,9 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
   const isA1Day9 = normalized === 'A1' && Number(day) === 9;
   const isA1Day8 = normalized === 'A1' && Number(day) === 8;
   const isB1Day14 = normalized === 'B1' && Number(day) === 14;
-  const knownObjectKey = isA1Day9
+  const knownObjectKey = normalized === 'B1' && Number(day) === 6
+    ? 'music/b1/day-06/Stadt oder Land.mp3'
+    : isA1Day9
     ? 'music/a1/day-09/Mein Bester Freund.mp3'
     : isB1Day14
     ? 'music/b1/day-14/Lernen an jedem Ort.mp3'
@@ -62,7 +64,7 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
     // different Day-3 MP3 just because it is the only catalog match.
     if (normalized === 'A2' && [3, 13, 15].includes(Number(day))) return null;
   }
-  if (isA1Day9 || isB1Day14 || isA1Day8 || isB1Day13 || isB1Day1 || (normalized === 'B1' && Number(day) === 27)) return null;
+  if ((normalized === 'B1' && Number(day) === 6) || isA1Day9 || isB1Day14 || isA1Day8 || isB1Day13 || isB1Day1 || (normalized === 'B1' && Number(day) === 27)) return null;
   const matches=rows.filter(row=>titles.includes(String(row.title||'').trim().toLocaleLowerCase('de')));
   if(matches.length===1) {
     const track=waitingRoomDiscoveredMusicTrack({tracks:matches},{level:normalized,day,assignmentKey:''});
