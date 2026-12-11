@@ -2,6 +2,8 @@ import storyCatalog from "../data/a1StoryCatalog.js";
 import StoryAdventure from "./StoryAdventure.jsx";
 import A1DayOneAdventure from "./A1DayOneAdventure/A1DayOneAdventure.jsx";
 import {getFocusedA1Story} from "./A1DayOneAdventure/focusedStories.js";
+import A2FocusedAdventure from "./A2FocusedAdventure/A2FocusedAdventure.jsx";
+import {getFocusedA2Story} from "../data/a2FocusedStories.js";
 import B1FocusedAdventure from "./B1FocusedAdventure/B1FocusedAdventure.jsx";
 import {B1_FOCUSED_HELP} from "../data/b1FocusedHelp.js";
 import B1StoryAdventure from "./B1StoryAdventure.jsx";
@@ -44,7 +46,8 @@ export default function CurriculumGame({chapter,topic,storageKey,legacyForTest=f
  const b1Story=getB1Story(identity);
  const focusedA1=chapter&&getFocusedA1Story(identity);
  const focusedB1=b1Story&&B1_FOCUSED_HELP[b1Story.day];
- const focused=!legacyForTest&&Boolean(focusedA1||focusedB1);
+ const focusedA2=getFocusedA2Story(identity);
+ const focused=!legacyForTest&&Boolean(focusedA1||focusedA2||focusedB1);
  const kind=CHAPTER_ADVENTURES[identity];
  let character="kwame";
  if(storageKey)try{character=getCharacter(localStorage.getItem(storageKey+":character")).id;}catch{}
@@ -64,6 +67,6 @@ export default function CurriculumGame({chapter,topic,storageKey,legacyForTest=f
  else return null;
  const episode=chapter&&storyCatalog.episodes.find(e=>e.lessonId===identity||e.aliases.includes(identity));
  const legacy=episode?<StoryAdventure series={A1_STORY_SERIES} episode={episode} characters={storyCatalog.characters}>{game}</StoryAdventure>:game;
- const adventure=focusedA1?<A1DayOneAdventure identity={identity}/>:focusedB1?<B1FocusedAdventure episode={b1Story} characters={storyCatalog.characters}/>:null;
+ const adventure=focusedA2?<A2FocusedAdventure identity={identity}/>:focusedA1?<A1DayOneAdventure identity={identity}/>:focusedB1?<B1FocusedAdventure episode={b1Story} characters={storyCatalog.characters}/>:null;
  return <GameSoundFrame className="curriculum-game-player city-games" level={topic?.level || (chapter ? "A1" : null)} day={chapter?.day || topic?.day} key={storageKey+":"+identity}><GameLoadBoundary><Suspense fallback={<p role="status">Loading game…</p>}>{focused?adventure:legacy}</Suspense></GameLoadBoundary></GameSoundFrame>;
 }

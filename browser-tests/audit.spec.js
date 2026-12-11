@@ -5,6 +5,7 @@ test.use({ video: "off", trace: "off" });
 
 const engines = [
   ["A1 focused", "[data-focused-a1]"],
+  ["A2 focused", "[data-focused-a2]"],
   ["B1 focused", "[data-focused-b1]"],
   ["supermarket", ".city-shop .a1-market-world"],
   ["station", ".city-shop .a1-station-world"],
@@ -33,6 +34,7 @@ const engines = [
 ];
 const engineSelector = engines.map(([, selector]) => selector).join(",");
 const inputs = [
+  "[data-focused-a2] .command",
   "[data-focused-a1]:visible .command", "[data-focused-b1]:visible .command",
   ".b1-story-controls button.story-primary", ".city-dialogue .city-option", ".city-controls button", ".sw-market-products button", ".a1-state button", ".a1-scene button:not([data-game-silent])",
   ".kasus-bank button", ".starter-tile-bank button", ".starter-clock-controls button",
