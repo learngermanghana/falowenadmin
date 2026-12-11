@@ -2089,11 +2089,18 @@
         "a1-day2-alphabet-pronouns-v3": {
           "workbookVersion": "A1-DAY2-ALPHABET-PRONOUNS-V3",
           "answers": {
+            "Teil 2": {
+              "Answer1": "C) Sie",
+              "Answer2": "A) du",
+              "Answer3": "B) er",
+              "Answer4": "B) Sie",
+              "Answer5": "C) Sie"
+            },
             "Teil 3": {
               "Answer1": "A) ich",
               "Answer2": "B) er",
               "Answer3": "C) sie",
-              "Answer4": "D) wir",
+              "Answer4": "D) du",
               "Answer5": "B) es"
             },
             "Teil 4": {
