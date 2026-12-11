@@ -201,3 +201,23 @@ test("a rebuilt A2 timetable retains repeated history and restores the saved anc
   assert.equal(result.at(-2).curriculumIndex, 27);
   assert.deepEqual(result.at(-1), following);
 });
+
+test("repaired Freiburg A1 schedule keeps repeated Day 2 and all saved future lesson identities", () => {
+  const groups = Array.from({length:23}, (_,day)=>({key:"day:"+day,index:day,day,assignmentIds:["A1-test-"+day],topic:"Day "+day}));
+  const sessions = groups.map((group,day)=>({
+    id:"official-"+day, startsAt:new Date(Date.UTC(2026,11,4+day,18)).toISOString(),
+    status:day<3?"completed":"scheduled", curriculumDay:day, curriculumIndex:day+1,
+    assignmentIds:group.assignmentIds,topic:group.topic,
+  }));
+  const repeat={...sessions[2],id:"repeat-day-2",startsAt:"2026-12-06T19:00:00.000Z"};
+  const original=[...sessions,repeat];
+  const repaired=enrichSessionsWithStableCurriculum({levelId:"A1",lastSessionChangeType:"official-schedule-repair"},original,groups);
+  assert.equal(repaired.length,24);
+  for(const session of original) assert.deepEqual(repaired.find(row=>row.id===session.id),session);
+  assert.equal(new Set(repaired.map(row=>row.curriculumDay)).size,23);
+  const later=enrichSessionsWithStableCurriculum({levelId:"A1",officialScheduleRepairedAt:"2026-12-11",lastSessionChangeType:"manual-reschedule"},original,groups);
+  assert.deepEqual(later,repaired);
+  const missing=enrichSessionsWithStableCurriculum({levelId:"A1",lastSessionChangeType:"official-schedule-repair"},original.filter(row=>row.curriculumDay!==19),groups);
+  assert.ok(!missing.some(row=>row.curriculumDay===19));
+  assert.ok(missing.some(row=>row.curriculumDay===22));
+});

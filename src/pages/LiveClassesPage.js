@@ -31,6 +31,7 @@ function tabButtonStyle(active) {
 
 export default function LiveClassesPage() {
   const [activeTab, setActiveTab] = React.useState(initialTab);
+  const [selectedClassId, setSelectedClassId] = React.useState(() => new URLSearchParams(window.location.search).get("classId") || "");
 
   function selectTab(nextTab) {
     setActiveTab(nextTab);
@@ -106,7 +107,7 @@ export default function LiveClassesPage() {
           role: "tabpanel",
           "aria-labelledby": "live-classes-tab-repair",
         },
-        React.createElement(LiveClassLessonDateRepair),
+        React.createElement(LiveClassLessonDateRepair, { initialClassId: selectedClassId, onClassChange: setSelectedClassId }),
       )
       : React.createElement(
         "div",
@@ -115,7 +116,7 @@ export default function LiveClassesPage() {
           role: "tabpanel",
           "aria-labelledby": "live-classes-tab-classes",
         },
-        React.createElement(LiveClassesPageV2),
+        React.createElement(LiveClassesPageV2, { initialClassId: selectedClassId, onClassChange: setSelectedClassId }),
       ),
   );
 }

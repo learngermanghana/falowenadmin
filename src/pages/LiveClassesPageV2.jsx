@@ -120,12 +120,12 @@ function scheduleRuleLabel(rule = {}) {
   return `${rule.day || "Day"} · ${rule.startTime || "--:--"}${minutes ? ` · ${minutes} minutes` : ""}`;
 }
 
-export default function LiveClassesPageV2() {
+export default function LiveClassesPageV2({ initialClassId = "", onClassChange } = {}) {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const toast = useToast();
   const [classes, setClasses] = useState([]);
-  const [selectedClassId, setSelectedClassId] = useState(() => searchParams.get("classId") || "");
+  const [selectedClassId, setSelectedClassId] = useState(() => initialClassId || searchParams.get("classId") || "");
   const [classSearch, setClassSearch] = useState("");
   const [classFilter, setClassFilter] = useState(() => searchParams.get("language") === "swahili" ? "all" : "active");
   const [languageFilter, setLanguageFilter] = useState(() => searchParams.get("language") || "all");
@@ -198,6 +198,10 @@ export default function LiveClassesPageV2() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [selectedClassId]);
+
+  useEffect(() => {
+    if (selectedClassId) onClassChange?.(selectedClassId);
+  }, [selectedClassId, onClassChange]);
 
   const levelId = useMemo(() => resolveCourseDictionaryLevel(dashboard?.klass || {}), [dashboard?.klass]);
   const isSwahili = dashboard?.klass?.language === "Swahili";
