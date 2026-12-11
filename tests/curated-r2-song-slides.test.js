@@ -7,7 +7,7 @@ import { getReusableSongDraft } from '../src/data/reusableMusicSongbook.js';
 
 test('only selected approved R2 music songs activate in teaching slides and attendance', () => {
   const published=CURATED_MUSIC_DAYS.filter(item=>item.status==='published');
-  assert.deepEqual(published.map(x=>x.assignmentKey),['B1-6.18', 'B1-2.6', 'A1-5', 'A1-12.1', 'B1-5.14', 'A1-4', 'B1-4.13', 'A1-0.2', 'A1-1.1', 'B1-4.12', 'B1-4.10', 'B1-6.20', 'B1-6.19', 'A1-2', 'A1-3.5', 'A1-3.6', 'A1-4.7', 'A1-9', 'A1-13', 'A1-14.1', 'A2-3.8', 'A2-4.10', 'A2-4.11', 'A2-9.23', 'A2-9.24', 'A2-10.27', 'A2-9.25', 'A2-7.18']);
+  assert.deepEqual(published.map(x=>x.assignmentKey),['B1-7.21', 'B1-6.18', 'B1-2.6', 'A1-5', 'A1-12.1', 'B1-5.14', 'A1-4', 'B1-4.13', 'A1-0.2', 'A1-1.1', 'B1-4.12', 'B1-4.10', 'B1-6.20', 'B1-6.19', 'A1-2', 'A1-3.5', 'A1-3.6', 'A1-4.7', 'A1-9', 'A1-13', 'A1-14.1', 'A2-3.8', 'A2-4.10', 'A2-4.11', 'A2-9.23', 'A2-9.24', 'A2-10.27', 'A2-9.25', 'A2-7.18']);
   for(const item of published){
     if (item.discover) {
       assert.ok(['A1-3.5','A1-4.7'].includes(item.assignmentKey));
@@ -118,5 +118,24 @@ test('B1 Day 18 uses the teacher-uploaded recording and matching lyrics, not Day
   assert.equal(song.title, track.title);
   assert.match(song.lyrics, /Nicht jeder Traum wird wahr/);
   assert.equal(song.lyrics.split('\n').filter(line=>line.trim()&&!line.startsWith('[')).length,26);
+  assert.equal(track.cues,undefined);
+});
+
+
+test('B1 Day 21 uses the exact uploaded Lovers Rock recording and final songbook lyrics', () => {
+  const track = getCuratedMusicByAssignment('B1-7.21');
+  const song = getReusableSongDraft('B1-7.21');
+  assert.equal(track.day,21);
+  assert.equal(track.title,'Das ist meine Zeit');
+  assert.equal(track.objectKey,'music/b1/day-21/Das ist meine Zeit.mp3');
+  assert.equal(Buffer.from(track.trackId.split('b64_')[1],'base64url').toString('utf8'),'Das ist meine Zeit.mp3');
+  assert.equal(track.audioUrl,'https://www.falowen.app/api/music?track='+track.trackId);
+  assert.equal(getCuratedMusicForSession({level:'B1',day:21}),track);
+  assert.equal(song.title,track.title);
+  const sections=song.lyrics.split(/\n\n(?=\[)/).map(section=>section.split('\n').filter(line=>line.trim()&&!line.startsWith('[')));
+  assert.deepEqual(sections.map(lines=>lines.length),[4,4,8,8,2]);
+  assert.deepEqual(sections[1],sections[3].slice(0,4));
+  assert.deepEqual(sections[1].slice(0,3),sections[3].slice(4,7));
+  assert.match(song.lyrics,/Mit zwei Freunden zog ich in eine WG/);
   assert.equal(track.cues,undefined);
 });
