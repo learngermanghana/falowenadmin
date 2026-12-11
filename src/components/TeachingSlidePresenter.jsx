@@ -2145,7 +2145,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                 </div>
                 {stage.variantLabel ? <span className={`presenter-practice-variant-badge is-${stage.variant || "standard"}`}>{stage.variantLabel}</span> : null}
               </div>
-              <div className={`presenter-flow-grid ${stage.variant ? `is-${stage.variant}` : ""}`}>
+              <div className={`presenter-flow-grid ${stage.variant ? `is-${stage.variant}` : ""} ${presenterLevel === "B1" ? "presenter-b1-scenario-grid" : ""}`}>
                 {presenterItems.map((item, itemIndex) => (
                   <article key={`${item.title}-${item.detail || item.instruction || itemIndex}`} className={`presenter-flow-card ${stage.variant ? `is-${stage.variant}` : ""}`}>
                     <div className="presenter-flow-card-main">
@@ -2290,7 +2290,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                   </article>
                 ))}
               </div>
-            </>
+            </div>
           ) : stage.type === "summary" ? (
             <section className={`presenter-lesson-summary${presenterLevel === "C2" ? " is-c2" : ""}`}>
               <div className="presenter-lesson-summary-heading">

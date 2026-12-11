@@ -9,6 +9,8 @@ export function presentationContext(search,assignmentId){
  const classId=p.get("classRecordId")||p.get("classId")||"";
  const sessionId=p.get("sessionId")||"";
  const sessionDate=p.get("sessionDate")||"";
+ const linkedAssignment=p.get("assignmentId");
+ if(linkedAssignment&&linkedAssignment.toUpperCase()!==String(assignmentId||"").toUpperCase())return null;
  return /^[a-zA-Z0-9_-]{1,180}$/.test(classId)&&sessionId&&/^\d{4}-\d{2}-\d{2}$/.test(sessionDate)&&/^(?:A2|B1)-\d+\.\d+$/.test(assignmentId||"")?{classId,sessionId,sessionDate,assignmentId}:null;
 }
 
@@ -32,4 +34,14 @@ export function studentPresentationTimer(timer) {
    || (running && (!Number.isFinite(updatedAt) || updatedAt <= 0 || !Number.isFinite(endsAt)
      || endsAt <= updatedAt || endsAt - updatedAt > durationSeconds * 1000))) return null;
  return timer;
+}
+
+
+// Only an actual session matching the current lesson may supply a presentation context.
+export function matchingPresentationSessions(sessions=[], assignmentId="") {
+ const key=String(assignmentId).toUpperCase();
+ return sessions.filter(session=>{
+  const ids=session.assignmentIds||session.chapterIds||session.curriculumIds||[session.assignment_id];
+  return session.id && !session.superseded && !session.selfStudyOnly && !["cancelled","canceled","superseded"].includes(String(session.status||"").toLowerCase()) && Array.isArray(ids) && ids.some(id=>String(id).toUpperCase()===key);
+ });
 }

@@ -5394,3 +5394,13 @@
   .presenter-content .a2-live-actions { width: 100%; }
   .presenter-content .a2-live-actions button { flex: 1 1 9rem; }
 }
+
+/* B1: align the lesson-specific practice variants with the Day 26 mission card.
+   Keep sorting, role cards, decision options and original answer reveal controls. */
+.presenter-b1-standard-scenario .presenter-practice-heading{display:none}
+.presenter-b1-standard-scenario .presenter-flow-card{background:#fff;border:1px solid #cbd5e1;border-radius:18px;padding:clamp(1rem,2.3vw,1.6rem);box-shadow:none}
+.presenter-b1-standard-scenario .presenter-flow-card-main>strong,.presenter-b1-standard-scenario .presenter-practice-instruction{display:none}
+.presenter-b1-standard-scenario .presenter-practice-prompts{display:grid;gap:.65rem}
+.presenter-b1-standard-scenario .presenter-practice-details{border:1px solid #86c9ab;background:#ecfdf5;border-radius:12px;padding:1rem}
+.presenter-b1-standard-scenario .presenter-practice-details summary{color:#065f46;font-weight:800;cursor:pointer}
+.presenter-b1-scenario-grid{grid-template-columns:minmax(0,1fr)!important}
