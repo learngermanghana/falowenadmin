@@ -42,11 +42,11 @@ export const MUSIC_QUESTION_SEEDS_B1 = Object.freeze([
   ],
   [
     "B1-2.6",
-    "Warum bevorzugt die Erzählerin oder der Erzähler das Leben auf dem Land?",
-    "Wegen der Ruhe am Abend.",
-    "Was machen die Geschwister am Wochenende zusammen?",
-    "Sie fahren Rad und gehen durch den Wald; später fahren sie in die Stadt.",
-    "Welche Vorteile und Nachteile haben Stadt und Land für dich?"
+    "Wie beschreibt das Lied die Stadt und ihre Häuser?",
+    "In der Stadt ist immer etwas los; die Häuser sind modern und groß.",
+    "Welche Vorteile des Landlebens nennt das Lied?",
+    "Es ist ruhiger, das Leben ist oft günstiger, und die Luft ist sauber.",
+    "Wo würdest du lieber wohnen? Begründe deine Meinung mit zwei Vergleichen und einem Relativsatz."
   ],
   [
     "B1-3.7",
