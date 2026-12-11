@@ -1,6 +1,7 @@
 import { collection, doc, getDoc, getDocs, query, where, runTransaction, updateDoc } from "firebase/firestore";
 import { auth, db } from "../firebase.js";
 import { saveAnnouncementRow } from "./communicationService.js";
+import { fetchIntegrationHealth } from "./integrationEventService.js";
 import { assignmentIdentity, studentIdentity, isVoidedReassessment, validateReassessment, voidedSubmissionPatch, REASSESSMENT_STATUS, buildReassessmentAnnouncement } from "../utils/penaltyFreeReassessment.js";
 
 const find = (name, field, value) => getDocs(query(collection(db, name), where(field, "==", value)));
@@ -10,6 +11,10 @@ const safeId = value => value.replace(/[/#?[\]]+/g, "_");
 export async function grantPenaltyFreeReassessment({ submissionPath, reason, note }) {
   const tutorUid = auth.currentUser?.uid;
   if (!tutorUid || !/^submissions\/[^/]+$/.test(submissionPath || "")) throw new Error("A signed-in tutor and a verified course submission are required.");
+  // The existing announcement integration is administrator-only. Check access
+  // and configuration before changing the assignment, without widening permissions.
+  const health = await fetchIntegrationHealth();
+  if (!health?.integrations?.communication?.configured) throw new Error("Announcement email delivery is not configured. The assignment was not reopened.");
   const submissionRef = doc(db, submissionPath);
   const original = await getDoc(submissionRef);
   if (!original.exists()) throw new Error("Submission not found.");
