@@ -117,7 +117,7 @@ export const A1_DAYS1_TO5_QUICK_CHECKS = Object.freeze({
   // The grouped Day 2 has its own prompt pair; the seven legacy banks remain unchanged.
   "A1-0.2_1.1": [
     check("Welche Buchstaben sind Umlautbuchstaben?", "Ä, Ö und Ü.", "These are the three umlauts; ß is Eszett."),
-    check("Was ist richtig: ich lerne oder ich lernen?", "ich lerne.", "The regular ich form takes -e."),
+    check("Welches Personalpronomen bedeutet I?", "ich.", "Recognise the meaning of the pronoun."),
   ],
   "A1-0.1": [
     check("Was sagst du, wenn deine Freundin morgens kommt?", "Guten Morgen!", "Use the morning greeting without requiring a long dialogue."),
@@ -154,7 +154,7 @@ export const A1_DAYS1_TO5_QUICK_CHECKS = Object.freeze({
 export const A1_DAYS1_TO5_APPLICATION_CHECKS = Object.freeze({
   "A1-0.2_1.1": [
     check("Buchstabiere „Weg“ langsam.", "W-E-G.", "Name the three letters in order with clear German sounds."),
-    check("Wähle die richtige Form: „Sie lernen Deutsch“ oder „Sie lernt Deutsch“, wenn du höflich sprichst.", "Sie lernen Deutsch.", "Formal Sie takes -en; contrast with singular sie lernt."),
+    check("Du, ihr oder Sie: Wie sprichst du deinen Lehrer an?", "Sie.", "Formal address uses Sie."),
   ],
   "A1-0.1": [
     check("Wähle die höfliche Frage: „Wie geht es dir?“ oder „Wie geht es Ihnen?“", "Wie geht es Ihnen?", "A formal conversation requires Ihnen."),
