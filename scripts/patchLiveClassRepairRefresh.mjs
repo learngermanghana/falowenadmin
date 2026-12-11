@@ -11,14 +11,13 @@ function replaceRequired(source, before, after, label) {
 }
 
 let repairSource = await readFile(repairPath, "utf8");
-const refreshBefore = "      await refresh();\n";
-const refreshAfter = `      await refresh();\n      window.dispatchEvent(new CustomEvent("${eventName}", { detail: { classId } }));\n`;
+const refreshPattern = /^([ \t]*)(?:const refreshed = )?await refresh\(\);$/gm;
+const eventLine = `window.dispatchEvent(new CustomEvent("${eventName}", { detail: { classId } }));`;
 
 if (!repairSource.includes(`new CustomEvent("${eventName}"`)) {
-  const matches = repairSource.match(/      await refresh\(\);\n/g) || [];
+  const matches = [...repairSource.matchAll(refreshPattern)];
   if (matches.length < 2) throw new Error("LiveClassLessonDateRepair refresh anchors changed; expected repair and restore refreshes");
-  repairSource = repairSource.replace(refreshBefore, refreshAfter);
-  repairSource = repairSource.replace(refreshBefore, refreshAfter);
+  repairSource = repairSource.replace(refreshPattern, (line, indent) => line + "\n" + indent + eventLine);
 }
 await writeFile(repairPath, repairSource);
 
