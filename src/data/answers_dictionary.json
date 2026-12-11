@@ -2492,15 +2492,13 @@
         "Answer7": "B) Vertrauen, Unterstutzung, Ehrlichkeit, Gemeinsame Interessen und Vergebung"
       },
       "teil4": {
-        "Answer1": "A) Hort zu und gibt Rastschlage",
-        "Answer2": "A) Gemeinsame Erlebnisse und Erinnerungen",
-        "Answer3": "A) Sie vermeidet Missverstandnisse",
-        "Answer4": "B) Mit Freude",
-        "Answer5": "B) Fehler zu vergeben"
+        "Answer1": "B) Falsch",
+        "Answer2": "A) Richtig",
+        "Answer3": "B) Falsch",
+        "Answer4": "A) Richtig",
+        "Answer5": "B) Falsch"
       }
     },
-    "answer_url": "https://docs.google.com/spreadsheets/d/1M8ZeJrG3z1CjUhE09QCEf2p7XtruShjQl-8EzEfWvIQ/gviz/tq?tqx=out:html&sheet=Key",
-    "sheet_url": "https://docs.google.com/spreadsheets/d/1M8ZeJrG3z1CjUhE09QCEf2p7XtruShjQl-8EzEfWvIQ/edit",
     "format": "objective",
     "assignment_id": "B1-1.2",
     "expectedParts": [
@@ -2527,7 +2525,30 @@
         "gradingMode": "answer_key",
         "instruction": "Grade this part against the reference answers in answers."
       }
-    }
+    },
+    "workbookRevisions": {
+      "b1-day2-legacy": {
+        "answers": {
+          "teil3": {
+            "Answer1": "B) Vertrauen",
+            "Answer2": "B) Emotional, finanziell oder praktisch",
+            "Answer3": "A) Sie schaffen gemeinsame Erlebnisse und Erinnerungen",
+            "Answer4": "A) Sie hilft, Missverstandnisse zu vermeiden",
+            "Answer5": "B) Den Fehler vergeben und hinter sich lassen",
+            "Answer6": "B) Er starkt die individuelle Freiheit",
+            "Answer7": "B) Vertrauen, Unterstutzung, Ehrlichkeit, Gemeinsame Interessen und Vergebung"
+          },
+          "teil4": {
+            "Answer1": "A) Hort zu und gibt Rastschlage",
+            "Answer2": "A) Gemeinsame Erlebnisse und Erinnerungen",
+            "Answer3": "A) Sie vermeidet Missverstandnisse",
+            "Answer4": "B) Mit Freude",
+            "Answer5": "B) Fehler zu vergeben"
+          }
+        }
+      }
+    },
+    "workbookVersion": "B1-1.2-HOEREN-V2"
   },
   "B1 1.3 Erfolgsgeschichten": {
     "answers": {

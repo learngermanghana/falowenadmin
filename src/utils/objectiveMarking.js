@@ -604,6 +604,13 @@ export function selectVersionedObjectiveReferenceEntry(referenceEntry = {}, subm
     || referenceEntry?.assignment_id
     || "";
   if (isA1Day2Assignment(resolvedAssignmentId)) return selectA1Day2Reference(referenceEntry, submissionText, resolvedAssignmentId);
+  if (normalizeAssignmentId(resolvedAssignmentId) === "B1-1.2") {
+    const current = Object.values(answersDictionary).find(entry => entry.assignment_id === "B1-1.2");
+    const isV2 = String(submissionText || "").split(/\r?\n/).some(line => line.trim() === "B1-1.2-HOEREN-V2");
+    const selected = isV2 ? current : current.workbookRevisions["b1-day2-legacy"];
+    const { parts, rawAnswers, answers, answerKeys, answer_key, key, ...base } = referenceEntry;
+    return { ...base, ...selected, answers: selected.answers, totalAnswers: 12, expectedParts: ["teil3", "teil4"], referenceAnswerParts: ["teil3", "teil4"], writingParts: [], aiGradedParts: [], workbookVersion: isV2 ? "B1-1.2-HOEREN-V2" : "b1-day2-legacy" };
+  }
   if (normalizeAssignmentId(resolvedAssignmentId) === "A1-12.1" && /A1-12\.1-(?:READING-V2|BAHNHOF-HOEREN-V3)/i.test(submissionText)) {
     const source = Object.values(answersDictionary).find(entry => entry.assignment_id === "A1-12.1");
     const newListening = /A1-12\.1-BAHNHOF-HOEREN-V3/i.test(submissionText);

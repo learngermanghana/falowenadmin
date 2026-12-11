@@ -128,3 +128,8 @@ admins can change the selected class.
 ## German B1 Day 2 · Freunde fürs Leben · classroom Hören
 
 The active `b1-day-2-freunde-fuers-leben` presenter (assignment `B1-1.2`) uses `src/data/b1Day2Listening.js` for the five source-order Richtig/Falsch items, teacher-provided evidence and answers from `falowen-b1-hoeren-freunde-furs-leben-questions-key.json`. The existing interactive knowledge/Hören stage plays the exact private R2 recording `b1/day-02/falowen-b1-hoeren-freunde-furs-leben.mp3` via the staff-authenticated learner signer `/api/course-media/classroom/b1/2/audio-url`. The learner repository must register the same key before production release. The original music stage and learner workbook/graded Teil 4 are unchanged. Confirm playback after release.
+
+
+## B1 Day 2 graded workbook listening (11 December 2026)
+
+The learner's `B1-1.2` Teil 4 is a separate recording from the classroom summer-festival Hören. For the new graded Jonas/Leon/Sarah/Anna dialogue, the current answer order is B, A, B, A, B (A = Richtig; B = Falsch). The learner manifest and Admin dictionary/snapshot agree. The objective reference selector chooses the new key for the explicit `B1-1.2-HOEREN-V2` submission marker and the historical key for unversioned work, including prior-attempt reviews. The seven Lesen answers and 12-question objective total are unchanged. Do not use the old external answer sheet for the new recording. The active classroom listening source remains unchanged.

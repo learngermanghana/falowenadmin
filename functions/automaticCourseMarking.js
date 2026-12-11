@@ -36,6 +36,27 @@ function eligible(submission, level, assignmentKey) {
 // completeness checks and the student-facing answer reference, otherwise the
 // old three-part A1-12.1 key incorrectly requires a nonexistent Teil 2.
 function selectSubmittedWorkbookReference(referenceEntry = {}, assignmentKey = '', submissionText = '') {
+  if (String(assignmentKey).trim().toUpperCase() === 'B1-1.2') {
+    const dictionary = require('../src/data/answers_dictionary.json');
+    const source = Object.values(dictionary).find(entry => entry.assignment_id === 'B1-1.2');
+    const isV2 = String(submissionText || '').split(/\r?\n/).some(line => line.trim() === 'B1-1.2-HOEREN-V2');
+    const selected = isV2 ? source : source?.workbookRevisions?.['b1-day2-legacy'];
+    const objective = ['teil3', 'teil4'];
+    if (!selected?.answers || Object.keys(selected.answers.teil3 || {}).length !== 7 || Object.keys(selected.answers.teil4 || {}).length !== 5) {
+      throw new Error('Missing B1 Day 2 answer-key revision; tutor review required');
+    }
+    const parts = Object.fromEntries(objective.map(id => [id, {
+      answers: Object.entries(selected.answers[id]).map(([questionKey, rawCorrectAnswer]) => ({ questionKey, rawCorrectAnswer: String(rawCorrectAnswer) })),
+      answerCount: Object.keys(selected.answers[id]).length,
+    }]));
+    return {
+      ...referenceEntry, ...selected, parts, rawAnswers: selected.answers,
+      expectedParts: objective, referenceAnswerParts: objective, excludedParts: [],
+      writingParts: [], aiGradedParts: [], totalAnswers: 12,
+      partGrading: Object.fromEntries(objective.map(id => [id, { label: id, hasReferenceAnswers: true, gradingMode: 'answer_key' }])),
+      selectedWorkbookRevision: isV2 ? 'B1-1.2-HOEREN-V2' : 'b1-day2-legacy',
+    };
+  }
   if (String(assignmentKey).trim().toUpperCase() !== 'A1-12.1') return referenceEntry;
   const tags = [...new Set((String(submissionText).match(/\bA1-12\.1-(?:BAHNHOF-HOEREN-V3|READING-V2)\b/gi) || [])
     .map(value => value.toUpperCase()))];
