@@ -13,11 +13,17 @@ service cloud.firestore {
       return exists(access) ? get(access).data.examOnly == true : request.auth.token.get('examOnly', false) == true;
     }
 
+    function pendingSignupReview() {
+      let application = /databases/$(database)/documents/pendingSignupApplications/$(request.auth.uid);
+      return exists(application) && get(application).data.status != 'approved';
+    }
+
     function courseUser() {
       return signedIn() && !isExamOnly() && (
-        isStaff() ||
-        !exists(/databases/$(database)/documents/organisationPartnerMembers/$(request.auth.uid)) ||
-        get(/databases/$(database)/documents/organisationPartnerMembers/$(request.auth.uid)).data.get('courseAccessAllowed', false) == true
+        isStaff() || (!pendingSignupReview() && (
+          !exists(/databases/$(database)/documents/organisationPartnerMembers/$(request.auth.uid)) ||
+          get(/databases/$(database)/documents/organisationPartnerMembers/$(request.auth.uid)).data.get('courseAccessAllowed', false) == true
+        ))
       );
     }
 
@@ -81,10 +87,10 @@ service cloud.firestore {
       allow read: if isOwner(userId) || isStaff();
       allow create, update, delete: if isOwner(userId);
       match /{collectionId}/{document=**} {
-        allow read: if isOwner(userId) || isStaff();
+        allow read: if collectionId != 'chatgptDraftReceipts' && (isOwner(userId) || isStaff());
         // Workbook writes must use the server route, which rechecks the current
         // enrolled programme and expiry. Keep historic submissions readable.
-        allow create, update, delete: if isOwner(userId) && collectionId != 'swahiliLessons' && collectionId != 'chatgptVocabularyRevision';
+        allow create, update, delete: if isOwner(userId) && collectionId != 'swahiliLessons' && collectionId != 'chatgptVocabularyRevision' && collectionId != 'chatgptDraftReceipts';
       }
     }
 
@@ -105,7 +111,7 @@ service cloud.firestore {
 
     match /swahiliTeacherReviews/{reviewId} {
       allow get: if canReviewSwahili() || (signedIn() &&
-        (reviewId == request.auth.uid || reviewId.replace('_day-([2-9]|1[0-9]|20)$', '') == request.auth.uid || (reviewId == request.auth.uid + '_b1-day-28' || reviewId == request.auth.uid + '_b1-day-26' || reviewId == request.auth.uid + '_b1-day-27')) &&
+        (reviewId == request.auth.uid || reviewId.replace('_day-([2-9]|1[0-9]|20)$', '') == request.auth.uid || (reviewId == request.auth.uid + '_b1-day-28' || reviewId == request.auth.uid + '_b1-day-26' || reviewId == request.auth.uid + '_b1-day-27' || reviewId == request.auth.uid + '_b2-day-1')) &&
         (resource == null || resource.data.studentId == request.auth.uid));
       allow list: if canReviewSwahili();
       allow create, update: if canReviewSwahili() &&
@@ -119,10 +125,12 @@ service cloud.firestore {
         ((request.resource.data.lessonId == 'swahili-day-1' && reviewId == request.resource.data.studentId) ||
           (request.resource.data.lessonId.matches('swahili-day-([2-9]|1[0-9]|20)') &&
             reviewId == request.resource.data.studentId + '_' + request.resource.data.lessonId.replace('^swahili-', '')) ||
-          (request.resource.data.lessonId.matches('swahili-b1-day-(26|27|28)') && reviewId == request.resource.data.studentId + '_' + request.resource.data.lessonId.replace('^swahili-', '')));
+          (request.resource.data.lessonId.matches('swahili-(b1-day-(26|27|28)|b2-day-1)') && reviewId == request.resource.data.studentId + '_' + request.resource.data.lessonId.replace('^swahili-', '')));
     }
 
     match /writingProgress/{progressId} {
+      // A first draft transaction must be able to confirm the document is absent.
+      allow get: if signedIn() && resource == null && progressId.matches("^[^/]+__course$");
       allow create: if ownsIncoming();
       allow read: if ownsResource() || isStaff();
       allow update: if ownsResource() && ownsIncoming() && ownershipFieldsUnchanged();
@@ -137,6 +145,10 @@ service cloud.firestore {
     }
 
     // Server-owned grant records remain private.
+    // Credentials are created and read exclusively through authenticated server routes.
+    match /falowenPublicCredentials/{id} { allow read, write: if false; }
+    match /falowenCredentialOwners/{id} { allow read, write: if false; }
+    match /falowenLinkedInIdentities/{id} { allow read, write: if false; }
     match /courseSubmissionAccess/{uid} {
       allow read, write: if false;
     }
@@ -278,6 +290,56 @@ service cloud.firestore {
       allow delete: if ownsStudentResource() || isStaff();
     }
 
+    function validReferenceBankEntry(data, entryId) {
+      return data.keys().hasOnly(['uid', 'language', 'level', 'day', 'assignmentKey', 'topic',
+                                  'materials', 'version', 'revision', 'updatedAt', 'personalNotes', 'recovered', 'sourceMarkedAt', 'sourceAttemptId']) &&
+        (!('sourceMarkedAt' in data) || (data.sourceMarkedAt is int && data.sourceMarkedAt > 0 && data.sourceAttemptId is string && data.sourceAttemptId.size() <= 120)) &&
+        (!('sourceAttemptId' in data) || 'sourceMarkedAt' in data) &&
+        (!('personalNotes' in data) || (data.personalNotes is string && data.personalNotes.size() <= 1000)) &&
+        data.uid == request.auth.uid && data.language == 'german' && data.level == 'C1' &&
+        data.version == 1 && data.day is int && data.day >= 1 && data.day <= 28 &&
+        data.assignmentKey == (
+          data.day <= 5 ? 'C1-1.' + string(data.day) :
+          data.day <= 10 ? 'C1-2.' + string(data.day - 5) :
+          data.day <= 15 ? 'C1-3.' + string(data.day - 10) :
+          data.day <= 20 ? 'C1-4.' + string(data.day - 15) :
+          data.day <= 25 ? 'C1-5.' + string(data.day - 20) :
+          'C1-6.' + string(data.day - 25)
+        ) &&
+        entryId == data.uid + '__' + data.language + '__' + data.level + '__' + data.assignmentKey &&
+        data.topic is string && data.topic.size() <= 180 && data.updatedAt is timestamp &&
+        data.materials is map &&
+        data.materials.keys().hasOnly(['original', 'suggested', 'vocabulary', 'phrases', 'mistakes']) &&
+        data.materials.original is list && data.materials.suggested is list &&
+        data.materials.original.size() + data.materials.suggested.size() >= (data.get('recovered', false) == true ? 1 : 3) &&
+        data.materials.original.size() + data.materials.suggested.size() <= 5 &&
+        data.materials.vocabulary is list && data.materials.vocabulary.size() >= (data.get('recovered', false) == true ? 0 : 1) && data.materials.vocabulary.size() <= 5 &&
+        data.materials.phrases is list && data.materials.phrases.size() >= (data.get('recovered', false) == true ? 0 : 1) && data.materials.phrases.size() <= 4 &&
+        data.materials.mistakes is list && data.materials.mistakes.size() <= 5 &&
+        data.revision.keys().hasOnly(['step', 'dueAt']) &&
+        data.revision.step is int && data.revision.step >= 0 && data.revision.step <= 4 &&
+        (data.revision.step == 4 ? data.revision.dueAt == null : data.revision.dueAt is int);
+    }
+
+    match /learnerReferenceBank/{entryId} {
+      allow get: if courseUser() &&
+        (resource == null ? entryId.matches('^' + request.auth.uid + '__german__C1__C1-[1-6][.][1-5]$') :
+          resource.data.uid == request.auth.uid);
+      allow list: if courseUser() && resource.data.uid == request.auth.uid &&
+        resource.data.language == 'german' && resource.data.level == 'C1' && request.query.limit <= 28;
+      // canWriteCourseWork already checks courseUser. Avoid repeating those
+      // document lookups and rule expressions on the same write.
+      allow create: if
+        ((request.resource.data.get('recovered', false) == true && courseUser()) ||
+          canWriteCourseWork(request.resource.data, false)) &&
+        validReferenceBankEntry(request.resource.data, entryId);
+      allow update: if
+        (canWriteCourseWork(request.resource.data, false) ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revision', 'personalNotes', 'updatedAt']) && courseUser())) &&
+        resource.data.uid == request.auth.uid && validReferenceBankEntry(request.resource.data, entryId) &&
+        request.resource.data.get('sourceMarkedAt', 0) >= resource.data.get('sourceMarkedAt', 0);
+    }
+
     match /writingReferences/{docId} {
       allow create: if ownsIncoming();
       allow read: if ownsResource() || isStaff();
@@ -314,31 +376,14 @@ service cloud.firestore {
     }
 
     // Canonical live-class records are readable by signed-in students.
-    // Scheduling, tutor assignment and meeting references must be server/admin-owned.
-    // Assigned teachers retain the live presenter controls used by teaching slides.
-    match /classes/{classId} {
+    // Only admins and tutors can change scheduling and communication records.
+    match /classes/{document=**} {
       allow read: if signedIn();
-      allow create, delete: if isManualLeadsAdmin();
-      allow update: if isManualLeadsAdmin() || (
-        signedIn() &&
-        request.auth.token.get('staff', false) == true &&
-        resource.data.get('tutorId', '') == request.auth.uid &&
-        exists(/databases/$(database)/documents/falowenStaffAccess/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/falowenStaffAccess/$(request.auth.uid)).data.get('active', false) == true &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'presenterSessions', 'presenterLiveSession', 'presenterActiveSessionKey',
-          'presenterActiveSessionUpdatedAt', 'presenterActiveSessionUpdatedAtMs',
-          'presenterLastCompletedSessionKey', 'presenterLastCompletedAt', 'presenterLastCompletedAtMs'
-        ])
-      );
+      allow write: if isStaff();
     }
     match /classSessions/{document=**} {
       allow read: if signedIn();
       allow write: if isStaff();
-    }
-    // Class-specific meeting credentials are accessed only by authenticated server endpoints.
-    match /classPrivateZoomProfiles/{document=**} {
-      allow read, write: if false;
     }
     match /zoomProfiles/{document=**} {
       allow read: if signedIn();
@@ -407,12 +452,89 @@ service cloud.firestore {
         && request.resource.data.expiresAt > request.time;
     }
 
+    // Private registration metadata; only verified administrators may review
+    // flags. Client access to network hashes, salt and permits is denied.
+    function signupReviewAdmin() {
+      return signedIn() && (
+        request.auth.token.get('admin', false) == true ||
+        request.auth.token.get('role', '') == 'admin' ||
+        (request.auth.token.get('email_verified', false) == true &&
+         request.auth.token.get('email', '') == 'moxflex@gmail.com')
+      );
+    }
+
+    match /pendingSignupApplications/{uid} {
+      allow get: if isOwner(uid) || signupReviewAdmin();
+      allow list: if signupReviewAdmin();
+      allow create: if isOwner(uid) && !isExamOnly()
+        && request.resource.data.keys().hasOnly(['uid','email','studentCode','status','profile','createdAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.studentCode is string
+        && request.resource.data.studentCode.matches('^[a-zA-Z0-9_-]{1,180}$')
+        && request.resource.data.profile is map
+        && request.resource.data.profile.keys().hasOnly(['name','firstName','middleName','lastName','certificateNameConfirmed','level','className','phone','location','countryCode','country','program','additionalProgrammeInterest','preferredInterfaceLanguage','address','emergencyContactPhone','tuitionFee','balanceDue','paystackLink','paymentIntentAmount'])
+        && request.resource.data.profile.program in ['german','swahili']
+        && request.resource.data.profile.name is string
+        && request.resource.data.profile.name.size() <= 180
+        && request.resource.data.profile.phone is string
+        && request.resource.data.profile.phone.size() <= 50
+        && request.resource.data.profile.emergencyContactPhone is string
+        && request.resource.data.profile.emergencyContactPhone.size() <= 50
+        && !exists(/databases/$(database)/documents/students/$(uid))
+        && !exists(/databases/$(database)/documents/students/$(request.resource.data.studentCode));
+      allow update, delete: if false;
+    }
+
+    match /signupDiagnostics/{reference} {
+      allow read: if signupReviewAdmin();
+      allow write: if false;
+    }
+
+    match /signupRegistrationReviews/{reviewId} {
+      allow read: if signupReviewAdmin();
+      allow update: if signupReviewAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewedBy']) &&
+        request.resource.data.reviewedAt == request.time &&
+        request.resource.data.reviewedBy == request.auth.uid &&
+        ((resource.data.status == 'pending' && request.resource.data.status in ['approved','rejected']) ||
+         (resource.data.status == 'ip_flag' && request.resource.data.status == 'acknowledged'));
+      allow create, delete: if false;
+    }
+    match /signupNetworkKeys/{key} { allow read, write: if false; }
+    match /signupNetworkConfig/{key} { allow read, write: if false; }
+    match /signupTrialPermits/{key} { allow read, write: if false; }
+
+    function validSignupTrialPermit(studentId) {
+      let policy = /databases/$(database)/documents/signupNetworkConfig/policy;
+      let permitId = request.resource.data.get('signupTrialPermit', '');
+      let safePermitId = permitId is string && permitId.matches('^[a-f0-9]{48}$') ? permitId : 'invalid';
+      let permit = /databases/$(database)/documents/signupTrialPermits/$(safePermitId);
+      // Activate the mandatory check only after backend + frontend deployment
+      // and a real signup smoke test. Existing student updates are unaffected.
+      return !exists(policy) || get(policy).data.get('enforced', false) != true ||
+        request.resource.data.get('registrationSource', '') == 'university-invite' ||
+        (permitId is string && permitId.matches('^[a-f0-9]{48}$') && exists(permit) &&
+         get(permit).data.expiresAt > request.time &&
+         get(permit).data.email == request.auth.token.email &&
+         get(permit).data.email == request.resource.data.get('email', '') &&
+         get(permit).data.program == request.resource.data.get('program', '') &&
+         get(permit).data.phone == request.resource.data.get('phone', '') &&
+         (get(permit).data.studentCode == studentId ||
+          (get(permit).data.studentCode == '' && studentId == request.auth.uid)));
+    }
+
     match /students/{studentId} {
       // Recovery may look up a missing UID document before querying the legacy
       // student-code profile. Only the root profile is readable while paused.
       allow read: if courseUser() || (request.auth != null && (studentId == request.auth.uid || resource.data.uid == request.auth.uid || resource.data.email == request.auth.token.email));
       allow create: if signedIn() && (isStaff() || (!isExamOnly() && request.resource.data.get('courseType', 'full_course') == 'full_course' && !request.resource.data.keys().hasAny(['accountDeletionStatus', 'notificationsPausedForDeletion', 'systemDeletionTest', 'accountType', 'courseEnrollmentPreserved', 'secondaryProgram', 'coursePlacements', 'courseDiscount', 'courseCheckoutStartedAt'])
         && request.resource.data.get('uid', '') == request.auth.uid
+        && (!existsAfter(/databases/$(database)/documents/pendingSignupApplications/$(request.auth.uid)) ||
+          getAfter(/databases/$(database)/documents/pendingSignupApplications/$(request.auth.uid)).data.status == 'approved')
+        && validSignupTrialPermit(studentId)
         && request.resource.data.get('role', 'student') == 'student'
         && request.resource.data.get('isTutor', false) == false
         && request.resource.data.get('paymentStatus', 'pending') in ['pending', 'exempt_pending']
@@ -445,7 +567,7 @@ service cloud.firestore {
           || studentId == request.auth.uid
           || (resource.data.get('uid', '') == '' && resource.data.get('email', '') == request.auth.token.email))
         && (!isExamOnly() || resource.data.get('uid', '') == request.auth.uid)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid', 'role', 'studentCode', 'studentcode', 'program'])
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid', 'role', 'studentCode', 'studentcode', 'program', 'signupTrialPermit'])
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['accountDeletionStatus', 'notificationsPausedForDeletion', 'systemDeletionTest', 'accountType', 'courseType', 'courseEnrollmentPreserved', 'secondaryProgram', 'coursePlacements',
           'institutionId', 'institutionName', 'cohortId', 'instructorName', 'registrationSource', 'universityInvitationCode', 'institutionVerification', 'accessType', 'courseDiscount', 'courseCheckoutStartedAt'])
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
