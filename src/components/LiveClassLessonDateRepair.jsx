@@ -121,7 +121,7 @@ function AnchorRestoreControls({
   );
 }
 
-export default function LiveClassLessonDateRepair() {
+export default function LiveClassLessonDateRepair({ initialClassId = "", onClassChange } = {}) {
   const { user } = useAuth();
   const toast = useToast();
   const [classes, setClasses] = useState([]);
@@ -143,7 +143,7 @@ export default function LiveClassLessonDateRepair() {
       .then((rows) => {
         if (!active) return;
         setClasses(rows);
-        const remembered = new URLSearchParams(window.location.search).get("classId") || window.localStorage.getItem("falowen-live-class-repair-class-id") || "";
+        const remembered = initialClassId || new URLSearchParams(window.location.search).get("classId") || window.localStorage.getItem("falowen-live-class-repair-class-id") || "";
         const nextClassId = rows.some((item) => item.id === remembered) ? remembered : rows[0]?.id || "";
         setClassId(nextClassId);
       })
@@ -166,6 +166,7 @@ export default function LiveClassLessonDateRepair() {
     }
 
     window.localStorage.setItem("falowen-live-class-repair-class-id", classId);
+    onClassChange?.(classId);
     setLoading(true);
     setMessage("");
     getCompatibleClassDashboard(classId)
@@ -249,6 +250,7 @@ export default function LiveClassLessonDateRepair() {
   const needsRepair = Boolean(
     plan && !repairBlockedByManualMoves && (
       changedItems.length
+      || plan.missingLessons > 0
       || plan.currentSessions < plan.expectedLessons
       || String(dashboard?.klass?.endDate || "") !== plan.endDate
     )
@@ -315,7 +317,19 @@ export default function LiveClassLessonDateRepair() {
         sessions: scopedSessions,
         adminId: user?.uid || user?.email || "admin",
       });
-      await refresh();
+      const refreshed = await refresh();
+      const verified = buildOfficialLessonSchedulePlan({
+        classId,
+        klass: refreshed.klass,
+        sessions: refreshed.sessions.filter(session => belongsToSelectedClass(session, classId, refreshed.klass)),
+        excludedDates: refreshed.klass?.holidayDatesExcluded || [],
+      });
+      if (verified.missingLessons || verified.changedLessons) {
+        const warning = `Repair saved, but verification still reports ${verified.missingLessons} missing lesson(s) and ${verified.changedLessons} date correction(s). Review the remaining differences before repairing again.`;
+        setMessage(warning);
+        toast.error(warning, { durationMs: 10000 });
+        return;
+      }
       const successMessage = `${result.levelId} timetable repaired: ${result.expectedLessons} ${result.countLabel}, ${result.created} missing session(s) created, ${result.moved} date(s) corrected, end date ${formatDate(result.endDate)}.`;
       setMessage(successMessage);
       toast.success(successMessage, { durationMs: 10000 });

@@ -299,6 +299,14 @@ export function recoverA1MissingGreetings(sessions = [], groups = []) {
   }))];
 }
 
+// An explicit A1 repair is authoritative; repeated teaching rows are not new curriculum positions.
+export function hasAdminRepairedA1Schedule(klass = {}) {
+  return normalize(klass.levelId || klass.level).toUpperCase() === "A1"
+    && Boolean(klass.officialScheduleRepairedAt
+      || ["official-schedule-repair", "restore-following-weekly-pattern"].includes(klass.lastSessionChangeType)
+      || klass.scheduleAnchorSource === "admin-selected-following-restore");
+}
+
 export function hasAdminRebuiltA2Schedule(klass = {}) {
   return /^A2$/i.test(normalize(klass.levelId || klass.level))
     && klass.scheduleAnchorMode === "rebuild-from-selected-session"
@@ -307,6 +315,8 @@ export function hasAdminRebuiltA2Schedule(klass = {}) {
 
 export function enrichSessionsWithStableCurriculum(klass = {}, sessions = [], groups = []) {
   const ordered = [...filterObsoleteTeachingSlots(klass, sessions)].sort((left, right) => sessionTime(left) - sessionTime(right));
+
+  if (hasAdminRepairedA1Schedule(klass)) return ordered;
 
   if (hasAdminRebuiltA2Schedule(klass)) {
     // The rebuild assigns each session explicitly. Repeated meetings in the

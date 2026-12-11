@@ -1,7 +1,7 @@
 import {
   collection,
   doc,
-  getDocs,
+  getDocsFromServer,
   query,
   serverTimestamp,
   where,
@@ -69,10 +69,10 @@ function generatedSessionId(classId, startsAt, timezone) {
 }
 
 async function querySessions(field, identifier) {
-  const snap = await getDocs(
+  const snap = await getDocsFromServer(
     query(collection(db, "classSessions"), where(field, "==", identifier)),
   );
-  return snap.docs.map((item) => ({ id: item.id, ...item.data() }));
+  return snap.docs.map((item) => ({ ...item.data(), id: item.id }));
 }
 
 export async function loadRawRepairSessions(classId, klass = {}, fallbackSessions = []) {
@@ -102,6 +102,9 @@ export async function loadRawRepairSessions(classId, klass = {}, fallbackSession
   const results = await Promise.allSettled(
     lookups.map(([field, identifier]) => querySessions(field, identifier)),
   );
+  if (!results.some(result => result.status === "fulfilled")) {
+    throw new Error("Could not read current session records from the server. No repair was saved.");
+  }
   results.forEach((result) => {
     if (result.status !== "fulfilled") return;
     result.value.forEach((rawSession) => {
@@ -110,9 +113,9 @@ export async function loadRawRepairSessions(classId, klass = {}, fallbackSession
       const preferred = found.get(sessionId);
       if (preferred?.repairPreferredRecord === true) {
         found.set(sessionId, {
-          ...session,
           ...preferred,
-          classRecordId: normalize(preferred.classRecordId) || normalize(session.classRecordId),
+          ...session,
+          classRecordId: normalize(session.classRecordId) || normalize(preferred.classRecordId),
           repairCanonicalOwnerInferred: preferred.repairCanonicalOwnerInferred === true || session.repairCanonicalOwnerInferred === true,
           id: sessionId,
           repairPreferredRecord: true,
@@ -243,9 +246,13 @@ export async function repairClassToOfficialLessonSchedule({
     let sessionId = normalize(item.session?.id);
     if (!sessionId) {
       const preferredId = generatedSessionId(resolvedClassId, item.targetStartsAt, plan.timezone);
-      sessionId = !existingIds.has(preferredId) && !assignedIds.has(preferredId)
-        ? preferredId
-        : `${resolvedClassId}_session_${String(item.lessonNumber).padStart(2, "0")}`;
+      const fallbackId = `${resolvedClassId}_session_${String(item.lessonNumber).padStart(2, "0")}`;
+      sessionId = preferredId;
+      if (existingIds.has(sessionId) || assignedIds.has(sessionId)) {
+        sessionId = fallbackId;
+        let suffix = 1;
+        while (existingIds.has(sessionId) || assignedIds.has(sessionId)) sessionId = `${fallbackId}_${suffix++}`;
+      }
       created += 1;
     } else if (item.changed) {
       moved += 1;
@@ -359,6 +366,7 @@ export async function repairClassToOfficialLessonSchedule({
     duplicateSessionAliasesSuperseded: aliasesSuperseded,
     orphanSessionsSuperseded: orphansSuperseded,
     lastSessionChangeType: "official-schedule-repair",
+    officialScheduleRepairedAt: serverTimestamp(),
     sessionScheduleVersion: Date.now(),
     sessionScheduleUpdatedAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
