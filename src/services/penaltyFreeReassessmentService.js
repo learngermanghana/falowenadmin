@@ -1,6 +1,7 @@
-import { collection, doc, getDoc, getDocs, query, where, runTransaction } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, query, where, runTransaction, updateDoc } from "firebase/firestore";
 import { auth, db } from "../firebase.js";
-import { assignmentIdentity, studentIdentity, isVoidedReassessment, validateReassessment, voidedSubmissionPatch, REASSESSMENT_STATUS } from "../utils/penaltyFreeReassessment.js";
+import { saveAnnouncementRow } from "./communicationService.js";
+import { assignmentIdentity, studentIdentity, isVoidedReassessment, validateReassessment, voidedSubmissionPatch, REASSESSMENT_STATUS, buildReassessmentAnnouncement } from "../utils/penaltyFreeReassessment.js";
 
 const find = (name, field, value) => getDocs(query(collection(db, name), where(field, "==", value)));
 const uniqueDocs = snapshots => [...new Map(snapshots.flatMap(snapshot => snapshot.docs).map(row => [row.ref.path, row])).values()];
@@ -40,6 +41,8 @@ export async function grantPenaltyFreeReassessment({ submissionPath, reason, not
   const jobRefs = jobs.docs.map(row => row.ref);
   const reviewRef = doc(collection(db,"markingResults",original.id,"tutorReviews"));
   const timestamp = new Date().toISOString();
+  const eventId = "reassessment_" + reviewRef.id;
+  let announcement;
   await runTransaction(db, async tx => {
     const [work, lock, score, registered, ...related] = await Promise.all([
       tx.get(submissionRef), tx.get(exactLocks[0].ref), tx.get(canonicalScoreRef), tx.get(profile.ref),
@@ -53,16 +56,36 @@ export async function grantPenaltyFreeReassessment({ submissionPath, reason, not
       hasScore:score.exists() || markingRows.some(row => row.data()?.sentToStudent || row.data()?.publicationStatus === "published"),
       hasOtherAttempt:otherRows.some(row => row.exists() && !isVoidedReassessment(row.data())),
       jobs:jobRows.map(row => row.data() || {})});
+    // Resolve the email from the registered profile inside the same transaction.
+    announcement = buildReassessmentAnnouncement({student: {...registered.data(), uid}, assignmentKey:key, note, eventId});
     const before = work.data();
     tx.set(reviewRef, {action:"penalty_free_reassessment", reason, note:note.trim(), tutorUid, createdAt:timestamp, submissionPath,
       previousScore:before.finalScore ?? before.score ?? null, previousStatus:before.status || "", previousMarkingStatus:before.markingStatus || "", previousAttempt:before.attempt || before.attemptNumber || 1,
-      previousFeedback:before.aiFeedback || "", previousSubmissionText:before.submissionText || before.answer || before.text || ""});
-    tx.update(submissionRef, voidedSubmissionPatch({reason,note,tutorUid,timestamp}));
+      previousFeedback:before.aiFeedback || "", previousSubmissionText:before.submissionText || before.answer || before.text || "", emailEventId:eventId, emailDeliveryStatus:"pending", emailAnnouncement:announcement});
+    tx.update(submissionRef, {...voidedSubmissionPatch({reason,note,tutorUid,timestamp}), reassessmentEmailReviewPath:reviewRef.path});
     for (const row of markingRows) if (row.exists()) tx.set(row.ref, {status:REASSESSMENT_STATUS,publicationStatus:REASSESSMENT_STATUS,reassessmentVoided:true,reassessmentReason:reason,reassessmentMessage:note.trim(),reviewClosedAt:timestamp,reviewClosedBy:tutorUid,updatedAt:timestamp,sentToStudent:false},{merge:true});
     for (const row of jobRows) if (row.exists()) tx.set(row.ref,{status:REASSESSMENT_STATUS,token:null,leaseUntil:0,updatedAt:timestamp},{merge:true});
     tx.delete(exactLocks[0].ref);
-    const notification = {type:"Assignments",category:"feedback",title:"Reassessment available",body:note.trim()+" Your previous attempt will not count against your academic record. Open the course workbook and submit again.",studentCode:code.toLowerCase(),studentCodeOriginal:code,assignmentId:key,route:"/campus/course",timestamp:Date.now(),createdAt:timestamp,data:{type:"assignment_reassessment",assignmentId:key,route:"/campus/course"}};
-    tx.set(doc(db,"studentNotifications",reviewRef.id),notification);
-    tx.set(doc(db,profile.ref.path,"notifications",reviewRef.id),notification);
   });
+  return deliverReassessmentEmail(reviewRef, announcement);
+}
+
+async function deliverReassessmentEmail(reviewRef, announcement) {
+  // The assignment is already reopened. An email failure must never undo it
+  // or present the tutor with an invitation to void the same attempt twice.
+  let emailAccepted = false;
+  let emailMessage = "";
+  try {
+    const receipt = await saveAnnouncementRow(announcement);
+    emailAccepted = receipt?.sheet?.success === true;
+    emailMessage = receipt?.sheet?.message || "Announcement delivery could not be confirmed.";
+  } catch (error) {
+    emailMessage = error.message || "Announcement email delivery could not be confirmed.";
+  }
+  try {
+    await updateDoc(reviewRef, {emailDeliveryStatus:emailAccepted ? "accepted" : "unconfirmed", emailDeliveryMessage:emailMessage, emailUpdatedAt:new Date().toISOString()});
+  } catch (error) {
+    console.warn("Could not update reassessment delivery audit.", error);
+  }
+  return {reassessmentGranted:true, emailAccepted, emailMessage, emailEventId:announcement.integrationEventId};
 }
