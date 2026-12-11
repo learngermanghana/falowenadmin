@@ -30,3 +30,22 @@ export function voidedSubmissionPatch({ reason, note, tutorUid, timestamp }) {
     updatedAt: timestamp, markingUpdatedAt: timestamp,
   };
 }
+
+export function buildReassessmentAnnouncement({ student, assignmentKey, note, eventId }) {
+  const email = String(student?.email || student?.studentEmail || student?.contactEmail || "").trim();
+  // Never let a missing or multiple recipient address fall back to a class broadcast.
+  if (!/^[^\s,;<>@]+@[^\s,;<>@]+\.[^\s,;<>@]+$/.test(email)) throw new Error("The registered student needs one valid email address before reassessment.");
+  if (!String(assignmentKey || "").trim() || !String(note || "").trim() || !String(eventId || "").trim()) throw new Error("Reassessment email details are incomplete.");
+  return {
+    topic: "Assignment reassessment",
+    subject: "Your assignment has been reopened — " + assignmentKey,
+    announcement: "Assignment: " + assignmentKey + "\n\n" + note.trim() + "\n\nYour previous attempt will not count as a failure or affect your academic record. Please open your course workbook and submit again.",
+    email, studentId: String(student.uid || student.id || "").trim(),
+    studentName: String(student.name || student.fullName || student.studentName || "").trim(),
+    studentCode: String(student.studentCode || student.studentcode || "").trim(),
+    className: "", showClass: false, showDate: false, showProgress: false, showReview: false,
+    attachCertificate: false, deliveryMode: "individual", emailType: "general",
+    link: "https://www.falowen.app/campus/course", linkLabel: "Open course workbook",
+    integrationEventId: eventId,
+  };
+}
