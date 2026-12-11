@@ -116,15 +116,19 @@ function LiveSession({assignmentId,context,onSelectContext,prompt,task,children,
   {!session?<><div className="a2-live-toolbar"><strong>Live-Schreibaufgabe · Schreiben → Speichern → Präsentieren</strong><button type="button" onClick={open} disabled={!!busy}>{busy==="open"?"Opening…":"Share QR · Prepare & saved presentations"}</button></div>{children}{hasSample&&<details className="a2-live-sample"><summary>Key points &amp; sample answer</summary><SamplePanel card={sampleCard}/></details>}</>:
   <>
    <nav className="a2-live-modes" aria-label="Classroom presentation mode">{[["prepare","Preparation"],["present","Presentation"],[thirdMode,hasSample?"Key points & sample answer":"Correction"]].map(([value,label])=><button type="button" key={value} aria-pressed={mode===value} onClick={()=>changeView(value,value==="prepare"?"":selected||readyRows[0]?.id||"")}>{label}</button>)}</nav>
+   {isB1&&<><div className="a2-live-toolbar"><strong>Share presentation</strong><div className="a2-live-actions"><button type="button" onClick={copy} disabled={!!busy}>Copy student link</button>
+    <button type="button" onClick={()=>setShowQr(v=>!v)} aria-expanded={showQr}>{showQr?"Hide QR":"Show QR"}</button>
+    {canEmail&&<button type="button" onClick={email} disabled={!!busy||emailPending}>{emailPending?"Sending…":"Email class"}</button>}</div></div>
+   {showQr&&<div ref={qrRef} tabIndex={-1} className="a2-live-share"><QRCodeCanvas value={link} size={128} marginSize={4}/><div><strong>Prepare your presentation</strong><p>Scan or open the student page, sign in and save short keywords. Speak freely using the notes.</p><a href={link} target="_blank" rel="noreferrer">Open student page</a></div></div>}</>}
    {mode==="sample"&&hasSample?<SamplePanel card={sampleCard}/>:<>
    <div className="a2-live-toolbar"><strong>{session.prompt}</strong><div className="a2-live-actions">
-    {mode==="prepare"&&<><button type="button" onClick={copy} disabled={!!busy}>Copy student link</button>
+    {!isB1&&mode==="prepare"&&<><button type="button" onClick={copy} disabled={!!busy}>Copy student link</button>
     <button type="button" onClick={()=>setShowQr(v=>!v)} aria-expanded={showQr}>{showQr?"Hide QR":"Show QR"}</button>
     {canEmail&&<button type="button" onClick={email} disabled={!!busy||emailPending}>{emailPending?"Sending…":"Email class"}</button>}
     </>}
     <button type="button" onClick={refresh} disabled={!!busy}>{busy==="refresh"?"Loading…":"Refresh answers"}</button>
    </div></div>
-   {mode==="prepare"&&showQr&&<div ref={qrRef} tabIndex={-1} className="a2-live-share"><QRCodeCanvas value={link} size={128} marginSize={4}/><div><strong>Prepare your presentation</strong><p>Scan or open the student page, sign in and save short keywords. Speak freely using the notes.</p><a href={link} target="_blank" rel="noreferrer">Open student page</a></div></div>}
+   {!isB1&&mode==="prepare"&&showQr&&<div ref={qrRef} tabIndex={-1} className="a2-live-share"><QRCodeCanvas value={link} size={128} marginSize={4}/><div><strong>Prepare your presentation</strong><p>Scan or open the student page, sign in and save short keywords. Speak freely using the notes.</p><a href={link} target="_blank" rel="noreferrer">Open student page</a></div></div>}
    <div className="a2-live-readiness" aria-live="polite">
     <strong>{readyRows.length} notes ready{Number.isInteger(rosterCount)&&rosterCount>0&&readyRows.length<=rosterCount?" / "+rosterCount+" in roster":""}</strong>
     {rows.length>readyRows.length&&<span>{rows.length-readyRows.length} need keyword notes</span>}<span>{lastRefresh?"Updated "+new Date(lastRefresh).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Not refreshed yet"}</span>
