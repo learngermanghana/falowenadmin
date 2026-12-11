@@ -979,7 +979,7 @@ function buildDeterministicObjectiveResult(payload = {}, existingResult = {}) {
   const day2 = isA1Day2Assignment(referenceEntry.assignmentKey, payload.assignmentKey);
   const objectiveWeight = day2 ? 0.8 : OBJECTIVE_WEIGHT;
   const writingWeight = day2 ? 0.2 : WRITING_WEIGHT;
-  const finalScore = hasWriting ? Math.round((objectiveScore * objectiveWeight) + (writingScore * writingWeight)) : objectiveScore;
+  const finalScore = hasWriting ? Math.round((objectiveScore * objectiveWeight) + (writingScore * writingWeight)) : day2 ? Math.round(objectiveScore * objectiveWeight) : objectiveScore;
 
   const objectiveFeedback = buildObjectiveFeedback({
     name,
@@ -1007,7 +1007,7 @@ function buildDeterministicObjectiveResult(payload = {}, existingResult = {}) {
   return {
     ...(existingResult || {}),
     score: finalScore,
-    passed: finalScore >= 60,
+    passed: finalScore >= 60 && (!day2 || hasWriting),
     level: referenceEntry.level || payload.level || existingResult.level || "UNKNOWN",
     assignmentKey: referenceEntry.assignmentKey || payload.assignmentKey || existingResult.assignmentKey || "",
     detectedParts: [
@@ -1036,7 +1036,7 @@ function buildDeterministicObjectiveResult(payload = {}, existingResult = {}) {
     corrections: [...(Array.isArray(existingResult.corrections) && allowExistingWriting ? existingResult.corrections : []), ...objectiveCorrections],
     improvementSummary: stripBoldMarkdown([supplementalWriting?.writingImprovementSummary, objectiveFeedback].filter(Boolean).join("\n\n") || existingResult.improvementSummary || feedback),
     confidence: Math.max(Number(existingResult.confidence || 0), deterministicObjective.confidence || 0.95),
-    status: existingResult.status === "needs_review" ? "needs_review" : "marked",
+    status: existingResult.status === "needs_review" || (day2 && !hasWriting) ? "needs_review" : "marked",
     shouldSendAutomatically: false,
     ai: {
       ...(existingResult.ai || {}),
