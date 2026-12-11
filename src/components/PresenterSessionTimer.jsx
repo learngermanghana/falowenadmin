@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import usePresenterLiveSession from "../hooks/usePresenterLiveSession.js";
-import { endPresenterLiveSession, startPresenterLiveSession } from "../services/presenterLiveSessionService.js";
+import { endPresenterLiveSession, startPresenterLiveSession, repairAttendancePresenterTimer } from "../services/presenterLiveSessionService.js";
 import {
   formatClassCountdown,
   formatTeachingDuration,
@@ -300,10 +300,10 @@ export default function PresenterSessionTimer({ slide, stage = null, toolbarActi
 
   useEffect(() => {
     const remote = presenterLive.liveState || {};
-    const remoteStamp = Number(remote.timerUpdatedAtMs || 0);
+    const remoteStamp = Number(remote.timerUpdatedAtMs || (attendanceControlsTimer ? remote.classStartedAtMs : 0) || 0);
     if (!presenterLive.hasSnapshot || !presenterLive.isToday || !remoteStamp) return;
     if (!liveSessionMatchesCurrentClassDay) return;
-    if (normalize(remote.timerLevel).toUpperCase() !== level) return;
+    if (normalize(remote.timerLevel || (attendanceControlsTimer ? remote.level : "")).toUpperCase() !== level) return;
     const signature = JSON.stringify([remoteStamp, remote.timerRunning, remote.timerEndAt, remote.timerRemaining, remote.classStartedAtMs, remote.classEndedAtMs, remote.classLifecycleStatus]);
     if (remoteStamp === lastRemoteTimerStampRef.current && signature === lastRemoteTimerSignatureRef.current) return;
     lastRemoteTimerSignatureRef.current = signature;
@@ -468,16 +468,15 @@ export default function PresenterSessionTimer({ slide, stage = null, toolbarActi
     autoAttendanceRepairKeyRef.current = repairKey;
     setAttendanceRepairState("repairing");
 
-    const repairTimer = window.setTimeout(async () => {
+    // Start the repair immediately. Setting repair state must not cancel a deferred write.
+    void (async () => {
       const nowMs = Date.now();
       const classStartedAtMs = Math.max(0, Number(liveState.classStartedAtMs || 0));
       const targetEndAt = classStartedAtMs > 0
         ? classStartedAtMs + (durationSeconds * 1000)
         : nowMs + (durationSeconds * 1000);
       const repairedRemaining = Math.max(0, Math.min(durationSeconds, Math.ceil((targetEndAt - nowMs) / 1000)));
-      const result = await presenterLive.publish({
-        classLifecycleStatus: "running",
-        sessionTimingAuthority: "attendance",
+      const result = await repairAttendancePresenterTimer(presenterLive.classRecordId, presenterLive.sessionKey, classStartedAtMs, {
         timerLevel: level,
         timerDurationSeconds: durationSeconds,
         timerRunning: repairedRemaining > 0,
@@ -491,9 +490,8 @@ export default function PresenterSessionTimer({ slide, stage = null, toolbarActi
       if (!result?.ok) {
         setAttendanceRepairState("failed");
       }
-    }, 750);
-
-    return () => window.clearTimeout(repairTimer);
+    })().catch(() => setAttendanceRepairState("failed"));
+    return undefined;
   }, [
     attendanceRepairState,
     attendanceStartRequestId,
