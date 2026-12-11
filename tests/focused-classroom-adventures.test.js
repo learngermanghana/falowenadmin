@@ -34,6 +34,6 @@ test("focused classroom components never persist learner progress or award grade
  for(const name of ["A1DayOneAdventure/A1DayOneAdventure.jsx","B1FocusedAdventure/B1FocusedAdventure.jsx"]){
   const source=readFileSync(new URL("../src/classroomGames/components/"+name,import.meta.url),"utf8");
   assert.doesNotMatch(source,/localStorage|sessionStorage|GameCompletion|useAuth|useGameCheckpoint/);
-  assert.match(source,/Vertiefung spielen/);
+  assert.doesNotMatch(source,/Vertiefung spielen|onPractice/);
  }
 });

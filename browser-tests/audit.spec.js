@@ -60,7 +60,7 @@ test("each registered game renders and accepts an initial interaction", async ({
         window.gameAudit.open(id);
       }, entry.id);
       const heading = page.locator(`article[data-game=${JSON.stringify(entry.id)}]`);
-      await enterGame(heading, entry.id, {practice:false});
+      await enterGame(heading, entry.id, {practice:entry.id.endsWith(":clothing")});
       if (entry.id.endsWith(":clothing")) await heading.getByRole("button", { name: "Play visual game" }).click({ timeout: 6000 });
       await heading.locator(engines.map(([, selector]) => selector + ":visible").join(",")).first().waitFor({ timeout: 6000 });
       const mounted = await heading.locator(engineSelector).evaluateAll((nodes, selectors) =>

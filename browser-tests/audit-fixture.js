@@ -14,7 +14,7 @@ const games = [
 ].map(game => ({
   id: game.identity, level: game.level, day: game.chapter?.day ?? game.topic?.day ?? missionById(game.id)?.day,
   title: game.title, language: "de",
-  render: () => React.createElement(ClassroomGame, { game }),
+  render: (legacyForTest) => React.createElement(ClassroomGame, { game, legacyForTest }),
 }));
 for (const [day, game] of Object.entries(A1_IMMERSIVE_SW)) {
   games.push({
@@ -33,9 +33,9 @@ window.gameAudit = {
     root.render(React.createElement("article", { className: "city-games", key: "city-layout", style: { width: "100%", maxWidth: 860, padding: 8 } }, React.createElement(CityLocationAdventure, {kind:"station",storageKey:"audit:responsive-station",character:"kwame",onBest:()=>{}})));
   },
   inventory: games.map(({ render, ...metadata }) => metadata),
-  open(id) {
+  open(id, legacyForTest = id.endsWith(":clothing")) {
     const game = games.find(entry => entry.id === id);
     if (!game) throw new Error("Unknown game " + id);
-    root.render(React.createElement("article", { key: id, "data-game": id }, game.render()));
+    root.render(React.createElement("article", { key: id, "data-game": id }, game.render(legacyForTest)));
   },
 };

@@ -7,7 +7,7 @@ import "./A1DayOneAdventure.css";
 
 const START = {index: 0, result: null, errors: 0};
 
-export default function A1DayOneAdventure({identity = "A1-0.1", onPractice}) {
+export default function A1DayOneAdventure({identity = "A1-0.1"}) {
   const {episode, scenes, recap, closing, closingEn} = getFocusedA1Story(identity);
   const [game, setGame] = useState(START);
   const [english, setEnglish] = useState(false);
@@ -107,7 +107,6 @@ export default function A1DayOneAdventure({identity = "A1-0.1", onPractice}) {
           </div>
         </section>
       </div>
-      {onPractice && <button type="button" className="a1-practice-link" onClick={onPractice}>Vertiefung spielen</button>}
     </div>
   </section>;
 }

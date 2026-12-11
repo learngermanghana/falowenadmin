@@ -8,7 +8,7 @@ async function openGame(page, context, id) {
   });
   await page.goto("/browser-tests/audit.html");
   await page.waitForFunction(() => window.gameAudit);
-  await page.evaluate(game => window.gameAudit.open(game), id);
+  await page.evaluate(game => window.gameAudit.open(game, true), id);
   await enterGame(page.locator(`article[data-game=${JSON.stringify(id)}]`), id);
 }
 
