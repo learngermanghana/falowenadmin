@@ -1,0 +1,112 @@
+.a1-day-one .site-header .eyebrow {
+  margin: 0;
+}
+.a1-day-one .adventure-title,
+.a1-day-one .task-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -.042em;
+}
+.a1-day-one .adventure-title {
+  font-size: clamp(2rem, 6cqw, 4.2rem);
+}
+.a1-day-one .task-title {
+  font-size: clamp(1.65rem, 4.7cqw, 2.85rem);
+}
+.a1-day-one .task-title:focus {
+  outline: none;
+}
+.a1-day-one .world {
+  --scene-art: url("./classroom.webp");
+}
+.a1-day-one .world-image {
+  background-position: center 78%;
+}
+.a1-day-one .a1-story-recap {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  color: var(--paper);
+}
+.a1-day-one .a1-story-recap li {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.a1-day-one .a1-story-recap span {
+  display: block;
+  color: var(--muted);
+  font-size: .9rem;
+}
+.a1-day-one .game {
+  padding-bottom: 24px;
+}
+.a1-day-one .game-completion {
+  color: var(--paper);
+}
+.a1-day-one .game-completion-actions a,
+.a1-day-one .game-completion-actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #80658b;
+  border-radius: 8px;
+  background: #30243c;
+  color: var(--paper);
+}
+@container story-adventure (max-width: 380px) {
+  .a1-day-one .site-header .eyebrow {
+    font-size: .75rem;
+  }
+  .a1-day-one .header-inner {
+    gap: 7px;
+  }
+  .a1-day-one .adventure-title {
+    font-size: 1.7rem;
+  }
+}
+
+/* The original classroom artwork remains on school days. Other locations
+   have distinct illustrated CSS scenery rather than a misleading classroom. */
+.a1-day-one .world[data-location]:not([data-location="school"]) { --scene-art: none; }
+.a1-day-one .world[data-location]:not([data-location="school"]) .world-image {
+  background: linear-gradient(180deg,var(--scene-sky,#526577) 0 48%,var(--scene-ground,#786f69) 48% 100%);
+}
+.a1-day-one .world[data-location]:not([data-location="school"]) .world-image::before {
+  content: ""; position: absolute; inset: 18% 10% 38%;
+  border-radius: 14px 14px 0 0;
+  background: repeating-linear-gradient(90deg,#e0c9a8 0 9%,#796f71 9% 13%,#e0c9a8 13% 22%);
+  box-shadow: 0 8px 0 #4a3f4b;
+}
+.a1-day-one .world[data-location]:not([data-location="school"]) .world-image::after {
+  content: var(--scene-icon,""); position:absolute; top:24%; left:50%;
+  transform:translateX(-50%); font-size:clamp(3.5rem,12cqw,7rem);
+  text-shadow:0 4px 16px #241b2b88;
+}
+.a1-day-one .world[data-location="street"] { --scene-icon:"🏘️"; --scene-sky:#8399b6; --scene-ground:#625b63; }
+.a1-day-one .world[data-location="home"] { --scene-icon:"🛋️"; --scene-sky:#c3a595; --scene-ground:#78644e; }
+.a1-day-one .world[data-location="shop"] { --scene-icon:"🛒"; --scene-sky:#bca271; --scene-ground:#807163; }
+.a1-day-one .world[data-location="park"] { --scene-icon:"🌳"; --scene-sky:#829eb1; --scene-ground:#557552; }
+.a1-day-one .world[data-location="park"] .world-image::before { background: radial-gradient(ellipse at 22% 50%,#45704e 0 28%,transparent 30%),radial-gradient(ellipse at 76% 45%,#426a4a 0 30%,transparent 32%);box-shadow:none; }
+.a1-day-one .world[data-location="station"] { --scene-icon:"🚆"; --scene-sky:#9ba8b7; --scene-ground:#706c76; }
+.a1-day-one .world[data-location="cafe"] { --scene-icon:"☕"; --scene-sky:#b28b74; --scene-ground:#6e594c; }
+.a1-day-one .world[data-location="clinic"] { --scene-icon:"🏥"; --scene-sky:#a6b9bd; --scene-ground:#71898b; }
+
+
+.a1-day-one .a1-practice-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  color: var(--gold-light);
+  font-size: .875rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.a1-day-one .a1-practice-link:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}

@@ -1,0 +1,83 @@
+.b1-focused-adventure .header-inner .eyebrow {
+  margin: 0;
+}
+.b1-focused-adventure .adventure-title,
+.b1-focused-adventure .task-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -.042em;
+}
+.b1-focused-adventure .adventure-title {
+  font-size: clamp(1.8rem, 5.3cqw, 3.65rem);
+}
+.b1-focused-adventure .task-title {
+  font-size: clamp(1.65rem, 4.5cqw, 2.85rem);
+}
+.b1-focused-adventure .task-title:focus {
+  outline: none;
+}
+.b1-focused-adventure .world-image {
+  background-position: center 78%;
+}
+.b1-focused-adventure .world[data-location="bedroom"] { --scene-art: url("./assets/bedroom.webp"); }
+.b1-focused-adventure .world[data-location="cafe"] { --scene-art: url("./assets/cafe.webp"); }
+.b1-focused-adventure .world[data-location="workshop"] { --scene-art: url("./assets/workshop.webp"); }
+.b1-focused-adventure .world[data-location="home"] { --scene-art: url("./assets/home.webp"); }
+.b1-focused-adventure .world[data-location="street"] { --scene-art: url("./assets/street.webp"); }
+.b1-focused-adventure .world[data-location="market"] { --scene-art: url("./assets/market.webp"); }
+.b1-focused-adventure .world[data-location="clinic"] { --scene-art: url("./assets/clinic.webp"); }
+.b1-focused-adventure .world[data-location="office"] { --scene-art: url("./assets/office.webp"); }
+.b1-focused-adventure .world[data-location="park"] { --scene-art: url("./assets/park.webp"); }
+.b1-focused-adventure .world[data-location="cinema"] { --scene-art: url("./assets/cinema.webp"); }
+.b1-focused-adventure .world[data-location="classroom"] { --scene-art: url("../A1DayOneAdventure/classroom.webp"); }
+.b1-focused-adventure .world[data-location="gallery"] { --scene-art: url("./assets/gallery.webp"); }
+.b1-focused-adventure .world[data-location="station"] { --scene-art: url("./assets/station.webp"); }
+
+.b1-focused-adventure .results li > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.b1-focused-adventure .results li > div {
+  flex: 1 1 60%;
+  text-align: end;
+}
+.b1-focused-adventure .results small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.b1-focused-adventure .game-completion {
+  color: var(--paper);
+}
+.b1-focused-adventure .game-completion-actions a,
+.b1-focused-adventure .game-completion-actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #80658b;
+  border-radius: 8px;
+  background: #30243c;
+  color: var(--paper);
+}
+.b1-focused-adventure .b1-practice-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  color: var(--gold-light);
+  font-size: .875rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.b1-focused-adventure .b1-practice-link:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+@container story-adventure (max-width: 380px) {
+  .b1-focused-adventure .header-inner .eyebrow { font-size: .75rem; }
+  .b1-focused-adventure .masthead { align-items: start; }
+}
