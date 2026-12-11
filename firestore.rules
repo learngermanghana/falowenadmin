@@ -198,14 +198,14 @@ service cloud.firestore {
 
     // Scores and marking decisions are server/staff-owned even on student submissions.
     function hasNoMarkingFields() {
-      return !request.resource.data.keys().hasAny([
+      return request.resource.data.get('status', '') != 'voided_reassessment' && !request.resource.data.keys().hasAny([
         'markingStatus', 'finalScore', 'aiFeedback', 'feedbackSentToStudent',
         'automaticMarking', 'resultUrl', 'markingUpdatedAt',
         'reassessmentVoided', 'reassessmentReason', 'reassessmentMessage', 'reassessmentGrantedAt', 'reassessmentGrantedBy'
       ]);
     }
     function markingFieldsUnchanged() {
-      return !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+      return request.resource.data.get('status', '') != 'voided_reassessment' && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
         'markingStatus', 'finalScore', 'aiFeedback', 'feedbackSentToStudent',
         'automaticMarking', 'resultUrl', 'markingUpdatedAt',
         'reassessmentVoided', 'reassessmentReason', 'reassessmentMessage', 'reassessmentGrantedAt', 'reassessmentGrantedBy'
