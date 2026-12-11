@@ -1,6 +1,7 @@
 import { extractNamedChoiceAnswer } from "./namedChoiceAnswer.js";
 import answersDictionary from "../data/answers_dictionary.json" with { type: "json" };
 import { parseSubmissionSections } from "./submissionSections.js";
+import { isA1Day2Assignment, selectA1Day2Reference } from "./a1Day2VersionedReference.js";
 
 const OPTION_LETTERS = "ABCDEFGHX";
 const GERMAN_ARTICLES = new Set(["der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "eines"]);
@@ -602,6 +603,7 @@ export function selectVersionedObjectiveReferenceEntry(referenceEntry = {}, subm
     || referenceEntry?.assignmentId
     || referenceEntry?.assignment_id
     || "";
+  if (isA1Day2Assignment(resolvedAssignmentId)) return selectA1Day2Reference(referenceEntry, submissionText, resolvedAssignmentId);
   if (normalizeAssignmentId(resolvedAssignmentId) === "A1-12.1" && /A1-12\.1-(?:READING-V2|BAHNHOF-HOEREN-V3)/i.test(submissionText)) {
     const source = Object.values(answersDictionary).find(entry => entry.assignment_id === "A1-12.1");
     const newListening = /A1-12\.1-BAHNHOF-HOEREN-V3/i.test(submissionText);
@@ -1180,6 +1182,14 @@ function a1Day4FormValueMatches(expectedRaw, studentRaw) {
 }
 
 function isCorrectAnswer(item, student, assignmentId = "") {
+  // Legacy V2 tested specific present-tense endings, not merely verb stems.
+  if (isA1Day2Assignment(assignmentId) && item.partId === "teil4" && item.type === "text") {
+    const expected = normalizeStrictGrammarToken(item.expectedRaw || item.expected);
+    const answer = normalizeStrictGrammarToken(student);
+    const [subject, verb] = answer.split(/\s+/);
+    const expectedSubject = ["ich", "du", "er", "wir", "sie"][item.questionNumber - 1];
+    return answer === expected || (subject === expectedSubject && verb === expected);
+  }
   if (normalizeAssignmentId(assignmentId) === "A1-4" && item.partId === "teil1") {
     return (item.accepted || []).some(expected => strictGrammarTextMatches(expected, student));
   }

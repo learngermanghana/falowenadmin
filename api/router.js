@@ -1,4 +1,5 @@
 import { parseSubmissionSections } from "../src/utils/submissionSections.js";
+import { isA1Day2Assignment, selectA1Day2Reference } from "../src/utils/a1Day2VersionedReference.js";
 import { extractNamedChoiceAnswer } from "../src/utils/namedChoiceAnswer.js";
 import { Buffer } from "node:buffer";
 import socialMetricsHandler from "./social-metrics.js";
@@ -685,10 +686,12 @@ function chooseBestFlatStudentAnswers(entries = [], sections = []) {
 }
 
 function normalizeReferenceEntry(referenceEntry = {}) {
+  const day2 = isA1Day2Assignment(referenceEntry.assignmentKey, referenceEntry.assignmentId, referenceEntry.assignment_id);
+  const excludeObjectivePart = partId => day2 ? declaredWritingPartIds(referenceEntry).includes(partId) : partId === "teil2";
   const rawParts = referenceEntry.parts && Object.keys(referenceEntry.parts || {}).length
     ? Object.entries(referenceEntry.parts).reduce((parts, [key, part]) => {
         const partId = inferPartId(key) || key;
-        if (partId === "teil2") return parts;
+        if (excludeObjectivePart(partId)) return parts;
         parts[partId] = normalizePart(partId, part?.answers || part);
         return parts;
       }, {})
@@ -714,7 +717,7 @@ function objectiveMarkerForRouter(referenceEntry = {}, submissionText = "") {
 
   for (const [partId, part] of Object.entries(normalizedReference.parts || {})) {
     const entries = part.answers || [];
-    if (!entries.length || partId === "teil2") continue;
+    if (!entries.length || (isA1Day2Assignment(normalizedReference.assignmentKey, normalizedReference.assignmentId, normalizedReference.assignment_id) ? declaredWritingPartIds(normalizedReference).includes(partId) : partId === "teil2")) continue;
 
     let result;
     if (partId === "main") {
@@ -770,6 +773,10 @@ function objectiveMarkerForRouter(referenceEntry = {}, submissionText = "") {
 async function hydrateMarkingPayloadWithManifest(req, path) {
   if (req.method !== "POST" || path !== "marking/ai") return;
   let payload = req.body && typeof req.body === "object" ? req.body : {};
+  const assignmentKey = readPayloadAssignmentKey(payload);
+  if (isA1Day2Assignment(assignmentKey)) {
+    payload = { ...payload, referenceEntry: selectA1Day2Reference(payload.referenceEntry || {}, payload.submissionText || payload.submission?.text || "", assignmentKey) };
+  }
 
   if (!(payload.referenceEntry?.parts && Object.keys(payload.referenceEntry.parts || {}).length)) {
     const assignmentKey = readPayloadAssignmentKey(payload);
@@ -967,6 +974,7 @@ function buildDeterministicObjectiveResult(payload = {}, existingResult = {}) {
   const supplementalWriting = hasWritingPart(existingResult) && allowExistingWriting ? null : buildSupplementalWritingResult(payload);
   const writingScore = resolveWritingScore(existingResult, supplementalWriting, allowExistingWriting);
   const hasWriting = writingScore !== null;
+  const day2 = isA1Day2Assignment(referenceEntry.assignmentKey, payload.assignmentKey);
   const objectiveScore = deterministicObjective.objectiveScore;
   const finalScore = hasWriting ? Math.round((objectiveScore * OBJECTIVE_WEIGHT) + (writingScore * WRITING_WEIGHT)) : objectiveScore;
 
@@ -1025,7 +1033,7 @@ function buildDeterministicObjectiveResult(payload = {}, existingResult = {}) {
     corrections: [...(Array.isArray(existingResult.corrections) && allowExistingWriting ? existingResult.corrections : []), ...objectiveCorrections],
     improvementSummary: stripBoldMarkdown([supplementalWriting?.writingImprovementSummary, objectiveFeedback].filter(Boolean).join("\n\n") || existingResult.improvementSummary || feedback),
     confidence: Math.max(Number(existingResult.confidence || 0), deterministicObjective.confidence || 0.95),
-    status: existingResult.status === "needs_review" ? "needs_review" : "marked",
+    status: existingResult.status === "needs_review" || (day2 && !hasWriting) ? "needs_review" : "marked",
     shouldSendAutomatically: false,
     ai: {
       ...(existingResult.ai || {}),
