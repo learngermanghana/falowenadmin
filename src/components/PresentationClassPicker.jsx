@@ -15,7 +15,7 @@ export default function PresentationClassPicker({assignmentId,onSelect}){
    const role=getAdminRole((await user.getIdTokenResult()).claims);
    let rows;
    if(role==="admin"){const {listClassCohorts}=await import("../services/liveClassService.js");rows=await listClassCohorts();}
-   else if(role==="staff"){rows=(await attendanceRequest(user,"assigned-tutor-attendance",{action:"list"})).classes;}
+   else if(role==="staff"){rows=(await attendanceRequest(user,"assigned-tutor-attendance",{action:"presentation-list"})).classes;}
    else throw Error("Teaching access is required.");
    setClasses((rows||[]).filter(row=>String(row.language||"").toLowerCase()!=="swahili"&&resolveCourseDictionaryLevel(row)==="B1"));
   }catch(e){setError(e.message||"Could not load your classes.");}finally{setBusy(false);}
@@ -29,7 +29,7 @@ export default function PresentationClassPicker({assignmentId,onSelect}){
    const role=getAdminRole((await user.getIdTokenResult()).claims);
    let rows,record;
    if(role==="admin"){const {listClassSessions}=await import("../services/liveClassService.js");rows=await listClassSessions(id);record=classes.find(c=>c.id===id);}
-   else if(role==="staff"){const data=await attendanceRequest(user,"assigned-tutor-attendance",{action:"load",classId:id});rows=data.sessions;record=data.klass;}
+   else if(role==="staff"){const data=await attendanceRequest(user,"assigned-tutor-attendance",{action:"presentation-sessions",classId:id});rows=data.sessions;record=data.klass;}
    else throw Error("Teaching access is required.");
    setKlass(record);setSessions(matchingPresentationSessions(rows||[],assignmentId).filter(s=>toSessionDate(s.startsAt)));
   }catch(e){setError(e.message||"Could not load class sessions.");}finally{setBusy(false);}
