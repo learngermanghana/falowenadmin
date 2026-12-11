@@ -173,6 +173,7 @@ export const b1WorkbookAlignedSlidesDays1To10 = [
     wrapUpTaskDe: "Beschreibe eine wichtige Freundschaft in 5 Sätzen. Nutze mindestens eine korrekte Adjektivendung und je einen Satz mit weil oder deshalb.",
     workbookConnection: {
       grammarUrl: lessonRoute(2, "grammar"),
+      aiGrammarVideoUrl: "https://youtu.be/uyj1X_QysZo",
       workbookUrl: lessonRoute(2, "workbook"),
       parts: [
         { label: "Grammar", detailEn: "Friendship adjectives and adjective endings before nouns, plus reasons with weil (verb final), denn (normal V2) and deshalb (verb directly after deshalb when it starts the clause)." },

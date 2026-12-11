@@ -2364,6 +2364,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
               </div>
               <div className="presenter-workbook-actions">
                 {stage.grammarUrl ? <a href={lessonUrl(stage.grammarUrl)} target="_blank" rel="noreferrer">Open grammar notes</a> : null}
+                {slide.workbookConnection?.aiGrammarVideoUrl ? <a href={slide.workbookConnection.aiGrammarVideoUrl} target="_blank" rel="noreferrer">AI grammar video</a> : null}
                 {stage.workbookUrl ? <a href={lessonUrl(stage.workbookUrl)} target="_blank" rel="noreferrer">Open workbook</a> : null}
               </div>
             </>
