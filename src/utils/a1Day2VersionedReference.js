@@ -11,6 +11,8 @@ export function selectA1Day2Reference(reference = {}, submissionText = "", assig
   const source = Object.values(snapshot.answerKeys).find(entry => entry.assignment_id === A1_DAY2_KEY);
   if (!source) return reference;
   const isV3 = String(submissionText || "").split(/\r?\n/).some(line => line.trim() === A1_DAY2_V3_MARKER);
+  // Keep an explicitly supplied legacy reference (including historical custom keys).
+  if (!isV3 && reference.workbookVersion !== A1_DAY2_V3_MARKER && (Object.keys(reference.parts || {}).length || Object.keys(reference.answers || {}).length || Object.keys(reference.rawAnswers || {}).length)) return reference;
   // Untagged work belongs to the prior published version, not the new exercise.
   const revision = isV3 ? source.workbookRevisions?.["a1-day2-alphabet-pronouns-v3"] : null;
   if (isV3 && !revision) throw new Error("A1 Day 2 V3 marking reference is missing");
