@@ -37,10 +37,10 @@ export const MUSIC_SONG_DRAFTS_B1_PART1 = Object.freeze([
   },
   {
     "assignmentKey": "B1-2.6",
-    "title": "Zwischen Stadt und Land",
-    "musicStyle": "Folk-Pop, 90 BPM: easygoing modern folk-pop with fingerpicked guitar, subtle piano and very soft shakers. One lead singer, clear German phrases, quiet instrumental mix.",
-    "lyrics": "[Verse 1]\nMeine Schwester liebt das Leben in der Stadt.\nSie mag Cafés, Konzerte und kurze Wege.\nIch wohne lieber auf dem Land,\nweil ich dort abends die Ruhe genieße.\n\n[Chorus]\nWo fühlt sich unser Leben richtig an?\nZwischen Lichtern und grünen Wiesen\nhat jeder Mensch seinen eigenen Platz.\n\n[Verse 2]\nAm Wochenende besucht sie mich zu Hause.\nWir fahren Rad und gehen durch den Wald.\nDanach fahren wir zusammen in die Stadt,\nwo wir einen alten Freund treffen.\n\n[Chorus]\nWo fühlt sich unser Leben richtig an?\nZwischen Lichtern und grünen Wiesen\nhat jeder Mensch seinen eigenen Platz.\n\n[Outro]\nWir müssen uns nicht für dasselbe entscheiden.\nBeide Lebensformen haben ihren Wert.\nBei Falowen lerne ich, verschiedene Lebensweisen zu beschreiben.",
-    "genre": "Folk-Pop"
+    "title": "Stadt oder Land?",
+    "musicStyle": "West African palm-wine highlife, Afro-Soul and gentle funk, 102 BPM; clear German vocals, warm bass, acoustic guitar accompaniment, soft keyboards, organic percussion and call-and-response; no trumpet or lead guitar solos.",
+    "lyrics": "[Intro]\nOh, oh, hmm …\nWo fühlst du dich zu Hause?\n\n[Verse 1]\nIn der Stadt ist immer was los,\nDie Häuser sind modern und groß.\nEs gibt vieles, was mir gefällt,\nMenschen aus der ganzen Welt.\n\n[Chorus]\nStadt oder Land?\nWo fühl ich mich wohl?\nStadt oder Land?\nWo fühl ich mich zu Haus?\n\n[Verse 2]\nAuf dem Land ist es ruhiger,\nUnd das Leben oft günstiger.\nIch mag die Luft, die sauber ist,\nUnd die Natur, die man vermisst.\n\nDie Stadt hat mehr zu bieten,\nDoch oft sind höher die Mieten.\nIch suche einen Ort für mich,\nAn dem ich wirklich glücklich bin.\n\n[Chorus]\nStadt oder Land?\nWo fühl ich mich wohl?\nStadt oder Land?\nWo fühl ich mich zu Haus?\n\nHier die Straßen, dort die Natur,\nHier das Leben, dort die Ruhe pur.\nStadt oder Land?\nWo fühl ich mich zu Haus?\n\n[Outro]\nOb in der Stadt, ob auf dem Land,\nMein Glück liegt in meiner Hand.",
+    "genre": "West African Highlife / Afro-Soul"
   },
   {
     "assignmentKey": "B1-3.7",
