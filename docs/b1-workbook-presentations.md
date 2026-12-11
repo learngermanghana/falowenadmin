@@ -16,3 +16,8 @@ node scripts/syncB1WorkbookPresentations.mjs /path/to/falowenexamtrainer --check
 ```
 
 The presenter makes no runtime request for the saved tasks and adds no recording, submission or grading action. Tabs wrap on smaller screens and the support panel scrolls within a bounded height. Real-presenter DOM tests cover all B1 tasks, tab/keyboard controls, optional reveals, mock topic selection and navigation reset. They do not measure pixel layout.
+
+
+## Consistent classroom sharing and practice (11 December 2026)
+
+Every regular B1 workbook presentation uses the existing live QR session. A direct presenter link now exposes the QR/class selector instead of hiding sharing. The teacher explicitly chooses an authorized class and a real session for the exact assignment; no session or student identities are fabricated. The same backend opens the QR session and matches saved workbook preparations. B1 sharing controls remain accessible in Preparation, Presentation and Key points/sample answer modes; opening the QR does not change the selected student. No automatic new writes or polling are introduced. The Day 26 scenario card styling is also used for all B1 focused-practice variants; the six authored missions, Day 18 career challenge, special interactive cases and all lesson-specific prompts remain intact. This is a visual consistency update, not a change to assessment questions or grading.

@@ -3,14 +3,16 @@ import {QRCodeCanvas} from "qrcode.react";
 import {presentationContext,presentationPrompt,presentationActivityTimer} from "../utils/classPresentation.js";
 import PresentationFollowUpQuestions from "./PresentationFollowUpQuestions.jsx";
 import "./A2LivePresentation.css";
+import PresentationClassPicker from "./PresentationClassPicker.jsx";
 
 export default function A2LivePresentation({task,choice,assignmentId,children,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,presentationSessions,rosterCount}){
- const context=presentationContext(typeof window==="undefined"?"":window.location.search,assignmentId);
+ const [selectedContext,setSelectedContext]=useState(null);
+ const context=selectedContext?.assignmentId===assignmentId?selectedContext:presentationContext(typeof window==="undefined"?"":window.location.search,assignmentId);
  const prompt=presentationPrompt(task,choice);
  const key=[context?.classId,context?.sessionId,assignmentId,prompt.choice].join("|");
- return <LiveSession key={key} assignmentId={assignmentId} context={context} prompt={prompt} task={task} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={timerDurationSeconds} timerControlVersion={timerControlVersion} rosterCount={rosterCount} savedSession={presentationSessions?.get(key)} rememberSession={value=>presentationSessions?.set(key,value)}>{children}</LiveSession>;
+ return <LiveSession key={key} assignmentId={assignmentId} context={context} onSelectContext={setSelectedContext} prompt={prompt} task={task} timerRemaining={timerRemaining} timerRunning={timerRunning} timerDurationSeconds={timerDurationSeconds} timerControlVersion={timerControlVersion} rosterCount={rosterCount} savedSession={presentationSessions?.get(key)} rememberSession={value=>presentationSessions?.set(key,value)}>{children}</LiveSession>;
 }
-function LiveSession({assignmentId,context,prompt,task,children,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,rosterCount,savedSession,rememberSession}){
+function LiveSession({assignmentId,context,onSelectContext,prompt,task,children,timerRemaining,timerRunning,timerDurationSeconds,timerControlVersion,rosterCount,savedSession,rememberSession}){
  const sampleCard=task.classPresentation||task.presentationPractice||task;
  const isB1=String(assignmentId||"").startsWith("B1-");
  const isA2=String(assignmentId||"").startsWith("A2-");
@@ -109,20 +111,24 @@ function LiveSession({assignmentId,context,prompt,task,children,timerRemaining,t
  function nextStudent(){const index=readyRows.findIndex(row=>row.id===selected);const next=readyRows[index+1];if(next)changeView("present",next.id);}
  const visibleAnswer=(mode==="present"||mode==="correct")&&answer;
  const nextAvailable=readyRows.length>0&&readyRows.findIndex(row=>row.id===selected)<readyRows.length-1;
- if(!context)return <>{children}{hasSample&&<details className="a2-live-sample"><summary>Key points &amp; sample answer</summary><SamplePanel card={sampleCard}/></details>}<small>Open this lesson from the class schedule to collect saved presentations.</small></>;
+ if(!context)return <>{isB1&&<PresentationClassPicker assignmentId={assignmentId} onSelect={onSelectContext}/>} {children}{hasSample&&<details className="a2-live-sample"><summary>Key points &amp; sample answer</summary><SamplePanel card={sampleCard}/></details>}{!isB1&&<small>Open this lesson from the class schedule to collect saved presentations.</small>}</>;
  return <section className="a2-live-presentation">
-  {!session?<><div className="a2-live-toolbar"><strong>Live-Schreibaufgabe · Schreiben → Speichern → Präsentieren</strong><button type="button" onClick={open} disabled={!!busy}>{busy==="open"?"Opening…":"Schreibaufgabe starten · QR & gespeicherte Präsentationen"}</button></div>{children}{hasSample&&<details className="a2-live-sample"><summary>Key points &amp; sample answer</summary><SamplePanel card={sampleCard}/></details>}</>:
+  {!session?<><div className="a2-live-toolbar"><strong>Live-Schreibaufgabe · Schreiben → Speichern → Präsentieren</strong><button type="button" onClick={open} disabled={!!busy}>{busy==="open"?"Opening…":"Share QR · Prepare & saved presentations"}</button></div>{children}{hasSample&&<details className="a2-live-sample"><summary>Key points &amp; sample answer</summary><SamplePanel card={sampleCard}/></details>}</>:
   <>
    <nav className="a2-live-modes" aria-label="Classroom presentation mode">{[["prepare","Preparation"],["present","Presentation"],[thirdMode,hasSample?"Key points & sample answer":"Correction"]].map(([value,label])=><button type="button" key={value} aria-pressed={mode===value} onClick={()=>changeView(value,value==="prepare"?"":selected||readyRows[0]?.id||"")}>{label}</button>)}</nav>
+   {isB1&&<><div className="a2-live-toolbar"><strong>Share presentation</strong><div className="a2-live-actions"><button type="button" onClick={copy} disabled={!!busy}>Copy student link</button>
+    <button type="button" onClick={()=>setShowQr(v=>!v)} aria-expanded={showQr}>{showQr?"Hide QR":"Show QR"}</button>
+    {canEmail&&<button type="button" onClick={email} disabled={!!busy||emailPending}>{emailPending?"Sending…":"Email class"}</button>}</div></div>
+   {showQr&&<div ref={qrRef} tabIndex={-1} className="a2-live-share"><QRCodeCanvas value={link} size={128} marginSize={4}/><div><strong>Prepare your presentation</strong><p>Scan or open the student page, sign in and save short keywords. Speak freely using the notes.</p><a href={link} target="_blank" rel="noreferrer">Open student page</a></div></div>}</>}
    {mode==="sample"&&hasSample?<SamplePanel card={sampleCard}/>:<>
    <div className="a2-live-toolbar"><strong>{session.prompt}</strong><div className="a2-live-actions">
-    {mode==="prepare"&&<><button type="button" onClick={copy} disabled={!!busy}>Copy student link</button>
+    {!isB1&&mode==="prepare"&&<><button type="button" onClick={copy} disabled={!!busy}>Copy student link</button>
     <button type="button" onClick={()=>setShowQr(v=>!v)} aria-expanded={showQr}>{showQr?"Hide QR":"Show QR"}</button>
     {canEmail&&<button type="button" onClick={email} disabled={!!busy||emailPending}>{emailPending?"Sending…":"Email class"}</button>}
     </>}
     <button type="button" onClick={refresh} disabled={!!busy}>{busy==="refresh"?"Loading…":"Refresh answers"}</button>
    </div></div>
-   {mode==="prepare"&&showQr&&<div ref={qrRef} tabIndex={-1} className="a2-live-share"><QRCodeCanvas value={link} size={128} marginSize={4}/><div><strong>Prepare your presentation</strong><p>Scan or open the student page, sign in and save short keywords. Speak freely using the notes.</p><a href={link} target="_blank" rel="noreferrer">Open student page</a></div></div>}
+   {!isB1&&mode==="prepare"&&showQr&&<div ref={qrRef} tabIndex={-1} className="a2-live-share"><QRCodeCanvas value={link} size={128} marginSize={4}/><div><strong>Prepare your presentation</strong><p>Scan or open the student page, sign in and save short keywords. Speak freely using the notes.</p><a href={link} target="_blank" rel="noreferrer">Open student page</a></div></div>}
    <div className="a2-live-readiness" aria-live="polite">
     <strong>{readyRows.length} notes ready{Number.isInteger(rosterCount)&&rosterCount>0&&readyRows.length<=rosterCount?" / "+rosterCount+" in roster":""}</strong>
     {rows.length>readyRows.length&&<span>{rows.length-readyRows.length} need keyword notes</span>}<span>{lastRefresh?"Updated "+new Date(lastRefresh).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Not refreshed yet"}</span>

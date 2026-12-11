@@ -106,6 +106,8 @@ jobs:
         run: node scripts/auditA2B1SpeakingCoaching.mjs
       - name: Verify B1 Day 25 YouTube intro preserves classroom Hören and scored audio
         run: node --test tests/b1-day25-music-intro.test.js
+      - name: Verify B1 scenario design and direct presentation sharing
+        run: node --test tests/b1-standardized-presenter.test.js
       - name: Verify B1 Day 2 classroom listening and exact recording
         run: node --test tests/b1-day2-classroom-listening.test.js
       - name: Run teaching slide regression tests

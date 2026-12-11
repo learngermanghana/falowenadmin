@@ -34,3 +34,5 @@
 .a2-live-sample summary{cursor:pointer;font-weight:700}
 .a2-live-sample-answer p{white-space:pre-line;font-size:clamp(1.15rem,2.8vh,1.85rem);line-height:1.55;margin:.75rem 0 0;overflow-wrap:anywhere}
 @media(max-width:600px){.a2-live-sample-grid{grid-template-columns:1fr}}
+
+.presentation-class-picker{display:grid;gap:10px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:12px;padding:14px;color:#14243a}.presentation-class-picker label{display:grid;gap:4px;font-weight:600}.presentation-class-picker select{max-width:100%;padding:8px;border:1px solid #b8c4d5;border-radius:8px;background:#fff;color:#13233c;font:inherit}.presentation-class-picker button{justify-self:start}.presentation-class-picker p{margin:0}

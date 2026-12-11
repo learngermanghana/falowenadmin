@@ -2137,7 +2137,8 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                 onSetMinutes={setTimerMinutes}
               />
             ) : stage.type === "flow" ? (
-            <>
+            <div className={presenterLevel === "B1" ? "presenter-career-challenge presenter-b1-standard-scenario" : "presenter-flow-wrapper"}>
+              {presenterLevel === "B1" && <div className="presenter-career-hero"><span className="presenter-career-emoji" aria-hidden="true">💬</span><div><span className="presenter-career-eyebrow">B1 · DEINE SITUATION</span><h2>{stage.title}</h2><p>{stage.items?.[0]?.instruction || stage.items?.[0]?.detail}</p></div></div>}
               <div className="presenter-practice-heading">
                 <div>
                   <h1>{stage.title}</h1>
@@ -2145,7 +2146,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                 </div>
                 {stage.variantLabel ? <span className={`presenter-practice-variant-badge is-${stage.variant || "standard"}`}>{stage.variantLabel}</span> : null}
               </div>
-              <div className={`presenter-flow-grid ${stage.variant ? `is-${stage.variant}` : ""}`}>
+              <div className={`presenter-flow-grid ${stage.variant ? `is-${stage.variant}` : ""} ${presenterLevel === "B1" ? "presenter-b1-scenario-grid" : ""}`}>
                 {presenterItems.map((item, itemIndex) => (
                   <article key={`${item.title}-${item.detail || item.instruction || itemIndex}`} className={`presenter-flow-card ${stage.variant ? `is-${stage.variant}` : ""}`}>
                     <div className="presenter-flow-card-main">
@@ -2290,7 +2291,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                   </article>
                 ))}
               </div>
-            </>
+            </div>
           ) : stage.type === "summary" ? (
             <section className={`presenter-lesson-summary${presenterLevel === "C2" ? " is-c2" : ""}`}>
               <div className="presenter-lesson-summary-heading">
