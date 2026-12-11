@@ -2137,7 +2137,8 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                 onSetMinutes={setTimerMinutes}
               />
             ) : stage.type === "flow" ? (
-            <>
+            <div className={presenterLevel === "B1" ? "presenter-career-challenge presenter-b1-standard-scenario" : "presenter-flow-wrapper"}>
+              {presenterLevel === "B1" && <div className="presenter-career-hero"><span className="presenter-career-emoji" aria-hidden="true">💬</span><div><span className="presenter-career-eyebrow">B1 · DEINE SITUATION</span><h2>{stage.title}</h2><p>{stage.items?.[0]?.instruction || stage.items?.[0]?.detail}</p></div></div>}
               <div className="presenter-practice-heading">
                 <div>
                   <h1>{stage.title}</h1>
