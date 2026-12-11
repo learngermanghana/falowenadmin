@@ -46,7 +46,7 @@ const error = [];
 let teacherAnswers = 0;
 let readyReviews = 0;
 
-if (lessons.length !== 24) error.push("Expected 24 active A1 teaching blocks across 22 days, found " + lessons.length);
+if (lessons.length !== 23) error.push("Expected 23 active A1 teaching blocks across 22 days (Day 16 has two), found " + lessons.length);
 if (groups.length !== 23) error.push("Expected Day 0 orientation + 22 scheduled class days, found " + groups.length);
 const ids = lessons.map(s => text(s.assignmentId).toUpperCase());
 if (new Set(ids).size !== ids.length) error.push("Duplicate A1 assignment identifiers");

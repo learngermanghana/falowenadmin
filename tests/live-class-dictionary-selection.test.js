@@ -41,9 +41,9 @@ test("selected entries and grouped topic include every chosen dictionary item", 
   }), "Day 3: Personal Information + Present-Tense Practice");
 });
 
-test("all A1, A2 and B1 assignments are browsable without any session records", () => {
+test("all schedulable A1, A2 and B1 assignments are browsable without any session records", () => {
   const expected = [
-    ["A1", 25, "A1-Tutorial", 23, "A1-5.10"],
+    ["A1", 24, "A1-Tutorial", 22, "A1-14.1"],
     ["A2", 29, "A2-ORIENTATION", 28, "A2-10.28"],
     ["B1", 29, "B1-ORIENTATION", 28, "B1-10.28"],
   ];
@@ -51,11 +51,13 @@ test("all A1, A2 and B1 assignments are browsable without any session records", 
     const dictionary = getCourseSessionDictionary(resolveCourseDictionaryLevel({ name: `German ${level} Klasse` }));
     assert.equal(dictionary.length, count);
     assert.deepEqual(new Set(dictionary.map(row => row.assignment_id)),
-      new Set([orientation, ...Object.values(courseDictionary[level]).map(row => row.assignment_id)]));
+      new Set([orientation, ...Object.values(courseDictionary[level]).filter(row => row.selfStudyOnly !== true).map(row => row.assignment_id)]));
     assert.deepEqual(filterSessionDictionaryEntries(dictionary, "Day 0").map(row => row.assignment_id), [orientation]);
     assert.deepEqual(filterSessionDictionaryEntries(dictionary, `Day ${lastDay}`).map(row => row.assignment_id), [lastAssignment]);
     assert.equal(filterSessionDictionaryEntries(dictionary, "").length, count);
   }
+  assert.equal(courseDictionary.A1["A1-5.10"].selfStudyOnly, true);
+  assert.ok(!getCourseSessionDictionary("A1").some(row => row.assignment_id === "A1-5.10"));
   assert.deepEqual(filterSessionDictionaryEntries(getCourseSessionDictionary("A1"), "day 1 greetings")
     .map(row => row.assignment_id), ["A1-0.1"]);
 });
