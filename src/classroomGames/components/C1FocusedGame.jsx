@@ -2,8 +2,6 @@ import React, {useEffect,useId,useRef,useState} from "react";
 import {AdventureAction, AdventureEnglishHelp, AdventureEnglishToggle, AdventureProgress, AdventureWorld} from "./FocusedStoryAdventure";
 import {useGameToast} from "./GameToast";
 import {playAnswer,playAdvance} from "./gameAudio";
-import {classroomStorage as localStorage} from "../classroomStorage.js";
-import {saveGameStars} from "../data/gameRewards";
 import "./B1FocusedAdventure/B1FocusedAdventure.css";
 import "./AdvancedStoryAdventure.css";
 
@@ -13,20 +11,11 @@ export function isStrongDecision(round, choice) {
 }
 const PLACES={travel:["station","Bahnhof"],friends:["cafe","Café"],media:["office","Redaktion"],classroom:["classroom","Seminarraum"],office:["office","Besprechungsraum"],general:["office","Projektbüro"],forms:["office","Beratungsstelle"],cinema:["cinema","Kino"],onlineShop:["market","Markt"],environment:["park","Park"],river:["park","Am Fluss"],health:["clinic","Gesundheitszentrum"],workshop:["workshop","Werkstatt"],home:["home","Wohnung"],park:["park","Park"],market:["market","Markt"],street:["street","Stadt"],gallery:["gallery","Galerie"],research:["classroom","Forschungsraum"],academic:["classroom","Seminarraum"]};
 const POSITIONS=[20,38,57,74];
-function restore(key,world){
- if(key)try{
-   const value=JSON.parse(localStorage.getItem(key));
-   if(Array.isArray(value?.picks)&&value.picks.length<=world.rounds.length&&value.picks.every((pick,i)=>Number.isInteger(pick)&&world.rounds[i].choices[pick])&&typeof value.reviewing==="boolean"&&(!value.reviewing||value.picks.length>0))return value;
- }catch{}
- return {picks:[],reviewing:false};
-}
-export default function C1FocusedGame({id,world,storageKey}){
+export default function C1FocusedGame({id,world}){
  const [level,day]=id.split(":");
- const key=storageKey?storageKey+":advanced-story:v1:"+id:null;
- const [game,setGame]=useState(()=>restore(key,world));
+ const [game,setGame]=useState({picks:[],reviewing:false});
  const [selected,setSelected]=useState(null);
  const [english,setEnglish]=useState(false);
- const [saveFailed,setSaveFailed]=useState(false);
  const [toast,notify]=useGameToast();
  const heading=useRef(null), feedback=useRef(null), interacted=useRef(false);
  const titleId=useId();
@@ -38,8 +27,6 @@ export default function C1FocusedGame({id,world,storageKey}){
  const strong=choice&&isStrongDecision(round,choice);
  const points=picks.reduce((sum,pick,index)=>sum+Number(isStrongDecision(world.rounds[index],world.rounds[index].choices[pick])),0);
  const [zone,place]=PLACES[world.scene]||(/Fluss|Umwelt|Klima/.test(world.title)?PLACES.park:level==="C1"?PLACES.academic:PLACES.office);
- useEffect(()=>{if(key)try{localStorage.setItem(key,JSON.stringify(game));}catch{}},[key,game]);
- useEffect(()=>{if(done&&storageKey)setSaveFailed(!saveGameStars(storageKey,id,1));},[done,storageKey,id]);
  useEffect(()=>{
    if(!interacted.current)return;
    const target=reviewing?feedback.current:heading.current;
@@ -64,7 +51,7 @@ export default function C1FocusedGame({id,world,storageKey}){
    setGame(current=>({picks:current.picks.slice(0,-1),reviewing:false}));
  }
  function replay(){
-   interacted.current=true;notify(null);setSelected(null);setSaveFailed(false);setGame({picks:[],reviewing:false});
+   interacted.current=true;notify(null);setSelected(null);setGame({picks:[],reviewing:false});
  }
  return <section className="focused-story-adventure b1-focused-adventure advanced-story-adventure" data-c1-focused={level==="C1"?"true":undefined} data-b2-focused={level==="B2"?"true":undefined} data-advanced-focused="true" data-screen={done?"results":step+1} lang="de" aria-labelledby={titleId}>
    {toast}
@@ -85,7 +72,6 @@ export default function C1FocusedGame({id,world,storageKey}){
            {done?<><p className="story-copy">Lukas hat alle Entscheidungen getroffen.</p><p className="story-brief">{points}/{world.rounds.length} Spielpunkte</p>
              <ul className="results" aria-label="Deine Entscheidungen">{world.rounds.map((entry,i)=><li key={i}><span>{entry.title}</span><strong>{entry.choices[picks[i]][0]}</strong></li>)}</ul>
              <p className="story-copy">Spielpunkte beziehen sich auf die simulierten Folgen, nicht auf eine Kursnote.</p>
-             {saveFailed&&<p role="status">Der Spielstand konnte nicht gespeichert werden.</p>}
              {english&&<AdventureEnglishHelp>You completed the scenario. Review your decisions; the points describe simulated consequences, not your German proficiency.</AdventureEnglishHelp>}
            </>:reviewing?<div className="feedback-quote" role="status" aria-label="Folge deiner Entscheidung" ref={feedback} tabIndex={-1}>
              <strong>{strong?"Starke Entscheidung!":"Eine andere Perspektive"}</strong><p>{choice[0]}</p><p>{choice[2]}</p>
@@ -100,7 +86,7 @@ export default function C1FocusedGame({id,world,storageKey}){
          </div>
          <div className="actions">
            {done?<><AdventureAction onClick={replay} english={english&&"Play again"}>Erneut spielen</AdventureAction>
-             <p className="story-copy">Gemeinsam geschafft! · ★ 1 Teilnahmestern</p>
+             <p className="story-copy">Gemeinsam geschafft! · ★</p>
            </>:reviewing?<><AdventureAction onClick={advance} english={english&&(picks.length===world.rounds.length?"View your results":"Continue")}>{picks.length===world.rounds.length?"Bilanz ansehen":"Weiter"}</AdventureAction>
              {!strong&&<button type="button" className="command advanced-retry" onClick={retry}>Andere Entscheidung ausprobieren</button>}
            </>:<>
