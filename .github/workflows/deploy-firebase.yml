@@ -139,7 +139,6 @@ jobs:
             scripts/patchCheckinStatusMetadataHydration.mjs \
             scripts/patchAutoCompleteClassSessions.mjs \
             scripts/patchCloudCostOptimizations.mjs \
-            scripts/patchCourseReviewRequestEmails.mjs \
             scripts/patchGoetheExamConfig.mjs
           do
             echo "Checking $script"
@@ -197,7 +196,10 @@ jobs:
           grep -F 'module.exports.cleanupExpiredPendingStudents = onSchedule' functions/main.js
           grep -F 'schedule: "0 3 1 * *"' functions/main.js
           grep -F 'exports.autoCompleteClassSessions = createAutoCompleteClassSessionsJob' functions/index.js
-          grep -F 'exports.sendCourseReviewRequestEmails = createCourseReviewRequestEmailJob' functions/index.js
+          if grep -Eq '^(exports|module\.exports)\.sendCourseReviewRequestEmails[[:space:]]*=' functions/index.js functions/main.js; then
+            echo 'Retired course review request scheduler must not be exported.'
+            exit 1
+          fi
           if grep -F 'exports.sendDueHolidayNotices = onSchedule' functions/index.js; then echo "Daily holiday emails must stay retired"; exit 1; fi
           grep -F 'exports.trackStudentRegistrationReceived = registrationLifecycleTriggers.registrationReceived' functions/index.js
           grep -F 'exports.sendEnrollmentConfirmationDocuments = registrationLifecycleTriggers.enrollmentConfirmed' functions/index.js
@@ -224,7 +226,6 @@ jobs:
           grep -F 'schedule: "5 21 * * 1-6"' functions/autoCompleteClassSessions.js
           grep -F 'async function loadRecentCompletionCandidates' functions/autoCompleteClassSessions.js
           ! grep -F 'const snapshot = await db.collection("classSessions").get();' functions/autoCompleteClassSessions.js
-          grep -F 'schedule: "0 10 1 * *"' functions/courseReviewRequestEmails.js
           grep -F 'app.get("/exam-file/config"' functions/index.js
           grep -F 'app.put("/exam-file/config"' functions/index.js
 
