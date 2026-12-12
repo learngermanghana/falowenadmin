@@ -21,5 +21,7 @@ jobs:
           node-version: 22
       - name: Verify retired learning nudge remains absent
         run: node --test tests/firebase-predeploy-schedulers.test.js
+      - name: Install dependencies for weekly engagement tests
+        run: npm ci --ignore-scripts
       - name: Test weekly engagement summary remains independent
         run: node --test tests/weekly-engagement-summary.test.js
