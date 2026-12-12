@@ -170,11 +170,11 @@ export const MUSIC_QUESTION_SEEDS_B1 = Object.freeze([
   ],
   [
     "B1-7.22",
-    "Warum fühlt sich Mia in ihrer Beziehung manchmal nicht gehört?",
-    "Ihr Partner arbeitet oft am Wochenende und sie verbringen wenig Zeit zusammen.",
-    "Was vereinbaren Mia und ihr Partner?",
-    "Einen festen Abend ohne Handys für gemeinsame Zeit.",
-    "Wie löst man unterschiedliche Erwartungen in einer Beziehung fair?"
+    "Welche Redewendungen zeigen, was den beiden in einer Beziehung wichtig ist?",
+    "Zum Beispiel „durch dick und dünn gehen“, „auf jemanden zählen“ und „an einem Strang ziehen“.",
+    "Was machen die beiden, wenn sich der Ärger häuft?",
+    "Sie legen die Karten auf den Tisch und sprechen ehrlich miteinander.",
+    "Was ist dir in einer Beziehung wichtig? Verwende eine Redewendung aus dem Lied."
   ],
   [
     "B1-7.23",

@@ -7,7 +7,7 @@ import { getReusableSongDraft } from '../src/data/reusableMusicSongbook.js';
 
 test('only selected approved R2 music songs activate in teaching slides and attendance', () => {
   const published=CURATED_MUSIC_DAYS.filter(item=>item.status==='published');
-  assert.deepEqual(published.map(x=>x.assignmentKey),['B1-1.3', 'B1-7.21', 'B1-6.18', 'B1-2.6', 'A1-5', 'A1-12.1', 'B1-5.14', 'A1-4', 'B1-4.13', 'A1-0.2', 'A1-1.1', 'B1-4.12', 'B1-4.10', 'B1-6.20', 'B1-6.19', 'A1-2', 'A1-3.5', 'A1-3.6', 'A1-4.7', 'A1-9', 'A1-13', 'A1-14.1', 'A2-3.8', 'A2-4.10', 'A2-4.11', 'A2-9.23', 'A2-9.24', 'A2-10.27', 'A2-9.25', 'A2-7.18']);
+  assert.deepEqual(published.map(x=>x.assignmentKey),['B1-7.22', 'B1-1.3', 'B1-7.21', 'B1-6.18', 'B1-2.6', 'A1-5', 'A1-12.1', 'B1-5.14', 'A1-4', 'B1-4.13', 'A1-0.2', 'A1-1.1', 'B1-4.12', 'B1-4.10', 'B1-6.20', 'B1-6.19', 'A1-2', 'A1-3.5', 'A1-3.6', 'A1-4.7', 'A1-9', 'A1-13', 'A1-14.1', 'A2-3.8', 'A2-4.10', 'A2-4.11', 'A2-9.23', 'A2-9.24', 'A2-10.27', 'A2-9.25', 'A2-7.18']);
   for(const item of published){
     if (item.discover) {
       assert.ok(['A1-3.5','A1-4.7'].includes(item.assignmentKey));
@@ -157,4 +157,18 @@ test('B1 Day 3 uses the replacement success-story recording and exact songbook',
   assert.match(song.lyrics,/Ich biss die Zähne zusammen/);
   assert.equal(getReusableMusicQuestions('B1-1.3').questions.length,3);
   assert.equal(track.cues,undefined);
+});
+
+test('B1 Day 22 pins Hand in Hand and keeps the teacher’s exact arrangement', () => {
+  const song=getReusableSongDraft('B1-7.22');
+  const track=getCuratedMusicForSession({level:'B1',day:22});
+  assert.equal(track.trackId,'r2-b1-day-22-b64_SGFuZCBpbiBIYW5kLm1wMw');
+  assert.equal(track.objectKey,'music/b1/day-22/Hand in Hand.mp3');
+  assert.equal(track.title,song.title);
+  const sections=song.lyrics.split(/\n\n(?=\[)/).map(section=>section.split('\n').filter(line=>line.trim()&&!line.startsWith('[')));
+  assert.deepEqual(sections.map(section=>section.length),[8,4,8,8,2]);
+  assert.deepEqual(sections[3],[...sections[1],...sections[1]]);
+  assert.equal(getReusableMusicQuestions('B1-7.22').questions.length,3);
+  const player=readFileSync('src/components/LinkedPublishedSongLessonStage.jsx','utf8');
+  assert.match(player,/assignmentKey==='B1-7\.22'\)\s*\? getCuratedMusicByAssignment/);
 });
