@@ -20,7 +20,6 @@ test("Firebase predeploy regenerates all scheduled Falowen Admin handlers after 
     "node scripts/patchAttendanceConfirmationEmails.mjs",
     "node scripts/patchClassSessionReminderEmails.mjs",
     "node scripts/patchAutoCompleteClassSessions.mjs",
-    "node scripts/patchCourseReviewRequestEmails.mjs",
   ];
 
   for (const command of requiredSchedulerPatches) {
@@ -56,4 +55,16 @@ test("Retired student learning nudges cannot be recreated", () => {
     const source = fs.readFileSync(path.join(root, file), "utf8");
     assert.doesNotMatch(source, /sendStudentLearningNudges|createStudentLearningNudgeJob|studentLearningInterventionEmails/);
   }
+});
+
+test("Retired monthly course-review email scheduler cannot be recreated", () => {
+  for (const file of ["functions/courseReviewRequestEmails.js", "scripts/patchCourseReviewRequestEmails.mjs", "tests/course-review-request-emails.test.js"]) {
+    assert.equal(fs.existsSync(path.join(root, file)), false, `Retired file exists: ${file}`);
+  }
+  for (const file of ["functions/index.js", "functions/main.js", "firebase.json", "package.json"]) {
+    const source = fs.readFileSync(path.join(root, file), "utf8");
+    assert.doesNotMatch(source, /sendCourseReviewRequestEmails|createCourseReviewRequestEmailJob|patchCourseReviewRequestEmails/);
+  }
+  const deploy = fs.readFileSync(path.join(root, ".github/workflows/deploy-firebase.yml"), "utf8");
+  assert.doesNotMatch(deploy, /patchCourseReviewRequestEmails|createCourseReviewRequestEmailJob/);
 });
