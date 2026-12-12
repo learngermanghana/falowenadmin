@@ -1,6 +1,6 @@
 import { detectPulse } from "../utils/musicPulse.js";
 import MusicPerformanceEditor from "./MusicPerformanceEditor.jsx";
-import { animationBackgroundIds, loadAnimationBackgrounds, configuredAnimationAssetBase } from "../utils/musicAnimationBackgrounds.js";
+import { animationBackgroundIds, loadAnimationBackgrounds } from "../utils/musicAnimationBackgrounds.js";
 import { validateLipSyncPack, recordingSha256 } from "../utils/musicLipSync.js";
 import { musicClipRange, parseLearningWords, musicVideoChecks, MUSIC_PRODUCTION_PRESETS, musicVideoQuality, subtitleSrt, verifyRecordedVideo } from "../utils/musicVideoProduction.js";
 import { friendSongKey } from "../utils/musicFriendGrammar.js";
@@ -413,8 +413,8 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     if(!active||!storyMode)return;
     let live=true;
     setBackgroundStatus("Loading reusable scene artwork…");
-    loadAnimationBackgrounds(storyAssetIds.split(","),configuredAnimationAssetBase).then(images=>{
-      if(live){setBackgrounds(images);setBackgroundStatus(Object.keys(images).length?"Reusable illustrated backgrounds ready.":"Using built-in scene fallback.");}
+    loadAnimationBackgrounds(storyAssetIds.split(",")).then(images=>{
+      if(live){setBackgrounds(images);setBackgroundStatus(Object.keys(images).length?"Local illustrations ready. No background downloads.":"Using built-in scene fallback.");}
     });
     return()=>{live=false;};
   },[active,storyMode,storyAssetIds]);
@@ -698,7 +698,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         cues.filter((_,i)=>i%3===0).map(c=>c.start),
         cues, showEnglish ? englishLines : []);
       const exportStoryPlan=buildStoryPlan(exportScenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides,actions:actionOverrides,objectKey});
-      const exportBackgrounds=storyMode?await loadAnimationBackgrounds(animationBackgroundIds(exportStoryPlan),configuredAnimationAssetBase):{};
+      const exportBackgrounds=storyMode?await loadAnimationBackgrounds(animationBackgroundIds(exportStoryPlan)):{};
       if(cancelled||document.hidden)throw Error("Export cancelled or tab hidden.");
       drawMusicVideoFrame(exportContext,{pulseGrid:exportGrid,title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:exportClip.start,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,backgrounds:exportBackgrounds,cameraOverrides,subtitleMode,performance:performanceSettings,lipSyncCues,learningWords,clipStart:exportClip.start,clipLength:exportClip.length,branding});
       canvasStream=quality==="standard"?exportCanvas.captureStream(24):exportCanvas.captureStream(videoPreset.fps);
