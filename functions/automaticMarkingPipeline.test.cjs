@@ -210,3 +210,20 @@ test('bundled V3 Day 2 worker marks the fixed introduction without examiner disa
   assert.equal(require('./automaticCourseMarking').releasable(incomplete), false);
   assert.equal(calls, 0);
 });
+
+
+test('bundled V3 Day 2 worker releases recognizable beginner introductions with fair partial credit', async () => {
+  const pipeline = loadPipeline();
+  const assignmentKey = 'A1-0.2_1.1';
+  const submissionText = 'TEIL 1\nA1-DAY2-ALPHABET-PRONOUNS-V3\n1. B\n2. D\n3. A\n4. D\n5. A Umlaut\nTEIL 2\n1. B\n2. A\n3. B\n4. A\n5. B\nTEIL 3\n1. A\n2. B\n3. C\n4. D\n5. B\nTEIL 4\n1. A\n2. B\n3. C\n4. D\n5. A\nTEIL 5\nGuten Morgen Lehrer\nIch heiBe Mary\nIch wohne in Accra\nIch lerne Deutsch\nem-ah-ehr-upsilon.';
+  let calls = 0;
+  const result = await withMarkingTransport(async () => { calls++; throw Error('Recognizable fixed introduction needs no examiner'); },
+    () => pipeline.markSubmissionWithAI({ referenceEntry: pipeline.canonicalCourseReference(assignmentKey), submission: { level: 'A1', assignmentKey }, submissionText }));
+  assert.equal(result.objectiveCorrect, 17);
+  assert.equal(result.writingScore, 18);
+  assert.equal(result.writingScorePercent, 90);
+  assert.equal(result.finalScore, 86);
+  assert.equal(result.status, 'marked');
+  assert.equal(require('./automaticCourseMarking').releasable(result), true, JSON.stringify({warnings:result.consistencyWarnings,reasons:result.reviewReasons}));
+  assert.equal(calls, 0);
+});
