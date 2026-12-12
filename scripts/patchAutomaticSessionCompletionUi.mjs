@@ -89,38 +89,6 @@ export async function undoSessionCompletion(sessionId, { adminId = "admin", reas
   });
 }
 
-export async function allowAutomaticSessionCompletion(sessionId, adminId = "admin", classId = "") {
-  const sessionRef = doc(db, "classSessions", sessionId);
-  await runTransaction(db, async (transaction) => {
-    const sessionSnap = await transaction.get(sessionRef);
-    if (!sessionSnap.exists()) throw new Error("Session not found");
-    const session = { ...sessionSnap.data(), id: sessionSnap.id };
-    if (!["scheduled", "live", "rescheduled"].includes(String(session.status || "scheduled").trim().toLowerCase())) {
-      throw new Error("Automatic completion can only be enabled for an active session");
-    }
-    const canonicalClassId = String(classId || session.classRecordId || session.classId || "").trim();
-    if (!canonicalClassId) throw new Error("This session is not linked to a class");
-    const klass = await loadClassRecord(canonicalClassId, transaction);
-    const patch = {
-      classId: canonicalClassId,
-      classRecordId: canonicalClassId,
-      autoCompletionSuppressed: false,
-      completionHoldReleasedAt: serverTimestamp(),
-      completionHoldReleasedBy: adminId,
-      updatedAt: serverTimestamp(),
-    };
-    transaction.update(sessionRef, patch);
-    transaction.set(attendanceSessionRef(canonicalClassId, sessionId), attendanceMetadata(klass, session, patch), { merge: true });
-    transaction.set(doc(collection(db, "auditLogs")), {
-      type: "classSession.autoCompletionEnabled",
-      classId: canonicalClassId,
-      sessionId,
-      actorId: adminId,
-      createdAt: serverTimestamp(),
-    });
-  });
-}
-
 export function resolveSessionChapters`;
 
   // Always replace the whole generated completion block. Older checkouts can already
@@ -134,13 +102,7 @@ export function resolveSessionChapters`;
 function patchPage() {
   let source = fs.readFileSync(pagePath, "utf8");
 
-  if (!source.includes("allowAutomaticSessionCompletion,")) {
-    // Support both the classic and the current unified Live Classes screen.
-    const anchor = source.includes("import {\n  cancelSession,")
-      ? "import {\n  cancelSession," : "import {\n  listClassCohorts,";
-    if (!source.includes(anchor)) throw new Error("Could not locate Live Classes service imports");
-    source = source.replace(anchor, anchor.replace("\n  ", "\n  allowAutomaticSessionCompletion,\n  "));
-  }
+  source = source.replace(/^\s*allowAutomaticSessionCompletion,\n/gm, "");
   if (!source.includes("undoSessionCompletion,")) {
     source = source.replace(
       "  updateSession,\n} from \"../services/liveClassService.js\";",
@@ -176,7 +138,7 @@ function patchPage() {
         successMessage = "Session topic updated.";
       }
 ${reopenAction}      if (action === "complete") {
-        if (!window.confirm("Mark this session completed now? Automatic completion normally happens 30 minutes after the class ends.")) return;
+        if (!window.confirm("Mark this session completed now?")) return;
         await markSessionCompleted(session.id, adminId, canonicalClassId);
         successMessage = "Session marked completed.";
       }
@@ -184,12 +146,7 @@ ${reopenAction}      if (action === "complete") {
         const reason = window.prompt("Why are you undoing this completion?", "The session was marked completed by mistake.");
         if (reason === null) return;
         await undoSessionCompletion(session.id, { adminId, reason, classId: canonicalClassId });
-        successMessage = "Completion undone. Automatic completion is paused for this session until you allow it again.";
-      }
-      if (action === "allow-auto-completion") {
-        if (!window.confirm("Allow the automatic worker to complete this session after its end time?")) return;
-        await allowAutomaticSessionCompletion(session.id, adminId, canonicalClassId);
-        successMessage = "Automatic completion enabled for this session.";
+        successMessage = "Completion undone. Complete the session manually when ready.";
       }
       await refreshDashboard(selectedClassId);
       setMessage(successMessage);
@@ -208,15 +165,15 @@ ${reopenAction}      if (action === "complete") {
     source = source.replace(pattern, handler);
   }
 
-  if (!source.includes("Automatic completion paused")) {
+  if (!source.includes("Completed:")) {
     const modernMenu = '<details className="live-workspace-menu"><summary>More actions</summary>';
     if (source.includes(modernMenu)) {
       source = source.replace(modernMenu,
-        '{status === "completed" && session.completionSource ? <small style={{ color: "#166534" }}>Completed: {session.completionSource === "automatic" ? "automatically" : "manually"}</small> : null}\n                      {status !== "completed" && session.autoCompletionSuppressed ? <small style={{ color: "#9a3412" }}>Automatic completion paused</small> : null}\n                      ' + modernMenu);
+        '{status === "completed" && session.completionSource ? <small style={{ color: "#166534" }}>Completed: {session.completionSource === "automatic" ? "automatically" : "manually"}</small> : null}\n                      ' + modernMenu);
     } else {
       source = source.replace(
         '{status === "scheduled" && session.rescheduleReason ? <small style={{ display: "block", marginTop: 6, color: "#475569" }}>Moved: {session.rescheduleReason}</small> : null}',
-        '{status === "scheduled" && session.rescheduleReason ? <small style={{ display: "block", marginTop: 6, color: "#475569" }}>Moved: {session.rescheduleReason}</small> : null}\n                    {status === "completed" && session.completionSource ? <small style={{ display: "block", marginTop: 6, color: "#166534" }}>Completed: {session.completionSource === "automatic" ? "automatically" : "manually"}</small> : null}\n                    {status !== "completed" && session.autoCompletionSuppressed ? <small style={{ display: "block", marginTop: 6, color: "#9a3412" }}>Automatic completion paused</small> : null}',
+        '{status === "scheduled" && session.rescheduleReason ? <small style={{ display: "block", marginTop: 6, color: "#475569" }}>Moved: {session.rescheduleReason}</small> : null}\n                    {status === "completed" && session.completionSource ? <small style={{ display: "block", marginTop: 6, color: "#166534" }}>Completed: {session.completionSource === "automatic" ? "automatically" : "manually"}</small> : null}',
       );
     }
   }
@@ -236,7 +193,6 @@ ${reopenAction}      if (action === "complete") {
       '                      ) : (',
       '                        <>',
       '                          <button type="button" disabled={busy || contentLocked} onClick={() => handleSessionAction(session, "complete")}>Mark completed</button>',
-      '                          {session.autoCompletionSuppressed ? <button type="button" disabled={busy} onClick={() => handleSessionAction(session, "allow-auto-completion")}>Allow auto-complete</button> : null}',
       '                        </>',
       '                      )}',
     ].join("\n");
@@ -338,9 +294,16 @@ ${curriculumSyncFeedback}
     );
   }
 
+  // Also clean pages already generated by an older build.
+  source = source.replace(/      if \(action === "allow-auto-completion"\) \{[\s\S]*?\n      \}\n/g, "");
+  source = source.replace(/^.*>Allow auto-complete<\/button>.*\n/gm, "");
+  source = source.replace(/^.*>Automatic completion paused<\/small>.*\n/gm, "");
+  source = source.replaceAll("Mark this session completed now? Automatic completion normally happens 30 minutes after the class ends.", "Mark this session completed now?");
+  source = source.replaceAll("Completion undone. Automatic completion is paused for this session until you allow it again.", "Completion undone. Complete the session manually when ready.");
+
   fs.writeFileSync(pagePath, source, "utf8");
 }
 
 patchService();
 patchPage();
-console.log("Applied automatic completion, Undo controls and live dashboard refresh to Live Classes.");
+console.log("Applied manual completion, Undo controls and live dashboard refresh to Live Classes.");
