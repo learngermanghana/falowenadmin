@@ -1,0 +1,2505 @@
+[
+  {
+    "day": 1,
+    "chapter": "1.1",
+    "title": "Mazingira na usimamizi wa taka",
+    "skill": "Kusoma",
+    "lessonId": "swahili-b2-day-1",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Identify the writer’s claim and two constraints. Link each proposed action to a verifiable change in service.",
+    "grammar": {
+      "focus": "Ngeli, kwa and ili",
+      "explanation": "Let the noun guide agreement. Chombo hiki kimejaa becomes Vyombo hivi vimejaa. For means ask vipi? Tunapunguza taka kwa kutengeneza mboji. For purpose ask kwa lengo gani? Tuweke vyombo ili wakazi watenganishe taka."
+    },
+    "assignmentPrompt": "Jibu maswali matano. Waandikie viongozi wa mtaa pendekezo la maneno 100–120. Eleza tatizo, pendekeza hatua mbili na utumie ushahidi kutoka kwenye makala. Tumia kwa na ili kueleza njia na lengo. Utawezaje kupima mafanikio?",
+    "questions": [
+      {
+        "id": "main",
+        "prompt": "Hoja kuu ya mwandishi ni ipi?"
+      },
+      {
+        "id": "detail",
+        "prompt": "Taja sababu mbili za kupungua kwa ushiriki baada ya kampeni."
+      },
+      {
+        "id": "stance",
+        "prompt": "Kwa nini mfanyabiashara anapendelea kuanza na maeneo machache?"
+      },
+      {
+        "id": "inference",
+        "prompt": "Kwa nini mwandishi anaona adhabu pekee haitoshi?"
+      },
+      {
+        "id": "evidence",
+        "prompt": "Ni viashiria gani viwili vinavyoweza kutumika kutathmini mafanikio?"
+      }
+    ],
+    "stimulus": {
+      "title": "Kampeni pekee haitoshi",
+      "type": "reading",
+      "text": "Katika mtaa wa Mwangaza (mfano wa kufundishia), wakazi wamekuwa wakilalamikia taka\nzinazotupwa kandokando ya barabara. Halmashauri ilianza kampeni ya uhamasishaji na\nkuwahimiza watu kutenganisha taka za kikaboni na plastiki. Baada ya wiki chache, ushiriki\nulipungua. Baadhi ya wakazi walidai kuwa hawakuwa na vyombo vinavyofaa, huku wengine\nwakisema magari ya ukusanyaji hayakufika kwa ratiba.\nMwenyekiti wa kamati ya mazingira anapendekeza kuweka vyombo vya pamoja karibu na\nmakazi. Anaamini kuwa huduma inayopatikana kwa urahisi itawapa wakazi motisha ya kubadili\ntabia. Hata hivyo, mfanyabiashara wa eneo hilo ana wasiwasi kuhusu gharama za ununuzi na\nmatengenezo ya vyombo. Anashauri halmashauri ianze na maeneo machache, ipime matokeo,\nkisha iamue kama mpango huo unaweza kupanuliwa.\nKikundi cha vijana kinapendekeza mbinu tofauti. Kwa kutumia tena mifuko na kutengeneza\nmboji kutokana na mabaki ya chakula, kaya zinaweza kupunguza kiasi cha taka kinachopelekwa\njalalani. Kikundi hicho kinasisitiza pia kwamba ada za ukusanyaji zisizokuwa za haki zinaweza\nkuwafanya wakazi wenye kipato kidogo kutafuta njia zisizo salama za kutupa taka.\nBaadhi ya viongozi wanataka kuweka adhabu kali kwa watu wanaokiuka kanuni. Ingawa adhabu\ninaweza kuzuia tabia fulani, haiwezi kuchukua nafasi ya huduma inayotegemeka. Kama vyombo\nhavipatikani au magari hayafiki, ni vigumu kudai kwamba kila mkazi ana uwezo sawa wa\nkufuata sheria. Uwajibikaji unapaswa kuwahusu wakazi na taasisi zinazotoa huduma.\nKwa hiyo, mpango wenye nafasi kubwa ya kufanikiwa ni ule unaounganisha elimu,\nmiundombinu, ratiba ya ukusanyaji na tathmini ya mara kwa mara. Halmashauri inaweza\nkurekodi kiasi cha taka kilichokusanywa na kupokea maoni kutoka kwa wakazi ili ibaini kama\nhuduma imeboreshwa. Mafanikio hayapaswi kupimwa kwa idadi ya kampeni pekee, bali pia kwa\nmabadiliko yanayoonekana katika mazingira na kwa uwezo wa kaya zote kushiriki."
+    },
+    "vocab": [
+      {
+        "term": "usimamizi wa taka",
+        "gloss": "waste management",
+        "example": "Usimamizi wa taka unahitaji ushirikiano wa wakazi."
+      },
+      {
+        "term": "utenganishaji",
+        "gloss": "separation",
+        "example": "Utenganishaji wa taka huanza nyumbani."
+      },
+      {
+        "term": "uchakataji",
+        "gloss": "recycling / processing",
+        "example": "Uchakataji wa plastiki unaweza kupunguza uchafuzi."
+      },
+      {
+        "term": "kutumia tena",
+        "gloss": "reuse",
+        "example": "Tunaweza kutumia tena mifuko imara."
+      },
+      {
+        "term": "taka za kikaboni",
+        "gloss": "organic waste",
+        "example": "Taka za kikaboni zinaweza kuwa mboji."
+      },
+      {
+        "term": "mboji",
+        "gloss": "compost",
+        "example": "Mboji huboresha rutuba ya udongo."
+      },
+      {
+        "term": "uchafuzi",
+        "gloss": "pollution",
+        "example": "Uchafuzi wa maji huathiri jamii."
+      },
+      {
+        "term": "mazingira",
+        "gloss": "environment",
+        "example": "Mazingira safi yanawanufaisha wote."
+      },
+      {
+        "term": "uwajibikaji",
+        "gloss": "accountability",
+        "example": "Uwajibikaji wa manispaa ni muhimu."
+      },
+      {
+        "term": "mdau / wadau",
+        "gloss": "stakeholder(s)",
+        "example": "Wadau wanapaswa kushiriki katika maamuzi."
+      },
+      {
+        "term": "miundombinu",
+        "gloss": "infrastructure",
+        "example": "Miundombinu bora hurahisisha ukusanyaji."
+      },
+      {
+        "term": "ukusanyaji",
+        "gloss": "collection",
+        "example": "Ukusanyaji wa taka ufanyike kwa ratiba."
+      },
+      {
+        "term": "gharama",
+        "gloss": "cost",
+        "example": "Gharama za huduma zisibebwe na kaya maskini pekee."
+      },
+      {
+        "term": "ruzuku",
+        "gloss": "subsidy",
+        "example": "Ruzuku inaweza kusaidia kaya zenye kipato kidogo."
+      },
+      {
+        "term": "ada",
+        "gloss": "fee",
+        "example": "Ada ya huduma inapaswa kuwa wazi."
+      },
+      {
+        "term": "uhamasishaji",
+        "gloss": "awareness raising",
+        "example": "Uhamasishaji pekee hautoshi bila huduma."
+      },
+      {
+        "term": "utekelezaji",
+        "gloss": "implementation",
+        "example": "Utekelezaji wa sheria unahitaji rasilimali."
+      },
+      {
+        "term": "adhabu",
+        "gloss": "penalty",
+        "example": "Adhabu inapaswa kuwa ya haki."
+      },
+      {
+        "term": "athari",
+        "gloss": "impact",
+        "example": "Athari za uchafuzi zinaonekana katika mito."
+      },
+      {
+        "term": "ushahidi",
+        "gloss": "evidence",
+        "example": "Ushahidi unasaidia kupima mafanikio."
+      },
+      {
+        "term": "mapendekezo",
+        "gloss": "recommendations",
+        "example": "Mapendekezo hayo yanazingatia gharama."
+      },
+      {
+        "term": "kipaumbele /",
+        "gloss": "priority / priorities",
+        "example": "Afya ya umma ni kipaumbele."
+      },
+      {
+        "term": "vipaumbele kaya",
+        "gloss": "household",
+        "example": "Kaya zinaweza kutenganisha taka."
+      },
+      {
+        "term": "kipato",
+        "gloss": "income",
+        "example": "Wakazi wenye kipato kidogo wanahitaji msaada."
+      },
+      {
+        "term": "kwa kuzingatia",
+        "gloss": "taking into account",
+        "example": "Kwa kuzingatia gharama, tuanze na majaribio."
+      }
+    ],
+    "vocabPractice": "Cover the glosses. Explain five entries in Kiswahili and use two in a new recommendation.",
+    "vocabLayout": "usimamizi wa taka              waste management         Usimamizi wa taka unahitaji ushirikiano wa wakazi.\nutenganishaji                  separation               Utenganishaji wa taka huanza nyumbani.\nuchakataji                     recycling / processing   Uchakataji wa plastiki unaweza kupunguza uchafuzi.\nkutumia tena                   reuse                    Tunaweza kutumia tena mifuko imara.\ntaka za kikaboni               organic waste            Taka za kikaboni zinaweza kuwa mboji.\nmboji                          compost                  Mboji huboresha rutuba ya udongo.\nuchafuzi                       pollution                Uchafuzi wa maji huathiri jamii.\nmazingira                      environment              Mazingira safi yanawanufaisha wote.\nuwajibikaji                    accountability           Uwajibikaji wa manispaa ni muhimu.\nmdau / wadau                   stakeholder(s)           Wadau wanapaswa kushiriki katika maamuzi.\nmiundombinu                    infrastructure           Miundombinu bora hurahisisha ukusanyaji.\nukusanyaji                     collection               Ukusanyaji wa taka ufanyike kwa ratiba.\ngharama                        cost                     Gharama za huduma zisibebwe na kaya maskini pekee.\nruzuku                         subsidy                  Ruzuku inaweza kusaidia kaya zenye kipato kidogo.\nada                            fee                      Ada ya huduma inapaswa kuwa wazi.\nuhamasishaji                   awareness raising        Uhamasishaji pekee hautoshi bila huduma.\nutekelezaji                    implementation           Utekelezaji wa sheria unahitaji rasilimali.\nadhabu                         penalty                  Adhabu inapaswa kuwa ya haki.\nathari                         impact                   Athari za uchafuzi zinaonekana katika mito.\nushahidi                       evidence                 Ushahidi unasaidia kupima mafanikio.\nmapendekezo                    recommendations          Mapendekezo hayo yanazingatia gharama.\nkipaumbele /\n                               priority / priorities    Afya ya umma ni kipaumbele.\nvipaumbele\nkaya                           household                Kaya zinaweza kutenganisha taka.\nkipato                         income                   Wakazi wenye kipato kidogo wanahitaji msaada.\nkwa kuzingatia                 taking into account      Kwa kuzingatia gharama, tuanze na majaribio."
+  },
+  {
+    "day": 2,
+    "chapter": "1.2",
+    "title": "Mabadiliko ya tabianchi na kilimo",
+    "skill": "Kusikiliza",
+    "lessonId": "swahili-b2-day-2",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Attribute two recommendations to the correct speakers. Explain why the suggested trial cannot predict the whole district’s harvest.",
+    "grammar": {
+      "focus": "Causes, results and relatives",
+      "explanation": "Use kwa sababu with a clause, kutokana na with a noun phrase and kwa hiyo for the consequence. Mvua ambazo zilichelewa = mvua zilizochelewa. Compare mazao yaliyoharibika with mbegu zilizoharibika."
+    },
+    "assignmentPrompt": "Sikiliza mahojiano mara mbili na ujibu maswali matano. Rekodi muhtasari wa sekunde 90 kwa kikundi cha wakulima. Taja hoja ya kila msemaji na sababu yake, eneo la makubaliano na jambo ambalo bado halijathibitishwa.",
+    "questions": [
+      {
+        "id": "L1",
+        "prompt": "Ni tukio gani lililomfanya mkulima asite kupanda kama alivyofanya mwaka jana?"
+      },
+      {
+        "id": "L2",
+        "prompt": "Kupanda tena kulimgharimu kwa njia gani mbili?"
+      },
+      {
+        "id": "L3",
+        "prompt": "Eleza mpango wa jaribio na aina mbili za taarifa za kuandika."
+      },
+      {
+        "id": "L4",
+        "prompt": "Wanakubaliana kuhusu matumizi gani ya redio?"
+      },
+      {
+        "id": "L5",
+        "prompt": "Kwa nini matokeo ya kipande kimoja hayatoshi kutoa ushauri kwa wilaya nzima?"
+      }
+    ],
+    "stimulus": {
+      "title": "Mvua ya kwanza",
+      "type": "audio",
+      "approvedAssetId": null,
+      "plays": 2
+    },
+    "vocab": [],
+    "vocabLayout": "tabianchi                     climate                   Tabianchi ya eneo huathiri mipango ya kilimo.\nmabadiliko ya                                           Mabadiliko ya tabianchi yanahitaji mipango ya muda mrefu.\n                              climate change\ntabianchi\nhali ya hewa                  weather                   Hali ya hewa ya leo haiwakilishi tabianchi ya miaka mingi.\nukame                         drought                   Ukame unaweza kupunguza mavuno.\nmafuriko                      floods                    Mafuriko yanaweza kuharibu barabara za vijijini.\nmvua zisizotabirika           unpredictable rains       Mvua zisizotabirika hufanya upangaji wa msimu kuwa mgumu.\n                                                        Mkulima alipanga msimu wa kilimo kwa kutumia taarifa za\nmsimu wa kilimo               growing season\n                                                        mvua.\n                                                        Mavuno ya shamba yalipungua baada ya kipindi kirefu bila\nmavuno                        harvest / yield\n                                                        mvua.\nzao                           crop                      Kila zao linahitaji mazingira yanayolifaa.\nmbegu zinazostahimili                        Mbegu zinazostahimili ukame zinaweza kusaidia baadhi ya\n                      drought-tolerant seeds\nukame                                        wakulima.\numwagiliaji                   irrigation                Umwagiliaji unahitaji maji na matengenezo.\nrutuba ya udongo              soil fertility            Mboji inaweza kusaidia kuhifadhi rutuba ya udongo.\nmmomonyoko wa                                           Mmomonyoko wa udongo huongezeka ardhi ikiachwa wazi.\n                              soil erosion\nudongo\nuhifadhi wa maji              water conservation        Uhifadhi wa maji ni sehemu ya mpango wa kilimo.\nkukabiliana na                adapt to / cope with      Jamii inahitaji rasilimali ili kukabiliana na ukame.\nustahimilivu                  resilience                Ushirikiano unaweza kuongeza ustahimilivu wa kaya.\n                                                        Usalama wa chakula hutegemea upatikanaji na uwezo wa\nusalama wa chakula            food security\n                                                        kununua chakula.\ngharama za uzalishaji         production costs          Gharama za uzalishaji zimeathiri bajeti ya shamba la mfano.\ntaarifa za utabiri            forecast information      Wakulima walipokea taarifa za utabiri kupitia redio.\nmtaalamu wa kilimo            agricultural specialist   Mtaalamu wa kilimo alieleza mipaka ya utabiri.\nushahidi                      evidence                  Ushahidi wa miaka kadhaa unasaidia kuchunguza mabadiliko.\nmtazamo                       perspective               Mtazamo wa mkulima unatokana na uzoefu wake.\nkwa sababu                    because                   Alibadili zao kwa sababu alitaka kupunguza hatari.\nkutokana na                   due to / as a result of   Kutokana na ukame, mkulima alipunguza eneo la kupanda.\n                                                        Maji yalikuwa machache. Kwa hiyo, walitengeneza ratiba ya\nkwa hiyo                      therefore\n                                                        umwagiliaji.",
+    "vocabPractice": "Read three examples aloud. A partner paraphrases each, then supplies the missing expression."
+  },
+  {
+    "day": 3,
+    "chapter": "1.3",
+    "title": "Afya ya jamii na mtindo wa maisha",
+    "skill": "Kuandika",
+    "lessonId": "swahili-b2-day-3",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Explain two barriers without blaming residents. Write a practical article naming who can act and what could prevent action.",
+    "grammar": {
+      "focus": "Passive and obligation",
+      "explanation": "The passive shifts attention to what receives the action. Kamati inakagua njia → Njia zinakaguliwa na kamati. Compare inajengwa, inatumiwa and inasomwa as whole forms. Njia zinapaswa kutengenezwa. Ni muhimu wakazi washiriki."
+    },
+    "assignmentPrompt": "Andika makala ya maneno 150–180 kwa jarida la mtaa. Eleza changamoto moja na sababu mbili. Toa mfano, pendekeza hatua mbili na ueleze faida inayotarajiwa na kikwazo kimoja. Tumia kauli ya kutendwa inapofaa.",
+    "questions": [],
+    "stimulus": {
+      "title": "Njia ya kwenda uwanjani",
+      "type": "workshop",
+      "text": "Tangazo la kamati Watu wachache wamehudhuria matembezi ya pamoja yanayoanza saa\nkumi na moja jioni kila Jumatano. Tunafikiria kuchapisha mabango mapya ili watu wengi zaidi\nwajue kuhusu matembezi hayo. Tunahitaji pia mawazo kuhusu njia ya kuelekea uwanjani na\nmuda wa kuanza. Bajeti ya mwezi huu inaweza kugharimia kazi moja ndogo tu.\nSauti ya mkazi Ninafunga duka wakati matembezi yanaanza. Nikitoka mapema, naweza kufika\nuwanjani kabla ya giza kuingia. Tatizo langu ni kurudi. Njia fupi ina mashimo na sehemu moja\nhaina taa. Ningefurahi kutembea na wenzangu Jumapili asubuhi, lakini jirani yangu anafanya\nkazi siku hiyo.\nUjumbe wa kikundi cha vijana Tunaweza kuonyesha maeneo yanayohitaji matengenezo.\nHatujawauliza watu wanaotumia njia ndefu kwa nini wanaichagua. Kabla ya kuomba taa mpya,\ntungependa kuwasikiliza pia."
+    },
+    "vocab": [],
+    "vocabLayout": "afya ya jamii                  community health        Afya ya jamii huathiriwa na mazingira na huduma.\nkinga                          prevention              Kinga inahitaji taarifa na huduma zinazopatikana.\nlishe bora                     balanced nutrition      Lishe bora inategemea pia upatikanaji wa vyakula.\nmazoezi ya mwili               physical activity       Mazoezi ya mwili yanaweza kufanyika katika maeneo salama.\nhuduma ya afya                 health service          Huduma ya afya inapaswa kufikiwa kwa urahisi.\nkituo cha afya                 health centre           Kituo cha afya kinatoa huduma kwa wakazi wa eneo.\n                                                       Wakazi walipata taarifa kuhusu chanjo kutoka kwa kituo cha\nchanjo                         vaccination\n                                                       afya.\nmaji salama                    safe water              Maji salama ni muhimu kwa afya ya familia.\n                               environmental           Usafi wa mazingira unahitaji huduma na ushiriki.\nusafi wa mazingira\n                               sanitation\nafya ya akili                  mental health           Majadiliano ya afya ya akili yanahitaji heshima na usiri.\nmsongo wa mawazo               stress                  Msongo wa mawazo unaweza kuathiri usingizi.\nuchunguzi wa afya              health screening        Uchunguzi wa afya hutolewa katika kituo cha mfano.\nupatikanaji                    access / availability   Upatikanaji wa huduma si sawa katika maeneo yote.\ngharama za matibabu            treatment costs         Gharama za matibabu zinaweza kuwa kikwazo kwa kaya.\nuwiano                         balance                 Uwiano kati ya kazi na mapumziko ni muhimu.\nkupumzika                      to rest                 Kupumzika husaidia watu kurejesha nguvu.\n                               raise awareness /       Walimu wanaweza kuhamasisha mazoezi salama.\nkuhamasisha\n                               encourage\nkuzuia                         prevent                 Kuzuia tatizo ni sehemu ya mpango wa afya.\nkupendekeza                    recommend               Mwandishi anapaswa kupendekeza hatua inayowezekana.\nushahidi                       evidence                Tumia ushahidi unaotolewa katika zoezi.\nkipaumbele                     priority                Maji salama yamepewa kipaumbele na kamati ya mfano.\n                                                       Kwa upande mwingine, ushauri pekee hauondoi kizuizi cha\nkwa upande mwingine on the other hand\n                                                       gharama.\nkwa hiyo                       therefore               Huduma ziko mbali. Kwa hiyo, wakazi wanapendekeza usafiri.\ninapaswa                       should / ought to       Huduma inapaswa kupatikana kwa haki.\nni muhimu kwamba               it is important that    Ni muhimu kwamba wakazi washiriki katika maamuzi.",
+    "vocabPractice": "Choose four expressions for a new paragraph. Change the audience and adjust the register."
+  },
+  {
+    "day": 4,
+    "chapter": "1.4",
+    "title": "Usafiri wa umma na maisha ya mijini",
+    "skill": "Kuzungumza",
+    "lessonId": "swahili-b2-day-4",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Compare two routes for two passenger groups. Reach a conditional agreement after a new budget constraint.",
+    "grammar": {
+      "focus": "Kuliko, kadiri … ndivyo, -ki-",
+      "explanation": "Use kuliko for a comparison and zaidi ya before a threshold. Basi B huondoka mara nyingi zaidi kuliko A. Kadiri nauli inavyopanda, ndivyo abiria wanavyozidi kulalamika. Tukibadili ratiba, tutapunguza muda wa kusubiri."
+    },
+    "assignmentPrompt": "Pendekeza njia ya kwenda hospitalini kwa dakika 3. Linganisha gharama, muda na ufikivu kwa makundi mawili. Kisha jadiliana na mwenzako kwa dakika 4. Uliza swali, jibu pingamizi na mkubaliane kuhusu sharti moja.",
+    "questions": [],
+    "stimulus": {
+      "title": "Basi lipi lifike hospitalini?",
+      "type": "workshop",
+      "text": "Njia A Basi huenda moja kwa moja kutoka sokoni hadi hospitalini. Nauli ya safari moja ni\nshilingi 800. Basi huondoka mara moja kila baada ya saa moja. Kituo kiko karibu na lango lakini\nkina ngazi. Dereva anasema kuongeza safari moja wakati wa asubuhi kunawezekana iwapo\ngharama ya mafuta italipwa.\nNjia B Mabasi huondoka kila baada ya dakika 20. Abiria hulipa shilingi 600 hadi makutano na\nshilingi 500 kwa gari la pili. Kuna njia panda badala ya ngazi katika vituo vyote viwili. Abiria\nanayekosa gari la pili anaweza kusubiri dakika 30 zaidi.\nMwakilishi wa abiria Nikienda peke yangu, ninaweza kutembea kutoka makutano.\nNinaposafiri na baba yangu, tunahitaji gari linalofika karibu na lango. Kuondoka nyumbani\nmapema hakuondoi tatizo la kupanda ngazi."
+    },
+    "vocab": [
+      {
+        "term": "usafiri wa umma",
+        "gloss": "public transport",
+        "example": "Usafiri wa umma unaweza kuwasaidia wakazi kufika kazini."
+      },
+      {
+        "term": "abiria",
+        "gloss": "passenger",
+        "example": "Abiria anahitaji taarifa za ratiba."
+      },
+      {
+        "term": "nauli",
+        "gloss": "fare",
+        "example": "Nauli kubwa inaweza kuwazuia watu kutumia huduma."
+      },
+      {
+        "term": "ratiba",
+        "gloss": "timetable",
+        "example": "Ratiba inapaswa kufuatwa kwa kadiri iwezekanavyo."
+      },
+      {
+        "term": "msongamano wa",
+        "gloss": "traffic congestion",
+        "example": "Msongamano wa magari unaathiri safari za kila siku."
+      },
+      {
+        "term": "magari kituo",
+        "gloss": "station / stop",
+        "example": "Tutakutana kwenye kituo cha basi."
+      },
+      {
+        "term": "njia ya mabasi",
+        "gloss": "bus route",
+        "example": "Njia ya mabasi inaunganisha makazi na soko."
+      },
+      {
+        "term": "miundombinu",
+        "gloss": "infrastructure",
+        "example": "Miundombinu bora husaidia safari salama."
+      },
+      {
+        "term": "watembea kwa miguu",
+        "gloss": "pedestrians",
+        "example": "Watembea kwa miguu wanahitaji njia salama."
+      },
+      {
+        "term": "njia ya baiskeli",
+        "gloss": "cycle lane",
+        "example": "Njia ya baiskeli inaweza kuongeza chaguzi za safari."
+      },
+      {
+        "term": "upatikanaji",
+        "gloss": "accessibility /",
+        "example": "Upatikanaji wa huduma hutofautiana kati ya maeneo."
+      },
+      {
+        "term": "ufikivu",
+        "gloss": "availability accessibility",
+        "example": "Ufikivu wa kituo ni muhimu kwa watu wenye ulemavu."
+      },
+      {
+        "term": "usalama barabarani",
+        "gloss": "road safety",
+        "example": "Usalama barabarani ni jukumu la kila mtu."
+      },
+      {
+        "term": "uchafuzi wa hewa",
+        "gloss": "air pollution",
+        "example": "Kupunguza magari binafsi kunaweza kupunguza uchafuzi wa hewa."
+      },
+      {
+        "term": "gharama",
+        "gloss": "cost",
+        "example": "Gharama za uendeshaji zinahitaji kuzingatiwa."
+      },
+      {
+        "term": "ruzuku",
+        "gloss": "subsidy",
+        "example": "Ruzuku inaweza kusaidia kupunguza nauli kwa baadhi ya abiria."
+      },
+      {
+        "term": "matengenezo",
+        "gloss": "maintenance",
+        "example": "Matengenezo yanahitajika ili mabasi yawe ya kuaminika."
+      },
+      {
+        "term": "kubadilisha usafiri",
+        "gloss": "transfer between",
+        "example": "Kubadilisha usafiri huongeza muda wa baadhi ya safari."
+      },
+      {
+        "term": "kuaminika",
+        "gloss": "services be reliable",
+        "example": "Huduma inapaswa kuaminika ili abiria waipange safari."
+      },
+      {
+        "term": "kwa kulinganisha",
+        "gloss": "by comparison",
+        "example": "Kwa kulinganisha, njia ya pili inahitaji mabadiliko mawili."
+      },
+      {
+        "term": "kuliko",
+        "gloss": "than",
+        "example": "Safari ya basi ni nafuu kuliko safari ya teksi katika mfano huu."
+      },
+      {
+        "term": "kadiri … ndivyo …",
+        "gloss": "the more … the more",
+        "example": "Kadiri huduma inavyokuwa ya kuaminika, ndivyo upangaji wa"
+      },
+      {
+        "term": "ikiwa",
+        "gloss": "…                     safari unavyorahisika. if",
+        "example": "Ikiwa nauli itapungua, watu zaidi wanaweza kumudu safari."
+      },
+      {
+        "term": "hata hivyo",
+        "gloss": "however",
+        "example": "Mabasi yanaweza kubeba watu wengi. Hata hivyo, yanahitaji matengenezo."
+      },
+      {
+        "term": "maelewano",
+        "gloss": "compromise",
+        "example": "Maelewano yanahitaji kuzingatia gharama na ufikiaji."
+      }
+    ],
+    "vocabPractice": "Use three expressions in a reply, including one you did not use in your first presentation.",
+    "vocabLayout": "usafiri wa umma               public transport      Usafiri wa umma unaweza kuwasaidia wakazi kufika kazini.\nabiria                        passenger             Abiria anahitaji taarifa za ratiba.\nnauli                         fare                  Nauli kubwa inaweza kuwazuia watu kutumia huduma.\nratiba                        timetable             Ratiba inapaswa kufuatwa kwa kadiri iwezekanavyo.\nmsongamano wa                                       Msongamano wa magari unaathiri safari za kila siku.\n                              traffic congestion\nmagari\nkituo                         station / stop        Tutakutana kwenye kituo cha basi.\nnjia ya mabasi                bus route             Njia ya mabasi inaunganisha makazi na soko.\nmiundombinu                   infrastructure        Miundombinu bora husaidia safari salama.\nwatembea kwa miguu            pedestrians           Watembea kwa miguu wanahitaji njia salama.\nnjia ya baiskeli              cycle lane            Njia ya baiskeli inaweza kuongeza chaguzi za safari.\n                              accessibility /       Upatikanaji wa huduma hutofautiana kati ya maeneo.\nupatikanaji\n                              availability\nufikivu                       accessibility         Ufikivu wa kituo ni muhimu kwa watu wenye ulemavu.\nusalama barabarani            road safety           Usalama barabarani ni jukumu la kila mtu.\n                                                    Kupunguza magari binafsi kunaweza kupunguza uchafuzi wa\nuchafuzi wa hewa              air pollution\n                                                    hewa.\ngharama                       cost                  Gharama za uendeshaji zinahitaji kuzingatiwa.\n                                                    Ruzuku inaweza kusaidia kupunguza nauli kwa baadhi ya\nruzuku                        subsidy\n                                                    abiria.\nmatengenezo                   maintenance           Matengenezo yanahitajika ili mabasi yawe ya kuaminika.\n                              transfer between      Kubadilisha usafiri huongeza muda wa baadhi ya safari.\nkubadilisha usafiri\n                              services\nkuaminika                     be reliable           Huduma inapaswa kuaminika ili abiria waipange safari.\nkwa kulinganisha              by comparison         Kwa kulinganisha, njia ya pili inahitaji mabadiliko mawili.\nkuliko                        than                  Safari ya basi ni nafuu kuliko safari ya teksi katika mfano huu.\n                              the more … the more   Kadiri huduma inavyokuwa ya kuaminika, ndivyo upangaji wa\nkadiri … ndivyo …\n                              …                     safari unavyorahisika.\nikiwa                         if                    Ikiwa nauli itapungua, watu zaidi wanaweza kumudu safari.\n                                                    Mabasi yanaweza kubeba watu wengi. Hata hivyo, yanahitaji\nhata hivyo                    however\n                                                    matengenezo.\nmaelewano                     compromise            Maelewano yanahitaji kuzingatia gharama na ufikiaji."
+  },
+  {
+    "day": 5,
+    "chapter": "1.5",
+    "title": "Makazi, huduma na usawa wa kijamii",
+    "skill": "Kusoma",
+    "lessonId": "swahili-b2-day-5",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Identify agreement and disagreement between a tenant and a project officer. Recommend a fee policy while naming one missing fact.",
+    "grammar": {
+      "focus": "Locatives and amba-",
+      "explanation": "Compare hapa pana kituo, huku kuna nyumba and humu mna maji. Use pa- for a specific spot, ku- for an area and m(u)- for an interior in these examples. Nyumba ambazo zinajengwa = nyumba zinazojengwa."
+    },
+    "assignmentPrompt": "Soma mitazamo yote miwili. Jibu maswali matano kisha andika maneno 100–120 kwa kamati. Eleza hoja ya kila upande, sehemu wanayokubaliana na pendekezo lako. Taja taarifa moja inayohitajika kabla ya kuamua.",
+    "questions": [
+      {
+        "id": "R1",
+        "prompt": "Ni mahitaji gani mawili ambayo sera ya ada inapaswa kuzingatia?"
+      },
+      {
+        "id": "R2",
+        "prompt": "Kwa nini kodi na umbali kwenye ramani havitoshi kwa Asha?"
+      },
+      {
+        "id": "R3",
+        "prompt": "Juma anatoa sababu gani ya kutenga fedha?"
+      },
+      {
+        "id": "R4",
+        "prompt": "Ni nani anayeweza kukosa punguzo na kwa nini?"
+      },
+      {
+        "id": "R5",
+        "prompt": "Taja pendekezo moja linaloungwa mkono na wote wawili. Toa ushahidi kutoka kila barua."
+      }
+    ],
+    "stimulus": {
+      "title": "Ada ya maji na gharama ya nyumba",
+      "type": "reading",
+      "text": "A. Barua ya Asha, mpangaji\nTulipoalikwa kuona nyumba mpya, tuliambiwa kodi ya mwezi na umbali kutoka kituo cha basi.\nHiyo ilikuwa habari njema kwa watu wanaofanya kazi mjini. Nilipouliza gharama ya maji,\nniliambiwa tungesikia kuhusu ada nyingine baada ya kutuma maombi. Kwangu, hapo ndipo\nugumu ulipo. Nikikubali nyumba kwa kutegemea kodi pekee, huenda nikakosa fedha za kulipia\nmaji.\nTunaomba gharama zote zitangazwe kabla ya muda wa kutuma maombi kuisha. Pia tungependa\nkushiriki katika kuchagua mahali pa kuweka kituo cha maji. Eneo lililoonyeshwa kwenye ramani\nliko karibu na nyumba nyingi, lakini njia ya kufika huko hupita kwenye ngazi nyingi. Umbali\nmfupi kwenye karatasi unaweza kuwa safari ndefu kwa mtu anayebeba maji.\nKabla ya kamati kuamua, ningependa wajumbe watembee kutoka kwenye nyumba za mwisho\nhadi kituoni wakiwa na ndoo. Huenda wakaona jambo ambalo ramani haionyeshi.\nB. Majibu ya Juma, mratibu\nTukiweka ada ndogo bila kuhesabu gharama za matengenezo, tutafanya nini bomba la kwanza\nlitakapoharibika? Katika mradi uliopita, tulisubiri fedha za ukarabati kwa wiki kadhaa. Wakazi\nwalilazimika kununua maji mbali na nyumba zao. Tunataka kuepuka hali hiyo. Ndiyo sababu\ntunapendekeza sehemu ya ada itengwe kwa ajili ya matengenezo na matumizi ya fedha hizo\nyaelezwe kila baada ya miezi mitatu.\nNinakubali kwamba waombaji wanahitaji kuona orodha ya gharama mapema. Tunaweza\nkuitangaza pamoja na maelezo ya namna ya kuomba punguzo la ada. Rasimu ya utaratibu huo\ninamtaka mwombaji alete hati ya mshahara. Baadhi ya wafanyabiashara wa sokoni tayari\nwametueleza kwamba hawana hati kama hiyo. Kabla ya kufunga orodha, tutakutana nao kujadili\nushahidi mwingine wa kipato unaoweza kukubaliwa. Bado hatujapata makadirio ya gharama ya\nkujenga njia nyingine ya kwenda kituoni."
+    },
+    "vocab": [],
+    "vocabLayout": "                               housing / residential   Makazi salama yanahitaji huduma za msingi.\nmakazi\n                               area\nhuduma za msingi               basic services          Huduma za msingi zinajumuisha maji na usafi.\nusawa wa kijamii               social equality         Usawa wa kijamii unahitaji kuzingatia vikwazo tofauti.\nkodi ya nyumba                 rent                    Kodi ya nyumba imeongezeka katika mfano huu.\nmpangaji                       tenant                  Mpangaji anauliza kuhusu usalama wa maji.\nmwenye nyumba                  landlord                Mwenye nyumba ana wajibu wa kuwasiliana na wapangaji.\nkaya                           household               Kaya zenye kipato tofauti hukabili gharama tofauti.\nkipato                         income                  Kipato cha kaya kinaathiri uwezo wa kulipa kodi.\nupatikanaji wa maji            access to water         Upatikanaji wa maji hupunguza muda wa kuyatafuta.\ngharama ya huduma              service cost            Gharama ya huduma inapaswa kuelezwa kwa uwazi.\nmiundombinu                    infrastructure          Miundombinu inayotunzwa huongeza uaminifu wa huduma.\nusalama wa makazi              housing safety          Usalama wa makazi ni kipaumbele kwa wapangaji.\nbarabara ya kufikia            access road             Barabara ya kufikia kituo inahitaji matengenezo.\neneo la pembezoni              outlying area           Eneo la pembezoni linaweza kuwa mbali na huduma.\nufikivu                        accessibility           Ufikivu wa huduma ni muhimu kwa watu wenye ulemavu.\nmpango wa mji                  urban plan              Mpango wa mji unahitaji maoni ya wakazi.\nushiriki                       participation           Ushiriki wa wakazi unasaidia kutambua mahitaji.\nmatengenezo                    maintenance             Matengenezo ya bomba hupunguza usumbufu.\nuwajibikaji                    accountability          Uwajibikaji unahitaji maelezo na njia ya malalamiko.\nushahidi                       evidence                Ushahidi kutoka katika kifungu unaunga mkono hoja.\nmsimamo                        position / stance       Tambua msimamo wa kila mwandishi.\nkwa upande mmoja               on one hand             Kwa upande mmoja, mradi unaweza kuongeza huduma.\nkwa upande mwingine on the other hand                  Kwa upande mwingine, gharama zinaweza kuongezeka.\ningawa                         although                Ingawa kituo kiko karibu, ada inaweza kuwa kikwazo.\nkwa kuzingatia                 taking into account     Kwa kuzingatia mahitaji tofauti, kamati ilialika wakazi.",
+    "vocabPractice": "Cover the glosses. Explain five entries in Kiswahili and use two in a new recommendation.",
+    "checkpoint": 1
+  },
+  {
+    "day": 6,
+    "chapter": "2.1",
+    "title": "Elimu na ujifunzaji wa maisha yote",
+    "skill": "Kusikiliza",
+    "lessonId": "swahili-b2-day-6",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Separate a recommendation from a reported change. Give a balanced account of access to adult learning for an employer.",
+    "grammar": {
+      "focus": "Subjunctive and reporting",
+      "explanation": "Use kwamba or kuwa to introduce a report. Juma alisema kwamba mwajiri ametenga muda. For a recommendation use a subject marker and the subjunctive. Asha anashauri vituo vifunguliwe. Compare waende and washiriki. Verbs ending in -i such as kushiriki keep that vowel."
+    },
+    "assignmentPrompt": "Jibu maswali matano. Toa muhtasari wa dakika 2 kwa mwajiri. Linganisha mapendekezo ya Asha na Juma, fafanua kikwazo cha kila njia na utaje ushahidi ambao bado unahitajika. Tofautisha taarifa na ushauri.",
+    "questions": [
+      {
+        "id": "L1",
+        "prompt": "Ni kikwazo gani kinachobaki hata baada ya kuanzisha vipindi vya mwisho wa juma?"
+      },
+      {
+        "id": "L2",
+        "prompt": "Juma anaona faida gani ya kujifunza mtandaoni na anataja kikwazo gani?"
+      },
+      {
+        "id": "L3",
+        "prompt": "Mwajiri ametenga muda gani, na kwa kipindi gani?"
+      },
+      {
+        "id": "L4",
+        "prompt": "Ni watu gani ambao tathmini ya kwanza iliwaacha nje? Wanawezaje kushirikishwa?"
+      },
+      {
+        "id": "L5",
+        "prompt": "Taja mpango mmoja unaoweza kukidhi matakwa ya Asha na Juma. Eleza kwa nini."
+      }
+    ],
+    "stimulus": {
+      "title": "Kusoma ukiwa kazini",
+      "type": "audio",
+      "approvedAssetId": null,
+      "plays": 2
+    },
+    "vocab": [],
+    "vocabLayout": "ujifunzaji wa maisha                                 Ujifunzaji wa maisha yote hauishii shuleni.\n                                lifelong learning\nyote\nufikiaji                        access               Ufikiaji wa kozi unatofautiana kati ya maeneo.\nufadhili                        funding              Ufadhili wa mafunzo unaweza kupunguza mzigo wa ada.\nujuzi                           skills               Ujuzi wa kidijitali unahitaji mazoezi ya mara kwa mara.\nmwajiri                         employer             Mwajiri anaweza kuruhusu wafanyakazi kuhudhuria kozi.\nmzigo                           burden               Ada inaweza kuwa mzigo kwa familia.\nratiba inayobadilika            flexible schedule    Ratiba inayobadilika inawasaidia wanaofanya kazi.\n                                equality of          Usawa wa fursa unahitaji kuzingatia gharama na mahali.\nusawa wa fursa\n                                opportunity\ncheti                           certificate          Cheti pekee hakitoshi kuthibitisha kila ujuzi.\nmafunzo ya vitendo              practical training   Mafunzo ya vitendo yanaunganisha nadharia na kazi.\nkujitolea                       volunteering         Kujitolea kunaweza kuwa njia ya kupata uzoefu.\nkutathmini                      to evaluate          Tunapaswa kutathmini matokeo ya mpango baada ya mwaka.\nmtaala                          curriculum           Mtaala unapaswa kulingana na mahitaji ya wanafunzi.\nmshiriki                        participant          Kila mshiriki anaalikwa kutoa maoni.\nustadi                          competence           Ustadi huongezeka kwa mazoezi na mrejesho.\nmrejesho                        feedback             Mrejesho wa mkufunzi humsaidia mwanafunzi kujirekebisha.\nchangamoto                      challenge            Muda mdogo ni changamoto kwa baadhi ya wanafunzi.\nkizuizi                         barrier              Gharama ya usafiri inaweza kuwa kizuizi.\nnafasi                          opportunity          Kila mtu anahitaji nafasi ya kuendeleza ujuzi.\nushirikiano                     cooperation          Ushirikiano kati ya waajiri na vyuo unaweza kusaidia.\nmhitimu                         graduate             Mhitimu anaweza kuendelea kujifunza baada ya masomo rasmi.\nstadi                           skills               Kozi hiyo inafundisha stadi za mawasiliano.\nprogramu ya mafunzo training programme               Programu ya mafunzo inapaswa kutathminiwa mara kwa mara.\nkujifunza kwa vitendo learning by doing              Kujifunza kwa vitendo kunawapa washiriki nafasi ya kujaribu.\nkuendeleza ujuzi                to develop skills    Wafanyakazi wanahitaji muda wa kuendeleza ujuzi.",
+    "vocabPractice": "Read three examples aloud. A partner paraphrases each, then supplies the missing expression."
+  },
+  {
+    "day": 7,
+    "chapter": "2.2",
+    "title": "Ajira, ujuzi na maendeleo ya taaluma",
+    "skill": "Kuandika",
+    "lessonId": "swahili-b2-day-7",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Match two skills to specific duties with evidence. Request a next step in a respectful professional register.",
+    "grammar": {
+      "focus": "Applicative and object markers",
+      "explanation": "The applicative helps name a beneficiary. Ninaandika barua → Ninamwandikia mratibu barua. Compare kusoma → kusomea. In nitawaandalia washiriki ratiba, wa- points to the participants. Narrate past experience before promising future work."
+    },
+    "assignmentPrompt": "Andika barua pepe rasmi ya maneno 180–200 kwa mratibu. Omba nafasi ya mafunzo. Onyesha kwa mifano jinsi ujuzi wako katika maeneo mawili utakavyosaidia shughuli za kituo. Eleza lini unapatikana na uombe hatua inayofuata.",
+    "questions": [],
+    "stimulus": {
+      "title": "Nafasi ya mafunzo katika kituo cha jamii",
+      "type": "workshop",
+      "text": "Tangazo Kituo cha Jamii cha Mwanga kinatafuta mtu wa kusaidia kuandaa warsha za kusoma\nna kuandika. Kazi ni kuandaa ratiba, kuwajulisha washiriki iwapo kuna mabadiliko na kuandika\nmuhtasari wa maoni yao. Mafunzo yatafanyika kwa muda wa wiki sita kuanzia mwezi ujao.\nBarua iandikwe kwa mratibu wa mafunzo. Hatuhitaji picha wala vyeti katika hatua hii.\nTaarifa mpya ya mratibu Kipindi cha Jumamosi kitahamishiwa Alhamisi jioni. Tungependa\nkujua kama waombaji wanaweza kuhudhuria kipindi hicho. Waombaji wasioweza kufika\nAlhamisi wanaweza kueleza watakavyosaidia siku nyingine.\nWasifu wa kutumia ukipenda Uliandaa ratiba ya timu ya mpira, ukawasiliana na makocha\nwatatu. Ulikusanya maoni ya wazazi baada ya mashindano. Alhamisi jioni una darasa, lakini\nJumatano na Ijumaa una nafasi."
+    },
+    "vocab": [
+      {
+        "term": "nafasi ya mafunzo",
+        "gloss": "training placement",
+        "example": "Ninaomba nafasi ya mafunzo katika idara yenu."
+      },
+      {
+        "term": "mwombaji",
+        "gloss": "applicant",
+        "example": "Mwombaji aeleze uzoefu unaohusiana na kazi."
+      },
+      {
+        "term": "ustahiki",
+        "gloss": "suitability /",
+        "example": "Ustahiki wangu unatokana na mafunzo na uzoefu wa vitendo."
+      },
+      {
+        "term": "uzoefu",
+        "gloss": "qualification experience",
+        "example": "Nilipata uzoefu katika huduma kwa wateja."
+      },
+      {
+        "term": "wasifu",
+        "gloss": "résumé / profile",
+        "example": "Nimeambatanisha wasifu wangu kwa rejea yenu."
+      },
+      {
+        "term": "rejea",
+        "gloss": "reference",
+        "example": "Nimeambatanisha jedwali kwa ajili ya rejea."
+      },
+      {
+        "term": "majukumu",
+        "gloss": "duties",
+        "example": "Majukumu ya nafasi ni pamoja na kupanga taarifa."
+      },
+      {
+        "term": "ujuzi wa mawasiliano",
+        "gloss": "communication skills",
+        "example": "Ujuzi wa mawasiliano husaidia kufanya kazi kwa timu."
+      },
+      {
+        "term": "kuambatanisha",
+        "gloss": "to attach",
+        "example": "Nitaambatanisha wasifu pamoja na barua yangu."
+      },
+      {
+        "term": "kuzingatia",
+        "gloss": "to consider",
+        "example": "Naomba mzingatie maombi yangu."
+      },
+      {
+        "term": "upatikanaji",
+        "gloss": "availability",
+        "example": "Nitaeleza upatikanaji wangu kwa mahojiano."
+      },
+      {
+        "term": "kwa heshima",
+        "gloss": "respectfully",
+        "example": "Kwa heshima, naomba nafasi ya mahojiano."
+      },
+      {
+        "term": "sifa",
+        "gloss": "qualifications",
+        "example": "Tangazo linaeleza sifa zinazohitajika."
+      },
+      {
+        "term": "mahojiano",
+        "gloss": "interview",
+        "example": "Mwombaji anaweza kualikwa kwenye mahojiano."
+      },
+      {
+        "term": "mwajiri",
+        "gloss": "employer",
+        "example": "Mwajiri anatafuta mtu mwenye uwezo wa kupanga kazi."
+      },
+      {
+        "term": "ujuzi wa kazi",
+        "gloss": "professional skills",
+        "example": "Ujuzi wa kazi hujumuisha kupanga na kuwasiliana."
+      },
+      {
+        "term": "tangazo",
+        "gloss": "advertisement",
+        "example": "Nimesoma tangazo la nafasi ya mafunzo."
+      },
+      {
+        "term": "mwajiriwa",
+        "gloss": "employee",
+        "example": "Mwajiriwa mpya alipokea maelekezo ya awali."
+      },
+      {
+        "term": "ujuzi wa kupanga",
+        "gloss": "organisational skills",
+        "example": "Ujuzi wa kupanga ni muhimu kwa ratiba ya shughuli."
+      },
+      {
+        "term": "kushirikiana",
+        "gloss": "to collaborate",
+        "example": "Nimejifunza kushirikiana na watu wa taaluma tofauti."
+      },
+      {
+        "term": "kuwasiliana",
+        "gloss": "to communicate",
+        "example": "Ninaweza kuwasiliana kwa heshima na washiriki."
+      },
+      {
+        "term": "kuhitimu",
+        "gloss": "to graduate",
+        "example": "Alipohitimu alianza kutafuta mafunzo ya vitendo."
+      },
+      {
+        "term": "barua ya maombi",
+        "gloss": "application letter",
+        "example": "Barua ya maombi inapaswa kuonyesha sababu ya kuomba."
+      },
+      {
+        "term": "kupata uzoefu",
+        "gloss": "to gain experience",
+        "example": "Ninataka kupata uzoefu wa kufanya kazi na jamii."
+      },
+      {
+        "term": "kukidhi mahitaji",
+        "gloss": "to meet requirements",
+        "example": "Eleza jinsi ujuzi wako unavyokidhi mahitaji ya nafasi."
+      }
+    ],
+    "vocabPractice": "Choose four expressions for a new paragraph. Change the audience and adjust the register.",
+    "vocabLayout": "nafasi ya mafunzo              training placement      Ninaomba nafasi ya mafunzo katika idara yenu.\nmwombaji                       applicant               Mwombaji aeleze uzoefu unaohusiana na kazi.\n                               suitability /           Ustahiki wangu unatokana na mafunzo na uzoefu wa vitendo.\nustahiki\n                               qualification\nuzoefu                         experience              Nilipata uzoefu katika huduma kwa wateja.\nwasifu                         résumé / profile        Nimeambatanisha wasifu wangu kwa rejea yenu.\nrejea                          reference               Nimeambatanisha jedwali kwa ajili ya rejea.\nmajukumu                       duties                  Majukumu ya nafasi ni pamoja na kupanga taarifa.\nujuzi wa mawasiliano           communication skills    Ujuzi wa mawasiliano husaidia kufanya kazi kwa timu.\nkuambatanisha                  to attach               Nitaambatanisha wasifu pamoja na barua yangu.\nkuzingatia                     to consider             Naomba mzingatie maombi yangu.\nupatikanaji                    availability            Nitaeleza upatikanaji wangu kwa mahojiano.\nkwa heshima                    respectfully            Kwa heshima, naomba nafasi ya mahojiano.\nsifa                           qualifications          Tangazo linaeleza sifa zinazohitajika.\nmahojiano                      interview               Mwombaji anaweza kualikwa kwenye mahojiano.\nmwajiri                        employer                Mwajiri anatafuta mtu mwenye uwezo wa kupanga kazi.\nujuzi wa kazi                  professional skills     Ujuzi wa kazi hujumuisha kupanga na kuwasiliana.\ntangazo                        advertisement           Nimesoma tangazo la nafasi ya mafunzo.\nmwajiriwa                      employee                Mwajiriwa mpya alipokea maelekezo ya awali.\nujuzi wa kupanga               organisational skills   Ujuzi wa kupanga ni muhimu kwa ratiba ya shughuli.\nkushirikiana                   to collaborate          Nimejifunza kushirikiana na watu wa taaluma tofauti.\nkuwasiliana                    to communicate          Ninaweza kuwasiliana kwa heshima na washiriki.\nkuhitimu                       to graduate             Alipohitimu alianza kutafuta mafunzo ya vitendo.\nbarua ya maombi                application letter      Barua ya maombi inapaswa kuonyesha sababu ya kuomba.\nkupata uzoefu                  to gain experience      Ninataka kupata uzoefu wa kufanya kazi na jamii.\nkukidhi mahitaji               to meet requirements    Eleza jinsi ujuzi wako unavyokidhi mahitaji ya nafasi."
+  },
+  {
+    "day": 8,
+    "chapter": "2.3",
+    "title": "Ujasiriamali na biashara ndogo",
+    "skill": "Kuzungumza",
+    "lessonId": "swahili-b2-day-8",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Justify a price and risk response. Revise the proposal when a partner changes the terms of the trial.",
+    "grammar": {
+      "focus": "Causatives and conditions",
+      "explanation": "Contrast kushuka and kushusha, then soma and somesha. Tukipata oda, tutaanza. Tungepata mtaji, tungenunua vifaa. Tungalijua gharama mapema, tungalibadili bei. Use the last example for a missed opportunity."
+    },
+    "assignmentPrompt": "Wasilisha wazo la biashara kwa dakika 3. Taja mteja, hitaji, ushahidi, bei na gharama. Jadili kwa dakika 5 hatari na mshirika wako. Kubaliana naye kuhusu badiliko moja na ueleze jambo ambalo lingebadili uamuzi wako.",
+    "questions": [],
+    "stimulus": {
+      "title": "Chakula cha mchana kwa oda",
+      "type": "workshop",
+      "text": "Taarifa ya mwanzo Wafanyakazi 18 kati ya 30 waliohojiwa sokoni walisema wangependa\nkuagiza chakula kabla ya saa sita mchana. Watu sita tu waliagiza siku ya kwanza. Hakuna\naliyelipa kabla ya chakula kufika. Baadhi walitaka kuchukua chakula wenyewe ili kupunguza\ngharama.\nHesabu ya mpishi Kwa sahani moja, viungo vinagharimu shilingi 2,000 na chombo\nkinagharimu 300. Bei tunayofikiria ni shilingi 3,000. Mshirika ameahidi kusafirisha chakula bila\nmalipo kwa wiki ya kwanza pekee. Hatukuhesabu muda wa mpishi, mafuta ya kupikia wala\ngharama ya kusafirisha chakula baadaye.\nSauti ya mteja Ninaweza kuagiza mapema. Tatizo langu ni kwamba sijui nitapata mapumziko\nsaa ngapi. Chakula kikifika wakati bado ninahudumia wateja, nani atakipokea?"
+    },
+    "vocab": [
+      {
+        "term": "ujasiriamali",
+        "gloss": "entrepreneurship",
+        "example": "Ujasiriamali unahitaji tathmini ya soko."
+      },
+      {
+        "term": "mtaji",
+        "gloss": "capital",
+        "example": "Mtaji wa mwanzo unaweza kutoka kwenye akiba."
+      },
+      {
+        "term": "gharama",
+        "gloss": "cost",
+        "example": "Gharama za usafiri zinaathiri bei ya bidhaa."
+      },
+      {
+        "term": "mapato",
+        "gloss": "revenue",
+        "example": "Mapato hutegemea mauzo na bei."
+      },
+      {
+        "term": "faida",
+        "gloss": "profit",
+        "example": "Faida huhesabiwa baada ya kuzingatia gharama."
+      },
+      {
+        "term": "hasara",
+        "gloss": "loss",
+        "example": "Hasara inaweza kutokea mauzo yakipungua."
+      },
+      {
+        "term": "mteja",
+        "gloss": "customer",
+        "example": "Mteja anahitaji bidhaa yenye ubora unaoeleweka."
+      },
+      {
+        "term": "ushindani",
+        "gloss": "competition",
+        "example": "Ushindani unaweza kuhamasisha huduma bora."
+      },
+      {
+        "term": "soko",
+        "gloss": "market",
+        "example": "Utafiti wa soko huonyesha mahitaji ya wateja."
+      },
+      {
+        "term": "hatari",
+        "gloss": "risk",
+        "example": "Hatari moja ni kupanda kwa gharama za malighafi."
+      },
+      {
+        "term": "mkopo",
+        "gloss": "loan",
+        "example": "Mkopo unahitaji mpango wa kulipa."
+      },
+      {
+        "term": "pendekezo",
+        "gloss": "proposal",
+        "example": "Pendekezo lieleze gharama na manufaa."
+      },
+      {
+        "term": "wazo la biashara",
+        "gloss": "business idea",
+        "example": "Wazo la biashara linahitaji kuchunguzwa kabla ya kutekelezwa."
+      },
+      {
+        "term": "malighafi",
+        "gloss": "raw materials",
+        "example": "Bei ya malighafi inaweza kubadilika."
+      },
+      {
+        "term": "huduma",
+        "gloss": "service",
+        "example": "Huduma inapaswa kujibu hitaji la wateja."
+      },
+      {
+        "term": "bidhaa",
+        "gloss": "product",
+        "example": "Bidhaa mpya itajaribiwa kabla ya kuzalishwa kwa wingi."
+      },
+      {
+        "term": "mshindani",
+        "gloss": "competitor",
+        "example": "Mjasiriamali alichunguza bei za mshindani."
+      },
+      {
+        "term": "uwekezaji",
+        "gloss": "investment",
+        "example": "Uwekezaji wa vifaa unahitaji mpango wa fedha."
+      },
+      {
+        "term": "bajeti",
+        "gloss": "budget",
+        "example": "Bajeti inaonyesha gharama zinazotarajiwa."
+      },
+      {
+        "term": "mdau",
+        "gloss": "stakeholder",
+        "example": "Kila mdau anaweza kutoa maoni juu ya mradi."
+      },
+      {
+        "term": "uendelevu",
+        "gloss": "sustainability",
+        "example": "Uendelevu unahitaji usimamizi mzuri wa mapato na gharama."
+      },
+      {
+        "term": "mahitaji",
+        "gloss": "needs",
+        "example": "Mahitaji ya soko yanaweza kubadilika."
+      },
+      {
+        "term": "kupunguza hatari",
+        "gloss": "to reduce risk",
+        "example": "Mjasiriamali anaweza kuanza kidogo ili kupunguza hatari."
+      },
+      {
+        "term": "kuendesha biashara",
+        "gloss": "to run a business",
+        "example": "Kuendesha biashara kunahitaji kumbukumbu sahihi."
+      },
+      {
+        "term": "kufanya utafiti wa soko",
+        "gloss": "to conduct market research",
+        "example": "Tulifanya utafiti wa soko kabla ya kuamua bei."
+      }
+    ],
+    "vocabPractice": "Use three expressions in a reply, including one you did not use in your first presentation.",
+    "vocabLayout": "ujasiriamali                   entrepreneurship    Ujasiriamali unahitaji tathmini ya soko.\nmtaji                          capital             Mtaji wa mwanzo unaweza kutoka kwenye akiba.\ngharama                        cost                Gharama za usafiri zinaathiri bei ya bidhaa.\nmapato                         revenue             Mapato hutegemea mauzo na bei.\nfaida                          profit              Faida huhesabiwa baada ya kuzingatia gharama.\nhasara                         loss                Hasara inaweza kutokea mauzo yakipungua.\nmteja                          customer            Mteja anahitaji bidhaa yenye ubora unaoeleweka.\nushindani                      competition         Ushindani unaweza kuhamasisha huduma bora.\nsoko                           market              Utafiti wa soko huonyesha mahitaji ya wateja.\nhatari                         risk                Hatari moja ni kupanda kwa gharama za malighafi.\nmkopo                          loan                Mkopo unahitaji mpango wa kulipa.\npendekezo                      proposal            Pendekezo lieleze gharama na manufaa.\nwazo la biashara               business idea       Wazo la biashara linahitaji kuchunguzwa kabla ya kutekelezwa.\nmalighafi                      raw materials       Bei ya malighafi inaweza kubadilika.\nhuduma                         service             Huduma inapaswa kujibu hitaji la wateja.\nbidhaa                         product             Bidhaa mpya itajaribiwa kabla ya kuzalishwa kwa wingi.\nmshindani                      competitor          Mjasiriamali alichunguza bei za mshindani.\nuwekezaji                      investment          Uwekezaji wa vifaa unahitaji mpango wa fedha.\nbajeti                         budget              Bajeti inaonyesha gharama zinazotarajiwa.\nmdau                           stakeholder         Kila mdau anaweza kutoa maoni juu ya mradi.\nuendelevu                      sustainability      Uendelevu unahitaji usimamizi mzuri wa mapato na gharama.\nmahitaji                       needs               Mahitaji ya soko yanaweza kubadilika.\nkupunguza hatari               to reduce risk      Mjasiriamali anaweza kuanza kidogo ili kupunguza hatari.\nkuendesha biashara             to run a business   Kuendesha biashara kunahitaji kumbukumbu sahihi.\nkufanya utafiti wa             to conduct market   Tulifanya utafiti wa soko kabla ya kuamua bei.\nsoko                           research"
+  },
+  {
+    "day": 9,
+    "chapter": "2.4",
+    "title": "Gharama za maisha na matumizi ya fedha",
+    "skill": "Kusoma",
+    "lessonId": "swahili-b2-day-9",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Read a monthly budget against a personal account. Qualify a recommendation when one constraint changes.",
+    "grammar": {
+      "focus": "Concession and quantity",
+      "explanation": "Ingawa introduces a clause. Licha ya can introduce a noun phrase. Hata kama leaves a possibility open. Ingawa basi ni nafuu, huchukua muda zaidi. Licha ya tofauti hiyo, Amina huchagua basi. Check safari zote and matumizi yote."
+    },
+    "assignmentPrompt": "Jibu maswali matano. Mwandikie Amina maneno 120–150. Linganisha njia mbili kwa kutumia angalau takwimu mbili na vipimo vyake. Jadili pendekezo la rafiki yake, toa ushauri wako na utaje jambo linalohitaji kuhakikiwa.",
+    "questions": [
+      {
+        "id": "R1",
+        "prompt": "Amina anataka kusawazisha mahitaji gani mawili?"
+      },
+      {
+        "id": "R2",
+        "prompt": "Kwa mwezi mzima, kutumia basi pekee kunaokoa kiasi gani ikilinganishwa na pikipiki pekee?"
+      },
+      {
+        "id": "R3",
+        "prompt": "Mtazamo wa Amina unatofautianaje na wa rafiki yake?"
+      },
+      {
+        "id": "R4",
+        "prompt": "Akitumia pikipiki siku nne na basi siku nyingine, atalipa kiasi gani kwa mwezi?"
+      },
+      {
+        "id": "R5",
+        "prompt": "Kwa nini tofauti ya dakika 30 si hakikisho la kuwahi shuleni? Toa sababu mbili."
+      }
+    ],
+    "stimulus": {
+      "title": "Bajeti ya Amina",
+      "type": "reading",
+      "text": "Amina anafanya kazi mjini na anahitaji kwenda kazini na kurudi nyumbani siku ishirini kwa mwezi.\nMwezi uliopita alianza kuweka akiba kwa ajili ya ada ya shule. Anataka kujua kama anaweza\nkuendelea kuweka kiasi kilekile kila mwezi bila kuchelewa kumchukua mtoto wake baada ya\nmasomo. Ameandika makadirio yafuatayo. Nauli zote ni za kwenda na kurudi.\nUsafiri                     Shilingi kwa safari         Shilingi kwa mwezi          Dakika kwa safari\nBasi                                     3,000                      60,000                        70\nPikipiki                                 5,000                     100,000                        40\nAmina anasema, “Nikipanda basi kila siku, najua kiasi nitakachotenga mwanzoni mwa mwezi. Sijali\nkusoma kitabu nikiwa safarini. Ninachohofia ni kusubiri gari bila kujua litaondoka saa ngapi.” Kwa\nkawaida dada yake humchukua mtoto, lakini mwezi ujao hataweza kufanya hivyo siku nne. Siku hizo\nAmina anahitaji kuondoka kazini na kufika shuleni mapema kuliko kawaida.\nRafiki yake anashauri achanganye njia hizo mbili. Anasema muda unaookolewa siku hizo nne\nunaweza kuwa muhimu kuliko tofauti ya nauli. Anakumbuka siku moja alipotumia pikipiki na kufika\nshuleni kabla ya mvua kuanza. Hata hivyo, anakubali kwamba dereva aliyemchukua siku hiyo\nalikuwa anamsubiri tayari. Muda wa kumpata dereva mwingine haukuingizwa katika hesabu zake.\nAmina ameandika muda wa wastani wa safari nzima katika jedwali. Hakutenganisha muda wa\nasubuhi na ule wa jioni. Siku za mvua, safari ya jioni inaweza kuchukua muda mrefu. Hakuna taarifa\nya kutosha kuhusu upatikanaji wa magari au mabadiliko ya nauli wakati huo.\nAmina anapanga kuandika muda wa kuondoka kazini na wa kufika shuleni kila siku kwa wiki moja.\nAtauliza pia ikiwa jirani yake anaweza kumsaidia siku moja kati ya zile nne. Hadi hapo, anataka\nkuchagua mpango unaomruhusu kutenga fedha za dharura bila kutegemea kwamba kila safari\nitafuata wastani."
+    },
+    "vocab": [
+      {
+        "term": "gharama za maisha",
+        "gloss": "cost of living",
+        "example": "Gharama za maisha huathiri mipango ya familia."
+      },
+      {
+        "term": "bajeti",
+        "gloss": "budget",
+        "example": "Bajeti inaonyesha mapato na matumizi yaliyopangwa."
+      },
+      {
+        "term": "matumizi",
+        "gloss": "expenditure",
+        "example": "Matumizi ya usafiri yamewekwa katika bajeti."
+      },
+      {
+        "term": "mapato",
+        "gloss": "income",
+        "example": "Mapato ya mwezi yanaweza kutofautiana."
+      },
+      {
+        "term": "kodi ya nyumba",
+        "gloss": "rent",
+        "example": "Kodi ya nyumba ni sehemu kubwa ya bajeti yao."
+      },
+      {
+        "term": "akiba",
+        "gloss": "savings",
+        "example": "Akiba husaidia kukabiliana na dharura."
+      },
+      {
+        "term": "deni",
+        "gloss": "debt",
+        "example": "Deni linapaswa kulipwa kwa mpango unaoeleweka."
+      },
+      {
+        "term": "kipaumbele",
+        "gloss": "priority",
+        "example": "Chakula ni kipaumbele kwa familia hiyo."
+      },
+      {
+        "term": "punguzo",
+        "gloss": "discount",
+        "example": "Punguzo si faida ikiwa bidhaa haihitajiki."
+      },
+      {
+        "term": "mfumuko wa bei",
+        "gloss": "inflation",
+        "example": "Mfumuko wa bei unaweza kupunguza uwezo wa kununua."
+      },
+      {
+        "term": "taarifa",
+        "gloss": "information",
+        "example": "Linganisha taarifa kabla ya kufanya uamuzi."
+      },
+      {
+        "term": "ushahidi",
+        "gloss": "evidence",
+        "example": "Taja ushahidi unaounga mkono hitimisho lako."
+      },
+      {
+        "term": "bei",
+        "gloss": "price",
+        "example": "Bei ya bidhaa moja si kigezo pekee cha uamuzi."
+      },
+      {
+        "term": "risiti",
+        "gloss": "receipt",
+        "example": "Risiti inasaidia kuthibitisha matumizi yaliyofanyika."
+      },
+      {
+        "term": "kipato",
+        "gloss": "income",
+        "example": "Kipato cha mwezi kinatumika kulipa gharama muhimu."
+      },
+      {
+        "term": "dharura",
+        "gloss": "emergency",
+        "example": "Familia iliweka akiba kwa ajili ya dharura."
+      },
+      {
+        "term": "usalama",
+        "gloss": "safety",
+        "example": "Usalama ni muhimu wakati wa kulinganisha usafiri."
+      },
+      {
+        "term": "makadirio",
+        "gloss": "estimate",
+        "example": "Makadirio yanaweza kubadilika bei inapobadilika."
+      },
+      {
+        "term": "tofauti",
+        "gloss": "difference",
+        "example": "Tofauti ya gharama imeonyeshwa katika jedwali."
+      },
+      {
+        "term": "manufaa",
+        "gloss": "benefit",
+        "example": "Manufaa ya huduma yanapaswa kupimwa pamoja na gharama."
+      },
+      {
+        "term": "mpango wa matumizi",
+        "gloss": "spending plan",
+        "example": "Mpango wa matumizi huonyesha vipaumbele vya mwezi."
+      },
+      {
+        "term": "uwezo wa kununua",
+        "gloss": "purchasing power",
+        "example": "Kupanda kwa bei kunaweza kupunguza uwezo wa kununua."
+      },
+      {
+        "term": "kulinganisha chaguo",
+        "gloss": "to compare options",
+        "example": "Kulinganisha chaguo husaidia kuona faida na mipaka."
+      },
+      {
+        "term": "kuweka akiba",
+        "gloss": "to save money",
+        "example": "Amina anataka kuweka akiba kila mwezi."
+      },
+      {
+        "term": "kukabiliana na gharama",
+        "gloss": "to manage costs",
+        "example": "Familia inaweza kupanga upya bajeti ili kukabiliana na gharama."
+      }
+    ],
+    "vocabPractice": "Cover the glosses. Explain five entries in Kiswahili and use two in a new recommendation.",
+    "vocabLayout": "gharama za maisha                cost of living       Gharama za maisha huathiri mipango ya familia.\nbajeti                           budget               Bajeti inaonyesha mapato na matumizi yaliyopangwa.\nmatumizi                         expenditure          Matumizi ya usafiri yamewekwa katika bajeti.\nmapato                           income               Mapato ya mwezi yanaweza kutofautiana.\nkodi ya nyumba                   rent                 Kodi ya nyumba ni sehemu kubwa ya bajeti yao.\nakiba                            savings              Akiba husaidia kukabiliana na dharura.\ndeni                             debt                 Deni linapaswa kulipwa kwa mpango unaoeleweka.\nkipaumbele                       priority             Chakula ni kipaumbele kwa familia hiyo.\npunguzo                          discount             Punguzo si faida ikiwa bidhaa haihitajiki.\nmfumuko wa bei                   inflation            Mfumuko wa bei unaweza kupunguza uwezo wa kununua.\ntaarifa                          information          Linganisha taarifa kabla ya kufanya uamuzi.\nushahidi                         evidence             Taja ushahidi unaounga mkono hitimisho lako.\nbei                              price                Bei ya bidhaa moja si kigezo pekee cha uamuzi.\nrisiti                           receipt              Risiti inasaidia kuthibitisha matumizi yaliyofanyika.\nkipato                           income               Kipato cha mwezi kinatumika kulipa gharama muhimu.\ndharura                          emergency            Familia iliweka akiba kwa ajili ya dharura.\nusalama                          safety               Usalama ni muhimu wakati wa kulinganisha usafiri.\nmakadirio                        estimate             Makadirio yanaweza kubadilika bei inapobadilika.\ntofauti                          difference           Tofauti ya gharama imeonyeshwa katika jedwali.\nmanufaa                          benefit              Manufaa ya huduma yanapaswa kupimwa pamoja na gharama.\nmpango wa matumizi               spending plan        Mpango wa matumizi huonyesha vipaumbele vya mwezi.\nuwezo wa kununua                 purchasing power     Kupanda kwa bei kunaweza kupunguza uwezo wa kununua.\nkulinganisha chaguo              to compare options   Kulinganisha chaguo husaidia kuona faida na mipaka.\nkuweka akiba                     to save money        Amina anataka kuweka akiba kila mwezi.\nkukabiliana na                                        Familia inaweza kupanga upya bajeti ili kukabiliana na\n                                 to manage costs\ngharama                                               gharama."
+  },
+  {
+    "day": 10,
+    "chapter": "2.5",
+    "title": "Teknolojia kazini na mustakabali wa ajira",
+    "skill": "Kusikiliza",
+    "lessonId": "swahili-b2-day-10",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Distinguish an observed benefit from a forecast. Report a manager’s assurance without extending it beyond the first phase.",
+    "grammar": {
+      "focus": "Aspect and auxiliary kuwa",
+      "explanation": "Mark the timeline. Zamani tulitumia daftari. Sasa tumebadili mfumo. Tunapima muda. Tutaripoti matokeo. Use walikuwa hawajatumia kompyuta for an earlier situation that helps explain the later problem."
+    },
+    "assignmentPrompt": "Jibu maswali matano. Rekodi taarifa ya dakika 2 kwa wafanyakazi wapya. Linganisha hoja za Rehema na Omari, eleza faida moja na changamoto moja, kisha pendekeza jambo la kufuatilia.",
+    "questions": [
+      {
+        "id": "L1",
+        "prompt": "Ni tatizo gani la awali lililochangia kuanzishwa kwa mfumo?"
+      },
+      {
+        "id": "L2",
+        "prompt": "Omari anatoa mfano gani wa muda unaoweza kuokolewa?"
+      },
+      {
+        "id": "L3",
+        "prompt": "Mafunzo ya awali yalikuwa na upungufu gani na hatua gani ilichukuliwa?"
+      },
+      {
+        "id": "L4",
+        "prompt": "Kwa nini kauli ya Rehema kuhusu ajira si ahadi ya kudumu?"
+      },
+      {
+        "id": "L5",
+        "prompt": "Taja njia mbili za kuzuia tathmini ya tija kutoa picha isiyo sahihi."
+      }
+    ],
+    "stimulus": {
+      "title": "Mabadiliko ghalani",
+      "type": "audio",
+      "approvedAssetId": null,
+      "plays": 2
+    },
+    "vocab": [
+      {
+        "term": "mfumo wa",
+        "gloss": "automated system",
+        "example": "Mfumo wa kiotomatiki hupanga oda."
+      },
+      {
+        "term": "kiotomatiki mfanyakazi",
+        "gloss": "employee",
+        "example": "Mfanyakazi anahitaji taarifa kabla ya mfumo mpya kuanzishwa."
+      },
+      {
+        "term": "mwajiri",
+        "gloss": "employer",
+        "example": "Mwajiri ana wajibu wa kupanga mafunzo."
+      },
+      {
+        "term": "ujuzi wa kidijitali",
+        "gloss": "digital skills",
+        "example": "Ujuzi wa kidijitali unahitaji mazoezi."
+      },
+      {
+        "term": "mafunzo ya ujuzi",
+        "gloss": "retraining",
+        "example": "Mafunzo ya ujuzi mpya yataanza kesho."
+      },
+      {
+        "term": "mpya tija",
+        "gloss": "productivity",
+        "example": "Tija inaweza kuongezeka ikiwa mfumo unafanya kazi vizuri."
+      },
+      {
+        "term": "ajira",
+        "gloss": "employment",
+        "example": "Mabadiliko ya ajira yanapaswa kufuatiliwa."
+      },
+      {
+        "term": "utaratibu",
+        "gloss": "process",
+        "example": "Utaratibu mpya ulihitaji ukaguzi wa usalama."
+      },
+      {
+        "term": "jukumu",
+        "gloss": "task / role",
+        "example": "Baadhi ya majukumu yanahitaji uamuzi wa binadamu."
+      },
+      {
+        "term": "uamuzi",
+        "gloss": "decision",
+        "example": "Uamuzi wa kuanzisha mfumo ulihusisha wafanyakazi."
+      },
+      {
+        "term": "usalama wa taarifa",
+        "gloss": "information security",
+        "example": "Usalama wa taarifa ni muhimu katika mifumo ya kazi."
+      },
+      {
+        "term": "tathmini",
+        "gloss": "assessment",
+        "example": "Tathmini ya mradi itazingatia faida na changamoto."
+      },
+      {
+        "term": "mfumo",
+        "gloss": "system",
+        "example": "Mfumo mpya unaonyesha hali ya oda."
+      },
+      {
+        "term": "ghala",
+        "gloss": "warehouse",
+        "example": "Bidhaa huwasili ghalani kabla ya kusambazwa."
+      },
+      {
+        "term": "oda",
+        "gloss": "order",
+        "example": "Idara zote zinaweza kufuatilia oda."
+      },
+      {
+        "term": "mabadiliko",
+        "gloss": "change",
+        "example": "Mabadiliko yanahitaji mawasiliano na wafanyakazi."
+      },
+      {
+        "term": "mtazamo",
+        "gloss": "viewpoint",
+        "example": "Kila msemaji alitoa mtazamo tofauti."
+      },
+      {
+        "term": "ushahidi",
+        "gloss": "evidence",
+        "example": "Ushahidi zaidi unahitajika kabla ya kuhitimisha."
+      },
+      {
+        "term": "ushiriki",
+        "gloss": "participation",
+        "example": "Ushiriki wa wafanyakazi unaweza kuboresha mipango."
+      },
+      {
+        "term": "programu",
+        "gloss": "software",
+        "example": "Programu mpya inaonyesha taarifa kwa idara zote."
+      },
+      {
+        "term": "kujiendesha",
+        "gloss": "to operate",
+        "example": "Baadhi ya taratibu zinaweza kujiendesha."
+      },
+      {
+        "term": "kubadilisha",
+        "gloss": "automatically",
+        "example": "Teknolojia inaweza kubadilisha majukumu kazini."
+      },
+      {
+        "term": "majukumu kupunguza makosa",
+        "gloss": "to change roles to reduce errors",
+        "example": "Kampuni inatarajia kupunguza makosa ya kuingiza taarifa."
+      },
+      {
+        "term": "kupata mafunzo",
+        "gloss": "to receive training",
+        "example": "Wafanyakazi wote wanapaswa kupata mafunzo yanayofaa."
+      },
+      {
+        "term": "kukusanya taarifa",
+        "gloss": "to gather information",
+        "example": "Meneja anaendelea kukusanya taarifa kuhusu matokeo."
+      }
+    ],
+    "vocabPractice": "Read three examples aloud. A partner paraphrases each, then supplies the missing expression.",
+    "vocabLayout": "mfumo wa\n                                automated system        Mfumo wa kiotomatiki hupanga oda.\nkiotomatiki\nmfanyakazi                      employee                Mfanyakazi anahitaji taarifa kabla ya mfumo mpya kuanzishwa.\nmwajiri                         employer                Mwajiri ana wajibu wa kupanga mafunzo.\nujuzi wa kidijitali             digital skills          Ujuzi wa kidijitali unahitaji mazoezi.\nmafunzo ya ujuzi\n                                retraining              Mafunzo ya ujuzi mpya yataanza kesho.\nmpya\ntija                            productivity            Tija inaweza kuongezeka ikiwa mfumo unafanya kazi vizuri.\najira                           employment              Mabadiliko ya ajira yanapaswa kufuatiliwa.\nutaratibu                       process                 Utaratibu mpya ulihitaji ukaguzi wa usalama.\njukumu                          task / role             Baadhi ya majukumu yanahitaji uamuzi wa binadamu.\nuamuzi                          decision                Uamuzi wa kuanzisha mfumo ulihusisha wafanyakazi.\nusalama wa taarifa              information security    Usalama wa taarifa ni muhimu katika mifumo ya kazi.\ntathmini                        assessment              Tathmini ya mradi itazingatia faida na changamoto.\nmfumo                           system                  Mfumo mpya unaonyesha hali ya oda.\nghala                           warehouse               Bidhaa huwasili ghalani kabla ya kusambazwa.\noda                             order                   Idara zote zinaweza kufuatilia oda.\nmabadiliko                      change                  Mabadiliko yanahitaji mawasiliano na wafanyakazi.\nmtazamo                         viewpoint               Kila msemaji alitoa mtazamo tofauti.\nushahidi                        evidence                Ushahidi zaidi unahitajika kabla ya kuhitimisha.\nushiriki                        participation           Ushiriki wa wafanyakazi unaweza kuboresha mipango.\nprogramu                        software                Programu mpya inaonyesha taarifa kwa idara zote.\n                                to operate              Baadhi ya taratibu zinaweza kujiendesha.\nkujiendesha\n                                automatically\nkubadilisha                                             Teknolojia inaweza kubadilisha majukumu kazini.\n                                to change roles\nmajukumu\nkupunguza makosa                to reduce errors        Kampuni inatarajia kupunguza makosa ya kuingiza taarifa.\nkupata mafunzo                  to receive training     Wafanyakazi wote wanapaswa kupata mafunzo yanayofaa.\nkukusanya taarifa               to gather information   Meneja anaendelea kukusanya taarifa kuhusu matokeo.",
+    "checkpoint": 2
+  },
+  {
+    "day": 11,
+    "chapter": "3.1",
+    "title": "Utambulisho wa kitamaduni na lugha",
+    "skill": "Kuandika",
+    "lessonId": "swahili-b2-day-11",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Explain two views of multilingual identity without assigning a fixed identity to a speaker. Give a reasoned recommendation for a club.",
+    "grammar": {
+      "focus": "Reciprocal -an- and reflexive ji-",
+      "explanation": "Compare Walijitambulisha, they introduced themselves, with Walisaidiana, they helped one another. Zawadi hujiamini anapoimba ilhali Musa hujiamini anapoandika. Keep the comparison about speakers’ experiences."
+    },
+    "assignmentPrompt": "Andika makala ya maoni ya maneno 200–220 kwa jarida la klabu. Je, klabu itumie lugha moja katika kila shughuli? Toa mfano, jadili faida na changamoto, jibu hoja tofauti na upendekeze utaratibu unaoheshimu washiriki.",
+    "questions": [],
+    "stimulus": {
+      "title": "Lugha ya jukwaani",
+      "type": "workshop",
+      "text": "Zawadi Nilipofika kwenye klabu ya vijana mjini Mombasa, niliimba wimbo niliofundishwa na\nbibi. Watu walipiga makofi, lakini baadaye mmoja wao aliniuliza wimbo huo ulihusu nini.\nNilijaribu kuutafsiri papo hapo nikashindwa kueleza kwa nini mstari wa mwisho ulituchekesha\nnyumbani. Ningependa kuimba kwa lugha niliyojifunza utotoni na kupata muda wa kueleza\nhadithi ya wimbo.\nMusa Mwaka uliopita nilisaidia kuandaa tamasha. Tulipotumia lugha tofauti wakati wa\nkupanga ratiba, washiriki wengine walikosa taarifa kuhusu muda wa mazoezi. Ninapendekeza\ntutumie Kiswahili katika mikutano. Hata hivyo, sidhani kama kila wimbo unahitaji kutafsiriwa\nneno kwa neno.\nDondoo la kumbukumbu Klabu ina dakika kumi tu kati ya maonyesho mawili. Baadhi ya\nwanachama wanapendekeza hadithi fupi ichapishwe kwenye karatasi ya ratiba. Wengine\nwangependa msanii aieleze kwa sauti."
+    },
+    "vocab": [],
+    "vocabLayout": "utambulisho                     identity               Utambulisho unaweza kubadilika kutokana na uzoefu.\nlugha ya asili                  heritage language      Lugha ya asili huunganisha vizazi.\numahiri                         proficiency            Umahiri wa lugha hukua kwa mazoezi.\nmwingiliano                     interaction            Mwingiliano wa jamii huleta mitazamo mipya.\nurithi                          heritage               Familia ilihifadhi urithi wake.\nutamaduni                       culture                Utamaduni hubadilika kadiri jamii inavyobadilika.\nunyanyapaa                      stigma                 Unyanyapaa unaweza kuwazuia wanafunzi kutumia lugha zao.\nushirikishwaji                  inclusion              Ushirikishwaji huimarisha hali ya kujiamini.\nhisia ya kuwa sehemu                                   Lugha inaweza kuimarisha hisia ya kuwa sehemu ya jamii.\n                                sense of belonging\nya jamii\nmila                            customs                Mila nyingine hupitishwa kwa simulizi.\nmtazamo                         perspective            Mtazamo wa mwandishi unaweza kupingwa.\nkutambua                        recognise              Shule zinapaswa kutambua lugha tofauti.\nlahaja                          dialect                Lahaja hizi mbili zina maneno mengi ya pamoja.\nlafudhi                         accent                 Lafudhi yangu ilibadilika nilipohama.\nlugha ya nyumbani               home language          Lugha ya nyumbani inanisaidia kusimulia historia yetu.\nvizazi viwili                   two generations        Vizazi viwili vilishirikiana kutunga wimbo.\nkujieleza                       to express oneself     Anaweza kujieleza kwa lugha zaidi ya moja.\nkuheshimiana                    to respect one another Tunajifunza kuheshimiana hata tukitofautiana.\nmsamiati                        vocabulary             Msamiati wa kazi hutofautiana na ule wa nyumbani.\nmethali                         proverb                Methali hii ina maana gani hapa?\nkukubalika                      to be accepted         Sikuhitaji kubadili jina langu ili nikubalike.\nilhali                          whereas                Mimi husoma kwa sauti ilhali yeye husoma kimoyomoyo.\n                                language               Klabu inajadili jinsi ya kuzuia ubaguzi wa lugha.\nubaguzi wa lugha\n                                discrimination\nkutafsiri                       to translate           Zawadi alitafsiri shairi kwa ajili ya wageni.\nkudumisha                       to sustain             Tunawezaje kudumisha matumizi ya lugha hii?",
+    "vocabPractice": "Choose four expressions for a new paragraph. Change the audience and adjust the register."
+  },
+  {
+    "day": 12,
+    "chapter": "3.2",
+    "title": "Vyombo vya habari na taarifa potofu",
+    "skill": "Kuzungumza",
+    "lessonId": "swahili-b2-day-12",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Identify what an official confirmed and what remains unknown. Correct a forwarded claim tactfully and explain two verification steps.",
+    "grammar": {
+      "focus": "Attribution and doubt",
+      "explanation": "Kwa mujibu wa taarifa ya ofisi identifies a source. Afisa alieleza kwamba ukaguzi umepangwa reports content. Compare huenda daraja likafungwa with daraja limefungwa. Neither repetition nor an official tone confirms a claim."
+    },
+    "assignmentPrompt": "Eleza kwa dakika 3 jinsi ya kuhakiki ujumbe huu. Taja chanzo na hatua mbili za uhakiki. Jadili kwa dakika 5 na mwenzako anayeamini ujumbe huo. Rekebisha dai kwa heshima na eleza mtakachofanya mkipata habari mpya.",
+    "questions": [],
+    "stimulus": {
+      "title": "Daraja limefungwa kweli?",
+      "type": "workshop",
+      "text": "Ujumbe uliosambazwa “Nimepata habari kutoka kwa mtu wa karibu. Daraja litafungwa kwa\nmwezi mzima kuanzia kesho! Waambie wengine mapema.” Chini ya ujumbe kuna picha ya lori\nna watu waliovalia sare. Tarehe na jina la daraja havionekani.\nTaarifa ya ofisi ya barabara Tumepanga kukagua daraja la Mtoni siku ya Ijumaa. Tutatoa\ntaarifa kuhusu matumizi ya njia hiyo baada ya ukaguzi. Madereva wanaweza kuwasiliana na\nofisi yetu wakihitaji maelezo kuhusu ratiba ya ukaguzi.\nSauti ya dereva Jana nilipita hapo na kuona watu wakipima upana wa njia. Sijui walikuwa\nwanafanya kazi gani. Picha inayonifikia leo inafanana na niliyoiona wakati wa ukarabati wa\ndaraja jingine mwaka jana."
+    },
+    "vocab": [
+      {
+        "term": "taarifa potofu",
+        "gloss": "misinformation",
+        "example": "Taarifa potofu zinaweza kusambaa haraka."
+      },
+      {
+        "term": "chanzo",
+        "gloss": "source",
+        "example": "Chanzo cha taarifa kinapaswa kutajwa."
+      },
+      {
+        "term": "ushahidi",
+        "gloss": "evidence",
+        "example": "Ushahidi thabiti unaunga mkono dai."
+      },
+      {
+        "term": "dai",
+        "gloss": "claim",
+        "example": "Dai hilo bado halijathibitishwa."
+      },
+      {
+        "term": "uhakiki",
+        "gloss": "verification",
+        "example": "Uhakiki unahitaji muda na vyanzo."
+      },
+      {
+        "term": "uhariri",
+        "gloss": "editing",
+        "example": "Uhariri unapaswa kutenganisha habari na maoni."
+      },
+      {
+        "term": "kuaminika",
+        "gloss": "reliable",
+        "example": "Chanzo kimoja si lazima kiwe cha kuaminika."
+      },
+      {
+        "term": "upendeleo",
+        "gloss": "bias",
+        "example": "Tunahitaji kutambua upendeleo wa chanzo."
+      },
+      {
+        "term": "kusambaza",
+        "gloss": "disseminate",
+        "example": "Usisambaze picha bila kujua muktadha wake."
+      },
+      {
+        "term": "ufafanuzi",
+        "gloss": "clarification",
+        "example": "Mwandishi aliomba ufafanuzi kutoka kwa taasisi."
+      },
+      {
+        "term": "muktadha",
+        "gloss": "context",
+        "example": "Muktadha wa picha ni muhimu."
+      },
+      {
+        "term": "kukanusha",
+        "gloss": "refute",
+        "example": "Ushahidi unaweza kukanusha dai."
+      },
+      {
+        "term": "uvumi",
+        "gloss": "rumour",
+        "example": "Uvumi huo ulienea kabla ya mkutano."
+      },
+      {
+        "term": "taarifa rasmi",
+        "gloss": "official statement",
+        "example": "Taarifa rasmi inataja siku ya ukaguzi."
+      },
+      {
+        "term": "kichwa cha habari",
+        "gloss": "headline",
+        "example": "Kichwa cha habari hakilingani na makala."
+      },
+      {
+        "term": "mhariri",
+        "gloss": "editor",
+        "example": "Mhariri aliomba nakala ya barua."
+      },
+      {
+        "term": "mwandishi",
+        "gloss": "writer",
+        "example": "Mwandishi alieleza alikopata habari."
+      },
+      {
+        "term": "kuthibitisha",
+        "gloss": "to confirm",
+        "example": "Ofisi haijathibitisha tarehe hiyo."
+      },
+      {
+        "term": "kusahihisha",
+        "gloss": "to correct",
+        "example": "Gazeti lilisahihisha taarifa yake jana."
+      },
+      {
+        "term": "picha ya zamani",
+        "gloss": "old photograph",
+        "example": "Picha ya zamani inaweza kupotosha wasomaji."
+      },
+      {
+        "term": "tuhuma",
+        "gloss": "allegation",
+        "example": "Tuhuma hizo zinahitaji kuchunguzwa."
+      },
+      {
+        "term": "kwa mujibu wa",
+        "gloss": "according to",
+        "example": "Kwa mujibu wa afisa, ukaguzi utafanyika kesho."
+      },
+      {
+        "term": "bado haijulikani",
+        "gloss": "still unknown",
+        "example": "Bado haijulikani lini kazi itakamilika."
+      },
+      {
+        "term": "kuhoji",
+        "gloss": "to question",
+        "example": "Msomaji alihoji usahihi wa takwimu."
+      },
+      {
+        "term": "chanzo huru",
+        "gloss": "independent source",
+        "example": "Je, chanzo huru kimethibitisha habari hii?"
+      }
+    ],
+    "vocabPractice": "Use three expressions in a reply, including one you did not use in your first presentation.",
+    "vocabLayout": "taarifa potofu                 misinformation       Taarifa potofu zinaweza kusambaa haraka.\nchanzo                         source               Chanzo cha taarifa kinapaswa kutajwa.\nushahidi                       evidence             Ushahidi thabiti unaunga mkono dai.\ndai                            claim                Dai hilo bado halijathibitishwa.\nuhakiki                        verification         Uhakiki unahitaji muda na vyanzo.\nuhariri                        editing              Uhariri unapaswa kutenganisha habari na maoni.\nkuaminika                      reliable             Chanzo kimoja si lazima kiwe cha kuaminika.\nupendeleo                      bias                 Tunahitaji kutambua upendeleo wa chanzo.\nkusambaza                      disseminate          Usisambaze picha bila kujua muktadha wake.\nufafanuzi                      clarification        Mwandishi aliomba ufafanuzi kutoka kwa taasisi.\nmuktadha                       context              Muktadha wa picha ni muhimu.\nkukanusha                      refute               Ushahidi unaweza kukanusha dai.\nuvumi                          rumour               Uvumi huo ulienea kabla ya mkutano.\ntaarifa rasmi                  official statement   Taarifa rasmi inataja siku ya ukaguzi.\nkichwa cha habari              headline             Kichwa cha habari hakilingani na makala.\nmhariri                        editor               Mhariri aliomba nakala ya barua.\nmwandishi                      writer               Mwandishi alieleza alikopata habari.\nkuthibitisha                   to confirm           Ofisi haijathibitisha tarehe hiyo.\nkusahihisha                    to correct           Gazeti lilisahihisha taarifa yake jana.\npicha ya zamani                old photograph       Picha ya zamani inaweza kupotosha wasomaji.\ntuhuma                         allegation           Tuhuma hizo zinahitaji kuchunguzwa.\nkwa mujibu wa                  according to         Kwa mujibu wa afisa, ukaguzi utafanyika kesho.\nbado haijulikani               still unknown        Bado haijulikani lini kazi itakamilika.\nkuhoji                         to question          Msomaji alihoji usahihi wa takwimu.\nchanzo huru                    independent source   Je, chanzo huru kimethibitisha habari hii?"
+  },
+  {
+    "day": 13,
+    "chapter": "3.3",
+    "title": "Historia, fasihi na urithi wa utamaduni",
+    "skill": "Kusoma",
+    "lessonId": "swahili-b2-day-13",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Track a narrator’s change of mind. Support an interpretation of silence or hesitation with two textual details.",
+    "grammar": {
+      "focus": "Narrative -ka-, -li- and -po-",
+      "explanation": "Nilifika, nikafungua daftari, nikasita. The first verb places the account in the past and -ka- moves it forward. Nilipofika locates another event in time. Compare kurasa zilizochakaa, which describes the pages."
+    },
+    "assignmentPrompt": "Jibu maswali matano. Andika muhtasari wa maneno 100–120 kwa klabu ya fasihi. Eleza kilichotokea, mabadiliko ya mtazamo wa msimulizi na sababu yake. Tenganisha tukio na tafsiri yako.",
+    "questions": [
+      {
+        "id": "R1",
+        "prompt": "Nani anasimulia? Toa dalili ya kisarufi."
+      },
+      {
+        "id": "R2",
+        "prompt": "Daftari lilimfunulia mambo gani mawili?"
+      },
+      {
+        "id": "R3",
+        "prompt": "Tabasamu la bibi linaweza kuelewekaje?"
+      },
+      {
+        "id": "R4",
+        "prompt": "Mazungumzo na familia yalibadili nini?"
+      },
+      {
+        "id": "R5",
+        "prompt": "Toa dalili mbili za mabadiliko ya mtazamo mwishoni."
+      }
+    ],
+    "stimulus": {
+      "title": "Daftari la bibi",
+      "type": "reading",
+      "text": "Dokezo la mhariri Klabu ya shuleni imewaomba wanafunzi waandae maonyesho kuhusu nyimbo\nza familia. Kila mwanafunzi amepewa nafasi ya kuweka picha moja na maelezo yake ukutani.\nNilipofika nyumbani kwa bibi, aliniomba nishushe daftari lililokuwa juu ya kabati. Niliweka kiti\nkaribu na ukuta, nikapanda juu yake, kisha nikashusha boksi lililofunikwa kwa kitambaa cha bluu.\nNdani yake kulikuwa na daftari lenye pembe zilizokunjika. Nilipoanza kusoma, bibi alikuwa tayari\nameanza kuimba.\nNiliujua wimbo huo. Tuliuimba kila tulipomaliza muhula. Lakini bibi alipofika kwenye ubeti wa pili,\nmaneno yake yakawa tofauti na yangu. Pembeni mwa kila mstari kulikuwa na jina la mtu. Nilikuwa\nnimezoea kuuona wimbo huo kwenye kitabu chetu bila jina hata moja. Nilirudia mstari wa mwisho\nkwa sauti. Bibi akacheka na kuniambia jina nililokuwa nimelisoma lilikuwa la jirani yake aliyebuni\nmstari huo wakisubiri mvua.\nNikatoa simu yangu. Kwa kupiga picha moja ningeweza kuwaonyesha wenzangu maneno yote\nambayo hatukuwahi kuimba. Bibi alitabasamu, akalisogeza daftari karibu nami na kuniuliza,\n“Utawaambia nini wenye majina haya watakapokuuliza picha yao ilifikaje shuleni?” Nilitazama\nukurasa tena. Sikuuona uso wa mtu yeyote. Nilidhani alikuwa akitania.\nNjiani nilijaribu kukumbuka kama mwalimu wetu aliwahi kutuambia nani alitunga wimbo huo. Kila\ntulipouimba, alituomba tusikilize sauti za wenzetu ili tusitanguliane. Siku hiyo nilijiuliza kwa mara\nya kwanza kama tungaliimba kwa namna ileile tungalijua tulikuwa tukitaja majina ya watu\nwaliokuwa bado wanaishi katika mtaa wa bibi. Nilijiandalia maswali mengi, lakini tulipofika\nnilishindwa kujua nianzie wapi.\nJioni ile tulitembelea familia mbili. Ya kwanza ilituruhusu kuonyesha jina na mstari wake. Katika\nnyumba ya pili binti wa mwimbaji alituomba tusubiri mpaka azungumze na ndugu zake. Alipoona\nnimefunga daftari, alianza kunisimulia jinsi mama yake alivyokuwa akiimba akifanya kazi.\nSikuwasha kifaa cha kurekodi. Tulikaa tukimsikiliza mpaka chai yetu ikapoa.\nSiku ya maonyesho niliweka fremu tupu ukutani. Chini yake nikaandika mstari mmoja tulioruhusiwa\nkuonyesha na jina la mtunzi wake. Rafiki yangu akaniuliza kama simu yangu ilikuwa imeharibika.\nNilipotaka kujibu, nilikumbuka jinsi bibi alivyolisogeza daftari karibu nami badala ya kulifunga.\n“Picha ipo wapi?” akauliza tena. Nilimweleza kuhusu ukurasa ule na kumwimbia mstari wangu.\nAlipoanza kuimba wake, nikagundua kuwa hata sisi wawili tulikuwa tumejifunza maneno tofauti.\nBadala ya kumrekebisha, nilimwomba aimbe tena."
+    },
+    "vocab": [
+      {
+        "term": "urithi",
+        "gloss": "heritage",
+        "example": "Urithi huhifadhiwa kwa njia mbalimbali."
+      },
+      {
+        "term": "simulizi",
+        "gloss": "narrative",
+        "example": "Simulizi lina sauti ya msimulizi."
+      },
+      {
+        "term": "msimulizi",
+        "gloss": "narrator",
+        "example": "Msimulizi anaeleza alichokiona."
+      },
+      {
+        "term": "mtazamo",
+        "gloss": "viewpoint",
+        "example": "Mtazamo mmoja hauwakilishi kila mtu."
+      },
+      {
+        "term": "kizazi",
+        "gloss": "generation",
+        "example": "Vizazi huwasiliana kupitia hadithi."
+      },
+      {
+        "term": "kumbukumbu",
+        "gloss": "memory",
+        "example": "Kumbukumbu zinaweza kutofautiana."
+      },
+      {
+        "term": "tamaduni",
+        "gloss": "cultures",
+        "example": "Tamaduni hubadilika kadiri muda unavyopita."
+      },
+      {
+        "term": "maadili",
+        "gloss": "values",
+        "example": "Hadithi inawasilisha maadili bila kuyatangaza moja kwa moja."
+      },
+      {
+        "term": "kufasiri",
+        "gloss": "interpret",
+        "example": "Wasomaji wanaweza kufasiri mwisho kwa njia tofauti."
+      },
+      {
+        "term": "kuhifadhi",
+        "gloss": "preserve",
+        "example": "Vijana walitaka kuhifadhi rekodi."
+      },
+      {
+        "term": "ushahidi",
+        "gloss": "evidence",
+        "example": "Toa ushahidi kutoka katika kifungu."
+      },
+      {
+        "term": "muhtasari",
+        "gloss": "summary",
+        "example": "Muhtasari huepuka kuongeza matukio."
+      },
+      {
+        "term": "sauti ya mwandishi",
+        "gloss": "authorial voice",
+        "example": "Sauti ya mwandishi inadhihirisha mashaka."
+      },
+      {
+        "term": "daftari",
+        "gloss": "notebook",
+        "example": "Daftari hilo lilikuwa limechakaa."
+      },
+      {
+        "term": "ukurasa",
+        "gloss": "page",
+        "example": "Ukurasa wa mwisho ulikuwa mtupu."
+      },
+      {
+        "term": "beti",
+        "gloss": "stanzas",
+        "example": "Beti mbili zilisomwa ukumbini."
+      },
+      {
+        "term": "idhini",
+        "gloss": "permission",
+        "example": "Tulipata idhini ya kunakili shairi."
+      },
+      {
+        "term": "kudokeza",
+        "gloss": "to hint",
+        "example": "Alidokeza kwamba kulikuwa na siri."
+      },
+      {
+        "term": "kueleza kwa kina",
+        "gloss": "to explain in depth",
+        "example": "Bibi alieleza kwa kina historia ya wimbo."
+      },
+      {
+        "term": "mfuatano",
+        "gloss": "sequence",
+        "example": "Panga matukio kwa mfuatano wake."
+      },
+      {
+        "term": "kufichua",
+        "gloss": "to reveal",
+        "example": "Barua ilifichua sababu ya ukimya wake."
+      },
+      {
+        "term": "mabadiliko ya hisia",
+        "gloss": "change of feeling",
+        "example": "Ukimya unaashiria mabadiliko ya hisia."
+      },
+      {
+        "term": "kumbukumbu za",
+        "gloss": "family records",
+        "example": "Waliweka kumbukumbu za familia kabatini."
+      },
+      {
+        "term": "familia kutunza",
+        "gloss": "to look after",
+        "example": "Nani atatunza nyaraka hizi?"
+      },
+      {
+        "term": "hapo awali",
+        "gloss": "previously",
+        "example": "Hapo awali nilidhani kila mtu alikubali."
+      }
+    ],
+    "vocabPractice": "Cover the glosses. Explain five entries in Kiswahili and use two in a new recommendation.",
+    "vocabLayout": "urithi                         heritage              Urithi huhifadhiwa kwa njia mbalimbali.\nsimulizi                       narrative             Simulizi lina sauti ya msimulizi.\nmsimulizi                      narrator              Msimulizi anaeleza alichokiona.\nmtazamo                        viewpoint             Mtazamo mmoja hauwakilishi kila mtu.\nkizazi                         generation            Vizazi huwasiliana kupitia hadithi.\nkumbukumbu                     memory                Kumbukumbu zinaweza kutofautiana.\ntamaduni                       cultures              Tamaduni hubadilika kadiri muda unavyopita.\nmaadili                        values                Hadithi inawasilisha maadili bila kuyatangaza moja kwa moja.\nkufasiri                       interpret             Wasomaji wanaweza kufasiri mwisho kwa njia tofauti.\nkuhifadhi                      preserve              Vijana walitaka kuhifadhi rekodi.\nushahidi                       evidence              Toa ushahidi kutoka katika kifungu.\nmuhtasari                      summary               Muhtasari huepuka kuongeza matukio.\nsauti ya mwandishi             authorial voice       Sauti ya mwandishi inadhihirisha mashaka.\ndaftari                        notebook              Daftari hilo lilikuwa limechakaa.\nukurasa                        page                  Ukurasa wa mwisho ulikuwa mtupu.\nbeti                           stanzas               Beti mbili zilisomwa ukumbini.\nidhini                         permission            Tulipata idhini ya kunakili shairi.\nkudokeza                       to hint               Alidokeza kwamba kulikuwa na siri.\nkueleza kwa kina               to explain in depth   Bibi alieleza kwa kina historia ya wimbo.\nmfuatano                       sequence              Panga matukio kwa mfuatano wake.\nkufichua                       to reveal             Barua ilifichua sababu ya ukimya wake.\nmabadiliko ya hisia            change of feeling     Ukimya unaashiria mabadiliko ya hisia.\nkumbukumbu za                                        Waliweka kumbukumbu za familia kabatini.\n                               family records\nfamilia\nkutunza                        to look after         Nani atatunza nyaraka hizi?\nhapo awali                     previously            Hapo awali nilidhani kila mtu alikubali."
+  },
+  {
+    "day": 14,
+    "chapter": "3.4",
+    "title": "Uhamiaji na kuishi katika jamii tofauti",
+    "skill": "Kusikiliza",
+    "lessonId": "swahili-b2-day-14",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Reconstruct two accounts in order. Explain one shared challenge without turning two experiences into a general rule.",
+    "grammar": {
+      "focus": "Tangu and event order",
+      "explanation": "Kabla ya kuhamia Arusha, Neema alikuwa amepata taarifa. Baada ya kufika, alijiunga na kikundi. Tangu ajiunge, amepata marafiki. Compare a past point with a period extending to the present."
+    },
+    "assignmentPrompt": "Sikiliza simulizi mbili. Jibu maswali matano, kisha andika maneno 120–150 kwa kituo kinachopokea wakazi wapya. Eleza changamoto ya kila mtu, msaada aliopata, jambo linalofanana na mpaka wa hitimisho lako.",
+    "questions": [
+      {
+        "id": "L1",
+        "prompt": "Neema alisahau kuuliza nini?"
+      },
+      {
+        "id": "L2",
+        "prompt": "Kikundi kilimsaidiaje?"
+      },
+      {
+        "id": "L3",
+        "prompt": "Kwa nini Baraka alipata shida licha ya kuwa na makazi?"
+      },
+      {
+        "id": "L4",
+        "prompt": "Ni msaada gani unaofanana katika simulizi hizi?"
+      },
+      {
+        "id": "L5",
+        "prompt": "Kwa nini kituo kisitumie simulizi hizi kama sheria ya jumla?"
+      }
+    ],
+    "stimulus": {
+      "title": "Miji miwili, mwanzo tofauti",
+      "type": "audio",
+      "approvedAssetId": null,
+      "plays": 2
+    },
+    "vocab": [
+      {
+        "term": "uhamiaji",
+        "gloss": "migration",
+        "example": "Uhamiaji hutokea kwa sababu tofauti."
+      },
+      {
+        "term": "mhamiaji",
+        "gloss": "migrant",
+        "example": "Mhamiaji huyo alijiunga na darasa la jioni."
+      },
+      {
+        "term": "makazi",
+        "gloss": "housing",
+        "example": "Kupata makazi kulihitaji muda."
+      },
+      {
+        "term": "fursa",
+        "gloss": "opportunity",
+        "example": "Mafunzo yanaweza kufungua fursa."
+      },
+      {
+        "term": "changamoto",
+        "gloss": "challenge",
+        "example": "Changamoto zake hazikuwa sawa na za jirani yake."
+      },
+      {
+        "term": "ushiriki",
+        "gloss": "participation",
+        "example": "Ushiriki katika jamii unahitaji nafasi za kukutana."
+      },
+      {
+        "term": "mtandao wa msaada",
+        "gloss": "support network",
+        "example": "Mtandao wa msaada ulimsaidia kupata taarifa."
+      },
+      {
+        "term": "uzoefu",
+        "gloss": "experience",
+        "example": "Uzoefu mmoja hauwakilishi kila mtu."
+      },
+      {
+        "term": "kuzoea",
+        "gloss": "adjust",
+        "example": "Alihitaji muda kuzoea mazingira mapya."
+      },
+      {
+        "term": "tangu",
+        "gloss": "since",
+        "example": "Tangu ahame, amejifunza njia mpya ya kwenda kazini."
+      },
+      {
+        "term": "kabla ya",
+        "gloss": "before",
+        "example": "Kabla ya kuhama, alizungumza na familia."
+      },
+      {
+        "term": "baada ya",
+        "gloss": "after",
+        "example": "Baada ya kufika, alitafuta taarifa za makazi."
+      },
+      {
+        "term": "kuhamia",
+        "gloss": "to move to",
+        "example": "Alihamia Arusha kutafuta kazi."
+      },
+      {
+        "term": "kuhama",
+        "gloss": "to move away",
+        "example": "Kuhama kulibadili ratiba yake."
+      },
+      {
+        "term": "jirani",
+        "gloss": "neighbour",
+        "example": "Jirani yangu alinielekeza sokoni."
+      },
+      {
+        "term": "mwenyeji",
+        "gloss": "local resident, host",
+        "example": "Mwenyeji wetu alitupokea kituoni."
+      },
+      {
+        "term": "kukodisha nyumba",
+        "gloss": "to let a house",
+        "example": "Mwenye nyumba alitukodisha nyumba yake."
+      },
+      {
+        "term": "kukodi nyumba",
+        "gloss": "to rent a house",
+        "example": "Tulikodi nyumba karibu na soko."
+      },
+      {
+        "term": "ndugu",
+        "gloss": "relative",
+        "example": "Ndugu zake walimsaidia kutafuta makazi."
+      },
+      {
+        "term": "kikundi cha mafunzo",
+        "gloss": "study group",
+        "example": "Kikundi cha mafunzo hukutana Ijumaa."
+      },
+      {
+        "term": "kutengwa",
+        "gloss": "to be excluded",
+        "example": "Alijisikia kutengwa mwanzoni."
+      },
+      {
+        "term": "kuelekeza",
+        "gloss": "to direct",
+        "example": "Alinielekeza kwenye ofisi ya mtaa."
+      },
+      {
+        "term": "kuzoea ratiba",
+        "gloss": "to get used to a",
+        "example": "Ilimchukua muda kuzoea ratiba mpya."
+      },
+      {
+        "term": "kwa upande wangu",
+        "gloss": "schedule in my case",
+        "example": "Kwa upande wangu, usafiri ulikuwa rahisi."
+      },
+      {
+        "term": "kwa ujumla",
+        "gloss": "in general",
+        "example": "Kwa ujumla, waliridhika na huduma."
+      }
+    ],
+    "vocabPractice": "Read three examples aloud. A partner paraphrases each, then supplies the missing expression.",
+    "vocabLayout": "uhamiaji                       migration              Uhamiaji hutokea kwa sababu tofauti.\nmhamiaji                       migrant                Mhamiaji huyo alijiunga na darasa la jioni.\nmakazi                         housing                Kupata makazi kulihitaji muda.\nfursa                          opportunity            Mafunzo yanaweza kufungua fursa.\nchangamoto                     challenge              Changamoto zake hazikuwa sawa na za jirani yake.\nushiriki                       participation          Ushiriki katika jamii unahitaji nafasi za kukutana.\nmtandao wa msaada              support network        Mtandao wa msaada ulimsaidia kupata taarifa.\nuzoefu                         experience             Uzoefu mmoja hauwakilishi kila mtu.\nkuzoea                         adjust                 Alihitaji muda kuzoea mazingira mapya.\ntangu                          since                  Tangu ahame, amejifunza njia mpya ya kwenda kazini.\nkabla ya                       before                 Kabla ya kuhama, alizungumza na familia.\nbaada ya                       after                  Baada ya kufika, alitafuta taarifa za makazi.\nkuhamia                        to move to             Alihamia Arusha kutafuta kazi.\nkuhama                         to move away           Kuhama kulibadili ratiba yake.\njirani                         neighbour              Jirani yangu alinielekeza sokoni.\nmwenyeji                       local resident, host   Mwenyeji wetu alitupokea kituoni.\nkukodisha nyumba               to let a house         Mwenye nyumba alitukodisha nyumba yake.\nkukodi nyumba                  to rent a house        Tulikodi nyumba karibu na soko.\nndugu                          relative               Ndugu zake walimsaidia kutafuta makazi.\nkikundi cha mafunzo            study group            Kikundi cha mafunzo hukutana Ijumaa.\nkutengwa                       to be excluded         Alijisikia kutengwa mwanzoni.\nkuelekeza                      to direct              Alinielekeza kwenye ofisi ya mtaa.\n                               to get used to a\nkuzoea ratiba                                         Ilimchukua muda kuzoea ratiba mpya.\n                               schedule\nkwa upande wangu               in my case             Kwa upande wangu, usafiri ulikuwa rahisi.\nkwa ujumla                     in general             Kwa ujumla, waliridhika na huduma."
+  },
+  {
+    "day": 15,
+    "chapter": "3.5",
+    "title": "Ushiriki wa raia na huduma za umma",
+    "skill": "Kuandika",
+    "lessonId": "swahili-b2-day-15",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Turn conflicting views into a formal request. Propose a trial with responsible parties and an evaluation measure.",
+    "grammar": {
+      "focus": "Passive agency and cohesion",
+      "explanation": "Kamati ilikusanya maoni → Maoni yalikusanywa na kamati. Retain the agent when responsibility matters. Aidha adds a point. Hata hivyo signals a reservation. Kwa hiyo introduces the conclusion."
+    },
+    "assignmentPrompt": "Iandikie halmashauri pendekezo rasmi la maneno 220–250. Eleza tatizo kwa ushahidi, linganisha njia mbili, taja kikwazo na uombe hatua maalumu. Pendekeza anayewajibika, muda wa jaribio na namna ya kupima matokeo.",
+    "questions": [],
+    "stimulus": {
+      "title": "Kituo kifunguliwe jioni?",
+      "type": "workshop",
+      "text": "Barua ya wakazi Kituo cha huduma hufungwa kabla ya baadhi yetu kumaliza kazi. Katika\nwiki ya mwisho wa mwezi, watu 16 waliandika kwenye daftari la mlinzi kwamba walikuwa\nwamefika baada ya ofisi kufungwa. Hatufahamu idadi ya waliofika na kuondoka bila kuandika.\nTunaomba kituo kifunguliwe jioni moja kila wiki.\nDokezo la msimamizi Tunaweza kujaribu zamu ya jioni kwa miezi mitatu ikiwa tutapata watu\nwa kuendesha huduma. Njia nyingine ni kupokea maombi mapema kwa simu na kutoa muda\nmaalumu wa kufika. Baadhi ya huduma bado zinahitaji mwombaji afike mwenyewe.\nMaoni ya kamati Gharama za muda wa ziada hazijakadiriwa. Tutahitaji kujua waliotumia\nhuduma mpya, gharama kwa kila zamu na athari kwa foleni za asubuhi. Tunapendekeza taarifa\nya matokeo itolewe hadharani."
+    },
+    "vocab": [
+      {
+        "term": "ushiriki wa raia",
+        "gloss": "civic participation",
+        "example": "Ushiriki wa raia unaweza kuboresha maamuzi."
+      },
+      {
+        "term": "huduma ya umma",
+        "gloss": "public service",
+        "example": "Huduma ya umma inapaswa kupatikana kwa usawa."
+      },
+      {
+        "term": "pendekezo",
+        "gloss": "proposal",
+        "example": "Pendekezo linahitaji sababu na hatua."
+      },
+      {
+        "term": "taasisi",
+        "gloss": "institution",
+        "example": "Taasisi ilipokea maoni ya wakazi."
+      },
+      {
+        "term": "uwajibikaji",
+        "gloss": "accountability",
+        "example": "Uwajibikaji huimarishwa kwa kutoa taarifa."
+      },
+      {
+        "term": "upatikanaji",
+        "gloss": "accessibility",
+        "example": "Upatikanaji wa huduma ni muhimu kwa wote."
+      },
+      {
+        "term": "utekelezaji",
+        "gloss": "implementation",
+        "example": "Utekelezaji unahitaji ratiba na rasilimali."
+      },
+      {
+        "term": "wadau",
+        "gloss": "stakeholders",
+        "example": "Wadau wajadili gharama na majukumu."
+      },
+      {
+        "term": "kipaumbele",
+        "gloss": "priority",
+        "example": "Kipaumbele cha kwanza ni huduma salama."
+      },
+      {
+        "term": "rasilimali",
+        "gloss": "resources",
+        "example": "Rasilimali zilizopo zina mipaka."
+      },
+      {
+        "term": "malalamiko",
+        "gloss": "complaints",
+        "example": "Malalamiko yakusanywe kwa uwazi."
+      },
+      {
+        "term": "tathmini",
+        "gloss": "evaluation",
+        "example": "Tathmini ifanyike baada ya miezi mitatu."
+      },
+      {
+        "term": "halmashauri",
+        "gloss": "local council",
+        "example": "Halmashauri ilijibu barua yetu."
+      },
+      {
+        "term": "kikao",
+        "gloss": "meeting",
+        "example": "Kikao kitafanyika Alhamisi."
+      },
+      {
+        "term": "kumbukumbu za",
+        "gloss": "minutes",
+        "example": "Katibu atasoma kumbukumbu za kikao."
+      },
+      {
+        "term": "kikao kuwasilisha hoja",
+        "gloss": "to present a case",
+        "example": "Wakazi waliwasilisha hoja zao kwa maandishi."
+      },
+      {
+        "term": "maoni ya wakazi",
+        "gloss": "residents’ views",
+        "example": "Maoni ya wakazi yalikusanywa mwezi uliopita."
+      },
+      {
+        "term": "sanduku la maoni",
+        "gloss": "suggestion box",
+        "example": "Sanduku la maoni liwekwe mlangoni."
+      },
+      {
+        "term": "gharama za ziada",
+        "gloss": "extra costs",
+        "example": "Nani atalipa gharama za ziada?"
+      },
+      {
+        "term": "zamu ya jioni",
+        "gloss": "evening shift",
+        "example": "Wafanyakazi wawili waliomba zamu ya jioni."
+      },
+      {
+        "term": "kipindi cha majaribio",
+        "gloss": "trial period",
+        "example": "Kipindi cha majaribio kitadumu miezi mitatu."
+      },
+      {
+        "term": "aidha",
+        "gloss": "in addition",
+        "example": "Aidha, tunapendekeza mpokee maoni kwa simu."
+      },
+      {
+        "term": "hata hivyo",
+        "gloss": "however",
+        "example": "Hata hivyo, gharama hazijulikani."
+      },
+      {
+        "term": "kutoa mrejesho",
+        "gloss": "to give feedback",
+        "example": "Kamati itatoa mrejesho baada ya kikao."
+      },
+      {
+        "term": "kwa niaba ya",
+        "gloss": "on behalf of",
+        "example": "Ninaandika kwa niaba ya wakazi wa mtaa huu."
+      }
+    ],
+    "vocabPractice": "Choose four expressions for a new paragraph. Change the audience and adjust the register.",
+    "vocabLayout": "ushiriki wa raia              civic participation   Ushiriki wa raia unaweza kuboresha maamuzi.\nhuduma ya umma                public service        Huduma ya umma inapaswa kupatikana kwa usawa.\npendekezo                     proposal              Pendekezo linahitaji sababu na hatua.\ntaasisi                       institution           Taasisi ilipokea maoni ya wakazi.\nuwajibikaji                   accountability        Uwajibikaji huimarishwa kwa kutoa taarifa.\nupatikanaji                   accessibility         Upatikanaji wa huduma ni muhimu kwa wote.\nutekelezaji                   implementation        Utekelezaji unahitaji ratiba na rasilimali.\nwadau                         stakeholders          Wadau wajadili gharama na majukumu.\nkipaumbele                    priority              Kipaumbele cha kwanza ni huduma salama.\nrasilimali                    resources             Rasilimali zilizopo zina mipaka.\nmalalamiko                    complaints            Malalamiko yakusanywe kwa uwazi.\ntathmini                      evaluation            Tathmini ifanyike baada ya miezi mitatu.\nhalmashauri                   local council         Halmashauri ilijibu barua yetu.\nkikao                         meeting               Kikao kitafanyika Alhamisi.\nkumbukumbu za\n                              minutes               Katibu atasoma kumbukumbu za kikao.\nkikao\nkuwasilisha hoja              to present a case     Wakazi waliwasilisha hoja zao kwa maandishi.\nmaoni ya wakazi               residents’ views      Maoni ya wakazi yalikusanywa mwezi uliopita.\nsanduku la maoni              suggestion box        Sanduku la maoni liwekwe mlangoni.\ngharama za ziada              extra costs           Nani atalipa gharama za ziada?\nzamu ya jioni                 evening shift         Wafanyakazi wawili waliomba zamu ya jioni.\nkipindi cha majaribio         trial period          Kipindi cha majaribio kitadumu miezi mitatu.\naidha                         in addition           Aidha, tunapendekeza mpokee maoni kwa simu.\nhata hivyo                    however               Hata hivyo, gharama hazijulikani.\nkutoa mrejesho                to give feedback      Kamati itatoa mrejesho baada ya kikao.\nkwa niaba ya                  on behalf of          Ninaandika kwa niaba ya wakazi wa mtaa huu.",
+    "checkpoint": 3
+  },
+  {
+    "day": 16,
+    "chapter": "4.1",
+    "title": "Faragha na mitandao ya kijamii",
+    "skill": "Kuzungumza",
+    "lessonId": "swahili-b2-day-16",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Defend a publication policy that protects participation. Adapt it after a specific objection about speed or reach.",
+    "grammar": {
+      "focus": "Rebuttal and obligation",
+      "explanation": "Concede one benefit before giving a reason for a limit. Ni kweli kwamba picha huvutia wageni. Hata hivyo, watu wanaoonekana kwenye picha wanapaswa kupewa nafasi ya kukataa. Contrast wanaweza with wanapaswa."
+    },
+    "assignmentPrompt": "Kwa dakika 4, tetea utaratibu wa kuchapisha picha za kikundi. Taja faida, hatari, wajibu wa mratibu na chaguo la anayekataa. Jadili kwa dakika 3 na mwenzako. Kubaliana kuhusu hatua ya kuchukua leo.",
+    "questions": [],
+    "stimulus": {
+      "title": "Picha ya kikundi",
+      "type": "workshop",
+      "text": "Ujumbe wa mratibu Tumemaliza maonyesho ya kazi za mikono. Mwaka uliopita picha ya\npamoja iliwavutia watu waliotaka kushiriki katika mafunzo. Mwaka huu tuna picha ya kikundi\nkizima na picha nyingine tano za bidhaa mezani. Mkataba wetu wa maonyesho unaeleza muda\nwa kufungua na kufunga ukumbi. Hauzungumzii matumizi ya picha.\nSauti ya mshiriki Nilikubali kupigwa picha ili nipate nakala ya kukumbuka siku hii. Sikujua\ningeonekana kwenye ukurasa unaoweza kufunguliwa na mtu yeyote. Niko tayari picha ya kikapu\nchangu itumiwe. Ningependa kwanza kujua kama jina langu litaandikwa.\nDokezo la msimamizi Baadhi ya picha za bidhaa zinaonyesha majina ya watengenezaji na\nnambari zao za simu. Tunaweza kuchagua picha, kuondoa maelezo au kusubiri. Watu\nwanaopakua picha wanaweza kuisambaza tena."
+    },
+    "vocab": [
+      {
+        "term": "faragha",
+        "gloss": "privacy",
+        "example": "Faragha ya washiriki iheshimiwe."
+      },
+      {
+        "term": "data binafsi",
+        "gloss": "personal data",
+        "example": "Taarifa hizi zina data binafsi."
+      },
+      {
+        "term": "idhini",
+        "gloss": "consent",
+        "example": "Je, washiriki walitoa idhini?"
+      },
+      {
+        "term": "uchakataji wa data",
+        "gloss": "data processing",
+        "example": "Eleza kusudi la uchakataji wa data."
+      },
+      {
+        "term": "usalama wa kidijitali",
+        "gloss": "digital security",
+        "example": "Leo tunajadili usalama wa kidijitali."
+      },
+      {
+        "term": "nenosiri",
+        "gloss": "password",
+        "example": "Ninawezaje kubadili nenosiri langu?"
+      },
+      {
+        "term": "utambulisho",
+        "gloss": "identity",
+        "example": "Picha inaweza kufichua utambulisho wake."
+      },
+      {
+        "term": "ufichuzi",
+        "gloss": "disclosure",
+        "example": "Ufichuzi huo uliwashangaza washiriki."
+      },
+      {
+        "term": "unyanyasaji mtandaoni",
+        "gloss": "online harassment",
+        "example": "Shule inaweza kuweka njia salama za kuripoti unyanyasaji mtandaoni."
+      },
+      {
+        "term": "akaunti",
+        "gloss": "account",
+        "example": "Asha alifunga akaunti yake ya zamani."
+      },
+      {
+        "term": "mipangilio",
+        "gloss": "settings",
+        "example": "Kagua mipangilio ya faragha."
+      },
+      {
+        "term": "uwazi",
+        "gloss": "transparency",
+        "example": "Tunahitaji uwazi kuhusu matumizi ya picha."
+      },
+      {
+        "term": "uwajibikaji",
+        "gloss": "accountability",
+        "example": "Uwajibikaji huanza na maelezo ya wazi."
+      },
+      {
+        "term": "ufuatiliaji",
+        "gloss": "tracking",
+        "example": "Ufuatiliaji wa tabia za watumiaji unaweza kuibua maswali kuhusu faragha."
+      },
+      {
+        "term": "matangazo yaliyolengwa",
+        "gloss": "targeted advertising",
+        "example": "Aliona matangazo yaliyolengwa."
+      },
+      {
+        "term": "kanuni",
+        "gloss": "regulations",
+        "example": "Kanuni za ulinzi wa data zinapaswa kueleweka kwa watu wa kawaida."
+      },
+      {
+        "term": "mtumiaji",
+        "gloss": "user",
+        "example": "Mtumiaji anaweza kukataa ombi hilo."
+      },
+      {
+        "term": "mtoa huduma",
+        "gloss": "service provider",
+        "example": "Mtoa huduma ana wajibu wa kueleza jinsi anavyolinda taarifa za wateja."
+      },
+      {
+        "term": "ushahidi",
+        "gloss": "evidence",
+        "example": "Kuna ushahidi gani wa uvujaji wa taarifa?"
+      },
+      {
+        "term": "ulinzi",
+        "gloss": "protection",
+        "example": "Ulinzi wa faragha ni jukumu la nani?"
+      },
+      {
+        "term": "kibali",
+        "gloss": "permission",
+        "example": "Omba kibali kabla ya kuchapisha picha inayomhusu mtu mwingine."
+      },
+      {
+        "term": "kusambaza picha",
+        "gloss": "to share pictures",
+        "example": "Ameomba ruhusa ya kusambaza picha."
+      },
+      {
+        "term": "kufuta",
+        "gloss": "to delete",
+        "example": "Watumiaji wanapaswa kujua kama wanaweza kufuta taarifa zao."
+      },
+      {
+        "term": "kuthibitisha",
+        "gloss": "to verify",
+        "example": "Tunataka kuthibitisha chanzo cha habari."
+      },
+      {
+        "term": "hatari",
+        "gloss": "risk",
+        "example": "Kuna hatari gani picha ikisambaa?"
+      }
+    ],
+    "vocabPractice": "Use three expressions in a reply, including one you did not use in your first presentation.",
+    "vocabLayout": "faragha                        privacy                Faragha ya washiriki iheshimiwe.\ndata binafsi                   personal data          Taarifa hizi zina data binafsi.\nidhini                         consent                Je, washiriki walitoa idhini?\nuchakataji wa data             data processing        Eleza kusudi la uchakataji wa data.\nusalama wa kidijitali          digital security       Leo tunajadili usalama wa kidijitali.\nnenosiri                       password               Ninawezaje kubadili nenosiri langu?\nutambulisho                    identity               Picha inaweza kufichua utambulisho wake.\nufichuzi                       disclosure             Ufichuzi huo uliwashangaza washiriki.\nunyanyasaji                                           Shule inaweza kuweka njia salama za kuripoti unyanyasaji\n                               online harassment\nmtandaoni                                             mtandaoni.\nakaunti                        account                Asha alifunga akaunti yake ya zamani.\nmipangilio                     settings               Kagua mipangilio ya faragha.\nuwazi                          transparency           Tunahitaji uwazi kuhusu matumizi ya picha.\nuwajibikaji                    accountability         Uwajibikaji huanza na maelezo ya wazi.\n                                                      Ufuatiliaji wa tabia za watumiaji unaweza kuibua maswali\nufuatiliaji                    tracking\n                                                      kuhusu faragha.\nmatangazo\n                               targeted advertising   Aliona matangazo yaliyolengwa.\nyaliyolengwa\n                                                      Kanuni za ulinzi wa data zinapaswa kueleweka kwa watu wa\nkanuni                         regulations\n                                                      kawaida.\nmtumiaji                       user                   Mtumiaji anaweza kukataa ombi hilo.\n                                                      Mtoa huduma ana wajibu wa kueleza jinsi anavyolinda taarifa\nmtoa huduma                    service provider\n                                                      za wateja.\nushahidi                       evidence               Kuna ushahidi gani wa uvujaji wa taarifa?\nulinzi                         protection             Ulinzi wa faragha ni jukumu la nani?\n                                                      Omba kibali kabla ya kuchapisha picha inayomhusu mtu\nkibali                         permission\n                                                      mwingine.\nkusambaza picha                to share pictures      Ameomba ruhusa ya kusambaza picha.\n                                                      Watumiaji wanapaswa kujua kama wanaweza kufuta taarifa\nkufuta                         to delete\n                                                      zao.\nkuthibitisha                   to verify              Tunataka kuthibitisha chanzo cha habari.\nhatari                         risk                   Kuna hatari gani picha ikisambaa?"
+  },
+  {
+    "day": 17,
+    "chapter": "4.2",
+    "title": "Sayansi, nishati na uvumbuzi",
+    "skill": "Kusoma",
+    "lessonId": "swahili-b2-day-17",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Compare two reports about the same trial. Separate measured outcomes, reported experiences and a claim the sample cannot support.",
+    "grammar": {
+      "focus": "Derived nouns and passives",
+      "explanation": "Learn these nouns as members of word families. Compare tumia → matumizi, zalisha → uzalishaji, pima → kipimo. Compare matumizi ya umeme yalipimwa and kiwango cha matumizi ya umeme kilipimwa. The head noun controls agreement."
+    },
+    "assignmentPrompt": "Katika dakika 20 soma taarifa mbili na ujibu maswali matano. Kisha tumia dakika 15 kuandika maneno 100–120 kwa kamati. Taja matokeo, mpaka wa ushahidi na hatua ya kufuatilia kabla ya kupanua mradi.",
+    "questions": [
+      {
+        "id": "R1",
+        "prompt": "Hitimisho gani la tahadhari linafaa kwa taarifa hizi mbili?"
+      },
+      {
+        "id": "R2",
+        "prompt": "Eleza maana ya 40, 26 na 18."
+      },
+      {
+        "id": "R3",
+        "prompt": "Waandishi wanatofautianaje kimtazamo?"
+      },
+      {
+        "id": "R4",
+        "prompt": "Taja sababu mbili za kuepuka kuhusisha matokeo yote na taa."
+      },
+      {
+        "id": "R5",
+        "prompt": "Kamati ihakiki nini kabla ya kupanua mradi? Tumia vyanzo vyote."
+      }
+    ],
+    "stimulus": {
+      "title": "Mwanga wa jioni",
+      "type": "reading",
+      "text": "A. Taarifa ya kikundi cha nishati\nKwa muda wa miezi sita, kaya 40 katika kijiji cha Mwangaza ziliunganishwa na mfumo wa pamoja\nwa umeme wa jua. Kabla ya mradi kuanza, wakazi walitaja bei ya mafuta ya taa na ugumu wa kupata\nmahali pa kusomea jioni. Tulifunga taa katika nyumba zilizokubali kujiunga na tukawafundisha watu\nwawili wa kijijini namna ya kuandika taarifa za hitilafu.\nMwezi wa mwisho tulituma dodoso kwa kaya zote. Kaya 26 zilijibu. Kati ya hizo, 18 zilisema watoto\nwalitumia muda mrefu zaidi kusoma jioni kuliko kabla ya kuunganishwa. Baadhi ya wazazi\nwalisema waliweza pia kumaliza kazi zao za kushona nyumbani. Hatukuuliza kila familia muda\nkamili ambao watoto walitumia kusoma.\nKumbukumbu za wahudumu zinaonyesha kuwa hitilafu nne ziliripotiwa na tatu kati yake\nzilirekebishwa kijijini. Kifaa cha kurekebisha hitilafu ya nne kililetwa kutoka mjini. Tunaona sababu\nya kuendelea na mradi na tunapendekeza kaya za eneo la pili zipewe nafasi ya kujiunga. Tungependa\npia kuongeza idadi ya watu wanaoweza kufanya matengenezo madogo.\nKamati ya kijiji imetuomba tueleze iwapo familia ziko tayari kugharimia huduma baada ya ufadhili\nkuisha. Tulizungumza na baadhi ya washiriki katika mkutano wa mwisho. Walitaka kwanza kujua\nkama ada itakuwa sawa kwa kila nyumba au itategemea kiasi cha umeme kinachotumiwa. Swali hilo\nhalikuwamo katika dodoso.\nB. Dokezo la mchambuzi wa kamati\nNi muhimu kutofautisha idadi ya nyumba zilizounganishwa na idadi ya familia zilizoeleza\nmabadiliko. Hatufahamu kwa nini kaya 14 hazikurudisha dodoso. Inawezekana baadhi yao\nhawakupata nafasi ya kujibu. Pia inawezekana kwamba wenye uzoefu mzuri walikuwa tayari zaidi\nkutoa maoni. Hatuna ushahidi wa kuchagua maelezo mojawapo.\nAidha, kipindi cha mwisho cha jaribio kilikaribiana na mitihani ya shule. Bila kulinganisha hali ya\nwanafunzi wengine wakati huohuo, hatuwezi kusema ni sehemu gani ya ongezeko la muda wa\nkusoma iliyotokana na mwanga wa taa. Hakuna taarifa kuhusu matokeo ya mitihani.\nTaarifa ya wahudumu inatupa msingi wa kukadiria kazi ya matengenezo. Hata hivyo, mfadhili\nalilipia safari ya mjini na kifaa kilichohitajika. Kabla ya kuamua ada ya huduma, kamati iombe bei\nya vifaa, muda wa kuvipata na makadirio ya gharama ya kubadili betri. Ingefaa pia kuendelea\nkukusanya taarifa wakati wa misimu tofauti na kuwafikia watu ambao hawakujibu dodoso la kwanza."
+    },
+    "vocab": [
+      {
+        "term": "nishati jadidifu",
+        "gloss": "renewable energy",
+        "example": "Wamewekeza katika nishati jadidifu."
+      },
+      {
+        "term": "umeme",
+        "gloss": "electricity",
+        "example": "Umeme ulipatikana jioni tu."
+      },
+      {
+        "term": "jua",
+        "gloss": "sun",
+        "example": "Mfumo huu hutumia nishati ya jua."
+      },
+      {
+        "term": "upepo",
+        "gloss": "wind",
+        "example": "Upepo ulizidi wakati wa jioni."
+      },
+      {
+        "term": "betri",
+        "gloss": "battery",
+        "example": "Betri mbili zinahitaji kubadilishwa."
+      },
+      {
+        "term": "gridi",
+        "gloss": "grid",
+        "example": "Kijiji chetu kiko mbali na gridi ya taifa."
+      },
+      {
+        "term": "uwekezaji",
+        "gloss": "investment",
+        "example": "Uwekezaji huo utagharimu kiasi gani?"
+      },
+      {
+        "term": "matengenezo",
+        "gloss": "maintenance",
+        "example": "Nani atalipia matengenezo?"
+      },
+      {
+        "term": "gharama",
+        "gloss": "cost",
+        "example": "Gharama ilizidi makadirio yetu."
+      },
+      {
+        "term": "gharama za awali",
+        "gloss": "upfront costs",
+        "example": "Gharama za awali ziliwalemea wakazi."
+      },
+      {
+        "term": "upatikanaji",
+        "gloss": "access",
+        "example": "Upatikanaji wa huduma uliongezeka."
+      },
+      {
+        "term": "utafiti",
+        "gloss": "research",
+        "example": "Utafiti ulihusisha kaya zipi?"
+      },
+      {
+        "term": "uvumbuzi",
+        "gloss": "innovation",
+        "example": "Uvumbuzi huo ulitokana na jaribio dogo."
+      },
+      {
+        "term": "majaribio",
+        "gloss": "trials",
+        "example": "Majaribio yalidumu miezi sita."
+      },
+      {
+        "term": "ushahidi",
+        "gloss": "evidence",
+        "example": "Ushahidi wetu bado hautoshi."
+      },
+      {
+        "term": "tathmini",
+        "gloss": "evaluation",
+        "example": "Tathmini ijayo ihusishe watumiaji wote."
+      },
+      {
+        "term": "uchambuzi",
+        "gloss": "analysis",
+        "example": "Uchambuzi ulifanywa na kamati."
+      },
+      {
+        "term": "uzalishaji",
+        "gloss": "generation",
+        "example": "Uzalishaji wa umeme ulipungua wakati hali ya hewa ilipobadilika."
+      },
+      {
+        "term": "matumizi",
+        "gloss": "usage",
+        "example": "Matumizi ya nishati yanaweza kupangwa kulingana na mahitaji ya kila kaya."
+      },
+      {
+        "term": "kutegemea",
+        "gloss": "to depend on",
+        "example": "Kijiji kinategemea umeme wa jua."
+      },
+      {
+        "term": "kijiji",
+        "gloss": "village",
+        "example": "Kijiji kilichaguliwa kwa majaribio kwa sababu kilikuwa mbali na gridi."
+      },
+      {
+        "term": "ushirikiano",
+        "gloss": "cooperation",
+        "example": "Ushirikiano huo ulisaidia kuboresha huduma."
+      },
+      {
+        "term": "mzalishaji",
+        "gloss": "producer",
+        "example": "Mzalishaji wa umeme anapaswa kutoa maelezo kuhusu uwezo wa mitambo."
+      },
+      {
+        "term": "mteja",
+        "gloss": "customer",
+        "example": "Mteja anaweza kulinganisha gharama za huduma kabla ya kuchagua mkataba."
+      },
+      {
+        "term": "takwimu",
+        "gloss": "statistics",
+        "example": "Takwimu hizi ni za mwezi mmoja tu."
+      }
+    ],
+    "vocabPractice": "Cover the glosses. Explain five entries in Kiswahili and use two in a new recommendation.",
+    "vocabLayout": "nishati jadidifu                 renewable energy   Wamewekeza katika nishati jadidifu.\numeme                            electricity        Umeme ulipatikana jioni tu.\njua                              sun                Mfumo huu hutumia nishati ya jua.\nupepo                            wind               Upepo ulizidi wakati wa jioni.\nbetri                            battery            Betri mbili zinahitaji kubadilishwa.\ngridi                            grid               Kijiji chetu kiko mbali na gridi ya taifa.\nuwekezaji                        investment         Uwekezaji huo utagharimu kiasi gani?\nmatengenezo                      maintenance        Nani atalipia matengenezo?\ngharama                          cost               Gharama ilizidi makadirio yetu.\ngharama za awali                 upfront costs      Gharama za awali ziliwalemea wakazi.\nupatikanaji                      access             Upatikanaji wa huduma uliongezeka.\nutafiti                          research           Utafiti ulihusisha kaya zipi?\nuvumbuzi                         innovation         Uvumbuzi huo ulitokana na jaribio dogo.\nmajaribio                        trials             Majaribio yalidumu miezi sita.\nushahidi                         evidence           Ushahidi wetu bado hautoshi.\ntathmini                         evaluation         Tathmini ijayo ihusishe watumiaji wote.\nuchambuzi                        analysis           Uchambuzi ulifanywa na kamati.\n                                                    Uzalishaji wa umeme ulipungua wakati hali ya hewa\nuzalishaji                       generation\n                                                    ilipobadilika.\n                                                    Matumizi ya nishati yanaweza kupangwa kulingana na mahitaji\nmatumizi                         usage\n                                                    ya kila kaya.\nkutegemea                        to depend on       Kijiji kinategemea umeme wa jua.\n                                                    Kijiji kilichaguliwa kwa majaribio kwa sababu kilikuwa mbali\nkijiji                           village\n                                                    na gridi.\nushirikiano                      cooperation        Ushirikiano huo ulisaidia kuboresha huduma.\n                                                    Mzalishaji wa umeme anapaswa kutoa maelezo kuhusu uwezo\nmzalishaji                       producer\n                                                    wa mitambo.\n                                                    Mteja anaweza kulinganisha gharama za huduma kabla ya\nmteja                            customer\n                                                    kuchagua mkataba.\ntakwimu                          statistics         Takwimu hizi ni za mwezi mmoja tu."
+  },
+  {
+    "day": 18,
+    "chapter": "4.3",
+    "title": "Utalii endelevu na uchumi wa jamii",
+    "skill": "Kusikiliza",
+    "lessonId": "swahili-b2-day-18",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Attribute a trade-off to each of three stakeholders. Propose a compromise that preserves both income and access.",
+    "grammar": {
+      "focus": "Conditions and compromise",
+      "explanation": "Tukipanga zamu, wageni watafika kwa vikundi vidogo. Contrast kwa sababu njia ni nyembamba with ili wavuvi wapite. Use kwa upande wa, pamoja na hayo and basi to manage a longer turn."
+    },
+    "assignmentPrompt": "Sikiliza mjadala mara mbili na ujibu maswali matano. Andika taarifa ya maneno 100–120 kwa kamati. Eleza hoja za pande tatu, pendekeza hatua mbili zinazolingana na utaje sharti la kupima kama makubaliano yanafaa.",
+    "questions": [
+      {
+        "id": "L1",
+        "prompt": "Asha anataka kupanga ziara kwa njia gani na kwa nini?"
+      },
+      {
+        "id": "L2",
+        "prompt": "Hamisi ana tatizo gani hata wageni wakiwa wachache?"
+      },
+      {
+        "id": "L3",
+        "prompt": "Rehema angeunga mkono ada kwa masharti gani?"
+      },
+      {
+        "id": "L4",
+        "prompt": "Kwa nini kufunga ufukwe kila asubuhi kunaweza kutofaa?"
+      },
+      {
+        "id": "L5",
+        "prompt": "Pendekeza makubaliano na vipimo viwili vya kuyatathmini."
+      }
+    ],
+    "stimulus": {
+      "title": "Ufukwe ni wa nani?",
+      "type": "audio",
+      "approvedAssetId": null,
+      "plays": 2
+    },
+    "vocab": [
+      {
+        "term": "utalii endelevu",
+        "gloss": "sustainable tourism",
+        "example": "Utalii endelevu unahitaji mipango."
+      },
+      {
+        "term": "mgeni",
+        "gloss": "visitor",
+        "example": "Kila mgeni alipokea ramani."
+      },
+      {
+        "term": "mwongoza watalii",
+        "gloss": "tour guide",
+        "example": "Mwongoza watalii alibadili njia."
+      },
+      {
+        "term": "urithi",
+        "gloss": "heritage",
+        "example": "Tunalindaje urithi wa eneo hili?"
+      },
+      {
+        "term": "jamii",
+        "gloss": "community",
+        "example": "Jamii ilichagua siku ya mkutano."
+      },
+      {
+        "term": "kipato",
+        "gloss": "income",
+        "example": "Kipato hubadilika kutoka msimu hadi msimu."
+      },
+      {
+        "term": "ajira",
+        "gloss": "employment",
+        "example": "Ajira hizi ni za msimu mmoja."
+      },
+      {
+        "term": "mapato",
+        "gloss": "revenue",
+        "example": "Mapato yaligawanywa kwa usawa."
+      },
+      {
+        "term": "gharama",
+        "gloss": "cost",
+        "example": "Gharama za usafi ziliongezeka."
+      },
+      {
+        "term": "mazingira",
+        "gloss": "environment",
+        "example": "Mazingira safi yanavutia wageni."
+      },
+      {
+        "term": "uhifadhi",
+        "gloss": "conservation",
+        "example": "Uhifadhi wa maliasili unahitaji mipango na rasilimali."
+      },
+      {
+        "term": "ushiriki",
+        "gloss": "participation",
+        "example": "Ushiriki wa wakazi ni muhimu hapa."
+      },
+      {
+        "term": "maamuzi",
+        "gloss": "decisions",
+        "example": "Nani atafanya maamuzi ya mwisho?"
+      },
+      {
+        "term": "mkataba",
+        "gloss": "agreement",
+        "example": "Mkataba ueleze wajibu wa kila upande."
+      },
+      {
+        "term": "mgawanyo",
+        "gloss": "distribution",
+        "example": "Mgawanyo wa mapato unapaswa kufafanuliwa mapema."
+      },
+      {
+        "term": "faida",
+        "gloss": "benefit",
+        "example": "Faida ya ziara hizi ni ipi?"
+      },
+      {
+        "term": "hasara",
+        "gloss": "disadvantage",
+        "example": "Duka lilipata hasara wakati wa mvua."
+      },
+      {
+        "term": "ushahidi",
+        "gloss": "evidence",
+        "example": "Ushahidi kuhusu ajira unahitajika ili kutathmini manufaa ya mradi."
+      },
+      {
+        "term": "uchafuzi",
+        "gloss": "pollution",
+        "example": "Uchafuzi wa maji uliathiri uvuvi."
+      },
+      {
+        "term": "rasilimali",
+        "gloss": "resource",
+        "example": "Rasilimali zinazotumiwa na wageni pia zinahitajika na jamii."
+      },
+      {
+        "term": "kibali",
+        "gloss": "permit",
+        "example": "Kibali cha kuendesha shughuli kizingatie kanuni za eneo."
+      },
+      {
+        "term": "mafunzo",
+        "gloss": "training",
+        "example": "Mafunzo ya waongoza watalii yanaweza kuongeza ubora wa huduma."
+      },
+      {
+        "term": "msimu",
+        "gloss": "season",
+        "example": "Msimu wa wageni utaanza lini?"
+      },
+      {
+        "term": "usafiri",
+        "gloss": "transport",
+        "example": "Wageni walitumia usafiri wa pamoja."
+      },
+      {
+        "term": "tathmini",
+        "gloss": "evaluation",
+        "example": "Tathmini itafanyika mwezi ujao."
+      }
+    ],
+    "vocabPractice": "Read three examples aloud. A partner paraphrases each, then supplies the missing expression.",
+    "vocabLayout": "utalii endelevu                 sustainable tourism   Utalii endelevu unahitaji mipango.\nmgeni                           visitor               Kila mgeni alipokea ramani.\nmwongoza watalii                tour guide            Mwongoza watalii alibadili njia.\nurithi                          heritage              Tunalindaje urithi wa eneo hili?\njamii                           community             Jamii ilichagua siku ya mkutano.\nkipato                          income                Kipato hubadilika kutoka msimu hadi msimu.\najira                           employment            Ajira hizi ni za msimu mmoja.\nmapato                          revenue               Mapato yaligawanywa kwa usawa.\ngharama                         cost                  Gharama za usafi ziliongezeka.\nmazingira                       environment           Mazingira safi yanavutia wageni.\nuhifadhi                        conservation          Uhifadhi wa maliasili unahitaji mipango na rasilimali.\nushiriki                        participation         Ushiriki wa wakazi ni muhimu hapa.\nmaamuzi                         decisions             Nani atafanya maamuzi ya mwisho?\nmkataba                         agreement             Mkataba ueleze wajibu wa kila upande.\nmgawanyo                        distribution          Mgawanyo wa mapato unapaswa kufafanuliwa mapema.\nfaida                           benefit               Faida ya ziara hizi ni ipi?\nhasara                          disadvantage          Duka lilipata hasara wakati wa mvua.\n                                                      Ushahidi kuhusu ajira unahitajika ili kutathmini manufaa ya\nushahidi                        evidence\n                                                      mradi.\nuchafuzi                        pollution             Uchafuzi wa maji uliathiri uvuvi.\nrasilimali                      resource              Rasilimali zinazotumiwa na wageni pia zinahitajika na jamii.\nkibali                          permit                Kibali cha kuendesha shughuli kizingatie kanuni za eneo.\n                                                      Mafunzo ya waongoza watalii yanaweza kuongeza ubora wa\nmafunzo                         training\n                                                      huduma.\nmsimu                           season                Msimu wa wageni utaanza lini?\nusafiri                         transport             Wageni walitumia usafiri wa pamoja.\ntathmini                        evaluation            Tathmini itafanyika mwezi ujao."
+  },
+  {
+    "day": 19,
+    "chapter": "4.4",
+    "title": "Ushirikiano wa kimataifa na maendeleo",
+    "skill": "Kuandika",
+    "lessonId": "swahili-b2-day-19",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Weigh immediate delivery against lasting capacity. Use one fact from each brief and adapt the decision for a different reader.",
+    "grammar": {
+      "focus": "Hedging and synthesis",
+      "explanation": "Use huenda tukahitaji or inawezekana kwamba tutahitaji to signal a forecast. Ingawa vifaa vitafika mapema, huenda matengenezo yakawa ghali. Compare vifaa vinavyohitajika and mafunzo yanayohitajika."
+    },
+    "assignmentPrompt": "A. Andika hoja ya maneno 220–250. Je, ushirikiano upe kipaumbele vifaa au mafunzo ya wakufunzi? Tumia taarifa moja kutoka kila chanzo, jibu pingamizi na utetee uamuzi. B. Mwandikie mshirika ujumbe rasmi wa maneno 100–120. Eleza uamuzi, omba ufafanuzi na pendekeza hatua inayofuata.",
+    "questions": [],
+    "stimulus": {
+      "title": "Vifaa au wakufunzi?",
+      "type": "workshop",
+      "text": "Chanzo A. Barua ya mshirika Tunaweza kupeleka vifaa vya kufundishia katika vituo vinne\nndani ya miezi miwili. Timu yetu itatoa mafunzo ya matumizi kwa siku mbili katika kila kituo.\nTutagharimia matengenezo katika mwaka wa kwanza. Mwaka wa pili utategemea makubaliano\nmapya. Gharama za kusafirisha vifaa kutoka kituoni hadi vijijini hazijajumuishwa.\nChanzo B. Dokezo la wakufunzi Tunaomba miezi sita ya kuwaandaa wakufunzi wanane\nkutoka katika eneo letu. Kila mmoja ataendesha kipindi cha majaribio na kumpa mwenzake\nmrejesho. Vituo viwili vina vifaa vinavyoweza kutumiwa kwa sasa. Vingine vitahitaji kuazima.\nHatujajua ni wakufunzi wangapi wataweza kusafiri kila mwezi.\nUamuzi wa pamoja Bajeti iliyopo inatosha kugharimia pendekezo moja lote. Kama washirika\nwanataka kugawana fedha kati ya mipango hiyo, waeleze kipengele watakachoondoa na athari\nyake kwa kazi."
+    },
+    "vocab": [
+      {
+        "term": "ushirikiano",
+        "gloss": "cooperation",
+        "example": "Ushirikiano wetu ulianza mwaka jana."
+      },
+      {
+        "term": "maendeleo",
+        "gloss": "development",
+        "example": "Tutapimaje maendeleo ya mradi?"
+      },
+      {
+        "term": "ushirika",
+        "gloss": "cooperative",
+        "example": "Ushirika wetu unauza mazao ya wakulima."
+      },
+      {
+        "term": "ufadhili",
+        "gloss": "funding",
+        "example": "Ufadhili utaendelea kwa miezi sita."
+      },
+      {
+        "term": "uwezo",
+        "gloss": "capacity",
+        "example": "Tuna uwezo wa kuendesha warsha mbili."
+      },
+      {
+        "term": "uwajibikaji",
+        "gloss": "accountability",
+        "example": "Uwajibikaji unahitaji maelezo ya matumizi."
+      },
+      {
+        "term": "uwazi",
+        "gloss": "transparency",
+        "example": "Uwazi ulisaidia kujenga imani."
+      },
+      {
+        "term": "vipaumbele",
+        "gloss": "priorities",
+        "example": "Vipaumbele vyao vinatofautiana."
+      },
+      {
+        "term": "utegemezi",
+        "gloss": "dependency",
+        "example": "Utegemezi huo unatia wasiwasi."
+      },
+      {
+        "term": "ujuzi",
+        "gloss": "skills",
+        "example": "Kila mkufunzi ana ujuzi tofauti."
+      },
+      {
+        "term": "utekelezaji",
+        "gloss": "implementation",
+        "example": "Utekelezaji utaanza lini?"
+      },
+      {
+        "term": "tathmini",
+        "gloss": "evaluation",
+        "example": "Walipendekeza tathmini huru."
+      },
+      {
+        "term": "matokeo",
+        "gloss": "outcomes",
+        "example": "Matokeo yamezidi matarajio."
+      },
+      {
+        "term": "riba",
+        "gloss": "interest",
+        "example": "Riba ya mkopo inaweza kuongeza gharama za mradi."
+      },
+      {
+        "term": "deni",
+        "gloss": "debt",
+        "example": "Deni la mradi litalipwa lini?"
+      },
+      {
+        "term": "mchango",
+        "gloss": "contribution",
+        "example": "Mchango wa wakazi utambuliwe."
+      },
+      {
+        "term": "ushiriki",
+        "gloss": "participation",
+        "example": "Ongeza ushiriki wa vijana."
+      },
+      {
+        "term": "mafunzo",
+        "gloss": "training",
+        "example": "Mafunzo ya vitendo yataanza Jumatatu."
+      },
+      {
+        "term": "teknolojia",
+        "gloss": "technology",
+        "example": "Teknolojia inayofaa eneo moja huenda isifae eneo jingine."
+      },
+      {
+        "term": "mkataba",
+        "gloss": "agreement",
+        "example": "Mkataba unaoeleweka unaweza kusaidia kuzuia migogoro ya baadaye."
+      },
+      {
+        "term": "masharti",
+        "gloss": "conditions",
+        "example": "Masharti ya ufadhili yajulikane kabla ya washirika kukubali mradi."
+      },
+      {
+        "term": "ushahidi",
+        "gloss": "evidence",
+        "example": "Ushahidi gani unaunga mkono mpango huu?"
+      },
+      {
+        "term": "wadau",
+        "gloss": "stakeholders",
+        "example": "Wadau wakipewa nafasi ya kujadili, wanaweza kubaini hatari mapema."
+      },
+      {
+        "term": "rasilimali",
+        "gloss": "resources",
+        "example": "Rasilimali hizi zitatumikaje?"
+      },
+      {
+        "term": "uendelevu",
+        "gloss": "sustainability",
+        "example": "Uendelevu wa mradi unategemea nani?"
+      }
+    ],
+    "vocabPractice": "Choose four expressions for a new paragraph. Change the audience and adjust the register.",
+    "vocabLayout": "ushirikiano                    cooperation      Ushirikiano wetu ulianza mwaka jana.\nmaendeleo                      development      Tutapimaje maendeleo ya mradi?\nushirika                       cooperative      Ushirika wetu unauza mazao ya wakulima.\nufadhili                       funding          Ufadhili utaendelea kwa miezi sita.\nuwezo                          capacity         Tuna uwezo wa kuendesha warsha mbili.\nuwajibikaji                    accountability   Uwajibikaji unahitaji maelezo ya matumizi.\nuwazi                          transparency     Uwazi ulisaidia kujenga imani.\nvipaumbele                     priorities       Vipaumbele vyao vinatofautiana.\nutegemezi                      dependency       Utegemezi huo unatia wasiwasi.\nujuzi                          skills           Kila mkufunzi ana ujuzi tofauti.\nutekelezaji                    implementation   Utekelezaji utaanza lini?\ntathmini                       evaluation       Walipendekeza tathmini huru.\nmatokeo                        outcomes         Matokeo yamezidi matarajio.\nriba                           interest         Riba ya mkopo inaweza kuongeza gharama za mradi.\ndeni                           debt             Deni la mradi litalipwa lini?\nmchango                        contribution     Mchango wa wakazi utambuliwe.\nushiriki                       participation    Ongeza ushiriki wa vijana.\nmafunzo                        training         Mafunzo ya vitendo yataanza Jumatatu.\nteknolojia                     technology       Teknolojia inayofaa eneo moja huenda isifae eneo jingine.\n                                                Mkataba unaoeleweka unaweza kusaidia kuzuia migogoro ya\nmkataba                        agreement\n                                                baadaye.\n                                                Masharti ya ufadhili yajulikane kabla ya washirika kukubali\nmasharti                       conditions\n                                                mradi.\nushahidi                       evidence         Ushahidi gani unaunga mkono mpango huu?\n                                                Wadau wakipewa nafasi ya kujadili, wanaweza kubaini hatari\nwadau                          stakeholders\n                                                mapema.\nrasilimali                     resources        Rasilimali hizi zitatumikaje?\nuendelevu                      sustainability   Uendelevu wa mradi unategemea nani?"
+  },
+  {
+    "day": 20,
+    "chapter": "4.5",
+    "title": "Changamoto za baadaye na suluhisho",
+    "skill": "Kuzungumza",
+    "lessonId": "swahili-b2-day-20",
+    "contentVersion": 1,
+    "assignmentVersion": 1,
+    "publication": "tutor-review",
+    "submissionEnabled": false,
+    "goals": "Make a case from two sources, mediate a competing priority and reach a workable decision. Report the outcome faithfully.",
+    "grammar": {
+      "focus": "Integrated review",
+      "explanation": "Link agreement to argument. Mradi uliopendekezwa utawanufaisha vijana. Miradi iliyopendekezwa itawanufaisha vijana. Tukiufanyia mradi tathmini, tutaona kama malengo yamefikiwa. Separate outcomes already observed from benefits still being forecast."
+    },
+    "assignmentPrompt": "Tumia vyanzo viwili kutetea mradi mmoja kwa dakika 4. Jadili kwa dakika 6 na mwenzako kuhusu bajeti, kipaumbele na kipimo cha mafanikio. Kisha andika maneno 100–120 ukitaja ushahidi, uamuzi na jambo ambalo halijatatuliwa.",
+    "questions": [],
+    "stimulus": {
+      "title": "Mradi mmoja kwa baraza la vijana",
+      "type": "workshop",
+      "text": "Chanzo A. Muhtasari wa mapendekezo Baraza lina vitengo 100 vya bajeti. Mafunzo ya\nkidijitali yanahitaji vitengo 90 kwa wiki sita, ikiwa ni pamoja na kukodi vifaa na ukumbi. Kuna\nnafasi 24. Kukusanya taka kunahitaji vitengo 75 kuanzisha vituo viwili na vitengo 10 kila mwezi\nkwa usafiri. Bustani ya pamoja inahitaji vitengo 70 vya vifaa na vitengo 10 vya maji kwa mwezi\nwa kwanza. Gharama za baadaye hazijadhaminiwa.\nChanzo B. Maoni ya wakazi Watu 36 walijaza fomu mtandaoni. Kati yao 21 walichagua\nmafunzo. Katika mkutano wa sokoni, wafanyabiashara walieleza kuwa taka hukaa siku kadhaa\nkabla ya kuondolewa. Klabu ya shule ilijitolea kusaidia bustanini wakati wa muhula. Hakuna\norodha ya watu watakaosaidia wakati wa likizo. Hatujui kama waliohudhuria mkutano pia\nwalijaza fomu."
+    },
+    "vocab": [],
+    "vocabLayout": "changamoto                     challenge          Changamoto kuu ni muda.\nsuluhisho                      solution           Suluhisho hilo linahitaji fedha zaidi.\nkipaumbele                     priority           Kipaumbele chetu ni upatikanaji wa maji.\nushahidi                       evidence           Tumia ushahidi kutoka vyanzo viwili.\nutabiri                        forecast           Utabiri huo hauhakikishi matokeo.\nkutokuwa na uhakika            uncertainty        Eleza sababu ya kutokuwa na uhakika.\nrasilimali                     resources          Tuna rasilimali za kuanzia.\nufadhili                       funding            Ufadhili wa sasa utaisha lini?\nushirikiano                    cooperation        Ushirikiano unapunguza gharama.\nuwajibikaji                    accountability     Uwajibikaji unaanza na nani?\nutekelezaji                    implementation     Utekelezaji wa mpango umekwama.\ntathmini                       evaluation         Tathmini ilibaini tatizo jipya.\nmarekebisho                    adjustments        Marekebisho mawili yalipendekezwa.\nmaelewano                      consensus          Pande zote zilifikia maelewano.\nmgongano wa maslahi conflict of interest          Alieleza mgongano wa maslahi mapema.\ngharama                        cost               Gharama zipi hazijatajwa?\nfaida                          benefit            Nani atapata faida kubwa zaidi?\n                                                  Athari za muda mrefu zizingatiwe kabla ya kuidhinisha\nathari                         impact\n                                                  pendekezo.\n                                                  Usawa wa fursa unaweza kuimarishwa kwa kuwashirikisha\nusawa                          equity\n                                                  watu waliopuuzwa.\n                                                  Uendelevu unahitaji mpango unaozingatia uchumi, jamii na\nuendelevu                      sustainability\n                                                  mazingira.\nmuda mfupi                     short term         Tuna muda mfupi wa kuamua.\nmuda mrefu                     long term          Tunahitaji mpango wa muda mrefu.\n                                                  Mafunzo ya mara kwa mara yanaweza kusaidia jamii\nmafunzo                        training\n                                                  kukabiliana na mabadiliko.\nhatari                         risk               Tulitambua hatari mbili mapema.\nkiashiria                      indicator          Gharama pekee si kiashiria cha mafanikio.",
+    "vocabPractice": "Use three expressions in a reply, including one you did not use in your first presentation.",
+    "checkpoint": 4
+  }
+]
