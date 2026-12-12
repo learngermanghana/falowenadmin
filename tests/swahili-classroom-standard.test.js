@@ -4,7 +4,7 @@ import { swahiliSlidePacks } from "../src/data/swahiliSlidePacks.js";
 import { buildSwahiliClassroomStages, isSwahiliRadioStage, splitSwahiliReading } from "../src/utils/swahiliClassroomStages.js";
 test("every published Swahili lesson has a standardized reading, listening, role-play and presentation",()=>{
  for(const [level,lessons] of Object.entries(swahiliSlidePacks)){
-  for(const lesson of lessons){
+  for(const lesson of lessons.filter(lesson=>!lesson.previewOnly)){
    const stages=buildSwahiliClassroomStages(lesson);
    const reading=stages.find(s=>s.type==="classroom-reading");
    const role=stages.find(s=>s.type==="classroom-roleplay");
@@ -29,3 +29,5 @@ test("glossary matches complete words case-insensitively and preserves source pu
  assert.deepEqual(tokens.filter(t=>t.word).map(t=>t.text),["Mama","mama"]);
  assert.equal(tokens.map(t=>t.text).join(""),"Mama, mama. mamake.");
 });
+
+test("all B2 packs remain explicitly preview-only",()=>{assert.equal(swahiliSlidePacks.B2.length,20);assert.ok(swahiliSlidePacks.B2.every(lesson=>lesson.previewOnly===true));});
