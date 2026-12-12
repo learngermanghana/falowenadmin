@@ -124,12 +124,13 @@ service cloud.firestore {
         resource.data.submittedAt is timestamp &&
         resource.data.get('regradeForVersion', null) != resource.data.submittedAt &&
         request.resource.data.regradeForVersion == resource.data.submittedAt &&
+        request.resource.data.regradeRequestedAt == request.time &&
         request.resource.data.markingStatus == 'pending' &&
         request.resource.data.markingAttempts == 0 &&
         request.resource.data.markingReason == '' &&
         request.resource.data.markingLeaseUntil == 0 &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'regradeForVersion', 'markingStatus', 'markingAttempts', 'markingReason', 'markingLeaseUntil'
+          'regradeForVersion', 'regradeRequestedAt', 'markingStatus', 'markingAttempts', 'markingReason', 'markingLeaseUntil'
         ]) &&
         !exists(/databases/$(database)/documents/swahiliTeacherReviews/$(lessonId == 'day-1' ? uid : uid + '_' + lessonId));
     }
