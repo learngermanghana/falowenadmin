@@ -18,11 +18,11 @@ export const MUSIC_QUESTION_SEEDS_B1 = Object.freeze([
   ],
   [
     "B1-1.3",
-    "Warum fiel Sara das Deutschlernen am Anfang schwer?",
-    "Sie konnte kaum Sätze sagen und schämte sich für Fehler.",
-    "Welches Ereignis zeigt Saras Fortschritt?",
-    "Sie hält einen kurzen Vortrag bis zum Schluss.",
-    "Erzähle von einem kleinen Erfolg, auf den du stolz bist."
+    "Welche Redewendungen zeigen, dass die Person trotz Schwierigkeiten weitermacht?",
+    "Sie lässt den Kopf nicht hängen und beißt die Zähne zusammen.",
+    "Welche Botschaft steht im Refrain?",
+    "Die Person glaubt an sich, gibt nicht auf und hält an ihren Träumen fest.",
+    "Erzähle von einer Herausforderung, die du gemeistert hast. Verwende zwei Redewendungen aus dem Lied."
   ],
   [
     "B1-2.4",
