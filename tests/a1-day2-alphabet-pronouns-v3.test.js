@@ -96,3 +96,26 @@ test("no deterministic introduction override for historical work or other assign
   assert.equal(markDay2V3Introduction(reference, legacy), null);
   assert.equal(markDay2V3Introduction({assignmentKey:"A1-99"}, submitted), null);
 });
+
+
+test("V3 grades understandable beginner spelling and phonetic letter names with partial credit", () => {
+  const text = submitted.replace("5. ẞ", "5. A Umlaut")
+    .replace("TEIL 4\n1. B", "TEIL 4\n1. A")
+    .replace(/TEIL 5[\s\S]*$/, "TEIL 5\nGuten Morgen Lehrer\nIch heiBe Mary\nIch wohne in Accra\nIch lerne Deutsch\nem-ah-ehr-upsilon.");
+  const result = markDay2V3Introduction(reference, text);
+  assert.equal(result.objectiveCorrect, 17);
+  assert.equal(result.writingScore, 18);
+  assert.equal(result.writingScorePercent, 90);
+  assert.equal(result.finalScore, 86);
+  assert.equal(result.status, "marked");
+  assert.equal(result.shouldSendAutomatically, true);
+  assert.equal(result.taskCompletion.completed, 5);
+  assert.deepEqual(result.taskPointEvidence.map(point => point.marks), [4,3,4,4,3]);
+  assert.match(result.feedback, /Ich heiße/);
+  assert.match(result.feedback, /German letter sounds/);
+  assert.doesNotMatch(result.feedback, /Tutor review required/);
+  assert.equal(assessDay2Introduction(text.replace("em-ah-ehr-upsilon", "em-ah-ehr")).complete, false);
+  assert.equal(assessDay2Introduction(text.replace("Guten Morgen Lehrer", "Guten Morgen, Lehrer")).complete, true);
+  const accurate = text.replace("heiBe", "heiße").replace("upsilon", "ypsilon");
+  assert.equal(markDay2V3Introduction(reference, accurate).writingScore, 20);
+});
