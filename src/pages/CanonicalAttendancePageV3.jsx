@@ -1,5 +1,6 @@
 import "./CanonicalAttendancePage.css";
 import AttendanceWeeklyEmailOutbox from "../components/AttendanceWeeklyEmailOutbox.jsx";
+import AttendanceBccEmailPanel from "../components/AttendanceBccEmailPanel.jsx";
 import { attendanceRequest } from "../services/assignedTutorAttendanceService.js";
 import SessionDictionaryPicker from "../components/SessionDictionaryPicker.jsx";
 import { getCourseSessionDictionary, resolveCourseDictionaryLevel } from "../data/courseSessionGroups.js";
@@ -142,7 +143,9 @@ export default function CanonicalAttendancePageV3() {
   const [sessions, setSessions] = useState([]);
   const [attendance, setAttendance] = useState({});
   const [viewingHistory, setViewingHistory] = useState(false);
-  const [hasReminderRecipients, setHasReminderRecipients] = useState(false);
+  const [reminderRoster, setReminderRoster] = useState([]);
+  const hasReminderRecipients = reminderRoster.some((student) => student.email?.trim());
+  const [reminderDiagnostic, setReminderDiagnostic] = useState(null);
   const [sendingReminder, setSendingReminder] = useState(false);
   const [sendingCheckinInvitation, setSendingCheckinInvitation] = useState(false);
   const [checkinEmailDiagnostic, setCheckinEmailDiagnostic] = useState("");
@@ -152,6 +155,8 @@ export default function CanonicalAttendancePageV3() {
     (async () => {
       setLoading(true);
       setKlass(null);
+      setReminderRoster([]);
+      setReminderDiagnostic(null);
       try {
         const requestedClass = decodeURIComponent(classId);
         let dashboard, students, saved;
@@ -187,7 +192,7 @@ export default function CanonicalAttendancePageV3() {
         const visibleSessions = dashboard.sessions.filter(session => !session.superseded && session.status !== "superseded");
         setSavedCheckins(saved);
         setViewingHistory(false);
-        setHasReminderRecipients(students.some((student) => student.email?.trim()));
+        setReminderRoster(students);
         setKlass(dashboard.klass);
         setSessions(visibleSessions);
         setAttendance(map);
@@ -247,6 +252,12 @@ export default function CanonicalAttendancePageV3() {
   const sessionOptions = showAttendanceHistory ? sessions : activeCheckinSessions;
   const selectedIsActiveCheckin = selected ? isActiveCheckinSession(selected, klass || {}, now) : false;
   const sessionLocked = status === "cancelled" || status === "completed" || !selectedIsActiveCheckin;
+  const reminderBlockReason = !classIsActive || sessionLocked || !selected || isAppAssessment(selected)
+    ? "Select an upcoming or live teaching session in an active class."
+    : !hasReminderRecipients ? "No enrolled student email addresses are available."
+    : sendingReminder ? "A reminder request is in progress."
+    : sessionBusy || scheduleAction ? "Finish the current session change before sending a reminder."
+    : "";
   const canEndClass = Boolean(selected && !isAppAssessment(selected) &&
     !["cancelled", "canceled", "completed", "complete", "done", "superseded", "deleted"].includes(status) &&
     (selectedIsActiveCheckin || currentCheckin?.wasOpened || recoverableAttendanceSession(selected, savedCheckins[selectedId], today)));
@@ -482,22 +493,44 @@ export default function CanonicalAttendancePageV3() {
   }
 
   async function sendClassReminder() {
-    if (isStaff || !klass || !selected || sessionLocked || !classIsActive || isAppAssessment(selected) || sendingReminder || !hasReminderRecipients) return;
+    if (isStaff || !klass || !selected || reminderBlockReason) return;
+    const key = checkinKey;
+    const controller = new AbortController();
+    let timer;
+    let timedOut = false;
+    const report = (message, notify) => {
+      setReminderDiagnostic({ key, message });
+      notify(message);
+    };
     setSendingReminder(true);
+    setReminderDiagnostic({ key, message: "Contacting the class reminder service…" });
     try {
-      const result = await attendanceRequest(user, "class-reminder", { classId: klass.id, sessionId: selected.id });
+      const deadline = new Promise((_, reject) => {
+        timer = window.setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+          reject(new Error("Reminder request timed out."));
+        }, 30000);
+      });
+      const result = await Promise.race([
+        attendanceRequest(user, "class-reminder", { classId: klass.id, sessionId: selected.id }, controller.signal),
+        deadline,
+      ]);
       if (!result.sent) {
-        info(result.skipped === "already_sent_or_changed"
-          ? "A reminder was already sent, is in progress, or the session changed."
-          : "A reminder could not be sent for this session.");
+        report(result.skipped === "already_sent_or_changed"
+          ? "A reminder was already sent, is in progress, or the session changed. Check delivery before retrying."
+          : "A reminder could not be sent for this session.", info);
       } else if (result.tutorCopyFailed) {
-        info(`Reminder accepted for ${result.sent} students. The tutor copy failed.`);
+        report(`Reminder accepted for ${result.sent} students. The tutor copy failed.`, info);
       } else {
-        success(`Class reminder accepted for ${result.sent} student(s).`);
+        report(`Class reminder accepted for ${result.sent} student(s).`, success);
       }
     } catch (cause) {
-      error(cause?.message || "Could not send the class reminder.");
+      report(timedOut
+        ? "No confirmation received within 30 seconds. Delivery is unknown. Check the email delivery log before retrying or using BCC."
+        : cause?.message || "Could not send the class reminder.", error);
     } finally {
+      window.clearTimeout(timer);
       setSendingReminder(false);
     }
   }
@@ -625,10 +658,11 @@ export default function CanonicalAttendancePageV3() {
 
           {!isStaff && <section className="session-attendance__panel">
             <h3>Backup class reminder</h3>
-            <p>{sessionLocked ? "Reminders are available for scheduled and live sessions." : hasReminderRecipients ? "Use this when the automatic reminder didn’t go out." : "There are no enrolled students with an email address."}</p>
-            <button type="button" className="session-attendance__button" disabled={!hasReminderRecipients || sessionLocked || sessionBusy || sendingReminder || Boolean(scheduleAction)} onClick={sendClassReminder}>
+            <p>{reminderBlockReason || "Use this when the automatic reminder didn’t go out."}</p>
+            <button type="button" className="session-attendance__button" disabled={Boolean(reminderBlockReason)} onClick={sendClassReminder}>
               {sendingReminder ? "Sending reminder…" : "Send class reminder"}
             </button>
+            {reminderDiagnostic?.key === checkinKey && <p role="status" style={{ overflowWrap: "anywhere" }}>{reminderDiagnostic.message}</p>}
           </section>}
         </div>}
         {selected && !isAppAssessment(selected) && (slidesUrl || lessonLinks.length > 0) ? <div className="session-attendance__actions">
@@ -638,6 +672,16 @@ export default function CanonicalAttendancePageV3() {
       </article>
 
       {selected && isAppAssessment(selected) ? <article className="card"><h2>App Assessment · No live class</h2><p>Students complete all three speaking parts with the Falowen AI examiner in the app. Progress and saved results appear in their assignment. This day is excluded from live attendance.</p>{lessonLinks.map(({ url, label }) => <a key={url} href={url} target="_blank" rel="noopener noreferrer">{label}</a>)}</article> : selected ? <>
+        {!isStaff && <AttendanceBccEmailPanel
+          key={selectedId}
+          rows={reminderRoster}
+          klass={klass}
+          session={selected}
+          selectedDate={selectedDate}
+          startTime={startTime}
+          endTime={endTime}
+          sessionLabel={sessionLabel}
+        />}
         <article className="card session-attendance__card">
           <div className="session-attendance__header"><h2>Students</h2><span>Present: {present} · Absent: {rows.length - present}</span></div>
           {rows.length ? <div className="session-attendance__roster">{rows.map((row) => (
