@@ -67,7 +67,7 @@ test("ordinary student payment links expose webhook fallback reconciliation", ()
   const result = planPendingPaymentRecheck([{ status: "pending", reference: "pay-1", createdAt: new Date(1000).toISOString() }], new Set(), 91000);
   assert.deepEqual(result.dueReferences, ["pay-1"]);
   assert.match(component, /automatic Paystack reconciliation/i);
-  assert.match(lifecyclePatch, /schedule: "0 7,19 \* \* \*"/);
+  assert.match(lifecyclePatch, /schedule: "0 7 \* \* \*"/);
   assert.match(lifecyclePatch, /reconcilePaymentReference/);
 });
 
