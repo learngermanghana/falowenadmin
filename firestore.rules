@@ -109,6 +109,32 @@ service cloud.firestore {
       allow read: if canReviewSwahili();
     }
 
+    // Staff may request one regrade per submitted version; cannot edit learner
+    // answers, timestamps, scores or any other learner-controlled field.
+    match /users/{uid}/swahiliLessons/{lessonId} {
+      allow update: if canReviewSwahili() &&
+        resource.data.get('program', '') == 'swahili' &&
+        resource.data.get('status', '') == 'submitted' &&
+        resource.data.get('studentId', '') == uid &&
+        resource.data.get('userId', '') == uid &&
+        resource.data.get('lessonId', '') == 'swahili-' + lessonId &&
+        resource.data.get('autoMarkingContract', '') == 'swahili-workbook-v1' &&
+        resource.data.get('markingStatus', '') == 'needs_review' &&
+        resource.data.get('markingReason', '') in ['missing_reference_or_work', 'uncertain_marking', 'examiner_disagreement', 'marking_service_error'] &&
+        resource.data.submittedAt is timestamp &&
+        resource.data.get('regradeForVersion', null) != resource.data.submittedAt &&
+        request.resource.data.regradeForVersion == resource.data.submittedAt &&
+        request.resource.data.regradeRequestedAt == request.time &&
+        request.resource.data.markingStatus == 'pending' &&
+        request.resource.data.markingAttempts == 0 &&
+        request.resource.data.markingReason == '' &&
+        request.resource.data.markingLeaseUntil == 0 &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'regradeForVersion', 'regradeRequestedAt', 'markingStatus', 'markingAttempts', 'markingReason', 'markingLeaseUntil'
+        ]) &&
+        !exists(/databases/$(database)/documents/swahiliTeacherReviews/$(lessonId == 'day-1' ? uid : uid + '_' + lessonId));
+    }
+
     match /swahiliTeacherReviews/{reviewId} {
       allow get: if canReviewSwahili() || (signedIn() &&
         (reviewId == request.auth.uid || reviewId.replace('_day-([2-9]|1[0-9]|20)$', '') == request.auth.uid || (reviewId == request.auth.uid + '_b1-day-28' || reviewId == request.auth.uid + '_b1-day-26' || reviewId == request.auth.uid + '_b1-day-27' || reviewId == request.auth.uid + '_b2-day-1')) &&

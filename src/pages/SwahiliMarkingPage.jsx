@@ -2,7 +2,7 @@ import { B2_WRITING_CRITERIA, B2_SCORE_DESCRIPTORS, B2_READING_IDS, scoreB2Pilot
 import answerKeys from "../../functions/swahili-answers.json";
 import MarkingSectionTabs from "../components/MarkingSectionTabs.jsx";
 import { useEffect, useState } from "react";
-import { loadAllSwahiliMarkingPage, loadSwahiliMarkingPage, loadSwahiliRoster, loadSwahiliStudentSubmission, loadSwahiliReview, loadSwahiliReviewStatuses, saveSwahiliReview, retryQueuedSwahiliDelivery, watchSwahiliReview } from "../services/swahiliMarkingService";
+import { loadAllSwahiliMarkingPage, loadSwahiliMarkingPage, loadSwahiliRoster, loadSwahiliStudentSubmission, loadSwahiliReview, loadSwahiliReviewStatuses, saveSwahiliReview, retryQueuedSwahiliDelivery, watchSwahiliReview, retrySwahiliMarking, canRetrySwahiliMarking } from "../services/swahiliMarkingService";
 import { filterSwahiliMarkingRows, getSwahiliMarkingIssue, getSwahiliReviewStatus, swahiliLessonKey } from "../utils/swahiliReviewQueue";
 
 const MARKING_ISSUES = {
@@ -141,7 +141,7 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
         {day === 27 && !submission.writing?.essay && <p>Hakuna insha iliyowasilishwa. Kazi za awali za Somo la 19 zinaweza kuwa za kusikiliza pekee.</p>}
         {day === 26 && !submission.writing?.essay && <p>Hakuna insha iliyowasilishwa. Kazi za awali za Somo la 18 zinaweza kuwa za kusoma na kusikiliza pekee.</p>}
         {Object.entries(LESSONS[day].writing).map(([key, label]) => (
-          <p key={key}><strong>{label}</strong> {String(submission.writing?.[key] ?? "—")}<br /><small>{day === 6 ? "Model response (accept suitable alternatives)" : "Example answer"}: {reference.writing[label]}</small></p>
+          <p key={key}><strong>{label}</strong> {String(submission.writing?.[key] ?? "—")}<br /><small>{"Model response (accept suitable alternatives)"}: {reference.writing[label]}</small></p>
         ))}
       </section>}
       {Object.keys(readingReference || {}).length > 0 && <section>
@@ -214,6 +214,7 @@ function LessonQueue({ day, automatic }) {
   const [selectedPath, setSelectedPath] = useState("");
   const [reviewStatuses, setReviewStatuses] = useState({});
   const [queueNotice, setQueueNotice] = useState("");
+  const [regrading, setRegrading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
@@ -262,6 +263,16 @@ function LessonQueue({ day, automatic }) {
     ? selectedPath : visibleRows[0]?.path || "";
   const selected = visibleRows.find(({ path }) => path === activePath);
   const unavailableCount = Object.values(reviewStatuses).filter((status) => status === "unavailable").length;
+  async function requestRegrade() {
+    if (!selected || regrading) return;
+    setRegrading(true); setError("");
+    try {
+      await retrySwahiliMarking(selected);
+      setQueueNotice("Reassessment requested for the original workbook. Refresh to see the result; no student resubmission is needed.");
+      setLoading(true); setVersion(value => value + 1);
+    } catch (cause) { setError(cause.message || "Could not request reassessment."); }
+    finally { setRegrading(false); }
+  }
   return (
     <section aria-label="Swahili student submissions" className="swahili-marking-queue">
       <div className="swahili-marking-toolbar">
@@ -306,6 +317,11 @@ function LessonQueue({ day, automatic }) {
           <strong>Why it was flagged</strong><br />
           {MARKING_ISSUES[getSwahiliMarkingIssue(selected)] || "The submission needs a tutor decision."}
         </p>
+      )}
+      {automatic && selected && reviewStatuses[selected.path] === "awaiting_review" && canRetrySwahiliMarking(selected) && (
+        <button type="button" disabled={loading || regrading} onClick={requestRegrade}>
+          {regrading ? "Requesting reassessment…" : "Reassess with AI"}
+        </button>
       )}
       {selected && <SubmissionReview key={selected.path} submission={selected}
         day={swahiliLessonKey(selected.lessonId)}

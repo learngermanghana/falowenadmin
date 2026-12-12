@@ -151,3 +151,27 @@ export async function saveSwahiliReview({ submission, day, status, feedback, sco
     }, { merge: true });
   });
 }
+
+export const canRetrySwahiliMarking = submission => submission?.autoMarkingContract === "swahili-workbook-v1" &&
+  submission.markingStatus === "needs_review" &&
+  ["missing_reference_or_work", "uncertain_marking", "examiner_disagreement", "marking_service_error"].includes(submission.markingReason) &&
+  Boolean(submission.submittedAt) && !submission.regradeForVersion?.isEqual?.(submission.submittedAt);
+
+export async function retrySwahiliMarking(submission) {
+  const day = swahiliLessonKey(submission.lessonId);
+  const target = doc(db, submission.path);
+  await runTransaction(db, async transaction => {
+    const [snapshot, review] = await Promise.all([
+      transaction.get(target), transaction.get(reviewRef(submission.studentId, day)),
+    ]);
+    const latest = canonicalSwahiliSubmission(snapshot, day);
+    if (!latest || !latest.submittedAt?.isEqual?.(submission.submittedAt) ||
+        review.exists() || !canRetrySwahiliMarking(latest)) {
+      throw new Error("This workbook is no longer eligible for automatic reassessment. Refresh the queue.");
+    }
+    transaction.update(target, {
+      regradeForVersion: latest.submittedAt, regradeRequestedAt: serverTimestamp(), markingStatus: "pending",
+      markingAttempts: 0, markingReason: "", markingLeaseUntil: 0,
+    });
+  });
+}
