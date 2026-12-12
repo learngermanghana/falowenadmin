@@ -223,3 +223,9 @@ test("scheduler opens check-in at 30 minutes and sends one email at 15 despite l
   assert.equal(attendance.assignmentId, "A2-5.14");
   assert.equal(attendance.autoOpenLeadMinutes, 30);
 });
+
+test("class reminder worker exposes manual delivery without any Firebase scheduler factory", () => {
+  const worker = require("../functions/classSessionReminderEmails.js");
+  assert.equal(typeof worker.sendManualClassReminder, "function");
+  assert.equal(worker.createClassSessionReminderEmailJob, undefined);
+});
