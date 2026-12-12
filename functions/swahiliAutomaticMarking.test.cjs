@@ -47,7 +47,7 @@ test("missing evidence, unsupported levels, incorrect choices and examiner disag
   let call = 0;
   const disagree = input => {
     const response = examiner(input);
-    if (++call === 2) response.writing.grammar = 1;
+    if (++call === 2) response.writing = {task:2, grammar:1, vocabulary:4, clarity:4};
     return response;
   };
   assert.equal((await assessSwahiliWorkbook(work, disagree)).reason, "examiner_disagreement");
@@ -254,4 +254,88 @@ test("staff regrade preserves original submission version and does not overwrite
   const other=store(pending,prior);
   await createSwahiliAutomaticMarkingWorker({db:other.db,examine:()=>{throw Error("must not grade a reviewed submission");},serverTimestamp:()=>"timestamp"})(retryEvent);
   assert.deepEqual(other.records.get(other.reviewPath),prior);
+});
+
+test("malformed evidence never hides substantive review gates or failing marks", async () => {
+  const cases = [
+    response => { response.requiresReview = true; },
+    response => { response.confidence = .79; },
+    response => { response.writing = {task:3, grammar:2, vocabulary:3, clarity:3}; },
+    response => { response.writing = {task:2, grammar:5, vocabulary:5, clarity:5}; },
+    response => { delete response.confidence; },
+    response => { response.objective = [{id:"unexpected", correct:true}]; },
+  ];
+  for (const change of cases) for (const malformedAt of [1,2]) {
+    let calls=0;
+    const result=await assessSwahiliWorkbook(workbook("day-11"),input=>{
+      const response=examiner(input);
+      if (++calls === malformedAt) {
+        change(response);
+        response.evidence[0].quote="not in the learner answer";
+      }
+      return response;
+    });
+    assert.equal(calls,2);
+    assert.equal(result.reason,malformedAt===1?"uncertain_marking":"examiner_disagreement");
+    assert.equal(result.score,undefined);
+    const key=malformedAt===1?"first":"second";
+    assert.equal(result.audit[key+"Validated"],false);
+    assert.equal(result.audit[key].evidence[0].quote,"not in the learner answer");
+    const retained=examiner({objective:[],writing:[{id:"dialogue",answer:"Naomba daftari."}]});
+    change(retained);
+    assert.equal(result.audit[key].requiresReview,retained.requiresReview);
+    assert.equal(result.audit[key].confidence,retained.confidence);
+    assert.deepEqual(result.audit[key].writing,retained.writing);
+  }
+});
+
+test("malformed evidence cannot conceal objective disagreement or overall failure", async () => {
+  const base=workbook("day-11");
+  const work={...base,readingAnswers:{...base.readingAnswers,shop:"Wrong free text"}};
+  let calls=0;
+  const result=await assessSwahiliWorkbook(work,input=>{
+    const response=examiner(input);
+    if (++calls===1) {
+      response.evidence[0].quote="invalid";
+      response.objective[0].correct=false;
+    }
+    return response;
+  });
+  assert.equal(calls,2);
+  assert.equal(result.reason,"uncertain_marking");
+  assert.equal(result.score,undefined);
+  const wrong=Object.fromEntries(Object.keys(base.readingAnswers).map(id=>[id,"A"]));
+  const wrongListening=Object.fromEntries(Object.keys(base.listeningAnswers).map(id=>[id,"D"]));
+  calls=0;
+  const failed=await assessSwahiliWorkbook({...base,readingAnswers:wrong,listeningAnswers:wrongListening},input=>{
+    const response=examiner(input);
+    if (++calls===1) response.evidence[0].quote="invalid";
+    return response;
+  });
+  assert.equal(calls,2);
+  assert.equal(failed.reason,"uncertain_marking");
+  assert.equal(failed.score,undefined);
+});
+
+test("third examiner cannot override safety gates or contradict objective decisions", async () => {
+  for (const change of [
+    r=>{r.requiresReview=true;},
+    r=>{r.confidence=.79;},
+    r=>{r.writing.task=2;},
+    r=>{r.objective[0].correct=false;},
+  ]) {
+    let calls=0;
+    const base=workbook("day-11");
+    const work={...base,readingAnswers:{...base.readingAnswers,shop:"Dukani"}};
+    const result=await assessSwahiliWorkbook(work,input=>{
+      const r=examiner(input);
+      if (++calls===1) r.evidence[0].quote="invalid";
+      if (calls===3) change(r);
+      return r;
+    });
+    assert.equal(calls,3);
+    assert.equal(result.reason,"uncertain_marking");
+    assert.equal(result.score,undefined);
+    assert.ok(result.audit.third);
+  }
 });
