@@ -131,3 +131,127 @@ test("Day 13 uses the exact versioned reading key and never mixes old and new at
   assert.equal((await assessSwahiliWorkbook(mixed,()=>{throw Error("must not mark mixed versions");})).reason,"missing_reference_or_work");
  }
 });
+
+test("Day 10 accepts complete semantic reading alternatives but not incorrect quantities", async () => {
+  const base = workbook("day-10");
+  const variants = [
+    ["Juma anakwenda sokoni asubuhi kwa sababu anapata matunda na chakula.", "Juma ananunha maembe matatu, machungwa matano na mayai kumi.", "Juma analipa shilingi mia nne na hamsini.", "Juma anakaa karibu na dirisha kubwa.", "Juma anaomba kikombe cha kahawa na maji."],
+    ["Juma ni mwanafunzi na anakwenda sokoni kupata matunda na chakula.", "Juma ananunua maembe matatu, machungwa matani na mayai kumi.", "Juma analipa shilingi mia nne na hamsini.", "Juma anakaa karibu na dirisha kubwa.", "Juma anaomba kikombe cha kahawa na maji."],
+    ["Kwa sababu yeye alitaka kununua matunda na chakula.", "Juma ananunua maemba matatu, machungwa matano na mayai kumi.", "Juma analipa shilingi mia nne na hamsini sokoni.", "Juma anakaa karibu na dirisha kubwa.", "Juma anaomba kikombe cha kahawa na maji kahawani."],
+  ];
+  for (const [i, answers] of variants.entries()) {
+    const work = {...base, writing:{response:"Una maparachichi? Naomba maparachichi manane na fungu moja la ndizi. Jumla ni shilingi ngapi? Tafadhali punguza bei."},
+      readingAnswers:Object.fromEntries(answers.map((answer,j)=>["read-"+(j+1),answer])),
+      listeningAnswers:{...base.listeningAnswers, "onion-quantity":i === 0 ? "Vitatu" : "Kimoja"}};
+    const result=await assessSwahiliWorkbook(work,input=>{
+      assert.equal(input.objective.length,0);
+      return examiner(input);
+    });
+    assert.equal(result.audit.objectiveScore,i === 0 ? 100 : 90);
+    assert.equal(result.score,i === 0 ? 90 : 85);
+  }
+  const wrong = {...base, writing:{response:"Naomba maparachichi."},
+    readingAnswers:{...base.readingAnswers,"read-2":"Juma ananunua maembe matatu, machungwa manne na mayai kumi."}};
+  const result = await assessSwahiliWorkbook(wrong,input=>{
+    assert.equal(input.objective.length,1);
+    const response=examiner(input); response.objective[0].correct=false; return response;
+  });
+  assert.equal(result.audit.objectiveScore,90);
+});
+
+test("Day 11 reconciles only reliable passing writing judgements, not failing or explicitly uncertain ones", async () => {
+  const work={...workbook("day-11"),writing:{dialogue:"Mna madaftari makubwa? Hatuna, tuna madaftari madogo. Naomba madaftari madogo na kalamu mbili. Jumla ni shilingi ngapi? Pesa taslimu. Risiti, tafadhali."}};
+  let calls=0;
+  const result=await assessSwahiliWorkbook(work,input=>{
+    const response=examiner(input);
+    if (++calls===2) response.writing={task:5,grammar:2,vocabulary:5,clarity:4};
+    return response;
+  });
+  assert.equal(calls,3);
+  assert.equal(result.score,90);
+  assert.equal(result.audit.reconciliation,"first_and_third");
+  calls=0;
+  const flagged=await assessSwahiliWorkbook(work,input=>{
+    const response=examiner(input);
+    if (++calls===1) response.requiresReview=true;
+    return response;
+  });
+  assert.equal(flagged.reason,"uncertain_marking");
+  assert.equal(calls,2);
+});
+
+test("Day 10 recovers a malformed evidence quote with one additional examiner", async () => {
+  let calls=0;
+  const work={...workbook("day-10"),writing:{response:"Ansante. Naomba maparachichi manane."}};
+  const result=await assessSwahiliWorkbook(work,input=>{
+    const response=examiner(input);
+    if (++calls===1) response.evidence[0].quote="Asante";
+    return response;
+  });
+  assert.equal(calls,3);
+  assert.equal(result.audit.reconciliation,"second_and_third");
+  assert.equal(result.score,90);
+});
+
+test("Day 8 marks the age/family task with the three-question reference and no invented listening grade", async () => {
+  const work={...workbook("day-8"),listeningTeacherLed:true,writing:{response:"Jina langu ni Amina. Nina miaka ishirini na miwili. Nina watoto wawili."}};
+  const result=await assessSwahiliWorkbook(work,input=>{
+    assert.match(input.writing[0].prompt,/age and family/);
+    assert.equal(input.objective.length,0);
+    return examiner(input);
+  });
+  assert.equal(result.score,90);
+  assert.equal((await assessSwahiliWorkbook({...work,listeningAnswers:{unmapped:"yes"}},()=>{throw Error("unknown listening");})).reason,"missing_reference_or_work");
+});
+
+test("Day 6 short responses and Day 7 weak writing can receive a provisional failed assessment", async () => {
+  const day6=workbook("day-6");
+  const day7=workbook("day-7");
+  for (const work of [
+    {...day6,writing:{likes:"mchele",dislikes:"ugali",order:"nomabo"},readingAnswers:{...day6.readingAnswers,"read-order":"Samaki na kuku"}},
+    {...day7,writing:{response:"Nataka maji. Ninapenda chai."},readingAnswers:{...day7.readingAnswers,"read-1":"chapati na chai","read-3":"juisi"},listeningAnswers:{...day7.listeningAnswers,meal:"Chapati na kuku",drink:"Chai",accept:"Ndiyo, anakubali kahawa"}}
+  ]) {
+    const result=await assessSwahiliWorkbook(work,input=>{
+      const response=examiner(input);
+      response.writing={task:2,grammar:2,vocabulary:3,clarity:3};
+      response.objective=input.objective.map(({id})=>({id,correct:false}));
+      return response;
+    });
+    assert.equal(result.reason,"failed_assessment");
+    assert.equal(result.audit.writingScore,50);
+    assert.equal(result.audit.objectiveScore,work.lessonId.endsWith("-6") ? 90 : 37.5);
+    assert.ok(Number.isInteger(result.audit.score));
+  }
+});
+
+test("Day 1 structured lists normalize punctuation and capitalization without changing wrong answers", async () => {
+  const base=workbook("day-1");
+  const result=await assessSwahiliWorkbook({...base,writing:{vowels:"a,e,i,o,u",syllables:"ba,be,bi,bo,bu",words:"maji,kiti,kitabu"},
+    readingAnswers:{...base.readingAnswers,u:"wewe"},listeningAnswers:{...base.listeningAnswers,"listen-practice":"Mama","listen-vowels":"A,E,I,O,U"}},input=>{
+    assert.equal(input.writing[0].exactListCorrect,true);
+    assert.equal(input.writing[1].exactListCorrect,true);
+    assert.equal(input.objective.length,2);
+    const response=examiner(input); response.objective=input.objective.map(({id})=>({id,correct:false}));
+    response.writing={task:5,grammar:5,vocabulary:5,clarity:5}; return response;
+  });
+  assert.equal(result.score,89);
+});
+
+test("staff regrade preserves original submission version and does not overwrite a tutor review", async () => {
+  const initial={...workbook("day-11"),markingStatus:"needs_review",markingReason:"uncertain_marking"};
+  const {db,records,path,reviewPath,event}=store(initial);
+  const pending={...initial,markingStatus:"pending",markingReason:"",regradeForVersion:initial.submittedAt};
+  records.set(path,pending);
+  const retryEvent={...event,data:{before:event.data.after,after:{...event.data.after,data:()=>pending}}};
+  let calls=0;
+  const worker=createSwahiliAutomaticMarkingWorker({db,examine:input=>{calls++;return examiner(input);},serverTimestamp:()=>"timestamp"});
+  await worker(retryEvent); await worker(retryEvent);
+  assert.equal(calls,2);
+  assert.equal(records.get(reviewPath).submissionVersion,"20:0");
+  assert.equal(records.get(path).submittedAt.seconds,20);
+  assert.equal(records.get(path).markingStatus,"completed");
+  const prior={studentId:"learner",lessonId:initial.lessonId,submissionVersion:"20:0",score:75,markingMethod:"tutor"};
+  const other=store(pending,prior);
+  await createSwahiliAutomaticMarkingWorker({db:other.db,examine:()=>{throw Error("must not grade a reviewed submission");},serverTimestamp:()=>"timestamp"})(retryEvent);
+  assert.deepEqual(other.records.get(other.reviewPath),prior);
+});
