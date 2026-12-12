@@ -14,7 +14,7 @@ function oval(ctx,x,y,rx,ry,color,stroke=null){ctx.beginPath();ctx.ellipse(x,y,r
 function line(ctx,points,color,width=2){ctx.lineCap="round";ctx.lineJoin="round";path(ctx,null,[M(...points[0]),...points.slice(1).map(p=>L(...p))],color,width);}
 function shade(ctx,color,x,y,x2,y2,amount=.2){const g=ctx.createLinearGradient(x,y,x2,y2);const rgb=color.slice(1).match(/../g).map(v=>parseInt(v,16));const darker="#"+rgb.map(v=>Math.round(v*(1-amount)).toString(16).padStart(2,"0")).join("");g.addColorStop(0,color);g.addColorStop(1,darker);return g;}
 
-// Pure joint layout, shared by all seven existing character IDs.
+// Pure joint layout, shared by the recurring cast.
 export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X"){
   const sway=Math.sin(time*2), stride=Math.sin(time*(action==="run"?10:5));
   const pose={left:[-43,-5,-48,32],right:[43,-5,48,32],legs:[[-18,87,-21,145],[18,87,21,145]],lean:sway*.018,headTilt:Math.sin(time*.9)*.025,seated:false,prop:null};
@@ -22,7 +22,14 @@ export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X"){
     pose.left=[-42,0,-48+stride*15,30];pose.right=[42,0,48-stride*15,30];
     pose.legs=[[-18,87,-21+stride*22,141],[18,87,21-stride*22,141]];
     pose.lean=action==="run"?.12+stride*.035:stride*.045;
-    if(action==="dance"){pose.left=[-45,-25,-57,-48];pose.right=[45,-25,55,-48];}
+    if(action==="dance"){
+      const pulse=Math.cos(time*5);
+      pose.left=[-48,-16+8*stride,-65,-39+22*stride];
+      pose.right=[48,-16-8*stride,65,-39-22*stride];
+      pose.legs=[[-23,88+4*pulse,-27-11*Math.max(0,stride),145-15*Math.max(0,stride)],
+                 [23,88-4*pulse,27+11*Math.max(0,-stride),145-15*Math.max(0,-stride)]];
+      pose.headTilt=-stride*.08;
+    }
   }else if(action==="cycle"){
     pose.seated=true;pose.lean=.09;pose.left=[-36,-6,52,-23];pose.right=[43,-10,85,-24];
     pose.legs=[[-15,64,12+stride*17,110+Math.cos(time*4)*19],[26,75,43-stride*17,108-Math.cos(time*4)*19]];
@@ -81,6 +88,11 @@ export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="n
     ctx.rotate(Math.sin(amount * Math.PI * 2) * .14);
   }
   // Back hair, legs, shoes and torso are separate layers.
+  if(character.style==="ponytail"){
+    const tip=-47+5*Math.sin(time*3);
+    path(ctx,hair,[M(-18,-124),Q(-68,-143,-48,-91),Q(-40,-63,tip,-49),Q(-8,-58,-23,-99),Z],INK);
+    oval(ctx,-30,-112,6,8,"#edb456",INK);
+  }
   if(character.style==="braids")for(const x of [-33,-24,24,33])line(ctx,[[x,-116],[x*1.12,-82],[x*1.19,-41]],hair,8);
   pose.legs.forEach(([kx,ky,fx,fy],i)=>{
     const hip=[i===0?-17:17,43];line(ctx,[hip,[kx,ky],[fx,fy]],INK,24);
@@ -92,8 +104,17 @@ export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="n
   path(ctx,cloth,[M(-17,-48),Q(-43,-45,-45,-22),L(-35,46),Q(0,57,35,46),L(45,-22),Q(43,-45,17,-48),Q(0,-30,-17,-48),Z],INK,2);
   path(ctx,"rgba(255,255,255,.24)",[M(-18,-46),Q(0,-24,18,-46),L(12,-33),Q(0,-22,-12,-33),Z]);
   line(ctx,[[-24,40],[24,40]],"rgba(35,28,48,.25)",2);
+  if(!doctor && character.style==="swept"){
+    path(ctx,"#f9eddb",[M(-16,-45),Q(0,-31,16,-45),L(10,41),L(-10,41),Z]);
+    line(ctx,[[-23,-40],[-12,-23],[-19,-16],[-10,35]],"#355573",2);
+    line(ctx,[[23,-40],[12,-23],[19,-16],[10,35]],"#355573",2);
+  }
+  if(!doctor && character.style==="ponytail"){
+    path(ctx,null,[M(-17,-42),Q(0,1,17,-42)],"#ffd98e",1.7);
+    oval(ctx,0,-19,4,5,"#ffdc87",INK);
+  }
   if(doctor){line(ctx,[[-18,-44],[-14,-13],[0,1],[14,-13],[18,-44]],"#4c6577",3);oval(ctx,0,2,4,4,"#617f92");path(ctx,"#6e9cac",[M(15,-7),L(29,-7),L(29,5),L(15,5),Z]);}
-  else {path(ctx,"rgba(35,28,48,.12)",[M(-19,13),L(19,13),L(14,32),L(-14,32),Z]);}
+  else if(!["swept","ponytail"].includes(character.style)){path(ctx,"rgba(35,28,48,.12)",[M(-19,13),L(19,13),L(14,32),L(-14,32),Z]);}
   // Head rotates independently; eyes and visemes are drawn in the same local space.
   ctx.save();ctx.translate(0,-89);ctx.rotate(pose.headTilt);
   oval(ctx,-31,1,7,11,skin,INK);oval(ctx,31,1,7,11,skin,INK);

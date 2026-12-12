@@ -2,7 +2,7 @@ import { vocabularyHighlight, vocabularyProps, vocabularyLabels } from "../utils
 import { drawFriendGrammar, friendSongKey } from '../utils/musicFriendGrammar.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { activeLyricIndex, hasCompleteSongTiming, lyricLines } from '../utils/songLyrics.js';
-import { buildStoryPlan, chooseStoryScene, drawStoryScene, resolveStoryBeat, storyAtmosphere } from '../utils/musicStoryAnimation.js';
+import { musicLead, buildStoryPlan, chooseStoryScene, drawStoryScene, resolveStoryBeat, storyAtmosphere } from '../utils/musicStoryAnimation.js';
 import { animationBackgroundIds, configuredAnimationAssetBase, loadAnimationBackgrounds } from '../utils/musicAnimationBackgrounds.js';
 import './TeachingSongAnimation.css';
 
@@ -32,7 +32,7 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
       const beat=resolveStoryBeat(plan[0],time);
       const highlights=vocabularyHighlight({line,cue:cues[i],nextStart:cues[i+1]?.start,time,objectKey});
       if(objectKey===friendSongKey) drawFriendGrammar(ctx,line,i>=0?time-cues[i].start:0);
-      else drawStoryScene(ctx,beat.key,time,'',{backgrounds,action:beat.action,mood:beat.mood,props:beat.props,labels:beat.labels,
+      else drawStoryScene(ctx,beat.key,time,'',{backgrounds,character:musicLead(title,language),action:beat.action,mood:beat.mood,props:beat.props,labels:beat.labels,
         shopping:beat.shopping,beatStart:beat.start,beatEnd:beat.end,route:beat.route,search:beat.search,weather:beat.weather,journey:beat.journey,dog:beat.dog,greeting:beat.greeting,interview:beat.interview,highlights,...storyAtmosphere(line)});
       if(objectKey!==friendSongKey){
       ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,ctx.canvas.width,52);
@@ -51,7 +51,7 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
     player.addEventListener('seeked',refresh);player.addEventListener('ended',refresh);player.addEventListener('loadedmetadata',refresh);
     draw();if(!player.paused&&!player.ended)start();
     return ()=>{cancelAnimationFrame(frame);player.removeEventListener('play',start);player.removeEventListener('pause',refresh);player.removeEventListener('seeked',refresh);player.removeEventListener('ended',refresh);player.removeEventListener('loadedmetadata',refresh);};
-  },[audioRef,title,objectKey,lines,cues,timed,showLyrics,plan,backgrounds]);
+  },[audioRef,title,objectKey,lines,cues,timed,showLyrics,plan,backgrounds,language]);
   const sw=language==='sw';
   return <div className="teaching-song-animation">
     <canvas ref={canvas} width="640" height="360" role="img" aria-label={sw?'Uhuishaji wa wimbo':'Liedanimation'} />

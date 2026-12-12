@@ -3,7 +3,7 @@ import { animationBackgroundIds, loadAnimationBackgrounds, configuredAnimationAs
 import { validateLipSyncPack, recordingSha256 } from "../utils/musicLipSync.js";
 import { musicClipRange, parseLearningWords, musicVideoChecks, MUSIC_PRODUCTION_PRESETS, musicVideoQuality, subtitleSrt, verifyRecordedVideo } from "../utils/musicVideoProduction.js";
 import { friendSongKey } from "../utils/musicFriendGrammar.js";
-import { STORY_SCENES, STORY_CHARACTERS, STORY_ACTIONS, buildStoryPlan } from "../utils/musicStoryAnimation.js";
+import { STORY_SCENES, STORY_CHARACTERS, STORY_ACTIONS, musicLead, musicPartner, buildStoryPlan } from "../utils/musicStoryAnimation.js";
 import { SWAHILI_MUSIC_TRACKS } from "../data/swahiliMusicTracks.js";
 import fixWebmDuration from "fix-webm-duration";
 import SongTimingEditor from "./SongTimingEditor.jsx";
@@ -215,7 +215,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const storyIdentity=JSON.stringify([publishedTrack?.objectKey||assignmentKey,videoTitle,lyricText]);
   const storyProject=storyEdits[storyIdentity] || {};
   const storyOverrides=storyProject.overrides || {};
-  const storyCharacter=storyProject.character || "kwame";
+  const storyCharacter=storyProject.character || musicLead(videoTitle,swahili?"sw":"de");
   const cameraOverrides=storyProject.cameras || {};
   const actionOverrides=storyProject.actions || {};
   const subtitleMode=storyProject.subtitleMode || "active";
@@ -832,6 +832,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         <label>Lead character <select style={fieldStyle} disabled={exporting} value={storyCharacter} onChange={event=>{const character=event.target.value;setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],character}}));}}>
           {Object.keys(STORY_CHARACTERS).map(key=><option key={key} value={key}>{STORY_CHARACTERS[key].name||key}</option>)}
         </select></label>
+        <small>In Story mode, choose “Duet · dance together” in the storyboard to pair this lead with {STORY_CHARACTERS[musicPartner(storyCharacter)].name}. Only the lead uses recorded mouth cues.</small>
         <section aria-label="Recording lip sync" style={{display:"grid",gap:6,border:"1px solid #cbd5e1",borderRadius:8,padding:8}}>
           <strong>Actor lip-sync</strong>
           <small>Import externally analysed mouth cues for the exact MP3. Only the lead actor sings. Without verified cues the actor remains at rest; no guessed pronunciation.</small>
