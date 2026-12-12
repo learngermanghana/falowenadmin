@@ -411,7 +411,7 @@ export async function saveMarkingResult({ submissionId, submissionPath, result, 
     markingHistory: markingHistory.slice(-5),
     nextStep: result.nextStep || result.writingNextStep || "",
     improvementSummary: result.improvementSummary || "",
-    markingReason: result.markingReason || result.rawAiReason || result.ai?.reason || "",
+    markingReason: result.markingReason || result.rawAiReason || result.ai?.reason || (!feedback ? "Student-specific feedback missing; tutor review required." : ""),
     manualOverride: Boolean(result.manualOverride),
     aiOriginalScore: result.aiOriginalScore ?? null,
     aiOriginalFeedback: result.aiOriginalFeedback ?? "",
@@ -604,8 +604,8 @@ function buildDetailedObjectiveFeedback(deterministicObjective = {}) {
 export function normalizeAIMarkingResult(result = {}, payload = {}) {
   const assignmentKey = String(result.assignmentKey || payload.referenceEntry?.assignmentKey || payload.submission?.assignmentKey || payload.submission?.assignmentId || "").trim();
   const finalScore = Number.isFinite(Number(result.finalScore ?? result.score)) ? Math.max(0, Math.min(100, Math.round(Number(result.finalScore ?? result.score)))) : 0;
-  const feedback = limitFeedbackWords(result.feedback || "AI marking completed. Please review the result before sending feedback to the student.");
-  const status = ["marked", "needs_review"].includes(String(result.status || "").toLowerCase()) ? String(result.status).toLowerCase() : "needs_review";
+  const feedback = limitFeedbackWords(result.feedback || "");
+  const status = feedback && String(result.status || "").toLowerCase() === "marked" ? "marked" : "needs_review";
 
   return {
     ...resolveStudentIdentity({ ...payload.submission, ...result, raw: payload.submission?.raw }),
@@ -640,7 +640,7 @@ export function normalizeAIMarkingResult(result = {}, payload = {}) {
     aiOriginalFeedback: String(result.aiOriginalFeedback || result.feedback || "").trim(),
     aiDetailedFeedback: String(result.aiDetailedFeedback || result.feedback || "").trim(),
     feedback,
-    improvementSummary: stripBoldMarkdown(result.improvementSummary || feedback),
+    improvementSummary: limitFeedbackWords(result.improvementSummary || "") || feedback,
     markingReason: result.markingReason || result.rawAiReason || result.ai?.reason || "",
     rawAiReason: result.rawAiReason || result.ai?.rawReason || result.ai?.reason || "",
     confidence: Number.isFinite(Number(result.confidence)) ? Math.max(0, Math.min(1, Number(result.confidence))) : 0.5,
@@ -793,7 +793,7 @@ export async function markSubmissionWithAI({ submission = {}, referenceEntry = n
     assignment: assignmentTitle(submission.assignment, submission.assignmentTitle, effectiveReferenceEntry?.title, result.assignmentKey, "AI marked assignment"),
     assignmentId: result.assignmentKey || submission.assignmentId || submission.assignmentKey || "",
     score: result.finalScore ?? result.score ?? 0,
-    comments: result.feedback || result.improvementSummary || "AI marking completed.",
+    comments: limitFeedbackWords(result.feedback || result.improvementSummary || ""),
     level: result.level || effectiveReferenceEntry?.level || submission.level || "",
     link: effectiveReferenceEntry?.answerUrl || effectiveReferenceEntry?.answer_url || effectiveReferenceEntry?.sheetUrl || effectiveReferenceEntry?.sheet_url || "",
     source: "ai_marking",
