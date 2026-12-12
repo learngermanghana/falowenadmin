@@ -5,7 +5,7 @@ import { buildSwahiliClassroomStages } from "../src/utils/swahiliClassroomStages
 import { readingParagraphChunks, presentationPresets } from "../src/utils/swahiliGuidedClassroom.js";
 import { buildFairReadingAssignments } from "../src/utils/presenterReadingShare.js";
 test("all published packs have aligned translations, question-matched evidence references, three scenarios and a presentation",()=>{
- for(const [level,lessons] of Object.entries(swahiliSlidePacks))for(const lesson of lessons){
+ for(const [level,lessons] of Object.entries(swahiliSlidePacks))for(const lesson of lessons.filter(lesson=>!lesson.previewOnly)){
   const stages=buildSwahiliClassroomStages(lesson);
   const reading=stages.find(s=>s.type==="classroom-reading");
   assert.ok(reading.units.length,lesson.id);
