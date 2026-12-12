@@ -91,3 +91,16 @@ test("analytics loader merges saved attendance and QR check-ins", async () => {
   assert.match(attendanceService, /collectionGroup\(db, "checkins"\)/);
   assert.match(attendanceService, /listClassCheckinsBySessionPaths/);
 });
+
+test("attendance reminders have persistent feedback, a deadline and an admin-only current-roster BCC fallback", async () => {
+  const page = await source(new URL("../src/pages/CanonicalAttendancePageV3.jsx", import.meta.url));
+  assert.match(page, /disabled=\{Boolean\(reminderBlockReason\)\} onClick=\{sendClassReminder\}/);
+  assert.match(page, /if \(isStaff \|\| !klass \|\| !selected \|\| reminderBlockReason\) return/);
+  assert.match(page, /Promise\.race\(/);
+  assert.match(page, /controller\.abort\(\)/);
+  assert.match(page, /Delivery is unknown/);
+  assert.match(page, /window\.clearTimeout\(timer\)/);
+  assert.match(page, /reminderDiagnostic\?\.key === checkinKey/);
+  assert.match(page, /\{!isStaff && <AttendanceBccEmailPanel[\s\S]*?rows=\{reminderRoster\}/);
+  assert.match(page, /setReminderRoster\(students\)/);
+});
