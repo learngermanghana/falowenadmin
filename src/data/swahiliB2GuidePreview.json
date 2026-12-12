@@ -149,12 +149,12 @@
         "example": "Mapendekezo hayo yanazingatia gharama."
       },
       {
-        "term": "kipaumbele /",
+        "term": "kipaumbele / vipaumbele",
         "gloss": "priority / priorities",
         "example": "Afya ya umma ni kipaumbele."
       },
       {
-        "term": "vipaumbele kaya",
+        "term": "kaya",
         "gloss": "household",
         "example": "Kaya zinaweza kutenganisha taka."
       },
@@ -170,7 +170,7 @@
       }
     ],
     "vocabPractice": "Cover the glosses. Explain five entries in Kiswahili and use two in a new recommendation.",
-    "vocabLayout": "usimamizi wa taka              waste management         Usimamizi wa taka unahitaji ushirikiano wa wakazi.\nutenganishaji                  separation               Utenganishaji wa taka huanza nyumbani.\nuchakataji                     recycling / processing   Uchakataji wa plastiki unaweza kupunguza uchafuzi.\nkutumia tena                   reuse                    Tunaweza kutumia tena mifuko imara.\ntaka za kikaboni               organic waste            Taka za kikaboni zinaweza kuwa mboji.\nmboji                          compost                  Mboji huboresha rutuba ya udongo.\nuchafuzi                       pollution                Uchafuzi wa maji huathiri jamii.\nmazingira                      environment              Mazingira safi yanawanufaisha wote.\nuwajibikaji                    accountability           Uwajibikaji wa manispaa ni muhimu.\nmdau / wadau                   stakeholder(s)           Wadau wanapaswa kushiriki katika maamuzi.\nmiundombinu                    infrastructure           Miundombinu bora hurahisisha ukusanyaji.\nukusanyaji                     collection               Ukusanyaji wa taka ufanyike kwa ratiba.\ngharama                        cost                     Gharama za huduma zisibebwe na kaya maskini pekee.\nruzuku                         subsidy                  Ruzuku inaweza kusaidia kaya zenye kipato kidogo.\nada                            fee                      Ada ya huduma inapaswa kuwa wazi.\nuhamasishaji                   awareness raising        Uhamasishaji pekee hautoshi bila huduma.\nutekelezaji                    implementation           Utekelezaji wa sheria unahitaji rasilimali.\nadhabu                         penalty                  Adhabu inapaswa kuwa ya haki.\nathari                         impact                   Athari za uchafuzi zinaonekana katika mito.\nushahidi                       evidence                 Ushahidi unasaidia kupima mafanikio.\nmapendekezo                    recommendations          Mapendekezo hayo yanazingatia gharama.\nkipaumbele /\n                               priority / priorities    Afya ya umma ni kipaumbele.\nvipaumbele\nkaya                           household                Kaya zinaweza kutenganisha taka.\nkipato                         income                   Wakazi wenye kipato kidogo wanahitaji msaada.\nkwa kuzingatia                 taking into account      Kwa kuzingatia gharama, tuanze na majaribio."
+    "vocabVerified": true
   },
   {
     "day": 2,
@@ -216,9 +216,135 @@
       "approvedAssetId": null,
       "plays": 2
     },
-    "vocab": [],
-    "vocabLayout": "tabianchi                     climate                   Tabianchi ya eneo huathiri mipango ya kilimo.\nmabadiliko ya                                           Mabadiliko ya tabianchi yanahitaji mipango ya muda mrefu.\n                              climate change\ntabianchi\nhali ya hewa                  weather                   Hali ya hewa ya leo haiwakilishi tabianchi ya miaka mingi.\nukame                         drought                   Ukame unaweza kupunguza mavuno.\nmafuriko                      floods                    Mafuriko yanaweza kuharibu barabara za vijijini.\nmvua zisizotabirika           unpredictable rains       Mvua zisizotabirika hufanya upangaji wa msimu kuwa mgumu.\n                                                        Mkulima alipanga msimu wa kilimo kwa kutumia taarifa za\nmsimu wa kilimo               growing season\n                                                        mvua.\n                                                        Mavuno ya shamba yalipungua baada ya kipindi kirefu bila\nmavuno                        harvest / yield\n                                                        mvua.\nzao                           crop                      Kila zao linahitaji mazingira yanayolifaa.\nmbegu zinazostahimili                        Mbegu zinazostahimili ukame zinaweza kusaidia baadhi ya\n                      drought-tolerant seeds\nukame                                        wakulima.\numwagiliaji                   irrigation                Umwagiliaji unahitaji maji na matengenezo.\nrutuba ya udongo              soil fertility            Mboji inaweza kusaidia kuhifadhi rutuba ya udongo.\nmmomonyoko wa                                           Mmomonyoko wa udongo huongezeka ardhi ikiachwa wazi.\n                              soil erosion\nudongo\nuhifadhi wa maji              water conservation        Uhifadhi wa maji ni sehemu ya mpango wa kilimo.\nkukabiliana na                adapt to / cope with      Jamii inahitaji rasilimali ili kukabiliana na ukame.\nustahimilivu                  resilience                Ushirikiano unaweza kuongeza ustahimilivu wa kaya.\n                                                        Usalama wa chakula hutegemea upatikanaji na uwezo wa\nusalama wa chakula            food security\n                                                        kununua chakula.\ngharama za uzalishaji         production costs          Gharama za uzalishaji zimeathiri bajeti ya shamba la mfano.\ntaarifa za utabiri            forecast information      Wakulima walipokea taarifa za utabiri kupitia redio.\nmtaalamu wa kilimo            agricultural specialist   Mtaalamu wa kilimo alieleza mipaka ya utabiri.\nushahidi                      evidence                  Ushahidi wa miaka kadhaa unasaidia kuchunguza mabadiliko.\nmtazamo                       perspective               Mtazamo wa mkulima unatokana na uzoefu wake.\nkwa sababu                    because                   Alibadili zao kwa sababu alitaka kupunguza hatari.\nkutokana na                   due to / as a result of   Kutokana na ukame, mkulima alipunguza eneo la kupanda.\n                                                        Maji yalikuwa machache. Kwa hiyo, walitengeneza ratiba ya\nkwa hiyo                      therefore\n                                                        umwagiliaji.",
-    "vocabPractice": "Read three examples aloud. A partner paraphrases each, then supplies the missing expression."
+    "vocab": [
+      {
+        "term": "tabianchi",
+        "gloss": "climate",
+        "example": "Tabianchi ya eneo huathiri mipango ya kilimo."
+      },
+      {
+        "term": "mabadiliko ya tabianchi",
+        "gloss": "climate change",
+        "example": "Mabadiliko ya tabianchi yanahitaji mipango ya muda mrefu."
+      },
+      {
+        "term": "hali ya hewa",
+        "gloss": "weather",
+        "example": "Hali ya hewa ya leo haiwakilishi tabianchi ya miaka mingi."
+      },
+      {
+        "term": "ukame",
+        "gloss": "drought",
+        "example": "Ukame unaweza kupunguza mavuno."
+      },
+      {
+        "term": "mafuriko",
+        "gloss": "floods",
+        "example": "Mafuriko yanaweza kuharibu barabara za vijijini."
+      },
+      {
+        "term": "mvua zisizotabirika",
+        "gloss": "unpredictable rains",
+        "example": "Mvua zisizotabirika hufanya upangaji wa msimu kuwa mgumu."
+      },
+      {
+        "term": "msimu wa kilimo",
+        "gloss": "growing season",
+        "example": "Mkulima alipanga msimu wa kilimo kwa kutumia taarifa za mvua."
+      },
+      {
+        "term": "mavuno",
+        "gloss": "harvest / yield",
+        "example": "Mavuno ya shamba yalipungua baada ya kipindi kirefu bila mvua."
+      },
+      {
+        "term": "zao",
+        "gloss": "crop",
+        "example": "Kila zao linahitaji mazingira yanayolifaa."
+      },
+      {
+        "term": "mbegu zinazostahimili ukame",
+        "gloss": "drought-tolerant seeds",
+        "example": "Mbegu zinazostahimili ukame zinaweza kusaidia baadhi ya wakulima."
+      },
+      {
+        "term": "umwagiliaji",
+        "gloss": "irrigation",
+        "example": "Umwagiliaji unahitaji maji na matengenezo."
+      },
+      {
+        "term": "rutuba ya udongo",
+        "gloss": "soil fertility",
+        "example": "Mboji inaweza kusaidia kuhifadhi rutuba ya udongo."
+      },
+      {
+        "term": "mmomonyoko wa udongo",
+        "gloss": "soil erosion",
+        "example": "Mmomonyoko wa udongo huongezeka ardhi ikiachwa wazi."
+      },
+      {
+        "term": "uhifadhi wa maji",
+        "gloss": "water conservation",
+        "example": "Uhifadhi wa maji ni sehemu ya mpango wa kilimo."
+      },
+      {
+        "term": "kukabiliana na",
+        "gloss": "adapt to / cope with",
+        "example": "Jamii inahitaji rasilimali ili kukabiliana na ukame."
+      },
+      {
+        "term": "ustahimilivu",
+        "gloss": "resilience",
+        "example": "Ushirikiano unaweza kuongeza ustahimilivu wa kaya."
+      },
+      {
+        "term": "usalama wa chakula",
+        "gloss": "food security",
+        "example": "Usalama wa chakula hutegemea upatikanaji na uwezo wa kununua chakula."
+      },
+      {
+        "term": "gharama za uzalishaji",
+        "gloss": "production costs",
+        "example": "Gharama za uzalishaji zimeathiri bajeti ya shamba la mfano."
+      },
+      {
+        "term": "taarifa za utabiri",
+        "gloss": "forecast information",
+        "example": "Wakulima walipokea taarifa za utabiri kupitia redio."
+      },
+      {
+        "term": "mtaalamu wa kilimo",
+        "gloss": "agricultural specialist",
+        "example": "Mtaalamu wa kilimo alieleza mipaka ya utabiri."
+      },
+      {
+        "term": "ushahidi",
+        "gloss": "evidence",
+        "example": "Ushahidi wa miaka kadhaa unasaidia kuchunguza mabadiliko."
+      },
+      {
+        "term": "mtazamo",
+        "gloss": "perspective",
+        "example": "Mtazamo wa mkulima unatokana na uzoefu wake."
+      },
+      {
+        "term": "kwa sababu",
+        "gloss": "because",
+        "example": "Alibadili zao kwa sababu alitaka kupunguza hatari."
+      },
+      {
+        "term": "kutokana na",
+        "gloss": "due to / as a result of",
+        "example": "Kutokana na ukame, mkulima alipunguza eneo la kupanda."
+      },
+      {
+        "term": "kwa hiyo",
+        "gloss": "therefore",
+        "example": "Maji yalikuwa machache. Kwa hiyo, walitengeneza ratiba ya umwagiliaji."
+      }
+    ],
+    "vocabPractice": "Read three examples aloud. A partner paraphrases each, then supplies the missing expression.",
+    "vocabVerified": true
   },
   {
     "day": 3,
@@ -244,7 +370,8 @@
     },
     "vocab": [],
     "vocabLayout": "afya ya jamii                  community health        Afya ya jamii huathiriwa na mazingira na huduma.\nkinga                          prevention              Kinga inahitaji taarifa na huduma zinazopatikana.\nlishe bora                     balanced nutrition      Lishe bora inategemea pia upatikanaji wa vyakula.\nmazoezi ya mwili               physical activity       Mazoezi ya mwili yanaweza kufanyika katika maeneo salama.\nhuduma ya afya                 health service          Huduma ya afya inapaswa kufikiwa kwa urahisi.\nkituo cha afya                 health centre           Kituo cha afya kinatoa huduma kwa wakazi wa eneo.\n                                                       Wakazi walipata taarifa kuhusu chanjo kutoka kwa kituo cha\nchanjo                         vaccination\n                                                       afya.\nmaji salama                    safe water              Maji salama ni muhimu kwa afya ya familia.\n                               environmental           Usafi wa mazingira unahitaji huduma na ushiriki.\nusafi wa mazingira\n                               sanitation\nafya ya akili                  mental health           Majadiliano ya afya ya akili yanahitaji heshima na usiri.\nmsongo wa mawazo               stress                  Msongo wa mawazo unaweza kuathiri usingizi.\nuchunguzi wa afya              health screening        Uchunguzi wa afya hutolewa katika kituo cha mfano.\nupatikanaji                    access / availability   Upatikanaji wa huduma si sawa katika maeneo yote.\ngharama za matibabu            treatment costs         Gharama za matibabu zinaweza kuwa kikwazo kwa kaya.\nuwiano                         balance                 Uwiano kati ya kazi na mapumziko ni muhimu.\nkupumzika                      to rest                 Kupumzika husaidia watu kurejesha nguvu.\n                               raise awareness /       Walimu wanaweza kuhamasisha mazoezi salama.\nkuhamasisha\n                               encourage\nkuzuia                         prevent                 Kuzuia tatizo ni sehemu ya mpango wa afya.\nkupendekeza                    recommend               Mwandishi anapaswa kupendekeza hatua inayowezekana.\nushahidi                       evidence                Tumia ushahidi unaotolewa katika zoezi.\nkipaumbele                     priority                Maji salama yamepewa kipaumbele na kamati ya mfano.\n                                                       Kwa upande mwingine, ushauri pekee hauondoi kizuizi cha\nkwa upande mwingine on the other hand\n                                                       gharama.\nkwa hiyo                       therefore               Huduma ziko mbali. Kwa hiyo, wakazi wanapendekeza usafiri.\ninapaswa                       should / ought to       Huduma inapaswa kupatikana kwa haki.\nni muhimu kwamba               it is important that    Ni muhimu kwamba wakazi washiriki katika maamuzi.",
-    "vocabPractice": "Choose four expressions for a new paragraph. Change the audience and adjust the register."
+    "vocabPractice": "Choose four expressions for a new paragraph. Change the audience and adjust the register.",
+    "vocabVerified": false
   },
   {
     "day": 4,
@@ -290,12 +417,12 @@
         "example": "Ratiba inapaswa kufuatwa kwa kadiri iwezekanavyo."
       },
       {
-        "term": "msongamano wa",
+        "term": "msongamano wa magari",
         "gloss": "traffic congestion",
         "example": "Msongamano wa magari unaathiri safari za kila siku."
       },
       {
-        "term": "magari kituo",
+        "term": "kituo",
         "gloss": "station / stop",
         "example": "Tutakutana kwenye kituo cha basi."
       },
@@ -321,12 +448,12 @@
       },
       {
         "term": "upatikanaji",
-        "gloss": "accessibility /",
+        "gloss": "accessibility / availability",
         "example": "Upatikanaji wa huduma hutofautiana kati ya maeneo."
       },
       {
         "term": "ufikivu",
-        "gloss": "availability accessibility",
+        "gloss": "accessibility",
         "example": "Ufikivu wa kituo ni muhimu kwa watu wenye ulemavu."
       },
       {
@@ -356,12 +483,12 @@
       },
       {
         "term": "kubadilisha usafiri",
-        "gloss": "transfer between",
+        "gloss": "transfer between services",
         "example": "Kubadilisha usafiri huongeza muda wa baadhi ya safari."
       },
       {
         "term": "kuaminika",
-        "gloss": "services be reliable",
+        "gloss": "be reliable",
         "example": "Huduma inapaswa kuaminika ili abiria waipange safari."
       },
       {
@@ -376,12 +503,12 @@
       },
       {
         "term": "kadiri … ndivyo …",
-        "gloss": "the more … the more",
-        "example": "Kadiri huduma inavyokuwa ya kuaminika, ndivyo upangaji wa"
+        "gloss": "the more … the more …",
+        "example": "Kadiri huduma inavyokuwa ya kuaminika, ndivyo upangaji wa safari unavyorahisika."
       },
       {
         "term": "ikiwa",
-        "gloss": "…                     safari unavyorahisika. if",
+        "gloss": "if",
         "example": "Ikiwa nauli itapungua, watu zaidi wanaweza kumudu safari."
       },
       {
@@ -396,7 +523,7 @@
       }
     ],
     "vocabPractice": "Use three expressions in a reply, including one you did not use in your first presentation.",
-    "vocabLayout": "usafiri wa umma               public transport      Usafiri wa umma unaweza kuwasaidia wakazi kufika kazini.\nabiria                        passenger             Abiria anahitaji taarifa za ratiba.\nnauli                         fare                  Nauli kubwa inaweza kuwazuia watu kutumia huduma.\nratiba                        timetable             Ratiba inapaswa kufuatwa kwa kadiri iwezekanavyo.\nmsongamano wa                                       Msongamano wa magari unaathiri safari za kila siku.\n                              traffic congestion\nmagari\nkituo                         station / stop        Tutakutana kwenye kituo cha basi.\nnjia ya mabasi                bus route             Njia ya mabasi inaunganisha makazi na soko.\nmiundombinu                   infrastructure        Miundombinu bora husaidia safari salama.\nwatembea kwa miguu            pedestrians           Watembea kwa miguu wanahitaji njia salama.\nnjia ya baiskeli              cycle lane            Njia ya baiskeli inaweza kuongeza chaguzi za safari.\n                              accessibility /       Upatikanaji wa huduma hutofautiana kati ya maeneo.\nupatikanaji\n                              availability\nufikivu                       accessibility         Ufikivu wa kituo ni muhimu kwa watu wenye ulemavu.\nusalama barabarani            road safety           Usalama barabarani ni jukumu la kila mtu.\n                                                    Kupunguza magari binafsi kunaweza kupunguza uchafuzi wa\nuchafuzi wa hewa              air pollution\n                                                    hewa.\ngharama                       cost                  Gharama za uendeshaji zinahitaji kuzingatiwa.\n                                                    Ruzuku inaweza kusaidia kupunguza nauli kwa baadhi ya\nruzuku                        subsidy\n                                                    abiria.\nmatengenezo                   maintenance           Matengenezo yanahitajika ili mabasi yawe ya kuaminika.\n                              transfer between      Kubadilisha usafiri huongeza muda wa baadhi ya safari.\nkubadilisha usafiri\n                              services\nkuaminika                     be reliable           Huduma inapaswa kuaminika ili abiria waipange safari.\nkwa kulinganisha              by comparison         Kwa kulinganisha, njia ya pili inahitaji mabadiliko mawili.\nkuliko                        than                  Safari ya basi ni nafuu kuliko safari ya teksi katika mfano huu.\n                              the more … the more   Kadiri huduma inavyokuwa ya kuaminika, ndivyo upangaji wa\nkadiri … ndivyo …\n                              …                     safari unavyorahisika.\nikiwa                         if                    Ikiwa nauli itapungua, watu zaidi wanaweza kumudu safari.\n                                                    Mabasi yanaweza kubeba watu wengi. Hata hivyo, yanahitaji\nhata hivyo                    however\n                                                    matengenezo.\nmaelewano                     compromise            Maelewano yanahitaji kuzingatia gharama na ufikiaji."
+    "vocabVerified": true
   },
   {
     "day": 5,
@@ -444,7 +571,8 @@
     "vocab": [],
     "vocabLayout": "                               housing / residential   Makazi salama yanahitaji huduma za msingi.\nmakazi\n                               area\nhuduma za msingi               basic services          Huduma za msingi zinajumuisha maji na usafi.\nusawa wa kijamii               social equality         Usawa wa kijamii unahitaji kuzingatia vikwazo tofauti.\nkodi ya nyumba                 rent                    Kodi ya nyumba imeongezeka katika mfano huu.\nmpangaji                       tenant                  Mpangaji anauliza kuhusu usalama wa maji.\nmwenye nyumba                  landlord                Mwenye nyumba ana wajibu wa kuwasiliana na wapangaji.\nkaya                           household               Kaya zenye kipato tofauti hukabili gharama tofauti.\nkipato                         income                  Kipato cha kaya kinaathiri uwezo wa kulipa kodi.\nupatikanaji wa maji            access to water         Upatikanaji wa maji hupunguza muda wa kuyatafuta.\ngharama ya huduma              service cost            Gharama ya huduma inapaswa kuelezwa kwa uwazi.\nmiundombinu                    infrastructure          Miundombinu inayotunzwa huongeza uaminifu wa huduma.\nusalama wa makazi              housing safety          Usalama wa makazi ni kipaumbele kwa wapangaji.\nbarabara ya kufikia            access road             Barabara ya kufikia kituo inahitaji matengenezo.\neneo la pembezoni              outlying area           Eneo la pembezoni linaweza kuwa mbali na huduma.\nufikivu                        accessibility           Ufikivu wa huduma ni muhimu kwa watu wenye ulemavu.\nmpango wa mji                  urban plan              Mpango wa mji unahitaji maoni ya wakazi.\nushiriki                       participation           Ushiriki wa wakazi unasaidia kutambua mahitaji.\nmatengenezo                    maintenance             Matengenezo ya bomba hupunguza usumbufu.\nuwajibikaji                    accountability          Uwajibikaji unahitaji maelezo na njia ya malalamiko.\nushahidi                       evidence                Ushahidi kutoka katika kifungu unaunga mkono hoja.\nmsimamo                        position / stance       Tambua msimamo wa kila mwandishi.\nkwa upande mmoja               on one hand             Kwa upande mmoja, mradi unaweza kuongeza huduma.\nkwa upande mwingine on the other hand                  Kwa upande mwingine, gharama zinaweza kuongezeka.\ningawa                         although                Ingawa kituo kiko karibu, ada inaweza kuwa kikwazo.\nkwa kuzingatia                 taking into account     Kwa kuzingatia mahitaji tofauti, kamati ilialika wakazi.",
     "vocabPractice": "Cover the glosses. Explain five entries in Kiswahili and use two in a new recommendation.",
-    "checkpoint": 1
+    "checkpoint": 1,
+    "vocabVerified": false
   },
   {
     "day": 6,
@@ -492,7 +620,8 @@
     },
     "vocab": [],
     "vocabLayout": "ujifunzaji wa maisha                                 Ujifunzaji wa maisha yote hauishii shuleni.\n                                lifelong learning\nyote\nufikiaji                        access               Ufikiaji wa kozi unatofautiana kati ya maeneo.\nufadhili                        funding              Ufadhili wa mafunzo unaweza kupunguza mzigo wa ada.\nujuzi                           skills               Ujuzi wa kidijitali unahitaji mazoezi ya mara kwa mara.\nmwajiri                         employer             Mwajiri anaweza kuruhusu wafanyakazi kuhudhuria kozi.\nmzigo                           burden               Ada inaweza kuwa mzigo kwa familia.\nratiba inayobadilika            flexible schedule    Ratiba inayobadilika inawasaidia wanaofanya kazi.\n                                equality of          Usawa wa fursa unahitaji kuzingatia gharama na mahali.\nusawa wa fursa\n                                opportunity\ncheti                           certificate          Cheti pekee hakitoshi kuthibitisha kila ujuzi.\nmafunzo ya vitendo              practical training   Mafunzo ya vitendo yanaunganisha nadharia na kazi.\nkujitolea                       volunteering         Kujitolea kunaweza kuwa njia ya kupata uzoefu.\nkutathmini                      to evaluate          Tunapaswa kutathmini matokeo ya mpango baada ya mwaka.\nmtaala                          curriculum           Mtaala unapaswa kulingana na mahitaji ya wanafunzi.\nmshiriki                        participant          Kila mshiriki anaalikwa kutoa maoni.\nustadi                          competence           Ustadi huongezeka kwa mazoezi na mrejesho.\nmrejesho                        feedback             Mrejesho wa mkufunzi humsaidia mwanafunzi kujirekebisha.\nchangamoto                      challenge            Muda mdogo ni changamoto kwa baadhi ya wanafunzi.\nkizuizi                         barrier              Gharama ya usafiri inaweza kuwa kizuizi.\nnafasi                          opportunity          Kila mtu anahitaji nafasi ya kuendeleza ujuzi.\nushirikiano                     cooperation          Ushirikiano kati ya waajiri na vyuo unaweza kusaidia.\nmhitimu                         graduate             Mhitimu anaweza kuendelea kujifunza baada ya masomo rasmi.\nstadi                           skills               Kozi hiyo inafundisha stadi za mawasiliano.\nprogramu ya mafunzo training programme               Programu ya mafunzo inapaswa kutathminiwa mara kwa mara.\nkujifunza kwa vitendo learning by doing              Kujifunza kwa vitendo kunawapa washiriki nafasi ya kujaribu.\nkuendeleza ujuzi                to develop skills    Wafanyakazi wanahitaji muda wa kuendeleza ujuzi.",
-    "vocabPractice": "Read three examples aloud. A partner paraphrases each, then supplies the missing expression."
+    "vocabPractice": "Read three examples aloud. A partner paraphrases each, then supplies the missing expression.",
+    "vocabVerified": false
   },
   {
     "day": 7,
@@ -529,12 +658,12 @@
       },
       {
         "term": "ustahiki",
-        "gloss": "suitability /",
+        "gloss": "suitability / qualification",
         "example": "Ustahiki wangu unatokana na mafunzo na uzoefu wa vitendo."
       },
       {
         "term": "uzoefu",
-        "gloss": "qualification experience",
+        "gloss": "experience",
         "example": "Nilipata uzoefu katika huduma kwa wateja."
       },
       {
@@ -644,7 +773,7 @@
       }
     ],
     "vocabPractice": "Choose four expressions for a new paragraph. Change the audience and adjust the register.",
-    "vocabLayout": "nafasi ya mafunzo              training placement      Ninaomba nafasi ya mafunzo katika idara yenu.\nmwombaji                       applicant               Mwombaji aeleze uzoefu unaohusiana na kazi.\n                               suitability /           Ustahiki wangu unatokana na mafunzo na uzoefu wa vitendo.\nustahiki\n                               qualification\nuzoefu                         experience              Nilipata uzoefu katika huduma kwa wateja.\nwasifu                         résumé / profile        Nimeambatanisha wasifu wangu kwa rejea yenu.\nrejea                          reference               Nimeambatanisha jedwali kwa ajili ya rejea.\nmajukumu                       duties                  Majukumu ya nafasi ni pamoja na kupanga taarifa.\nujuzi wa mawasiliano           communication skills    Ujuzi wa mawasiliano husaidia kufanya kazi kwa timu.\nkuambatanisha                  to attach               Nitaambatanisha wasifu pamoja na barua yangu.\nkuzingatia                     to consider             Naomba mzingatie maombi yangu.\nupatikanaji                    availability            Nitaeleza upatikanaji wangu kwa mahojiano.\nkwa heshima                    respectfully            Kwa heshima, naomba nafasi ya mahojiano.\nsifa                           qualifications          Tangazo linaeleza sifa zinazohitajika.\nmahojiano                      interview               Mwombaji anaweza kualikwa kwenye mahojiano.\nmwajiri                        employer                Mwajiri anatafuta mtu mwenye uwezo wa kupanga kazi.\nujuzi wa kazi                  professional skills     Ujuzi wa kazi hujumuisha kupanga na kuwasiliana.\ntangazo                        advertisement           Nimesoma tangazo la nafasi ya mafunzo.\nmwajiriwa                      employee                Mwajiriwa mpya alipokea maelekezo ya awali.\nujuzi wa kupanga               organisational skills   Ujuzi wa kupanga ni muhimu kwa ratiba ya shughuli.\nkushirikiana                   to collaborate          Nimejifunza kushirikiana na watu wa taaluma tofauti.\nkuwasiliana                    to communicate          Ninaweza kuwasiliana kwa heshima na washiriki.\nkuhitimu                       to graduate             Alipohitimu alianza kutafuta mafunzo ya vitendo.\nbarua ya maombi                application letter      Barua ya maombi inapaswa kuonyesha sababu ya kuomba.\nkupata uzoefu                  to gain experience      Ninataka kupata uzoefu wa kufanya kazi na jamii.\nkukidhi mahitaji               to meet requirements    Eleza jinsi ujuzi wako unavyokidhi mahitaji ya nafasi."
+    "vocabVerified": true
   },
   {
     "day": 8,
@@ -796,7 +925,7 @@
       }
     ],
     "vocabPractice": "Use three expressions in a reply, including one you did not use in your first presentation.",
-    "vocabLayout": "ujasiriamali                   entrepreneurship    Ujasiriamali unahitaji tathmini ya soko.\nmtaji                          capital             Mtaji wa mwanzo unaweza kutoka kwenye akiba.\ngharama                        cost                Gharama za usafiri zinaathiri bei ya bidhaa.\nmapato                         revenue             Mapato hutegemea mauzo na bei.\nfaida                          profit              Faida huhesabiwa baada ya kuzingatia gharama.\nhasara                         loss                Hasara inaweza kutokea mauzo yakipungua.\nmteja                          customer            Mteja anahitaji bidhaa yenye ubora unaoeleweka.\nushindani                      competition         Ushindani unaweza kuhamasisha huduma bora.\nsoko                           market              Utafiti wa soko huonyesha mahitaji ya wateja.\nhatari                         risk                Hatari moja ni kupanda kwa gharama za malighafi.\nmkopo                          loan                Mkopo unahitaji mpango wa kulipa.\npendekezo                      proposal            Pendekezo lieleze gharama na manufaa.\nwazo la biashara               business idea       Wazo la biashara linahitaji kuchunguzwa kabla ya kutekelezwa.\nmalighafi                      raw materials       Bei ya malighafi inaweza kubadilika.\nhuduma                         service             Huduma inapaswa kujibu hitaji la wateja.\nbidhaa                         product             Bidhaa mpya itajaribiwa kabla ya kuzalishwa kwa wingi.\nmshindani                      competitor          Mjasiriamali alichunguza bei za mshindani.\nuwekezaji                      investment          Uwekezaji wa vifaa unahitaji mpango wa fedha.\nbajeti                         budget              Bajeti inaonyesha gharama zinazotarajiwa.\nmdau                           stakeholder         Kila mdau anaweza kutoa maoni juu ya mradi.\nuendelevu                      sustainability      Uendelevu unahitaji usimamizi mzuri wa mapato na gharama.\nmahitaji                       needs               Mahitaji ya soko yanaweza kubadilika.\nkupunguza hatari               to reduce risk      Mjasiriamali anaweza kuanza kidogo ili kupunguza hatari.\nkuendesha biashara             to run a business   Kuendesha biashara kunahitaji kumbukumbu sahihi.\nkufanya utafiti wa             to conduct market   Tulifanya utafiti wa soko kabla ya kuamua bei.\nsoko                           research"
+    "vocabVerified": true
   },
   {
     "day": 9,
@@ -969,7 +1098,7 @@
       }
     ],
     "vocabPractice": "Cover the glosses. Explain five entries in Kiswahili and use two in a new recommendation.",
-    "vocabLayout": "gharama za maisha                cost of living       Gharama za maisha huathiri mipango ya familia.\nbajeti                           budget               Bajeti inaonyesha mapato na matumizi yaliyopangwa.\nmatumizi                         expenditure          Matumizi ya usafiri yamewekwa katika bajeti.\nmapato                           income               Mapato ya mwezi yanaweza kutofautiana.\nkodi ya nyumba                   rent                 Kodi ya nyumba ni sehemu kubwa ya bajeti yao.\nakiba                            savings              Akiba husaidia kukabiliana na dharura.\ndeni                             debt                 Deni linapaswa kulipwa kwa mpango unaoeleweka.\nkipaumbele                       priority             Chakula ni kipaumbele kwa familia hiyo.\npunguzo                          discount             Punguzo si faida ikiwa bidhaa haihitajiki.\nmfumuko wa bei                   inflation            Mfumuko wa bei unaweza kupunguza uwezo wa kununua.\ntaarifa                          information          Linganisha taarifa kabla ya kufanya uamuzi.\nushahidi                         evidence             Taja ushahidi unaounga mkono hitimisho lako.\nbei                              price                Bei ya bidhaa moja si kigezo pekee cha uamuzi.\nrisiti                           receipt              Risiti inasaidia kuthibitisha matumizi yaliyofanyika.\nkipato                           income               Kipato cha mwezi kinatumika kulipa gharama muhimu.\ndharura                          emergency            Familia iliweka akiba kwa ajili ya dharura.\nusalama                          safety               Usalama ni muhimu wakati wa kulinganisha usafiri.\nmakadirio                        estimate             Makadirio yanaweza kubadilika bei inapobadilika.\ntofauti                          difference           Tofauti ya gharama imeonyeshwa katika jedwali.\nmanufaa                          benefit              Manufaa ya huduma yanapaswa kupimwa pamoja na gharama.\nmpango wa matumizi               spending plan        Mpango wa matumizi huonyesha vipaumbele vya mwezi.\nuwezo wa kununua                 purchasing power     Kupanda kwa bei kunaweza kupunguza uwezo wa kununua.\nkulinganisha chaguo              to compare options   Kulinganisha chaguo husaidia kuona faida na mipaka.\nkuweka akiba                     to save money        Amina anataka kuweka akiba kila mwezi.\nkukabiliana na                                        Familia inaweza kupanga upya bajeti ili kukabiliana na\n                                 to manage costs\ngharama                                               gharama."
+    "vocabVerified": true
   },
   {
     "day": 10,
@@ -1017,12 +1146,12 @@
     },
     "vocab": [
       {
-        "term": "mfumo wa",
+        "term": "mfumo wa kiotomatiki",
         "gloss": "automated system",
         "example": "Mfumo wa kiotomatiki hupanga oda."
       },
       {
-        "term": "kiotomatiki mfanyakazi",
+        "term": "mfanyakazi",
         "gloss": "employee",
         "example": "Mfanyakazi anahitaji taarifa kabla ya mfumo mpya kuanzishwa."
       },
@@ -1037,12 +1166,12 @@
         "example": "Ujuzi wa kidijitali unahitaji mazoezi."
       },
       {
-        "term": "mafunzo ya ujuzi",
+        "term": "mafunzo ya ujuzi mpya",
         "gloss": "retraining",
         "example": "Mafunzo ya ujuzi mpya yataanza kesho."
       },
       {
-        "term": "mpya tija",
+        "term": "tija",
         "gloss": "productivity",
         "example": "Tija inaweza kuongezeka ikiwa mfumo unafanya kazi vizuri."
       },
@@ -1118,17 +1247,17 @@
       },
       {
         "term": "kujiendesha",
-        "gloss": "to operate",
+        "gloss": "to operate automatically",
         "example": "Baadhi ya taratibu zinaweza kujiendesha."
       },
       {
-        "term": "kubadilisha",
-        "gloss": "automatically",
+        "term": "kubadilisha majukumu",
+        "gloss": "to change roles",
         "example": "Teknolojia inaweza kubadilisha majukumu kazini."
       },
       {
-        "term": "majukumu kupunguza makosa",
-        "gloss": "to change roles to reduce errors",
+        "term": "kupunguza makosa",
+        "gloss": "to reduce errors",
         "example": "Kampuni inatarajia kupunguza makosa ya kuingiza taarifa."
       },
       {
@@ -1143,8 +1272,8 @@
       }
     ],
     "vocabPractice": "Read three examples aloud. A partner paraphrases each, then supplies the missing expression.",
-    "vocabLayout": "mfumo wa\n                                automated system        Mfumo wa kiotomatiki hupanga oda.\nkiotomatiki\nmfanyakazi                      employee                Mfanyakazi anahitaji taarifa kabla ya mfumo mpya kuanzishwa.\nmwajiri                         employer                Mwajiri ana wajibu wa kupanga mafunzo.\nujuzi wa kidijitali             digital skills          Ujuzi wa kidijitali unahitaji mazoezi.\nmafunzo ya ujuzi\n                                retraining              Mafunzo ya ujuzi mpya yataanza kesho.\nmpya\ntija                            productivity            Tija inaweza kuongezeka ikiwa mfumo unafanya kazi vizuri.\najira                           employment              Mabadiliko ya ajira yanapaswa kufuatiliwa.\nutaratibu                       process                 Utaratibu mpya ulihitaji ukaguzi wa usalama.\njukumu                          task / role             Baadhi ya majukumu yanahitaji uamuzi wa binadamu.\nuamuzi                          decision                Uamuzi wa kuanzisha mfumo ulihusisha wafanyakazi.\nusalama wa taarifa              information security    Usalama wa taarifa ni muhimu katika mifumo ya kazi.\ntathmini                        assessment              Tathmini ya mradi itazingatia faida na changamoto.\nmfumo                           system                  Mfumo mpya unaonyesha hali ya oda.\nghala                           warehouse               Bidhaa huwasili ghalani kabla ya kusambazwa.\noda                             order                   Idara zote zinaweza kufuatilia oda.\nmabadiliko                      change                  Mabadiliko yanahitaji mawasiliano na wafanyakazi.\nmtazamo                         viewpoint               Kila msemaji alitoa mtazamo tofauti.\nushahidi                        evidence                Ushahidi zaidi unahitajika kabla ya kuhitimisha.\nushiriki                        participation           Ushiriki wa wafanyakazi unaweza kuboresha mipango.\nprogramu                        software                Programu mpya inaonyesha taarifa kwa idara zote.\n                                to operate              Baadhi ya taratibu zinaweza kujiendesha.\nkujiendesha\n                                automatically\nkubadilisha                                             Teknolojia inaweza kubadilisha majukumu kazini.\n                                to change roles\nmajukumu\nkupunguza makosa                to reduce errors        Kampuni inatarajia kupunguza makosa ya kuingiza taarifa.\nkupata mafunzo                  to receive training     Wafanyakazi wote wanapaswa kupata mafunzo yanayofaa.\nkukusanya taarifa               to gather information   Meneja anaendelea kukusanya taarifa kuhusu matokeo.",
-    "checkpoint": 2
+    "checkpoint": 2,
+    "vocabVerified": true
   },
   {
     "day": 11,
@@ -1170,7 +1299,8 @@
     },
     "vocab": [],
     "vocabLayout": "utambulisho                     identity               Utambulisho unaweza kubadilika kutokana na uzoefu.\nlugha ya asili                  heritage language      Lugha ya asili huunganisha vizazi.\numahiri                         proficiency            Umahiri wa lugha hukua kwa mazoezi.\nmwingiliano                     interaction            Mwingiliano wa jamii huleta mitazamo mipya.\nurithi                          heritage               Familia ilihifadhi urithi wake.\nutamaduni                       culture                Utamaduni hubadilika kadiri jamii inavyobadilika.\nunyanyapaa                      stigma                 Unyanyapaa unaweza kuwazuia wanafunzi kutumia lugha zao.\nushirikishwaji                  inclusion              Ushirikishwaji huimarisha hali ya kujiamini.\nhisia ya kuwa sehemu                                   Lugha inaweza kuimarisha hisia ya kuwa sehemu ya jamii.\n                                sense of belonging\nya jamii\nmila                            customs                Mila nyingine hupitishwa kwa simulizi.\nmtazamo                         perspective            Mtazamo wa mwandishi unaweza kupingwa.\nkutambua                        recognise              Shule zinapaswa kutambua lugha tofauti.\nlahaja                          dialect                Lahaja hizi mbili zina maneno mengi ya pamoja.\nlafudhi                         accent                 Lafudhi yangu ilibadilika nilipohama.\nlugha ya nyumbani               home language          Lugha ya nyumbani inanisaidia kusimulia historia yetu.\nvizazi viwili                   two generations        Vizazi viwili vilishirikiana kutunga wimbo.\nkujieleza                       to express oneself     Anaweza kujieleza kwa lugha zaidi ya moja.\nkuheshimiana                    to respect one another Tunajifunza kuheshimiana hata tukitofautiana.\nmsamiati                        vocabulary             Msamiati wa kazi hutofautiana na ule wa nyumbani.\nmethali                         proverb                Methali hii ina maana gani hapa?\nkukubalika                      to be accepted         Sikuhitaji kubadili jina langu ili nikubalike.\nilhali                          whereas                Mimi husoma kwa sauti ilhali yeye husoma kimoyomoyo.\n                                language               Klabu inajadili jinsi ya kuzuia ubaguzi wa lugha.\nubaguzi wa lugha\n                                discrimination\nkutafsiri                       to translate           Zawadi alitafsiri shairi kwa ajili ya wageni.\nkudumisha                       to sustain             Tunawezaje kudumisha matumizi ya lugha hii?",
-    "vocabPractice": "Choose four expressions for a new paragraph. Change the audience and adjust the register."
+    "vocabPractice": "Choose four expressions for a new paragraph. Change the audience and adjust the register.",
+    "vocabVerified": false
   },
   {
     "day": 12,
@@ -1322,7 +1452,7 @@
       }
     ],
     "vocabPractice": "Use three expressions in a reply, including one you did not use in your first presentation.",
-    "vocabLayout": "taarifa potofu                 misinformation       Taarifa potofu zinaweza kusambaa haraka.\nchanzo                         source               Chanzo cha taarifa kinapaswa kutajwa.\nushahidi                       evidence             Ushahidi thabiti unaunga mkono dai.\ndai                            claim                Dai hilo bado halijathibitishwa.\nuhakiki                        verification         Uhakiki unahitaji muda na vyanzo.\nuhariri                        editing              Uhariri unapaswa kutenganisha habari na maoni.\nkuaminika                      reliable             Chanzo kimoja si lazima kiwe cha kuaminika.\nupendeleo                      bias                 Tunahitaji kutambua upendeleo wa chanzo.\nkusambaza                      disseminate          Usisambaze picha bila kujua muktadha wake.\nufafanuzi                      clarification        Mwandishi aliomba ufafanuzi kutoka kwa taasisi.\nmuktadha                       context              Muktadha wa picha ni muhimu.\nkukanusha                      refute               Ushahidi unaweza kukanusha dai.\nuvumi                          rumour               Uvumi huo ulienea kabla ya mkutano.\ntaarifa rasmi                  official statement   Taarifa rasmi inataja siku ya ukaguzi.\nkichwa cha habari              headline             Kichwa cha habari hakilingani na makala.\nmhariri                        editor               Mhariri aliomba nakala ya barua.\nmwandishi                      writer               Mwandishi alieleza alikopata habari.\nkuthibitisha                   to confirm           Ofisi haijathibitisha tarehe hiyo.\nkusahihisha                    to correct           Gazeti lilisahihisha taarifa yake jana.\npicha ya zamani                old photograph       Picha ya zamani inaweza kupotosha wasomaji.\ntuhuma                         allegation           Tuhuma hizo zinahitaji kuchunguzwa.\nkwa mujibu wa                  according to         Kwa mujibu wa afisa, ukaguzi utafanyika kesho.\nbado haijulikani               still unknown        Bado haijulikani lini kazi itakamilika.\nkuhoji                         to question          Msomaji alihoji usahihi wa takwimu.\nchanzo huru                    independent source   Je, chanzo huru kimethibitisha habari hii?"
+    "vocabVerified": true
   },
   {
     "day": 13,
@@ -1479,12 +1609,12 @@
         "example": "Ukimya unaashiria mabadiliko ya hisia."
       },
       {
-        "term": "kumbukumbu za",
+        "term": "kumbukumbu za familia",
         "gloss": "family records",
         "example": "Waliweka kumbukumbu za familia kabatini."
       },
       {
-        "term": "familia kutunza",
+        "term": "kutunza",
         "gloss": "to look after",
         "example": "Nani atatunza nyaraka hizi?"
       },
@@ -1495,7 +1625,7 @@
       }
     ],
     "vocabPractice": "Cover the glosses. Explain five entries in Kiswahili and use two in a new recommendation.",
-    "vocabLayout": "urithi                         heritage              Urithi huhifadhiwa kwa njia mbalimbali.\nsimulizi                       narrative             Simulizi lina sauti ya msimulizi.\nmsimulizi                      narrator              Msimulizi anaeleza alichokiona.\nmtazamo                        viewpoint             Mtazamo mmoja hauwakilishi kila mtu.\nkizazi                         generation            Vizazi huwasiliana kupitia hadithi.\nkumbukumbu                     memory                Kumbukumbu zinaweza kutofautiana.\ntamaduni                       cultures              Tamaduni hubadilika kadiri muda unavyopita.\nmaadili                        values                Hadithi inawasilisha maadili bila kuyatangaza moja kwa moja.\nkufasiri                       interpret             Wasomaji wanaweza kufasiri mwisho kwa njia tofauti.\nkuhifadhi                      preserve              Vijana walitaka kuhifadhi rekodi.\nushahidi                       evidence              Toa ushahidi kutoka katika kifungu.\nmuhtasari                      summary               Muhtasari huepuka kuongeza matukio.\nsauti ya mwandishi             authorial voice       Sauti ya mwandishi inadhihirisha mashaka.\ndaftari                        notebook              Daftari hilo lilikuwa limechakaa.\nukurasa                        page                  Ukurasa wa mwisho ulikuwa mtupu.\nbeti                           stanzas               Beti mbili zilisomwa ukumbini.\nidhini                         permission            Tulipata idhini ya kunakili shairi.\nkudokeza                       to hint               Alidokeza kwamba kulikuwa na siri.\nkueleza kwa kina               to explain in depth   Bibi alieleza kwa kina historia ya wimbo.\nmfuatano                       sequence              Panga matukio kwa mfuatano wake.\nkufichua                       to reveal             Barua ilifichua sababu ya ukimya wake.\nmabadiliko ya hisia            change of feeling     Ukimya unaashiria mabadiliko ya hisia.\nkumbukumbu za                                        Waliweka kumbukumbu za familia kabatini.\n                               family records\nfamilia\nkutunza                        to look after         Nani atatunza nyaraka hizi?\nhapo awali                     previously            Hapo awali nilidhani kila mtu alikubali."
+    "vocabVerified": true
   },
   {
     "day": 14,
@@ -1654,12 +1784,12 @@
       },
       {
         "term": "kuzoea ratiba",
-        "gloss": "to get used to a",
+        "gloss": "to get used to a schedule",
         "example": "Ilimchukua muda kuzoea ratiba mpya."
       },
       {
         "term": "kwa upande wangu",
-        "gloss": "schedule in my case",
+        "gloss": "in my case",
         "example": "Kwa upande wangu, usafiri ulikuwa rahisi."
       },
       {
@@ -1669,7 +1799,7 @@
       }
     ],
     "vocabPractice": "Read three examples aloud. A partner paraphrases each, then supplies the missing expression.",
-    "vocabLayout": "uhamiaji                       migration              Uhamiaji hutokea kwa sababu tofauti.\nmhamiaji                       migrant                Mhamiaji huyo alijiunga na darasa la jioni.\nmakazi                         housing                Kupata makazi kulihitaji muda.\nfursa                          opportunity            Mafunzo yanaweza kufungua fursa.\nchangamoto                     challenge              Changamoto zake hazikuwa sawa na za jirani yake.\nushiriki                       participation          Ushiriki katika jamii unahitaji nafasi za kukutana.\nmtandao wa msaada              support network        Mtandao wa msaada ulimsaidia kupata taarifa.\nuzoefu                         experience             Uzoefu mmoja hauwakilishi kila mtu.\nkuzoea                         adjust                 Alihitaji muda kuzoea mazingira mapya.\ntangu                          since                  Tangu ahame, amejifunza njia mpya ya kwenda kazini.\nkabla ya                       before                 Kabla ya kuhama, alizungumza na familia.\nbaada ya                       after                  Baada ya kufika, alitafuta taarifa za makazi.\nkuhamia                        to move to             Alihamia Arusha kutafuta kazi.\nkuhama                         to move away           Kuhama kulibadili ratiba yake.\njirani                         neighbour              Jirani yangu alinielekeza sokoni.\nmwenyeji                       local resident, host   Mwenyeji wetu alitupokea kituoni.\nkukodisha nyumba               to let a house         Mwenye nyumba alitukodisha nyumba yake.\nkukodi nyumba                  to rent a house        Tulikodi nyumba karibu na soko.\nndugu                          relative               Ndugu zake walimsaidia kutafuta makazi.\nkikundi cha mafunzo            study group            Kikundi cha mafunzo hukutana Ijumaa.\nkutengwa                       to be excluded         Alijisikia kutengwa mwanzoni.\nkuelekeza                      to direct              Alinielekeza kwenye ofisi ya mtaa.\n                               to get used to a\nkuzoea ratiba                                         Ilimchukua muda kuzoea ratiba mpya.\n                               schedule\nkwa upande wangu               in my case             Kwa upande wangu, usafiri ulikuwa rahisi.\nkwa ujumla                     in general             Kwa ujumla, waliridhika na huduma."
+    "vocabVerified": true
   },
   {
     "day": 15,
@@ -1765,12 +1895,12 @@
         "example": "Kikao kitafanyika Alhamisi."
       },
       {
-        "term": "kumbukumbu za",
+        "term": "kumbukumbu za kikao",
         "gloss": "minutes",
         "example": "Katibu atasoma kumbukumbu za kikao."
       },
       {
-        "term": "kikao kuwasilisha hoja",
+        "term": "kuwasilisha hoja",
         "gloss": "to present a case",
         "example": "Wakazi waliwasilisha hoja zao kwa maandishi."
       },
@@ -1821,8 +1951,8 @@
       }
     ],
     "vocabPractice": "Choose four expressions for a new paragraph. Change the audience and adjust the register.",
-    "vocabLayout": "ushiriki wa raia              civic participation   Ushiriki wa raia unaweza kuboresha maamuzi.\nhuduma ya umma                public service        Huduma ya umma inapaswa kupatikana kwa usawa.\npendekezo                     proposal              Pendekezo linahitaji sababu na hatua.\ntaasisi                       institution           Taasisi ilipokea maoni ya wakazi.\nuwajibikaji                   accountability        Uwajibikaji huimarishwa kwa kutoa taarifa.\nupatikanaji                   accessibility         Upatikanaji wa huduma ni muhimu kwa wote.\nutekelezaji                   implementation        Utekelezaji unahitaji ratiba na rasilimali.\nwadau                         stakeholders          Wadau wajadili gharama na majukumu.\nkipaumbele                    priority              Kipaumbele cha kwanza ni huduma salama.\nrasilimali                    resources             Rasilimali zilizopo zina mipaka.\nmalalamiko                    complaints            Malalamiko yakusanywe kwa uwazi.\ntathmini                      evaluation            Tathmini ifanyike baada ya miezi mitatu.\nhalmashauri                   local council         Halmashauri ilijibu barua yetu.\nkikao                         meeting               Kikao kitafanyika Alhamisi.\nkumbukumbu za\n                              minutes               Katibu atasoma kumbukumbu za kikao.\nkikao\nkuwasilisha hoja              to present a case     Wakazi waliwasilisha hoja zao kwa maandishi.\nmaoni ya wakazi               residents’ views      Maoni ya wakazi yalikusanywa mwezi uliopita.\nsanduku la maoni              suggestion box        Sanduku la maoni liwekwe mlangoni.\ngharama za ziada              extra costs           Nani atalipa gharama za ziada?\nzamu ya jioni                 evening shift         Wafanyakazi wawili waliomba zamu ya jioni.\nkipindi cha majaribio         trial period          Kipindi cha majaribio kitadumu miezi mitatu.\naidha                         in addition           Aidha, tunapendekeza mpokee maoni kwa simu.\nhata hivyo                    however               Hata hivyo, gharama hazijulikani.\nkutoa mrejesho                to give feedback      Kamati itatoa mrejesho baada ya kikao.\nkwa niaba ya                  on behalf of          Ninaandika kwa niaba ya wakazi wa mtaa huu.",
-    "checkpoint": 3
+    "checkpoint": 3,
+    "vocabVerified": true
   },
   {
     "day": 16,
@@ -1974,7 +2104,7 @@
       }
     ],
     "vocabPractice": "Use three expressions in a reply, including one you did not use in your first presentation.",
-    "vocabLayout": "faragha                        privacy                Faragha ya washiriki iheshimiwe.\ndata binafsi                   personal data          Taarifa hizi zina data binafsi.\nidhini                         consent                Je, washiriki walitoa idhini?\nuchakataji wa data             data processing        Eleza kusudi la uchakataji wa data.\nusalama wa kidijitali          digital security       Leo tunajadili usalama wa kidijitali.\nnenosiri                       password               Ninawezaje kubadili nenosiri langu?\nutambulisho                    identity               Picha inaweza kufichua utambulisho wake.\nufichuzi                       disclosure             Ufichuzi huo uliwashangaza washiriki.\nunyanyasaji                                           Shule inaweza kuweka njia salama za kuripoti unyanyasaji\n                               online harassment\nmtandaoni                                             mtandaoni.\nakaunti                        account                Asha alifunga akaunti yake ya zamani.\nmipangilio                     settings               Kagua mipangilio ya faragha.\nuwazi                          transparency           Tunahitaji uwazi kuhusu matumizi ya picha.\nuwajibikaji                    accountability         Uwajibikaji huanza na maelezo ya wazi.\n                                                      Ufuatiliaji wa tabia za watumiaji unaweza kuibua maswali\nufuatiliaji                    tracking\n                                                      kuhusu faragha.\nmatangazo\n                               targeted advertising   Aliona matangazo yaliyolengwa.\nyaliyolengwa\n                                                      Kanuni za ulinzi wa data zinapaswa kueleweka kwa watu wa\nkanuni                         regulations\n                                                      kawaida.\nmtumiaji                       user                   Mtumiaji anaweza kukataa ombi hilo.\n                                                      Mtoa huduma ana wajibu wa kueleza jinsi anavyolinda taarifa\nmtoa huduma                    service provider\n                                                      za wateja.\nushahidi                       evidence               Kuna ushahidi gani wa uvujaji wa taarifa?\nulinzi                         protection             Ulinzi wa faragha ni jukumu la nani?\n                                                      Omba kibali kabla ya kuchapisha picha inayomhusu mtu\nkibali                         permission\n                                                      mwingine.\nkusambaza picha                to share pictures      Ameomba ruhusa ya kusambaza picha.\n                                                      Watumiaji wanapaswa kujua kama wanaweza kufuta taarifa\nkufuta                         to delete\n                                                      zao.\nkuthibitisha                   to verify              Tunataka kuthibitisha chanzo cha habari.\nhatari                         risk                   Kuna hatari gani picha ikisambaa?"
+    "vocabVerified": true
   },
   {
     "day": 17,
@@ -2147,7 +2277,7 @@
       }
     ],
     "vocabPractice": "Cover the glosses. Explain five entries in Kiswahili and use two in a new recommendation.",
-    "vocabLayout": "nishati jadidifu                 renewable energy   Wamewekeza katika nishati jadidifu.\numeme                            electricity        Umeme ulipatikana jioni tu.\njua                              sun                Mfumo huu hutumia nishati ya jua.\nupepo                            wind               Upepo ulizidi wakati wa jioni.\nbetri                            battery            Betri mbili zinahitaji kubadilishwa.\ngridi                            grid               Kijiji chetu kiko mbali na gridi ya taifa.\nuwekezaji                        investment         Uwekezaji huo utagharimu kiasi gani?\nmatengenezo                      maintenance        Nani atalipia matengenezo?\ngharama                          cost               Gharama ilizidi makadirio yetu.\ngharama za awali                 upfront costs      Gharama za awali ziliwalemea wakazi.\nupatikanaji                      access             Upatikanaji wa huduma uliongezeka.\nutafiti                          research           Utafiti ulihusisha kaya zipi?\nuvumbuzi                         innovation         Uvumbuzi huo ulitokana na jaribio dogo.\nmajaribio                        trials             Majaribio yalidumu miezi sita.\nushahidi                         evidence           Ushahidi wetu bado hautoshi.\ntathmini                         evaluation         Tathmini ijayo ihusishe watumiaji wote.\nuchambuzi                        analysis           Uchambuzi ulifanywa na kamati.\n                                                    Uzalishaji wa umeme ulipungua wakati hali ya hewa\nuzalishaji                       generation\n                                                    ilipobadilika.\n                                                    Matumizi ya nishati yanaweza kupangwa kulingana na mahitaji\nmatumizi                         usage\n                                                    ya kila kaya.\nkutegemea                        to depend on       Kijiji kinategemea umeme wa jua.\n                                                    Kijiji kilichaguliwa kwa majaribio kwa sababu kilikuwa mbali\nkijiji                           village\n                                                    na gridi.\nushirikiano                      cooperation        Ushirikiano huo ulisaidia kuboresha huduma.\n                                                    Mzalishaji wa umeme anapaswa kutoa maelezo kuhusu uwezo\nmzalishaji                       producer\n                                                    wa mitambo.\n                                                    Mteja anaweza kulinganisha gharama za huduma kabla ya\nmteja                            customer\n                                                    kuchagua mkataba.\ntakwimu                          statistics         Takwimu hizi ni za mwezi mmoja tu."
+    "vocabVerified": true
   },
   {
     "day": 18,
@@ -2321,7 +2451,7 @@
       }
     ],
     "vocabPractice": "Read three examples aloud. A partner paraphrases each, then supplies the missing expression.",
-    "vocabLayout": "utalii endelevu                 sustainable tourism   Utalii endelevu unahitaji mipango.\nmgeni                           visitor               Kila mgeni alipokea ramani.\nmwongoza watalii                tour guide            Mwongoza watalii alibadili njia.\nurithi                          heritage              Tunalindaje urithi wa eneo hili?\njamii                           community             Jamii ilichagua siku ya mkutano.\nkipato                          income                Kipato hubadilika kutoka msimu hadi msimu.\najira                           employment            Ajira hizi ni za msimu mmoja.\nmapato                          revenue               Mapato yaligawanywa kwa usawa.\ngharama                         cost                  Gharama za usafi ziliongezeka.\nmazingira                       environment           Mazingira safi yanavutia wageni.\nuhifadhi                        conservation          Uhifadhi wa maliasili unahitaji mipango na rasilimali.\nushiriki                        participation         Ushiriki wa wakazi ni muhimu hapa.\nmaamuzi                         decisions             Nani atafanya maamuzi ya mwisho?\nmkataba                         agreement             Mkataba ueleze wajibu wa kila upande.\nmgawanyo                        distribution          Mgawanyo wa mapato unapaswa kufafanuliwa mapema.\nfaida                           benefit               Faida ya ziara hizi ni ipi?\nhasara                          disadvantage          Duka lilipata hasara wakati wa mvua.\n                                                      Ushahidi kuhusu ajira unahitajika ili kutathmini manufaa ya\nushahidi                        evidence\n                                                      mradi.\nuchafuzi                        pollution             Uchafuzi wa maji uliathiri uvuvi.\nrasilimali                      resource              Rasilimali zinazotumiwa na wageni pia zinahitajika na jamii.\nkibali                          permit                Kibali cha kuendesha shughuli kizingatie kanuni za eneo.\n                                                      Mafunzo ya waongoza watalii yanaweza kuongeza ubora wa\nmafunzo                         training\n                                                      huduma.\nmsimu                           season                Msimu wa wageni utaanza lini?\nusafiri                         transport             Wageni walitumia usafiri wa pamoja.\ntathmini                        evaluation            Tathmini itafanyika mwezi ujao."
+    "vocabVerified": true
   },
   {
     "day": 19,
@@ -2473,7 +2603,7 @@
       }
     ],
     "vocabPractice": "Choose four expressions for a new paragraph. Change the audience and adjust the register.",
-    "vocabLayout": "ushirikiano                    cooperation      Ushirikiano wetu ulianza mwaka jana.\nmaendeleo                      development      Tutapimaje maendeleo ya mradi?\nushirika                       cooperative      Ushirika wetu unauza mazao ya wakulima.\nufadhili                       funding          Ufadhili utaendelea kwa miezi sita.\nuwezo                          capacity         Tuna uwezo wa kuendesha warsha mbili.\nuwajibikaji                    accountability   Uwajibikaji unahitaji maelezo ya matumizi.\nuwazi                          transparency     Uwazi ulisaidia kujenga imani.\nvipaumbele                     priorities       Vipaumbele vyao vinatofautiana.\nutegemezi                      dependency       Utegemezi huo unatia wasiwasi.\nujuzi                          skills           Kila mkufunzi ana ujuzi tofauti.\nutekelezaji                    implementation   Utekelezaji utaanza lini?\ntathmini                       evaluation       Walipendekeza tathmini huru.\nmatokeo                        outcomes         Matokeo yamezidi matarajio.\nriba                           interest         Riba ya mkopo inaweza kuongeza gharama za mradi.\ndeni                           debt             Deni la mradi litalipwa lini?\nmchango                        contribution     Mchango wa wakazi utambuliwe.\nushiriki                       participation    Ongeza ushiriki wa vijana.\nmafunzo                        training         Mafunzo ya vitendo yataanza Jumatatu.\nteknolojia                     technology       Teknolojia inayofaa eneo moja huenda isifae eneo jingine.\n                                                Mkataba unaoeleweka unaweza kusaidia kuzuia migogoro ya\nmkataba                        agreement\n                                                baadaye.\n                                                Masharti ya ufadhili yajulikane kabla ya washirika kukubali\nmasharti                       conditions\n                                                mradi.\nushahidi                       evidence         Ushahidi gani unaunga mkono mpango huu?\n                                                Wadau wakipewa nafasi ya kujadili, wanaweza kubaini hatari\nwadau                          stakeholders\n                                                mapema.\nrasilimali                     resources        Rasilimali hizi zitatumikaje?\nuendelevu                      sustainability   Uendelevu wa mradi unategemea nani?"
+    "vocabVerified": true
   },
   {
     "day": 20,
@@ -2500,6 +2630,7 @@
     "vocab": [],
     "vocabLayout": "changamoto                     challenge          Changamoto kuu ni muda.\nsuluhisho                      solution           Suluhisho hilo linahitaji fedha zaidi.\nkipaumbele                     priority           Kipaumbele chetu ni upatikanaji wa maji.\nushahidi                       evidence           Tumia ushahidi kutoka vyanzo viwili.\nutabiri                        forecast           Utabiri huo hauhakikishi matokeo.\nkutokuwa na uhakika            uncertainty        Eleza sababu ya kutokuwa na uhakika.\nrasilimali                     resources          Tuna rasilimali za kuanzia.\nufadhili                       funding            Ufadhili wa sasa utaisha lini?\nushirikiano                    cooperation        Ushirikiano unapunguza gharama.\nuwajibikaji                    accountability     Uwajibikaji unaanza na nani?\nutekelezaji                    implementation     Utekelezaji wa mpango umekwama.\ntathmini                       evaluation         Tathmini ilibaini tatizo jipya.\nmarekebisho                    adjustments        Marekebisho mawili yalipendekezwa.\nmaelewano                      consensus          Pande zote zilifikia maelewano.\nmgongano wa maslahi conflict of interest          Alieleza mgongano wa maslahi mapema.\ngharama                        cost               Gharama zipi hazijatajwa?\nfaida                          benefit            Nani atapata faida kubwa zaidi?\n                                                  Athari za muda mrefu zizingatiwe kabla ya kuidhinisha\nathari                         impact\n                                                  pendekezo.\n                                                  Usawa wa fursa unaweza kuimarishwa kwa kuwashirikisha\nusawa                          equity\n                                                  watu waliopuuzwa.\n                                                  Uendelevu unahitaji mpango unaozingatia uchumi, jamii na\nuendelevu                      sustainability\n                                                  mazingira.\nmuda mfupi                     short term         Tuna muda mfupi wa kuamua.\nmuda mrefu                     long term          Tunahitaji mpango wa muda mrefu.\n                                                  Mafunzo ya mara kwa mara yanaweza kusaidia jamii\nmafunzo                        training\n                                                  kukabiliana na mabadiliko.\nhatari                         risk               Tulitambua hatari mbili mapema.\nkiashiria                      indicator          Gharama pekee si kiashiria cha mafanikio.",
     "vocabPractice": "Use three expressions in a reply, including one you did not use in your first presentation.",
-    "checkpoint": 4
+    "checkpoint": 4,
+    "vocabVerified": false
   }
 ]
