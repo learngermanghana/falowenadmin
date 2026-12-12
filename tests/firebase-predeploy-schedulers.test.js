@@ -19,7 +19,6 @@ test("Firebase predeploy regenerates all scheduled Falowen Admin handlers after 
   const requiredSchedulerPatches = [
     "node scripts/patchAttendanceConfirmationEmails.mjs",
     "node scripts/patchClassSessionReminderEmails.mjs",
-    "node scripts/patchAutoCompleteClassSessions.mjs",
   ];
 
   for (const command of requiredSchedulerPatches) {
@@ -67,4 +66,16 @@ test("Retired monthly course-review email scheduler cannot be recreated", () => 
   }
   const deploy = fs.readFileSync(path.join(root, ".github/workflows/deploy-firebase.yml"), "utf8");
   assert.doesNotMatch(deploy, /patchCourseReviewRequestEmails|createCourseReviewRequestEmailJob/);
+});
+
+test("Retired automatic class completion cannot be scheduled or deployed", () => {
+  assert.equal(fs.existsSync(path.join(root, "scripts/patchAutoCompleteClassSessions.mjs")), false);
+  for (const file of ["functions/index.js", "functions/main.js", "functions/autoCompleteClassSessions.js", "firebase.json", "package.json"]) {
+    const source = fs.readFileSync(path.join(root, file), "utf8");
+    assert.doesNotMatch(source, /createAutoCompleteClassSessionsJob|patchAutoCompleteClassSessions|(?:module\.)?exports\.autoCompleteClassSessions\s*=/);
+  }
+  const deploy = fs.readFileSync(path.join(root, ".github/workflows/deploy-firebase.yml"), "utf8");
+  assert.doesNotMatch(deploy, /patchAutoCompleteClassSessions|createAutoCompleteClassSessionsJob|functions:falowenadmin:autoCompleteClassSessions/);
+  const worker = fs.readFileSync(path.join(root, "functions/autoCompleteClassSessions.js"), "utf8");
+  assert.doesNotMatch(worker, /\bonSchedule\s*\(/);
 });
