@@ -1,7 +1,7 @@
 import { scoreB2PilotRubric } from "../utils/swahiliB2Rubric";
 import { collection, collectionGroup, doc, getDoc, getDocs, limit, or, onSnapshot, orderBy, query, runTransaction, serverTimestamp, startAfter, where } from "firebase/firestore";
 import { db } from "../firebase.js";
-import { submissionDocId, submissionLessonId, canonicalSwahiliSubmission, getSwahiliReviewStatus, swahiliReviewDocId, swahiliLessonKey } from "../utils/swahiliReviewQueue.js";
+import { submissionDocId, submissionLessonId, canonicalSwahiliSubmission, getSwahiliReviewStatus, swahiliReviewDocId, swahiliLessonKey, isB2LessonKey } from "../utils/swahiliReviewQueue.js";
 
 const PAGE_SIZE = 25;
 const reviewRef = (studentId, day) => doc(db, "swahiliTeacherReviews", swahiliReviewDocId(studentId, day));
@@ -125,8 +125,8 @@ export async function retryQueuedSwahiliDelivery({ submission, day }) {
 }
 
 export async function saveSwahiliReview({ submission, day, status, feedback, score, rubric }) {
-  if (day === "b2-day-1") throw new Error("B2 pilot marking is unavailable until a replacement task and protected tutor reference are approved.");
-  if (day === "b2-day-1" && (scoreB2PilotRubric(rubric) === null || scoreB2PilotRubric(rubric) !== score)) throw new Error("Complete all B2 rubric scores before saving.");
+  if (isB2LessonKey(day)) throw new Error("B2 pilot marking is unavailable until a replacement task and protected tutor reference are approved.");
+  if (isB2LessonKey(day) && (scoreB2PilotRubric(rubric) === null || scoreB2PilotRubric(rubric) !== score)) throw new Error("Complete all B2 rubric scores before saving.");
   if (!["reviewed", "needs_revision"].includes(status)) throw new Error("Choose a valid review decision.");
   if (!Number.isInteger(score) || score < 0 || score > 100) throw new Error("Enter a whole-number score from 0 to 100.");
   await runTransaction(db, async (transaction) => {
@@ -141,7 +141,7 @@ export async function saveSwahiliReview({ submission, day, status, feedback, sco
       status,
       markingMethod: "tutor",
       score,
-      ...(day === "b2-day-1" ? { rubric } : {}),
+      ...(isB2LessonKey(day) ? { rubric } : {}),
       submissionVersion: `${latest.submittedAt.seconds}:${latest.submittedAt.nanoseconds}`,
       feedback: feedback.trim().slice(0, 3000),
       reviewedAt: serverTimestamp(),
