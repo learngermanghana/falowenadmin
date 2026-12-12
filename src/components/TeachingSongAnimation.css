@@ -2,3 +2,5 @@
 .teaching-song-animation canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#223549}
 .teaching-song-animation label{display:flex;align-items:center;gap:.35rem;font-size:.9rem}
 .teaching-song-animation small{font-size:.8rem}
+
+.teaching-song-animation canvas.song-caption-strip{aspect-ratio:1280/108;background:#102739;border-radius:8px}

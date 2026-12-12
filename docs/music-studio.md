@@ -387,3 +387,7 @@ New German projects default to Lukas, or Emma for “Die Bank anrufen” and tit
 In a Story animation, select **Analyze recording for preview** to estimate the pulse locally. Export analyzes the decoded recording automatically when **Detect beats during export** is enabled. A manual tempo and first beat take priority. Detection uses a 72–158 BPM search range and can follow subdivisions on syncopated tracks. Verify the preview and use manual timing if needed. Short or unclear recordings fall back to genre timing. No beat data is published.
 
 Choose Dance or Duet for choreography. Highlife and Afrobeat use different gestures. School and work greetings and conversations bring in a supporting performer. Teaching animations use genre timing and estimate word highlights from available line cues when lyrics are shown. Studio retains manual word marks. Neither beat analysis nor word estimates provide verified vocal timings.
+
+### Dedicated teaching scenes
+
+The greetings, friend grammar, dog and ball, interview, bicycle and rail journey, directions, key search and weather stories use local illustrations behind their original teaching actions. The classroom player shows optional timed lyrics in a separate strip below the scene. Missing timing keeps the lyric switch disabled. The Studio export retains its selected subtitle layout. The interview, grammar and route cues still depend on the selected recording and lyric line. No extra media or rendering service is required.

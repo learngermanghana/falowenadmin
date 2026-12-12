@@ -1,7 +1,8 @@
-import { places, placeSvg } from "./musicPlaces.js";
+import { places, placeSvg, lessonPlaces, lessonPlaceSvg } from "./musicPlaces.js";
 // Reusable, original vector environment library. No external assets or network
 // by default. The same design coordinates are used by every render surface.
 const definitions={
+ ...Object.fromEntries(Object.entries(lessonPlaces).map(([id,label])=>[id,{label}])),
  bank:{label:places.bank}, community:{label:places.community},
  home:{label:"Living room",wall:"#f5e6d2",floor:"#ba9275",accent:"#558c85"},
  bedroom:{label:"Bedroom",wall:"#e8e2ef",floor:"#baa68e",accent:"#8c9eaf"},
@@ -26,7 +27,7 @@ const definitions={
  performance:{label:"Music stage",wall:"#325767",floor:"#253d52",accent:"#56988e"},
  abstract:{label:"Abstract",wall:"#d9d6eb",floor:"#b7b5d8",accent:"#7569a5"}
 };
-export const ANIMATION_BACKGROUNDS=Object.freeze(Object.fromEntries(Object.entries(definitions).map(([key,value])=>[key,Object.freeze({...value,objectKey:"animation/backgrounds/v1/"+key+".webp"})])));
+export const ANIMATION_BACKGROUNDS=Object.freeze(Object.fromEntries(Object.entries(definitions).map(([key,value])=>[key,Object.freeze({...value,objectKey:"animation/backgrounds/v1/"+key.toLowerCase()+".webp"})])));
 export function backgroundId(scene,action){
  if(scene==="home"&&action==="rest")return "bedroom";
  if(scene==="transport"&&action==="ride")return "bus";
@@ -43,6 +44,7 @@ const desk=(x,y,w)=>R(x,y,w,30,"#a88160",7)+R(x+18,y+25,18,125,"#88745f",3)+R(x+
 const tree=(x,y,s=1)=>R(x-12*s,y-145*s,24*s,150*s,"#89745d",8)+E(x,y-145*s,65*s,76*s,"#67996b")+E(x-35*s,y-120*s,45*s,50*s,"#83b17b")+E(x+32*s,y-170*s,40*s,43*s,"#91bc83");
 export function illustratedBackgroundSvg(id){
  if(!Object.hasOwn(ANIMATION_BACKGROUNDS,id))return null;
+ if(Object.hasOwn(lessonPlaces,id))return lessonPlaceSvg(id);
  if(Object.hasOwn(places,id))return placeSvg(id);
  const d=ANIMATION_BACKGROUNDS[id];
  const indoor=["home","bedroom","health","school","work","restaurant","market","family"].includes(id);
@@ -95,6 +97,30 @@ export async function loadAnimationBackgrounds(ids){
 
 // Only load assets used by the current song. Include fallback and performance
 // because preview/export may switch motion modes without changing the song.
+const lessonArt={
+ greetings:["community"], dogCases:["garden"], interview:["meetingRoom","home","community"],
+ radZug:["community","station"], weatherAppointment:["studyWall"], homeSearch:["studyWall","community"],
+ directions:["townPlan"], friendGrammar:["community","studyWall","station"]
+};
+function sceneArt(scene,action){
+ return Object.hasOwn(lessonArt,scene)?lessonArt[scene]:[backgroundId(scene,action)];
+}
 export function animationBackgroundIds(plan=[]){
- return [...new Set(["abstract","performance",...plan.flatMap(entry=>[backgroundId(entry.key),...(entry.beats||[]).map(beat=>backgroundId(beat.key,beat.action))])])].sort();
+ return [...new Set(["abstract","performance",...plan.flatMap(entry=>[...sceneArt(entry.key),...(entry.beats||[]).flatMap(beat=>sceneArt(beat.key,beat.action))])])].sort();
+}
+
+// Painting is synchronous. The loader above owns decoding and cache reuse.
+export function paintLessonPlace(ctx,images,id,time=0,dim=0){
+ const image=images?.[id];
+ if(!image?.naturalWidth || !image.naturalHeight)return false;
+ const aspect=ctx.canvas.width/ctx.canvas.height;
+ const width=Math.min(image.naturalWidth,image.naturalHeight*aspect);
+ const height=width/aspect;
+ const left=(image.naturalWidth-width)*(.5+.035*Math.sin(time*.25));
+ ctx.drawImage(image,left,(image.naturalHeight-height)/2,width,height,0,0,1000,1000);
+ if(dim){
+   ctx.fillStyle="rgba(17,32,55,"+dim+")";
+   ctx.fillRect(0,0,1000,1000);
+ }
+ return true;
 }

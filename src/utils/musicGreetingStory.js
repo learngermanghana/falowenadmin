@@ -32,18 +32,21 @@ export function greetingBeat(line,previous={}){
   labels:matches.slice(0,2).map(([,de,en])=>({de,en}))};
 }
 // The untimed view is a clearly labelled vocabulary preview, never inferred lyric timing.
-export function drawGreetingStory(ctx,beat,time,aspect,actor){
+export function drawGreetingStory(ctx,beat,time,aspect,actor,backdrop=()=>false){
  const b=beat||{period:"morning",labels:[],actor:"lead"};
  const sky={morning:"#f3cf91",day:"#91d1e8",evening:"#cf8e98",night:"#243b64"}[b.period]||"#f3cf91";
  const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
  const oval=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();};
- rect(0,0,1000,1000,sky);
+ const town=backdrop("community",b.period==="night"?.68:b.period==="evening"?.29:0);
+ if(!town)rect(0,0,1000,1000,sky);
  oval(130,b.period==="day"?180:335,52/aspect,52,b.period==="night"?"#e8edff":"#fff2b5");
+ if(!town){
  rect(0,635,1000,365,"#8cba81");
  rect(690,300,270,340,"#f2d5ae");
  ctx.beginPath();ctx.moveTo(665,310);ctx.lineTo(825,170);ctx.lineTo(985,310);ctx.closePath();ctx.fillStyle="#98594d";ctx.fill();
  rect(810,430,75,210,"#71544a");rect(722,390,60,92,"#8cc7d9");rect(901,390,35,92,"#8cc7d9");
  rect(0,810,1000,190,"#dbcaad");
+ }
  const action=b.action||"idle";
  actor(275,715,b.actor==="lead"?action:"idle","lead",b.actor==="lead"?b.mood:"neutral");
  actor(535,715,b.actor==="mia"?action:b.goodbye?"greet":"idle","mia","happy");

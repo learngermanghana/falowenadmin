@@ -150,3 +150,42 @@ export function placeSvg(id){
     ["restaurant","bakery","supermarket"].includes(id)?shop(id):street(id);
   return '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">'+defs+art+'</svg>';
 }
+
+// Fixed teaching objects stay in the animated foreground. Leave the central
+// band clear for vocabulary labels, the learner's character and movable props.
+export const lessonPlaces = Object.freeze({
+  garden:"Garden", studyWall:"Study", meetingRoom:"Interview room", townPlan:"Town map"
+});
+export function lessonPlaceSvg(id){
+  if(!Object.hasOwn(lessonPlaces,id))return null;
+  let art="";
+  if(id==="garden"){
+    art=box(0,0,1600,900,glass)+oval(286,155,358,354,sun)+
+      shape("M0 365Q238 152 689 370T1600 280V640H0Z","#84b7a0")+
+      group(0,211,skyline(),1)+
+      repeat(19,i=>group(31+i*87,531,box(-9,-133,18,150,shade)+
+        oval(0,-143,74,100,["#43816d","#6f9d67","#537c54"][i%3])+
+        oval(-22,-176,43,45,"#c5e67e45"),.68+i%4*.12))+
+      box(0,550,1600,350,"#86b86a")+
+      shape("M0 609Q440 551 907 638T1600 604V900H0Z","#a3c96c")+
+      repeat(28,i=>group(i*61,435,shape("M0 15L12 0L24 15V148H0Z",ivory)+box(18,18,6,129,"#cba57c")))+
+      box(0,489,1600,14,ivory)+box(0,549,1600,14,ivory)+
+      repeat(32,i=>group(i*52,574+11*Math.sin(i*6.8),oval(0,0,48,24,["#428260","#558d58"][i%2])+
+        repeat(4,j=>oval(14*j-27,-17+(i*j%9),5,5,[gold,ivory,"#e68577"][j%3]))));
+  }else if(id==="townPlan"){
+    art=box(0,0,1600,900,"#c8ddc1")+repeat(8,i=>box(0,i*125,1600,5,"#faf1d370"))+
+      repeat(11,i=>box(i*158,0,6,900,"#faf1d370"))+
+      repeat(18,i=>group(52+i*92,690+32*Math.sin(i*1.76),oval(8,8,46,31,"#58826955")+
+        oval(0,0,40,34,"#78a576")+oval(-10,-10,24,19,"#92bb7f")));
+  }else if(id==="meetingRoom"){
+    art=room(true)+picture(840,126,.8)+picture(1055,126,.8)+
+      box(1340,74,212,505,shade,6)+repeat(4,i=>box(1350,89+i*120,192,108,"#524035")+books(1355,197+i*120,10))+
+      foliage(1475,545,1.21)+foliage(115,551,1.15)+lamp(680,112);
+  }else{
+    art=box(0,0,1600,900,"url(#warm)")+box(0,531,1600,80,"#995e44")+
+      repeat(32,i=>box(i*51,532,3,80,"#733d30"))+box(0,524,1600,10,ivory)+floor()+
+      box(0,36,1600,9,ivory)+oval(540,263,450,395,sun)+
+      shape("M505 235H912L1510 900H856Z","#ffefb82b");
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">'+defs+art+'</svg>';
+}
