@@ -377,3 +377,9 @@ and during the outro.
 ### A2 Day 13 · Am Montag fange ich an
 
 The exact published Day 13 recording uses a dedicated illustrated interview story in the classroom player and adaptive Studio exports. Actual line cues select vocabulary-based preparation, bus, company, interview, experience, work, agreement and Monday scenes. Unrecognized lines keep the last scene without adding a vocabulary label. Timing is still supplied by the existing recording-matched lyric pack; no timing or audio is rewritten. Without complete timing the classroom shows the preparation illustration without invented cue transitions. No extra paid service is used. Review against the actual recording before publishing an export.
+
+### Recurring music characters
+
+In Story mode, select the lead and open Storyboard & scene changes. Select **Duet · dance together** for a screen to put the lead and partner on stage. Lukas and Emma pair together. Kwame and Ama pair together. The lead alone follows imported mouth cues. Movement follows playback time and genre tempo, without detecting beats in the recording.
+
+New German projects default to Lukas, or Emma for “Die Bank anrufen” and titles naming Emma. Saved selections take priority. Teaching slides use the automatic cast and lyric cues independently of local Studio edits. “Wir tanzen zusammen” and “Tunacheza pamoja” trigger the duet automatically. Singer mode keeps its solo framing.

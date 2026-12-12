@@ -18,7 +18,7 @@ export const STORY_SCENES = {
   beach:"Beach / seaside", holiday:"Holiday / hotel", museum:"Museum / gallery",
   health:"Health / hospital", nature:"Nature / environment", world:"Culture / world"
 };
-export const STORY_ACTIONS = {idle:"Stand",walk:"Walk",dance:"Dance",call:"Phone call",eat:"Eat",drink:"Drink",work:"Work / study",talk:"Talk",wait:"Wait",sit:"Sit",rest:"Rest",ride:"Ride",headache:"Feel unwell",examine:"Examination",read:"Read",write:"Write",greet:"Greet / wave",throw:"Throw",pickup:"Pick up",search:"Search", "open-door":"Open door",carry:"Carry",give:"Give",look:"Look",buy:"Buy",cycle:"Cycle",run:"Run"};
+export const STORY_ACTIONS = {idle:"Stand",walk:"Walk",dance:"Dance",duet:"Duet · dance together",call:"Phone call",eat:"Eat",drink:"Drink",work:"Work / study",talk:"Talk",wait:"Wait",sit:"Sit",rest:"Rest",ride:"Ride",headache:"Feel unwell",examine:"Examination",read:"Read",write:"Write",greet:"Greet / wave",throw:"Throw",pickup:"Pick up",search:"Search", "open-door":"Open door",carry:"Carry",give:"Give",look:"Look",buy:"Buy",cycle:"Cycle",run:"Run"};
 const retailScenes = new Set(["market", "bakery", "supermarket", "pharmacy"]);
 const terms = {
   bakery: /(?:^|[^\p{L}])(?:bäckerei(?:en)?|baeckerei(?:en)?|duka la mikate)(?![\p{L}])/u,
@@ -92,12 +92,21 @@ export const STORY_CHARACTERS={
   violet:{skin:"#bd8864",shirt:"#a595da",hair:"#382632"},
   kwame:{name:"Kwame",skin:"#875338",shirt:"#e9af53",hair:"#27232a",style:"short"},
   ama:{name:"Ama",skin:"#9b6246",shirt:"#cb788a",hair:"#30212b",style:"braids"},
-  lukas:{name:"Lukas",skin:"#e5b394",shirt:"#688ebd",hair:"#68452e",style:"swept"},
+  emma:{name:"Emma Schneider",skin:"#d99a74",shirt:"#b83e60",hair:"#492736",style:"ponytail"},
+  lukas:{name:"Lukas Weber",skin:"#e5b394",shirt:"#688ebd",hair:"#68452e",style:"swept"},
   amina:{name:"Amina",skin:"#704733",shirt:"#55b9b2",hair:"#252329",style:"bun"}
 };
+export function musicLead(title="",language="de"){
+  if(language==="sw")return "kwame";
+  return /\b(?:emma|die bank anrufen)\b/i.test(title) ? "emma" : "lukas";
+}
+export function musicPartner(lead){
+  return ({lukas:"emma",emma:"lukas",kwame:"ama",ama:"kwame",amina:"kwame"})[lead] || "amina";
+}
 export function storyAction(text=""){
   const v=String(text).toLowerCase();
   const rules=[
+    ["duet",/\b(?:wir tanzen (?:zusammen|zu zweit)|komm,? wir tanzen|tuna(?:cheza|imba) pamoja)\b/u],
     ["call",/telefon|anruf|anrufen|ruf\w*.*\ban\b|nampigia|\b(?:kupiga|ninapiga|anapiga|alipiga|tunapiga) simu\b/u],
     ["give",/bezahl\w*|\b(?:kulipa|ninalipa|nalipa|tunalipa|nimelipa)\b|\bzahl(?:e|en|st|t)\b|\b(bar|mit karte|stimmzettel|stimm\w* ab|kreuz.*stimmzettel)\b/u],
     ["cycle",/fahr\w*.*\b(?:rad|fahrrad|baiskeli)\b/u],
@@ -198,7 +207,7 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
       if(journey)transportState=journey;
       const interview=location==="interview"?interviewStep(line,interviewLocation):undefined;
       if(interview)interviewLocation=interview.stage;
-      return {key:location,greeting,interview,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props:vocabularyProps(line),labels:vocabularyLabels(line),shopping,route,search,weather,journey,dog};
+      return {key:selected==="duet"?"stage":location,greeting,interview,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props:vocabularyProps(line),labels:vocabularyLabels(line),shopping,route,search,weather,journey,dog};
     });
     lastLocation=location;
     return {key:manual?override:automatic,start:scene.start,beats,objectKey};
@@ -227,6 +236,11 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   // Keep the camera fixed within a shot. Character and environmental animation
   // still use t, but mouth cues must never cause visible reframing or drift.
   const zoom=1.02;ctx.translate(500,500);ctx.scale(zoom,zoom);ctx.translate(-500,-500);
+  if(options.action==="duet"){
+    drawDuet(ctx,w/h,t,options);
+    ctx.restore();
+    return;
+  }
   if(key==="greetings"){
     const aspect=w/h;
     drawGreetingStory(ctx,options.greeting,time,aspect,(x,y,action,who,mood)=>{
@@ -316,7 +330,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   let actorCount=0;
   const person=(x,y,phase=0)=>{
     const isLead=actorCount++===0;
-    const character=isLead?(STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber):STORY_CHARACTERS[options.character==="amina"?"lukas":"amina"];
+    const character=isLead?(STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber):STORY_CHARACTERS[actorCount===2?musicPartner(options.character):options.character==="ama"?"amina":"ama"];
     const action=isLead?(options.action||"idle"):(key==="health"?(options.action==="examine"?"doctor":"talk"):"idle");
     const mood=isLead?(options.mood||"neutral"):"neutral";
     const aspect=w/h;
@@ -490,4 +504,41 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   if(!image)for(let i=0;i<5;i++)circle(80+i*215+12*Math.sin(t*.35+i),950,48,mid);
 
   ctx.restore();
+}
+
+// Keep both performers in frame in a landscape lesson and a vertical short.
+// Motion uses playback time so scrubbing and exporting reproduce the same pose.
+function drawDuet(ctx,aspect,time,options){
+  const lead=options.character || "lukas";
+  const cast=[lead,musicPartner(lead)];
+  const sky=ctx.createLinearGradient(0,0,0,1000);
+  sky.addColorStop(0,"#201835");
+  sky.addColorStop(.69,"#734059");
+  sky.addColorStop(1,"#251831");
+  ctx.fillStyle=sky;
+  ctx.fillRect(0,0,1000,1000);
+  const scale=Math.min(2.12,aspect*2.52);
+  const spacing=Math.min(238,225/aspect);
+  const floor=776;
+  for(let i=0;i<2;i++){
+    const side=i?1:-1;
+    const x=500+side*spacing;
+    const lamp=x+side*45*Math.sin(time*.65);
+    ctx.fillStyle=i?"rgba(255,179,104,.15)":"rgba(127,222,247,.15)";
+    ctx.beginPath();
+    ctx.moveTo(lamp-24,0);ctx.lineTo(lamp+24,0);
+    ctx.lineTo(x+205,floor);ctx.lineTo(x-205,floor);ctx.fill();
+    ctx.fillStyle="#ffe4ac";
+    ctx.beginPath();ctx.ellipse(lamp,27,25,10,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="rgba(20,12,35,.55)";
+    ctx.beginPath();ctx.ellipse(x,floor,scale*60/aspect,scale*7,0,0,Math.PI*2);ctx.fill();
+    ctx.save();
+    ctx.translate(x,floor-scale*156);
+    ctx.scale(-side*scale/aspect,scale);
+    drawIllustratedActor(ctx,STORY_CHARACTERS[cast[i]]||STORY_CHARACTERS.lukas,{
+      time:time+i*.075,action:"dance",mood:"happy",
+      mouthShape:i?"X":options.mouthShape||"X",performance:i?undefined:options.performance
+    });
+    ctx.restore();
+  }
 }
