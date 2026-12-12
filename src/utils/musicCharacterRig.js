@@ -15,13 +15,22 @@ function line(ctx,points,color,width=2){ctx.lineCap="round";ctx.lineJoin="round"
 function shade(ctx,color,x,y,x2,y2,amount=.2){const g=ctx.createLinearGradient(x,y,x2,y2);const rgb=color.slice(1).match(/../g).map(v=>parseInt(v,16));const darker="#"+rgb.map(v=>Math.round(v*(1-amount)).toString(16).padStart(2,"0")).join("");g.addColorStop(0,color);g.addColorStop(1,darker);return g;}
 
 // Pure joint layout, shared by the recurring cast.
-export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X"){
+export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X",style="pop",elapsed=1){
   const sway=Math.sin(time*2), stride=Math.sin(time*(action==="run"?10:5));
   const pose={left:[-43,-5,-48,32],right:[43,-5,48,32],legs:[[-18,87,-21,145],[18,87,21,145]],lean:sway*.018,headTilt:Math.sin(time*.9)*.025,seated:false,prop:null};
   if(action==="walk"||action==="dance"||action==="run"){
     pose.left=[-42,0,-48+stride*15,30];pose.right=[42,0,48-stride*15,30];
     pose.legs=[[-18,87,-21+stride*22,141],[18,87,21-stride*22,141]];
     pose.lean=action==="run"?.12+stride*.035:stride*.045;
+    if(action!=="dance"){
+      const reach=action==="run"?24:15;
+      const lift=action==="run"?31:16;
+      pose.legs=[-1,1].map(side=>{
+        const swing=side*stride, bend=Math.max(0,-side*Math.cos(time*(action==="run"?10:5)));
+        return [side*16+swing*reach*.6+9*bend,90-bend*lift*.45,side*18+swing*reach,145-lift*bend];
+      });
+      pose.headTilt=-pose.lean*.6;
+    }
     if(action==="dance"){
       const pulse=Math.cos(time*5);
       pose.left=[-48,-16+8*stride,-65,-39+22*stride];
@@ -29,11 +38,20 @@ export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X"){
       pose.legs=[[-23,88+4*pulse,-27-11*Math.max(0,stride),145-15*Math.max(0,stride)],
                  [23,88-4*pulse,27+11*Math.max(0,-stride),145-15*Math.max(0,-stride)]];
       pose.headTilt=-stride*.08;
+      if(style==="highlife"){
+        pose.left=[-47,-3,-62+12*pulse,-23+11*stride];
+        pose.right=[47,-3,62+12*pulse,-23-11*stride];
+        pose.lean=stride*.085;
+      }else if(style==="afro"){
+        pose.left=[-50,-13,-37+13*stride,-46+11*pulse];
+        pose.right=[50,-13,37+13*stride,-46-11*pulse];
+        pose.headTilt+=.055*Math.sin(time*10);
+      }
     }
   }else if(action==="cycle"){
     pose.seated=true;pose.lean=.09;pose.left=[-36,-6,52,-23];pose.right=[43,-10,85,-24];
     pose.legs=[[-15,64,12+stride*17,110+Math.cos(time*4)*19],[26,75,43-stride*17,108-Math.cos(time*4)*19]];
-  }else if(action==="call"){pose.right=[51,-6,33,-85];pose.headTilt=.09;pose.prop="phone";}
+  }else if(action==="call"){const raise=1-Math.exp(-elapsed*6);pose.right=[52,-8,51-18*raise,12-97*raise];pose.headTilt=.09*raise+.018*sway;pose.prop="phone";}
   else if(action==="headache"||mood==="sick"&&action==="idle"){pose.left=[-52,-19,-32,-108];pose.headTilt=-.10;pose.lean=-.035;}
   else if(action==="drink"){const sip=mouthShape==="X"?(1+Math.sin(time*2))/2:0;pose.right=[47,6,28-8*sip,9-57*sip];pose.prop="cup";}
   else if(action==="rest"||action==="sit"||action==="ride"){
@@ -50,7 +68,7 @@ export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X"){
   else if(action==="greet"){pose.right=[47,-18,55+8*sway,-70];pose.headTilt=.025;}
   else if(action==="search"){pose.left=[-44,4,-18,26];pose.right=[44,-8,62,-12];pose.headTilt=.08;pose.lean=.035;}
   else if(action==="kneel"){pose.seated=true;pose.legs=[[-30,70,-45,118],[26,70,48,120]];pose.left=[-42,10,-18,32];pose.right=[40,8,52,35];pose.headTilt=.12;pose.lean=.08;}
-  else if(action==="open-door"){pose.right=[42,0,78,-10];pose.headTilt=.05;}
+  else if(action==="open-door"){pose.right=[53,-5,100-38*(1-Math.exp(-elapsed*3)),-10];pose.headTilt=.05;}
   else if(action==="bag-search"){pose.left=[-40,4,-18,24];pose.right=[40,4,24,30];pose.headTilt=.1;}
   else if(action==="reveal"){pose.left=[-42,-10,-22,-40];pose.right=[42,8,20,24];pose.headTilt=-.04;}
   else if(action==="pickup"){pose.left=[-40,8,-18,24];pose.right=[44,10,10,48];}
@@ -62,11 +80,13 @@ export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X"){
   else if(action==="give"||action==="buy"){pose.right=[48,0,77,5+7*sway];pose.left=[-40,4,-19,22];}
   else if(action==="look"){pose.headTilt=-.11;pose.right=[48,-24,37,-70];}
   else if(action==="wait"){pose.left=[-41,8,-13,28];pose.right=[41,8,13,28];}
+  if(action==="read"){pose.headTilt=.055+.04*sway;pose.lean=.018*Math.sin(time);}
+  if(action==="listen"){pose.headTilt=.055+.035*Math.sin(time*3);pose.right=[44,3,27,28];}
   return pose;
 }
 
-export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="neutral",mouthShape="X",doctor=false,performance}={}){
-  const pose=actorPose(action,time,mood,mouthShape), skin=character.skin, hair=character.hair, shirt=doctor?"#eaf3f3":character.shirt;
+export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="neutral",mouthShape="X",doctor=false,performance,style,elapsed}={}){
+  const pose=actorPose(action,time,mood,mouthShape,style,elapsed), skin=character.skin, hair=character.hair, shirt=doctor?"#eaf3f3":character.shirt;
   const cloth=shade(ctx,shirt,-35,-42,35,54,.25);
   const face=shade(ctx,skin,-27,-115,32,-57,.18);
   const pants=doctor?"#536b80":"#34435a";
@@ -88,6 +108,7 @@ export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="n
     ctx.rotate(Math.sin(amount * Math.PI * 2) * .14);
   }
   // Back hair, legs, shoes and torso are separate layers.
+  if(character.style==="bob")path(ctx,hair,[M(-37,-99),Q(-37,-148,0,-137),Q(43,-139,38,-87),L(46,-48),Q(0,-39,-44,-48),Z],INK);
   if(character.style==="ponytail"){
     const tip=-47+5*Math.sin(time*3);
     path(ctx,hair,[M(-18,-124),Q(-68,-143,-48,-91),Q(-40,-63,tip,-49),Q(-8,-58,-23,-99),Z],INK);
@@ -122,8 +143,16 @@ export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="n
   path(ctx,hair,[M(-33,-11),Q(-38,-44,-15,-49),Q(13,-58,32,-35),Q(38,-22,29,-10),L(25,-25),Q(8,-19,-3,-30),Q(-20,-21,-28,-12),Z],INK);
   if(character.style==="short"||!character.style){for(let i=0;i<8;i++)oval(ctx,-25+i*7,-35-5*Math.sin(i*.7),6,7,hair);}
   if(character.style==="swept")path(ctx,hair,[M(-31,-21),Q(-24,-52,9,-53),Q(30,-52,36,-35),Q(1,-43,-10,-24),Z]);
+  if(character.style==="curls")for(let i=0;i<9;i++)oval(ctx,-30+i*7.5,-30-15*Math.sin(i*Math.PI/8),8,9,hair);
+  if(character.style==="swept"||character.style==="ponytail"){
+    for(let i=0;i<3;i++)path(ctx,null,[M(-27+i*8,-34),Q(-16+i*7,-49,8+i*5,-43)],"rgba(255,219,174,.26)",1.5);
+  }
   if(character.style==="bun")oval(ctx,20,-49,18,16,hair,INK);
   if(character.style==="braids"){for(let i=0;i<5;i++)line(ctx,[[-22+i*10,-36],[-20+i*10,-23]],"#59414b",1.4);}
+  for(const side of [-1,1]){
+    oval(ctx,side*19,13,7,3.5,"rgba(208,76,65,.15)");
+    if(["bob","ponytail"].includes(character.style))oval(ctx,side*31,12,2.6,4,"#ffce75",INK);
+  }
   const troubled=["sick","sad","worried"].includes(mood);
   const blink= Math.sin(time*1.53)>.992 || action==="rest"&&mouthShape==="X";
   for(const side of [-1,1]){
@@ -142,6 +171,17 @@ export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="n
     line(ctx,[shoulder,[ex,ey]],INK,21);line(ctx,[shoulder,[ex,ey]],shirt,17);
     line(ctx,[[ex,ey],[hx,hy]],INK,15);line(ctx,[[ex,ey],[hx,hy]],skin,12);
     oval(ctx,hx,hy,7,8,skin,INK);
+    oval(ctx,hx-side*5,hy-3,3,4,skin);
+    if(side===-1 && character.style==="swept"){
+      line(ctx,[[hx-6,hy-9],[hx+6,hy-9]],"#29394c",5);
+      oval(ctx,hx,hy-9,4,4,"#bdd7df",INK);
+    }
+    if(side===1 && (action==="give"||action==="buy")){
+      ctx.save();ctx.translate(hx+9,hy-6);ctx.rotate(-.15);
+      path(ctx,"#247c79",[M(-11,-8),L(12,-8),L(12,7),L(-11,7),Z],INK);
+      line(ctx,[[-10,-4],[11,-4]],"#f3d483",2);
+      ctx.restore();
+    }
     if(side===1&&pose.prop==="phone"){
       ctx.save();ctx.translate(hx,hy-12);ctx.rotate(.16);
       path(ctx,"#35465a",[M(-6,-13),Q(-8,-16,-4,-16),L(6,-16),Q(9,-16,9,-12),L(9,13),Q(9,16,5,16),L(-5,16),Q(-8,16,-8,12),Z],INK);line(ctx,[[-3,-11],[4,-11]],"#9ac5cd",2);ctx.restore();

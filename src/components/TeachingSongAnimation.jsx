@@ -1,3 +1,4 @@
+import { drawHighlightedWord, estimateWordStarts, wordAtTime } from "../utils/musicPerformance.js";
 import { vocabularyHighlight, vocabularyProps, vocabularyLabels } from "../utils/musicVocabularyProps.js";
 import { drawFriendGrammar, friendSongKey } from '../utils/musicFriendGrammar.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -41,7 +42,9 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
       if(showLyrics && line){
         const strip=beat.key==='homeSearch'?53:84;
         ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,ctx.canvas.height-strip,ctx.canvas.width,strip);
-        ctx.fillStyle='#fff';ctx.font='bold 26px sans-serif';ctx.fillText(line,ctx.canvas.width/2,ctx.canvas.height-strip/2+9,ctx.canvas.width-36);
+        ctx.fillStyle='#fff';ctx.font='bold 26px sans-serif';ctx.textAlign="center";
+        const starts=estimateWordStarts(line,cues[i],cues[i+1]?.start,player.duration);
+        drawHighlightedWord(ctx,line,wordAtTime(starts,time),ctx.canvas.height-strip/2+9,ctx.canvas.width-36,"#fff");
       }
     };
     const tick=()=>{draw();if(!player.paused&&!player.ended)frame=requestAnimationFrame(tick);};
@@ -56,6 +59,7 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
   return <div className="teaching-song-animation">
     <canvas ref={canvas} width="640" height="360" role="img" aria-label={sw?'Uhuishaji wa wimbo':'Liedanimation'} />
     <label><input type="checkbox" checked={showLyrics} disabled={!timed} onChange={e=>setShowLyrics(e.target.checked)}/>{sw?' Onyesha maneno':' Liedtext anzeigen'}</label>
+    {timed && showLyrics && <small>{sw?'Muda wa kila neno umekadiriwa.':'Die Wortzeiten sind geschätzt.'}</small>}
     {!timed && <small>{sw?'Maneno yanayofuata sauti hayapatikani bado.':'Synchronisierter Liedtext ist für diese Aufnahme noch nicht verfügbar.'}</small>}
     {showLyrics && timingStatus==='estimated' && <small>{sw?'Muda wa maneno umekadiriwa; tafadhali kagua.':'Zeitmarken sind geschätzt und sollten beim Hören geprüft werden.'}</small>}
   </div>;

@@ -92,6 +92,8 @@ export const STORY_CHARACTERS={
   violet:{skin:"#bd8864",shirt:"#a595da",hair:"#382632"},
   kwame:{name:"Kwame",skin:"#875338",shirt:"#e9af53",hair:"#27232a",style:"short"},
   ama:{name:"Ama",skin:"#9b6246",shirt:"#cb788a",hair:"#30212b",style:"braids"},
+  jonas:{name:"Jonas Müller",skin:"#9f6744",shirt:"#267675",hair:"#211c27",style:"curls"},
+  leila:{name:"Leila",skin:"#bb7755",shirt:"#7554a3",hair:"#241d30",style:"bob"},
   emma:{name:"Emma Schneider",skin:"#d99a74",shirt:"#b83e60",hair:"#492736",style:"ponytail"},
   lukas:{name:"Lukas Weber",skin:"#e5b394",shirt:"#688ebd",hair:"#68452e",style:"swept"},
   amina:{name:"Amina",skin:"#704733",shirt:"#55b9b2",hair:"#252329",style:"bun"}
@@ -101,7 +103,7 @@ export function musicLead(title="",language="de"){
   return /\b(?:emma|die bank anrufen)\b/i.test(title) ? "emma" : "lukas";
 }
 export function musicPartner(lead){
-  return ({lukas:"emma",emma:"lukas",kwame:"ama",ama:"kwame",amina:"kwame"})[lead] || "amina";
+  return ({jonas:"leila",leila:"jonas",lukas:"emma",emma:"lukas",kwame:"ama",ama:"kwame",amina:"kwame"})[lead] || "amina";
 }
 export function storyAction(text=""){
   const v=String(text).toLowerCase();
@@ -232,12 +234,17 @@ export function storyAtmosphere(text=""){
 export function drawStoryScene(ctx,key,time,genre="",options={}){
   const {width:w,height:h}=ctx.canvas;
   const t=Math.max(0,time)*storyTempo(genre);
+  const danceTime=Number.isFinite(options.pulse)?options.pulse*Math.PI/5:t;
+  const style=/palm|highlife/i.test(genre)?"highlife":/afro|amapiano/i.test(genre)?"afro":"pop";
+  const elapsed=Math.max(0,time-(options.beatStart||0));
+  const traveling=["walk","run"].includes(options.action);
+  const travel=traveling?Math.tanh(elapsed*(options.action==="run"?1.1:.58)):0;
   ctx.save();ctx.scale(w/1000,h/1000);
   // Keep the camera fixed within a shot. Character and environmental animation
   // still use t, but mouth cues must never cause visible reframing or drift.
   const zoom=1.02;ctx.translate(500,500);ctx.scale(zoom,zoom);ctx.translate(-500,-500);
   if(options.action==="duet"){
-    drawDuet(ctx,w/h,t,options);
+    drawDuet(ctx,w/h,danceTime,options,style);
     ctx.restore();
     return;
   }
@@ -327,25 +334,47 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   const rect=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,a,b);};
   const circle=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
   const line=(x,y,a,b,c,width=8)=>{ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();};
+  // Follow walking shots with a shallow pan. Keep speech and lyric framing fixed.
+  if(traveling)ctx.translate(8-16*travel,0);
   let actorCount=0;
   const person=(x,y,phase=0)=>{
     const isLead=actorCount++===0;
-    const character=isLead?(STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber):STORY_CHARACTERS[actorCount===2?musicPartner(options.character):options.character==="ama"?"amina":"ama"];
-    const action=isLead?(options.action||"idle"):(key==="health"?(options.action==="examine"?"doctor":"talk"):"idle");
+    const supporting=key==="school"?"leila":key==="work"?"jonas":key==="health"?"leila":musicPartner(options.character);
+    const partner=supporting===options.character?musicPartner(options.character):supporting;
+    const character=isLead?(STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber):STORY_CHARACTERS[actorCount===2?partner:["jonas","ama","kwame"].find(id=>id!==partner && id!==options.character)];
+    const action=isLead?(options.action||"idle"):(key==="health"?(options.action==="examine"?"doctor":"talk"):options.action==="greet"?"greet":options.action==="give"?"buy":options.action==="talk"?"listen":"idle");
     const mood=isLead?(options.mood||"neutral"):"neutral";
     const aspect=w/h;
     // Compensate for scene-space stretching so the illustrated actor is not distorted.
     const camera=options.camera||"medium";
     const scale=isLead?(camera==="close"?3.0:camera==="medium"?2.35:1.65):1.55;
-    const fit=Math.min(scale,aspect*5.8);
-    const shift=action==="walk"||action==="run"?Math.sin(t*.6)*50:0;
+    const sideBySide=["school","work"].includes(key) && ["talk","greet"].includes(options.action);
+    const fit=Math.min(scale,aspect*(sideBySide?2.85:action==="open-door"?3.1:5.8));
+    const shift=isLead&&traveling?(travel-.5)*(aspect<1?155:250):0;
     if(isLead){
       x=key==="health"?650:key==="performance"?500:aspect<1?500:Math.min(710,Math.max(320,x));
       y=camera==="close"?545:camera==="medium"?560:570;
       if(action==="rest"||action==="sit"||action==="ride")y+=24;
     }else if(key==="health"){x=315;y=585;}
+    if(sideBySide){
+      x=isLead?700:300;
+      y=816-fit*156;
+    }
+    if(action==="open-door")x=Math.min(x,970-136*fit/aspect);
     ctx.save();ctx.translate(x+shift,y);ctx.scale(fit/aspect,fit);
-    drawIllustratedActor(ctx,character,{time:t+phase,action,mood,mouthShape:isLead?options.mouthShape||"X":"X",doctor:!isLead&&key==="health",performance:isLead?options.performance:undefined});
+    ctx.fillStyle="rgba(25,19,36,.2)";
+    ctx.beginPath();ctx.ellipse(0,["sit","ride","rest"].includes(action)?132:156,47,6,0,0,Math.PI*2);ctx.fill();
+    if(action==="sit"){
+      rect(-37,45,74,12,"#7a4530");
+      rect(-32,55,7,73,"#553225");rect(25,55,7,73,"#553225");
+    }
+    if(action==="open-door"){
+      const open=1-Math.exp(-elapsed*3);
+      rect(44,-128,68,282,"#36283c");
+      rect(44,-128,68-38*open,282,"#ac7147");
+      circle(100-38*open,-10,5,"#fce09c");
+    }
+    drawIllustratedActor(ctx,character,{time:action==="dance"?danceTime:t+phase,style,elapsed,action,mood,mouthShape:isLead?options.mouthShape||"X":"X",doctor:!isLead&&key==="health",performance:isLead?options.performance:undefined});
     ctx.restore();
   };
   const image=options.backgrounds?.[backgroundId(key,options.action)];
@@ -374,7 +403,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     rect(40,90,250,150,"rgba(255,255,255,.32)");rect(54,104,222,122,"#b8d9dc");line(165,104,165,226,"#f7f3e8",9);line(54,165,276,165,"#f7f3e8",8);
     circle(840,110,45,"rgba(255,244,196,.55)");
   }else {circle(800,175,95,options.night?"#c9d7e7":"#ffeab4");rect(0,700,1000,300,mid);}
-  ctx.fillStyle="rgba(38,42,40,.13)";ctx.beginPath();ctx.ellipse(785,820,150,24,0,0,Math.PI*2);ctx.fill();
+
   if(key==="football"){
     // Friends watch a match on a screen in the park; the song does not say they play.
     rect(0,0,1000,700,"#80b9c9");circle(810,140,65,"#ffe29a");
@@ -498,6 +527,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     for(let i=0;i<5;i++)line(center-160+i*72,690,center-160+i*72,830,"rgba(55,84,105,.18)",2);
   }
   if(!actorCount)person(800,670);
+  if(actorCount===1 && ["school","work"].includes(key) && ["talk","greet"].includes(options.action))person(300,600,1);
   const props=options.props?.length ? options.props : key==="holiday" ? ["suitcase"] : [];
   if(props.length || options.shopping)drawVocabularyProps(ctx,props,t,w/h,options.highlights,options.shopping,Math.max(0,time-(options.beatStart ?? time)),options.labels);
   if(options.rain)for(let i=0;i<32;i++){const x=(i*83+t*60)%1000,y=(i*137+t*340)%1000;line(x,y,x-10,y+30,"rgba(185,220,240,.45)",3);}
@@ -508,7 +538,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
 
 // Keep both performers in frame in a landscape lesson and a vertical short.
 // Motion uses playback time so scrubbing and exporting reproduce the same pose.
-function drawDuet(ctx,aspect,time,options){
+function drawDuet(ctx,aspect,time,options,style){
   const lead=options.character || "lukas";
   const cast=[lead,musicPartner(lead)];
   const sky=ctx.createLinearGradient(0,0,0,1000);
@@ -519,7 +549,16 @@ function drawDuet(ctx,aspect,time,options){
   ctx.fillRect(0,0,1000,1000);
   const scale=Math.min(2.12,aspect*2.52);
   const spacing=Math.min(238,225/aspect);
-  const floor=776;
+  const floor=760;
+  const accent=(1+Math.cos(time*10))*.5;
+  for(let j=0;j<19;j++){
+    ctx.fillStyle=j%2?"#f9c68c":"#96dae0";
+    ctx.beginPath();ctx.arc(50+50*j,85+60*Math.sin(Math.PI*j/18),3+accent*1.5,0,Math.PI*2);ctx.fill();
+  }
+  for(let j=0;j<6;j++){
+    ctx.fillStyle="rgba(255,211,163,.12)";
+    ctx.fillRect(0,floor+j*j*8,1000,2);
+  }
   for(let i=0;i<2;i++){
     const side=i?1:-1;
     const x=500+side*spacing;
@@ -536,7 +575,7 @@ function drawDuet(ctx,aspect,time,options){
     ctx.translate(x,floor-scale*156);
     ctx.scale(-side*scale/aspect,scale);
     drawIllustratedActor(ctx,STORY_CHARACTERS[cast[i]]||STORY_CHARACTERS.lukas,{
-      time:time+i*.075,action:"dance",mood:"happy",
+      time:time+i*.045,style,action:"dance",mood:"happy",
       mouthShape:i?"X":options.mouthShape||"X",performance:i?undefined:options.performance
     });
     ctx.restore();

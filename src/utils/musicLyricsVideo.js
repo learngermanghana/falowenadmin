@@ -1,3 +1,4 @@
+import { beatPosition } from "./musicPulse.js";
 import { drawFriendGrammar } from "./musicFriendGrammar.js";
 import { vocabularyHighlight } from "./musicVocabularyProps.js";
 import { automaticAccents, estimateWordStarts, drawHighlightedWord, performancePose, performanceWords, validWordStarts, wordAtTime } from "./musicPerformance.js";
@@ -230,7 +231,7 @@ function captionLines(ctx, text, width, maxLines = 2) {
   if(row)rows.push(row);
   return rows.slice(0,maxLines).map((line,i)=>i===maxLines-1 && rows.length>maxLines ? line+'…' : line);
 }
-export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false, storyTopic = "", storyGenre = "", storyOverrides = {}, storyCharacter = "amber", storyPlan = null, cameraOverrides = {}, subtitleMode = "active", lipSyncCues = [], learningWords = [], clipStart = 0, clipLength = 0, branding = false, skipStoryTransition = false, backgrounds = {}, performance = {}} = {}) {
+export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", day = "", scenes = [], time = 0, duration = 0, artwork = null, reviewNote = "", motion = "classic", energy = 0, visualizer = false, storyTopic = "", storyGenre = "", storyOverrides = {}, storyCharacter = "amber", pulseGrid = null, storyPlan = null, cameraOverrides = {}, subtitleMode = "active", lipSyncCues = [], learningWords = [], clipStart = 0, clipLength = 0, branding = false, skipStoryTransition = false, backgrounds = {}, performance = {}} = {}) {
   const {width:w,height:h}=ctx.canvas, landscape=w>h, unit=Math.min(w,h);
   ctx.clearRect(0,0,w,h);
   const shade=ctx.createLinearGradient(0,0,w,h);
@@ -258,7 +259,9 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     const hasVocal=Boolean(current?.lineCues?.length);
     const camera=chooseStoryCamera({override:cameraOverrides[index]&&cameraOverrides[index]!=="auto"?cameraOverrides[index]:(motion==="singer"?"close":["directions","homeSearch","weatherAppointment","radZug","dogCases"].includes(key)?"wide":motion==="story-singing"?"medium":"auto"),hasVocal:motion!=="story-only"&&hasVocal,hasMouthCue:motion!=="story-only"&&lipSyncCues.length>0});
     const highlights=motion==="singer"?[]:vocabularyHighlight({line,cue,nextStart:nextCue?.start,duration,time,objectKey:plan[index]?.objectKey,marked});
-    const options={labels:motion==="singer"?{}:beat.labels,highlights,shopping:motion==="singer"?"":beat.shopping,beatStart:beat.start,beatEnd:beat.end,route:motion==="singer"?undefined:beat.route,search:motion==="singer"?undefined:beat.search,weather:motion==="singer"?undefined:beat.weather,journey:motion==="singer"?undefined:beat.journey,dog:motion==="singer"?undefined:beat.dog,greeting:motion==="singer"?undefined:beat.greeting,interview:motion==="singer"?undefined:beat.interview,backgrounds,energy,performance:pose,character:storyCharacter,camera,mouthShape:motion!=="story-only"&&lipSyncCues.length?mouthShapeAt(lipSyncCues,time):"X",action:motion==="singer"?"talk":beat.action,mood:beat.mood,props:motion==="singer"?[]:beat.props,...storyAtmosphere(current?.lines?.join(" "))};
+    const manualTempo=Number.isFinite(performance.bpm) && performance.bpm>=40 && performance.bpm<=240;
+    const pulse=manualTempo ? Math.max(0,time-(performance.firstBeat||0))*performance.bpm/60 : beatPosition(pulseGrid,time);
+    const options={pulse,labels:motion==="singer"?{}:beat.labels,highlights,shopping:motion==="singer"?"":beat.shopping,beatStart:beat.start,beatEnd:beat.end,route:motion==="singer"?undefined:beat.route,search:motion==="singer"?undefined:beat.search,weather:motion==="singer"?undefined:beat.weather,journey:motion==="singer"?undefined:beat.journey,dog:motion==="singer"?undefined:beat.dog,greeting:motion==="singer"?undefined:beat.greeting,interview:motion==="singer"?undefined:beat.interview,backgrounds,energy,performance:pose,character:storyCharacter,camera,mouthShape:motion!=="story-only"&&lipSyncCues.length?mouthShapeAt(lipSyncCues,time):"X",action:motion==="singer"?"talk":beat.action,mood:beat.mood,props:motion==="singer"?[]:beat.props,...storyAtmosphere(current?.lines?.join(" "))};
     const beatStart=Number.isFinite(beat.start)?beat.start:current?.start||0;
     const previousBeat=beatStart>(current?.start||0)?resolveStoryBeat(plan[index],beatStart-.001):resolveStoryBeat(plan[index-1],beatStart-.001);
     const fade=Math.max(0,Math.min(1,(time-beatStart)/.35));
