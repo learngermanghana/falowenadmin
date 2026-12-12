@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { A1_DAY4_CLASSROOM_STAGES, A1_DAY4_NUMBERS, A1_DAY4_QUIZ_ANSWERS } from "../src/data/a1Day4Classroom.js";
+import { A1_DAY4_CLASSROOM_STAGES, A1_DAY4_NUMBERS, A1_DAY4_QUIZ_ANSWERS, A1_DAY4_TEACHER_LECTURE_URL } from "../src/data/a1Day4Classroom.js";
 import { getA1Days1To5UnderstandingChecks } from "../src/data/a1Days1To5Understanding.js";
 import { getA1WorkbookAlignedSlideDay1To5 } from "../src/data/a1WorkbookAlignedSlidesDays1To5.js";
 import { getA1PresenterReadingLesson } from "../src/data/a1PresenterReadingLessons.js";
@@ -73,4 +73,11 @@ test("published Day 4 music, shared teacher timer, participation and results cod
   assert.match(source, /questionContext=\{participationCheckMode \? stage.id : "class-participation"\}/);
   assert.match(source, /isMusicStage/);
   assert.match(source, /getA1PresenterReadingLesson\("A1-2"\)/);
+});
+
+
+test("Day 4 introduction offers the updated teacher lecture without changing the twelve pages", () => {
+  assert.equal(A1_DAY4_TEACHER_LECTURE_URL, "https://youtu.be/T2TAqTAoKGw");
+  assert.match(visual, /href=\{A1_DAY4_TEACHER_LECTURE_URL\}/);
+  assert.equal(A1_DAY4_CLASSROOM_STAGES.length, 9);
 });
