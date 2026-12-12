@@ -152,7 +152,7 @@ export async function saveSwahiliReview({ submission, day, status, feedback, sco
   });
 }
 
-export const canRetrySwahiliMarking = submission => submission?.autoMarkingContract === "swahili-workbook-v1" &&
+export const canRetrySwahiliMarking = submission => !isB2LessonKey(swahiliLessonKey(submission?.lessonId)) && submission?.autoMarkingContract === "swahili-workbook-v1" &&
   submission.markingStatus === "needs_review" &&
   ["missing_reference_or_work", "uncertain_marking", "examiner_disagreement", "marking_service_error"].includes(submission.markingReason) &&
   Boolean(submission.submittedAt) && !submission.regradeForVersion?.isEqual?.(submission.submittedAt);
