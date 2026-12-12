@@ -109,6 +109,7 @@ export const b1WorkbookAlignedSlidesDays1To10 = [
     dayNumber: 2,
     assignmentId: "B1-1.2",
     title: "B1 Day 2 · Freunde fürs Leben",
+    teacherLectureVideoId: "7iDWajwOj6M",
     topic: "1.2 Freunde fürs Leben",
     objective: "Students describe friendship qualities with accurate adjective forms and justify opinions with weil, denn and deshalb, then use the same relationship language in the workbook email and comprehension tasks.",
     estimatedDuration: "45–60 minutes",
