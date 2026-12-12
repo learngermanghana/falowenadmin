@@ -80,18 +80,41 @@ async function assessSwahiliWorkbook(work, examine) {
   const second = await grade();
   const audit = { referenceVersion: evidence.referenceVersion, rubricVersion: RUBRIC, first: first.result,
     ...(second ? { second: second.result } : {}) };
-  if (!second || second.result.requiresReview || second.result.confidence < MIN_CONFIDENCE ||
-      Math.abs(first.writingScore - second.writingScore) > 10 ||
-      CRITERIA.some(key => Math.abs(first.result.writing[key] - second.result.writing[key]) > 1) ||
-      undecided.some(row => first.decisions.get(row.id) !== second.decisions.get(row.id))) {
-    return { reason: "examiner_disagreement", audit };
+  const reliable = assessment => assessment && !assessment.result.requiresReview &&
+    assessment.result.confidence >= MIN_CONFIDENCE;
+  const writingPass = assessment => assessment.writingScore >= PASS_MARK && assessment.result.writing.task >= 3;
+  const agree = (a, b) => Math.abs(a.writingScore - b.writingScore) <= 10 &&
+    CRITERIA.every(key => Math.abs(a.result.writing[key] - b.result.writing[key]) <= 1) &&
+    undecided.every(row => a.decisions.get(row.id) === b.decisions.get(row.id));
+  let pair = [first, second];
+  if (!reliable(second) || !agree(first, second)) {
+    // Reconcile scoring variance only when every objective item is already keyed.
+    // Never override an explicit review, low-confidence assessment or a failing
+    // writing judgement. An invalid response is not a substantive judgement.
+    if (undecided.length || !writingPass(first) ||
+        (second && (!reliable(second) || !writingPass(second)))) {
+      return { reason: "examiner_disagreement", audit };
+    }
+    // One additional blind examiner, only on exceptional submissions.
+    // A transport failure must not turn a valid existing review into a grade.
+    const third = await grade();
+    if (third) audit.third = third.result;
+    audit.reconciliation = "unresolved";
+    if (!reliable(third) || !writingPass(third)) return { reason: "examiner_disagreement", audit };
+    const candidates = [[first, third], ...(second ? [[second, third]] : [])]
+      .filter(([a, b]) => agree(a, b))
+      .sort((a, b) => Math.min(...a.map(x => x.writingScore)) - Math.min(...b.map(x => x.writingScore)));
+    if (!candidates.length) return { reason: "examiner_disagreement", audit };
+    pair = candidates[0];
+    audit.reconciliation = pair[0] === first ? "first_and_third" : "second_and_third";
   }
-  const correct = exactCorrect + [...first.decisions.values()].filter(Boolean).length;
+  const correct = exactCorrect + [...pair[0].decisions.values()].filter(Boolean).length;
   const objectiveScore = 100 * correct / evidence.objective.length;
-  const writingScore = Math.min(first.writingScore, second.writingScore);
+  const conservative = pair[0].writingScore <= pair[1].writingScore ? pair[0] : pair[1];
+  const writingScore = conservative.writingScore;
   const score = Math.round((objectiveScore + writingScore) / 2);
-  if (score < PASS_MARK || writingScore < PASS_MARK || Math.min(first.result.writing.task, second.result.writing.task) < 3) return { reason: "failed_assessment", audit: { ...audit, score } };
-  return { score, audit, feedback: `Kusoma na kusikiliza: ${correct}/${evidence.objective.length}. Kuandika: ${writingScore}/100. ${first.result.feedback.trim()}` };
+  if (score < PASS_MARK || writingScore < PASS_MARK || Math.min(...pair.map(x => x.result.writing.task)) < 3) return { reason: "failed_assessment", audit: { ...audit, score } };
+  return { score, audit, feedback: `Kusoma na kusikiliza: ${correct}/${evidence.objective.length}. Kuandika: ${writingScore}/100. ${conservative.result.feedback.trim()}` };
 }
 
 function createSwahiliAutomaticMarkingWorker({ db, examine, serverTimestamp, now = Date.now }) {
