@@ -60,7 +60,7 @@ function workbookEvidence(work) {
   return { referenceVersion: reference.version, objective, writing };
 }
 
-function validateExaminer(result, questions, writing) {
+function validateExaminer(result, questions, writing, { checkEvidence = true } = {}) {
   const scores = result?.writing;
   if (!result || typeof result.confidence !== "number" || !Number.isFinite(result.confidence) ||
       result.confidence < 0 || result.confidence > 1 || typeof result.feedback !== "string" ||
@@ -68,12 +68,12 @@ function validateExaminer(result, questions, writing) {
       !scores || Object.keys(scores).length !== CRITERIA.length ||
       CRITERIA.some(key => !Number.isInteger(scores[key]) || scores[key] < 0 || scores[key] > 5) ||
       !Array.isArray(result.objective) || result.objective.length !== questions.length ||
-      !Array.isArray(result.evidence) || result.evidence.length !== writing.length ||
+      (checkEvidence && (!Array.isArray(result.evidence) || result.evidence.length !== writing.length ||
       writing.some(row => {
         const matches = result.evidence.filter(entry => entry?.id === row.id);
         const quote = matches[0]?.quote;
         return matches.length !== 1 || typeof quote !== "string" || !quote.trim() || !row.answer.includes(quote);
-      })) return null;
+      })))) return null;
   const decisions = new Map(result.objective.map(row => [row?.id, row?.correct]));
   if (decisions.size !== questions.length || questions.some(row => typeof decisions.get(row.id) !== "boolean")) return null;
   return { decisions, writingScore: 5 * CRITERIA.reduce((sum, key) => sum + scores[key], 0), result };
@@ -95,35 +95,47 @@ async function assessSwahiliWorkbook(work, examine) {
     objective: undecided, writing: evidence.writing.map(row => work.lessonId === "swahili-day-1" && ["vowels", "syllables"].includes(row.id)
       ? { ...row, exactListCorrect: sameList(row.answer, row.id === "vowels" ? "a,e,i,o,u" : "ba,be,bi,bo,bu") } : row),
   };
-  const grade = async () => validateExaminer(await examine(input), undecided, evidence.writing);
-  const first = await grade();
-  const second = await grade();
-  const audit = { referenceVersion: evidence.referenceVersion, rubricVersion: RUBRIC, ...(first ? { first: first.result } : {}),
-    ...(second ? { second: second.result } : {}) };
+  const grade = async () => {
+    const raw = (await examine(input)) ?? null;
+    return { raw, core: validateExaminer(raw, undecided, evidence.writing, { checkEvidence: false }),
+      validated: validateExaminer(raw, undecided, evidence.writing) };
+  };
+  const firstResponse = await grade();
+  const secondResponse = await grade();
+  const first = firstResponse.validated;
+  const second = secondResponse.validated;
+  const audit = { referenceVersion: evidence.referenceVersion, rubricVersion: RUBRIC,
+    first: firstResponse.raw, second: secondResponse.raw,
+    firstValidated: Boolean(first), secondValidated: Boolean(second) };
   const reliable = assessment => assessment && !assessment.result.requiresReview &&
     assessment.result.confidence >= MIN_CONFIDENCE;
   const writingPass = assessment => assessment.writingScore >= PASS_MARK && assessment.result.writing.task >= 3;
+  const objectiveScoreFor = assessment => 100 * (exactCorrect +
+    [...assessment.decisions.values()].filter(Boolean).length) / evidence.objective.length;
+  const passes = assessment => reliable(assessment) && writingPass(assessment) &&
+    Math.round((objectiveScoreFor(assessment) + assessment.writingScore) / 2) >= PASS_MARK;
+  const sameObjective = (a, b) => undecided.every(row => a.decisions.get(row.id) === b.decisions.get(row.id));
   const agree = (a, b) => Math.abs(a.writingScore - b.writingScore) <= 10 &&
     CRITERIA.every(key => Math.abs(a.result.writing[key] - b.result.writing[key]) <= 1) &&
     undecided.every(row => a.decisions.get(row.id) === b.decisions.get(row.id));
   let pair = [first, second];
   if (!reliable(first) || !reliable(second) || !agree(first, second)) {
-    // Reconcile scoring variance only when objective decisions agree.
-    // Never override an explicit review, low-confidence assessment or a failing
-    // writing judgement. An invalid response is not a substantive judgement.
-    const validated = [first, second].filter(Boolean);
+    // Only evidence-format defects may be recovered. Validate the substantive
+    // fields independently of evidence and retain every original response in
+    // the private audit. A malformed quote cannot hide a review flag, low
+    // confidence, failing task/score or conflicting objective decision.
     const reason = !reliable(first) ? "uncertain_marking" : "examiner_disagreement";
-    // Recover malformed evidence only; explicit uncertainty still requires a tutor.
-    if (validated.some(item => !reliable(item) || !writingPass(item)) ||
-        !validated.length || (first && second && undecided.some(row => first.decisions.get(row.id) !== second.decisions.get(row.id)))) {
+    if (!passes(firstResponse.core) || !passes(secondResponse.core) ||
+        (!first && !second) || !sameObjective(firstResponse.core, secondResponse.core)) {
       return { reason, audit };
     }
     // One additional blind examiner, only on exceptional submissions.
-    // A transport failure must not turn a valid existing review into a grade.
-    const third = await grade();
-    if (third) audit.third = third.result;
+    const thirdResponse = await grade();
+    const third = thirdResponse.validated;
+    audit.third = thirdResponse.raw;
+    audit.thirdValidated = Boolean(third);
     audit.reconciliation = "unresolved";
-    if (!reliable(third) || !writingPass(third)) return { reason, audit };
+    if (!passes(third) || !sameObjective(firstResponse.core, third)) return { reason, audit };
     const candidates = [...(first ? [[first, third]] : []), ...(second ? [[second, third]] : [])]
       .filter(([a, b]) => agree(a, b))
       .sort((a, b) => Math.min(...a.map(x => x.writingScore)) - Math.min(...b.map(x => x.writingScore)));
