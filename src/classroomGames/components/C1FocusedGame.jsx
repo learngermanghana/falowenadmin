@@ -73,7 +73,7 @@ export default function C1FocusedGame({id,world,storageKey}){
      <AdventureEnglishToggle enabled={english} onToggle={()=>setEnglish(value=>!value)}/>
    </div></header>
    <div className="game">
-     <div className="masthead"><div><p className="eyebrow">Tag {day} · Seite {done?world.rounds.length+1:step+1}/{world.rounds.length+1}</p><h2 id={titleId} className="adventure-title">{world.title}</h2></div>
+     <div className="masthead"><div><p className="eyebrow">Tag {day} · <span>Seite {done?world.rounds.length+1:step+1}/{world.rounds.length+1}</span></p><h2 id={titleId} className="adventure-title">{world.title}</h2></div>
        <AdventureProgress total={world.rounds.length} index={step} completed={picks.length} finished={done}/>
      </div>
      <div className="game-grid">
