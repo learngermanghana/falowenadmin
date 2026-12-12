@@ -5,7 +5,7 @@ import { computeObjectiveScore } from "../utils/objectiveMarking.js";
 import { missingA1123Letters } from "../utils/a1WritingTaskEvidence.js";
 import { mergeObjectiveScore } from "../utils/markingReview.js";
 import { markingConsistencyWarnings, reconcileMarkingQuality, verifiedObjectiveZero } from "../utils/markingQuality.js";
-import { stripMarkingEmojis } from "../utils/markingFeedbackText.js";
+import { stripMarkingEmojis, stripMarkingWorkflowFeedback } from "../utils/markingFeedbackText.js";
 import { doc, setDoc } from "firebase/firestore";
 import { db } from "../firebase.js";
 import {
@@ -170,7 +170,7 @@ function sanitizeMarkingResult(result = {}) {
   return {
     ...result,
     feedback,
-    improvementSummary: stripMarkingEmojis(stripBoldMarkdown(result.improvementSummary || feedback)),
+    improvementSummary: stripMarkingWorkflowFeedback(stripMarkingEmojis(stripBoldMarkdown(result.improvementSummary || ""))) || feedback,
     aiOriginalFeedback: stripMarkingEmojis(result.aiOriginalFeedback || ""),
   };
 }
@@ -569,7 +569,10 @@ export async function saveMarkingResult(options = {}) {
 
 export async function saveScoreRow(options = {}) {
   assertSavableScore(options.score, options.markingDetails || {});
-  const receipt = await base.saveScoreRow({ ...options, comments: stripMarkingEmojis(options.comments) });
+  const original = stripMarkingEmojis(options.comments);
+  const comments = stripMarkingWorkflowFeedback(original);
+  if (original && !comments) throw new Error("Enter student-specific feedback before saving the final score.");
+  const receipt = await base.saveScoreRow({ ...options, comments });
   const scoreLabel = savedScoreLabel(receipt, options.score);
 
   return {
