@@ -4,7 +4,7 @@ const { resolveDayFourAnswerReference } = require("./swahiliResults");
 const writingPrompts = require("./swahili-writing-prompts.json");
 
 const CONTRACT = "swahili-workbook-v1";
-const RUBRIC = "swahili-assignment-v1";
+const RUBRIC = "swahili-assignment-v2";
 const PASS_MARK = 60;
 const MIN_CONFIDENCE = 0.8;
 const CRITERIA = ["task", "grammar", "vocabulary", "clarity"];
@@ -14,22 +14,43 @@ const versionOf = timestamp => Number.isFinite(timestamp?.seconds)
 const normalize = value => String(value || "").normalize("NFKC").toLowerCase()
   .trim().replace(/[.!?,;:]+$/u, "").trim().replace(/\s+/gu, " ");
 const option = value => normalize(value).match(/^([a-d])(?:\s*\)|$)/u)?.[1];
+const list = value => normalize(value).split(/\s*[,;·]\s*|\s+/u).filter(Boolean);
+const sameList = (a, b) => list(a).join("|") === list(b).join("|");
+// Whole-answer alternatives tied to the exact question. Do not use fuzzy
+// matching on numbers or substrings that can accept negated answers.
+const marketAlternatives = {
+  "reading/read-1": /^(?:(?:juma ni mwanafunzi na )?(?:juma )?anakwend[ae] sokoni(?: asubuhi)? (?:kupata|kununua)|(?:juma )?anakwend[ae] sokoni asubuhi kwa sababu anapata|kwa sababu (?:yeye )?alitaka kununua) matunda na chakula$/u,
+  "reading/read-2": /^(?:juma )?ananun(?:ua|ha) maemb[ea] matatu,? machungwa matan[oi] na mayai kumi$/u,
+  "reading/read-3": /^(?:juma )?analipa shilingi mia nne na hamsini(?: sokoni)?$/u,
+  "reading/read-4": /^(?:juma )?anakaa karibu na dirisha kubwa$/u,
+  "reading/read-5": /^(?:juma )?anaomba kikombe cha kahawa na maji(?: kahawani)?$/u,
+};
+function keyedDecision(lesson, row) {
+  if (normalize(row.answer) === normalize(row.expected)) return true;
+  if (option(row.expected) && option(row.answer)) return option(row.expected) === option(row.answer);
+  if (lesson === "swahili-day-1" && row.id === "listening/listen-vowels") return sameList(row.answer, row.expected);
+  if (lesson === "swahili-day-10" && marketAlternatives[row.id]?.test(normalize(row.answer))) return true;
+  if (lesson === "swahili-day-10" && row.id === "listening/onion-quantity" &&
+      /^(?:kimoja|viwili|vinne|vitano|sita|saba|vinane|tisa|kumi)$/u.test(normalize(row.answer))) return false;
+  return null;
+}
 
 function workbookEvidence(work) {
   const reference = resolveDayFourAnswerReference(work.lessonId, work.readingVersion, work.contentVersion);
   const prompts = writingPrompts[work.lessonId];
-  if (!reference || !prompts || work.lessonId === "swahili-day-8" || work.listeningTeacherLed === true || (work.lessonId === "swahili-day-4" && work.readingVersion !== 2)
+  if (!reference || !prompts || (work.listeningTeacherLed === true && work.lessonId !== "swahili-day-8") || (work.lessonId === "swahili-day-4" && work.readingVersion !== 2)
       || (work.lessonId === "swahili-day-12" && work.contentVersion !== 3)
       || (work.lessonId === "swahili-day-13" && ![3,4].includes(work.contentVersion))) return null;
   const optionalListeningSkipped = work.lessonId === "swahili-day-1" &&
     !Object.values(work.listeningAnswers || {}).some(value => typeof value === "string" && value.trim());
-  const sections = optionalListeningSkipped ? ["reading"] : ["reading", "listening"];
+  const sections = optionalListeningSkipped || work.lessonId === "swahili-day-8" ? ["reading"] : ["reading", "listening"];
   const objective = sections.flatMap(section =>
     Object.entries(reference[section] || {}).map(([id, key]) => ({
       id: `${section}/${id}`, prompt: key.prompt, expected: key.answer,
       answer: work[`${section}Answers`]?.[id],
     })));
   const writing = Object.entries(prompts).map(([id, prompt]) => ({ id, prompt, answer: work.writing?.[id] }));
+  if (work.lessonId === "swahili-day-8" && Object.keys(work.listeningAnswers || {}).some(id => String(work.listeningAnswers[id] || "").trim())) return null;
   const unexpectedAnswer = ["reading", "listening"].some(section =>
     Object.entries(work[`${section}Answers`] || {}).some(([id, answer]) => typeof answer === "string" &&
       answer.trim() && !Object.hasOwn(reference[section] || {}, id)));
@@ -64,21 +85,20 @@ async function assessSwahiliWorkbook(work, examine) {
   const undecided = [];
   let exactCorrect = 0;
   for (const row of evidence.objective) {
-    if (normalize(row.answer) === normalize(row.expected)) exactCorrect += 1;
-    else if (option(row.expected) && option(row.answer)) exactCorrect += Number(option(row.expected) === option(row.answer));
-    else undecided.push(row);
+    const decision = keyedDecision(work.lessonId, row);
+    if (decision === null) undecided.push(row);
+    else exactCorrect += Number(decision);
   }
   const input = {
     level: work.lessonId.startsWith("swahili-b1-") ? "B1" : "A1",
-    objective: undecided, writing: evidence.writing,
+    lessonId: work.lessonId,
+    objective: undecided, writing: evidence.writing.map(row => work.lessonId === "swahili-day-1" && ["vowels", "syllables"].includes(row.id)
+      ? { ...row, exactListCorrect: sameList(row.answer, row.id === "vowels" ? "a,e,i,o,u" : "ba,be,bi,bo,bu") } : row),
   };
   const grade = async () => validateExaminer(await examine(input), undecided, evidence.writing);
   const first = await grade();
-  if (!first || first.result.requiresReview || first.result.confidence < MIN_CONFIDENCE)
-    return { reason: "uncertain_marking", audit: { referenceVersion: evidence.referenceVersion, rubricVersion: RUBRIC,
-      ...(first ? { first: first.result } : {}) } };
   const second = await grade();
-  const audit = { referenceVersion: evidence.referenceVersion, rubricVersion: RUBRIC, first: first.result,
+  const audit = { referenceVersion: evidence.referenceVersion, rubricVersion: RUBRIC, ...(first ? { first: first.result } : {}),
     ...(second ? { second: second.result } : {}) };
   const reliable = assessment => assessment && !assessment.result.requiresReview &&
     assessment.result.confidence >= MIN_CONFIDENCE;
@@ -87,24 +107,27 @@ async function assessSwahiliWorkbook(work, examine) {
     CRITERIA.every(key => Math.abs(a.result.writing[key] - b.result.writing[key]) <= 1) &&
     undecided.every(row => a.decisions.get(row.id) === b.decisions.get(row.id));
   let pair = [first, second];
-  if (!reliable(second) || !agree(first, second)) {
-    // Reconcile scoring variance only when every objective item is already keyed.
+  if (!reliable(first) || !reliable(second) || !agree(first, second)) {
+    // Reconcile scoring variance only when objective decisions agree.
     // Never override an explicit review, low-confidence assessment or a failing
     // writing judgement. An invalid response is not a substantive judgement.
-    if (undecided.length || !writingPass(first) ||
-        (second && (!reliable(second) || !writingPass(second)))) {
-      return { reason: "examiner_disagreement", audit };
+    const validated = [first, second].filter(Boolean);
+    const reason = !reliable(first) ? "uncertain_marking" : "examiner_disagreement";
+    // Recover malformed evidence only; explicit uncertainty still requires a tutor.
+    if (validated.some(item => !reliable(item) || !writingPass(item)) ||
+        !validated.length || (first && second && undecided.some(row => first.decisions.get(row.id) !== second.decisions.get(row.id)))) {
+      return { reason, audit };
     }
     // One additional blind examiner, only on exceptional submissions.
     // A transport failure must not turn a valid existing review into a grade.
     const third = await grade();
     if (third) audit.third = third.result;
     audit.reconciliation = "unresolved";
-    if (!reliable(third) || !writingPass(third)) return { reason: "examiner_disagreement", audit };
-    const candidates = [[first, third], ...(second ? [[second, third]] : [])]
+    if (!reliable(third) || !writingPass(third)) return { reason, audit };
+    const candidates = [...(first ? [[first, third]] : []), ...(second ? [[second, third]] : [])]
       .filter(([a, b]) => agree(a, b))
       .sort((a, b) => Math.min(...a.map(x => x.writingScore)) - Math.min(...b.map(x => x.writingScore)));
-    if (!candidates.length) return { reason: "examiner_disagreement", audit };
+    if (!candidates.length) return { reason, audit };
     pair = candidates[0];
     audit.reconciliation = pair[0] === first ? "first_and_third" : "second_and_third";
   }
@@ -113,8 +136,8 @@ async function assessSwahiliWorkbook(work, examine) {
   const conservative = pair[0].writingScore <= pair[1].writingScore ? pair[0] : pair[1];
   const writingScore = conservative.writingScore;
   const score = Math.round((objectiveScore + writingScore) / 2);
-  if (score < PASS_MARK || writingScore < PASS_MARK || Math.min(...pair.map(x => x.result.writing.task)) < 3) return { reason: "failed_assessment", audit: { ...audit, score } };
-  return { score, audit, feedback: `Kusoma na kusikiliza: ${correct}/${evidence.objective.length}. Kuandika: ${writingScore}/100. ${conservative.result.feedback.trim()}` };
+  if (score < PASS_MARK || writingScore < PASS_MARK || Math.min(...pair.map(x => x.result.writing.task)) < 3) return { reason: "failed_assessment", audit: { ...audit, score, objectiveScore, writingScore } };
+  return { score, audit: { ...audit, score, objectiveScore, writingScore }, feedback: `Kusoma na kusikiliza: ${correct}/${evidence.objective.length}. Kuandika: ${writingScore}/100. ${conservative.result.feedback.trim()}` };
 }
 
 function createSwahiliAutomaticMarkingWorker({ db, examine, serverTimestamp, now = Date.now }) {
