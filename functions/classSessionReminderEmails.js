@@ -948,14 +948,6 @@ async function runClassSessionReminderEmailJob({
   return { due: due.length, sent, autoOpen, results };
 }
 
-function createClassSessionReminderEmailJob({ admin, db, onSchedule, runtimeConfig = {} }) {
-  return onSchedule({
-    schedule: "*/5 10-20 * * 1-5",
-    timeZone: TZ,
-    retryCount: 1,
-  }, async () => runClassSessionReminderEmailJob({ admin, db, runtimeConfig }));
-}
-
 async function sendManualClassReminder({ admin, db, classId, sessionId, runtimeConfig, now = new Date(), fetchImpl = fetch }) {
   const [classDoc, sessionDoc] = await Promise.all([
     db.collection("classes").doc(classId).get(),
@@ -974,7 +966,6 @@ async function sendManualClassReminder({ admin, db, classId, sessionId, runtimeC
 }
 
 module.exports = {
-  createClassSessionReminderEmailJob,
   sendManualClassReminder,
   loadStudentsForDueClasses,
   studentBelongsToClass,
