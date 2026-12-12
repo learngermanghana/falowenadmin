@@ -40,6 +40,7 @@ export const WORKER_TARGETS = {
   "functions/swahiliSubmissionFlow.test.cjs": [],
   "functions/automaticMarkingPipeline.test.cjs": [],
   "src/utils/verifiedSpeakingMarking.js": ["api", "markCourseSubmissionAutomatically"],
+  "src/utils/a1Day2IntroductionMarking.js": ["api", "markCourseSubmissionAutomatically"],
   "src/utils/a1WritingTaskEvidence.js": ["api", "markCourseSubmissionAutomatically"],
   "src/utils/questionAwareWritingMarking.js": ["api", "markCourseSubmissionAutomatically"],
   "src/data/courseMarkingSnapshot.json": ["api", "markCourseSubmissionAutomatically"],
