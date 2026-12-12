@@ -19,7 +19,6 @@ test("Firebase predeploy regenerates all scheduled Falowen Admin handlers after 
   const requiredSchedulerPatches = [
     "node scripts/patchAttendanceConfirmationEmails.mjs",
     "node scripts/patchClassSessionReminderEmails.mjs",
-    "node scripts/patchLeadClassStartReminderEmails.mjs",
     "node scripts/patchAutoCompleteClassSessions.mjs",
     "node scripts/patchCourseReviewRequestEmails.mjs",
   ];
@@ -36,4 +35,19 @@ test("Firebase predeploy regenerates all scheduled Falowen Admin handlers after 
     predeploy.includes("node --check functions/main.js"),
     "Missing functions/main.js syntax validation",
   );
+});
+
+test("Retired daily lead class-start reminder cannot be recreated", () => {
+  const retiredPaths = [
+    "functions/leadClassStartReminderEmails.js",
+    "scripts/patchLeadClassStartReminderEmails.mjs",
+    "tests/lead-class-start-reminder-emails.test.js",
+  ];
+  for (const file of retiredPaths) {
+    assert.equal(fs.existsSync(path.join(root, file)), false, `Retired file exists: ${file}`);
+  }
+  for (const file of ["functions/index.js", "functions/main.js", "firebase.json", ".github/workflows/deploy-firebase.yml"]) {
+    const source = fs.readFileSync(path.join(root, file), "utf8");
+    assert.doesNotMatch(source, /sendLeadClassStartReminderEmails|createLeadClassStartReminderEmailJob|patchLeadClassStartReminderEmails/);
+  }
 });
