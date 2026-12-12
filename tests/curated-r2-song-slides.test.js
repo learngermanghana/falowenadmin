@@ -144,12 +144,16 @@ test('B1 Day 21 uses the exact uploaded Lovers Rock recording and final songbook
 test('B1 Day 3 uses the replacement success-story recording and exact songbook', () => {
   const track = getCuratedMusicByAssignment('B1-1.3');
   const song = getReusableSongDraft('B1-1.3');
-  assert.equal(track.objectKey, 'music/b1/day-03/Wo ein Wille ist.mp3');
-  assert.equal(track.trackId, 'r2-b1-day-03-b64_V28gZWluIFdpbGxlIGlzdC5tcDM');
-  assert.equal(Buffer.from(track.trackId.split('b64_')[1], 'base64url').toString('utf8'), 'Wo ein Wille ist.mp3');
+  assert.equal(track.objectKey, 'music/b1/day-03/Träume warten auf mich.mp3');
+  assert.equal(track.trackId, 'r2-b1-day-03-b64_VHLDpHVtZSB3YXJ0ZW4gYXVmIG1pY2gubXAz');
+  assert.equal(Buffer.from(track.trackId.split('b64_')[1], 'base64url').toString('utf8'), 'Träume warten auf mich.mp3');
   assert.equal(getCuratedMusicForSession({level:'B1',day:3}),track);
   assert.equal(song.title,track.title);
-  assert.deepEqual(song.lyrics.split(/\n\n(?=\[)/).map(section=>section.split('\n').filter(line=>line.trim()&&!line.startsWith('[')).length),[4,4,8,8,2]);
+  const sections=song.lyrics.split(/\n\n(?=\[)/).map(section=>section.split('\n').filter(line=>line.trim()&&!line.startsWith('[')));
+  assert.deepEqual(sections.map(section=>section.length),[4,8,8,8,2]);
+  assert.deepEqual(sections[1],sections[3]);
+  assert.deepEqual(sections[1].slice(0,4),sections[1].slice(4));
+  assert.doesNotMatch(song.lyrics,/Meine Mühe/);
   assert.match(song.lyrics,/Ich biss die Zähne zusammen/);
   assert.equal(getReusableMusicQuestions('B1-1.3').questions.length,3);
   assert.equal(track.cues,undefined);

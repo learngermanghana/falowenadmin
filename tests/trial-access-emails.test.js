@@ -442,9 +442,9 @@ test("daily recovery sweep retains students with unusual or extended trial dates
   assert.equal(scans, 1);
 });
 
-test("trial reminders run at noon and 18:00 Ghana time", () => {
+test("trial reminders run once daily at noon Ghana time", () => {
   const schedule = createTrialAccessReminderEmailJob({ onSchedule: (options) => options });
-  assert.equal(schedule.schedule, "0 12,18 * * *");
+  assert.equal(schedule.schedule, "0 12 * * *");
   assert.equal(schedule.timeZone, "Africa/Accra");
 });
 

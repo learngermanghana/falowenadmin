@@ -225,7 +225,8 @@ fs.writeFileSync(workerPath, workerSource);
 
 const worker = fs.readFileSync(workerPath, "utf8");
 const checks = [
-  [worker.includes('schedule: "*/5 10-20 * * 1-5"'), "Weekday class-hour reminder schedule is missing."],
+  [!worker.includes("createClassSessionReminderEmailJob") && !/\bonSchedule\s*\(/.test(worker), "Retired automatic class reminder scheduler must not be recreated."],
+  [worker.includes("async function sendManualClassReminder"), "Manual class reminder delivery must remain available."],
   [worker.includes("topicForSession"), "Session topic resolution is missing."],
   [worker.includes("remindersSuppressed"), "Cancelled-session reminder suppression is missing."],
   [worker.includes("holidayCalendar"), "Holiday closure lookup is missing."],

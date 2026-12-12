@@ -20,7 +20,15 @@ const cases={
 17:["Kulturforum","Die Erklärung eines Gastgebers muss nicht für alle gelten.","mehrere Stimmen und deren jeweiliger Kontext","friends"],
 18:["Vereinsrat","Eine Änderung könnte neue Mitglieder erreichen, aber andere verlieren.","Rückmeldungen und erneute Teilnahme","team"],
 19:["Speiseplan-Rat","Zusätzliche Informationen könnten die Karte unübersichtlich machen.","verständliche Zutatenangaben und Rückmeldungen","restaurant"],
-20:["Mode-Detektiv","Ein einzelner Nachweis sagt nicht alles über ein Kleidungsstück aus.","produktbezogene Material- und Produktionsnachweise","onlineShop"]
+20:["Mode-Detektiv","Ein einzelner Nachweis sagt nicht alles über ein Kleidungsstück aus.","produktbezogene Material- und Produktionsnachweise","onlineShop"],
+21:["Fairness im Team","Eine Ausnahme könnte als ungerecht empfunden werden.","Häufigkeit der Verspätungen und nachvollziehbare Meldewege","office"],
+22:["Sachliche Anfrage","Die Behörde kann möglicherweise nicht bis Freitag antworten.","eine klare Rückfrage, die Frist und den nächsten Schritt","forms"],
+23:["Leihsystem-Pilot","Ein erfolgreicher Start garantiert keine zuverlässigen Rückgaben.","Rückgabequote, Aufwand und Schwierigkeiten an den Teststandorten","general"],
+24:["Zugang zur Beratung","Ein zusätzlicher Anmeldeweg könnte mehr Personal erfordern.","Abbrüche, Wartezeiten und Zugänglichkeit für verschiedene Altersgruppen","forms"],
+25:["Lieferketten-Rat","Eine zusätzliche Ersatzquelle könnte die Kosten erhöhen.","Lieferzeiten, Kosten und Ersatzmöglichkeiten bei Störungen","office"],
+26:["Szenenwerkstatt","Eine subtile Handlung könnte für manche Leser mehrdeutig bleiben.","konkrete Handlungen und ihre Wirkung im Kontext der Szene","cinema"],
+27:["Lernplan-Challenge","Mehr Hörübungen allein garantieren noch keine Verbesserung.","Hauptgedanken und Signalwörter in einem neuen Hörbeispiel","classroom"],
+28:["Feedback auf der Bühne","Ein kurzer Schluss könnte wichtige Einschränkungen auslassen.","die Verbindung zwischen Beispiel, These und Schlussfolgerung","classroom"]
 };
 export const B2_DEBATE_WORLDS=Object.fromEntries(Object.entries(cases).map(([day,[title,objection,evidence,scene]])=>{
  const [originalTitle,situation,suggested,alternative,feedback]=B2_SCENARIOS[day];

@@ -1,3 +1,4 @@
+import { markDay2V3Introduction } from "../utils/a1Day2IntroductionMarking.js";
 import { markVerifiedSpeakingSubmission } from "../utils/verifiedSpeakingMarking.js";
 import { familyRecordingReference } from "../utils/a1FamilyRecordingReference.js";
 import { computeObjectiveScore } from "../utils/objectiveMarking.js";
@@ -458,6 +459,10 @@ export async function markSubmissionWithAI(options = {}) {
       source: "learner_marking_contract",
     });
   };
+  // This fixed five-point beginner task needs no independent AI score.
+  const day2 = reference && markDay2V3Introduction(reference, originalSubmissionText,
+    options.submission?.assignmentKey || options.submission?.assignmentId || "");
+  if (day2) return withPublishedContractAudit(finalizeMarkingResult(day2, finalSubmission));
   if (reference && Array.isArray(reference.writingParts) && reference.writingParts.length === 0
     && !hasLikelyUnlabelledWritingBeforeObjective(originalSubmissionText)
     && !/\b(?:schreiben|writing)\b/i.test(originalSubmissionText)) {

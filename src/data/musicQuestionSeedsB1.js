@@ -20,8 +20,8 @@ export const MUSIC_QUESTION_SEEDS_B1 = Object.freeze([
     "B1-1.3",
     "Welche Redewendungen zeigen, dass die Person trotz Schwierigkeiten weitermacht?",
     "Sie lässt den Kopf nicht hängen und beißt die Zähne zusammen.",
-    "Wie verändert sich die Einstellung der Person am Ende des Liedes?",
-    "Ihre Mühe hat sich ausgezahlt und sie ist stolz auf sich.",
+    "Welche Botschaft steht im Refrain?",
+    "Die Person glaubt an sich, gibt nicht auf und hält an ihren Träumen fest.",
     "Erzähle von einer Herausforderung, die du gemeistert hast. Verwende zwei Redewendungen aus dem Lied."
   ],
   [

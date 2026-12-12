@@ -1,0 +1,9 @@
+.advanced-story-adventure .advanced-options{display:grid;gap:8px}
+.advanced-story-adventure .command[aria-pressed="true"]{border-color:var(--gold);background:#493754;box-shadow:0 0 0 1px var(--gold)}
+.advanced-story-adventure .command:disabled{opacity:.5;cursor:not-allowed}
+.advanced-story-adventure .feedback-quote ul{margin:8px 0 0;padding-inline-start:20px}
+.advanced-story-adventure .feedback-quote p{margin:8px 0 0}
+.advanced-story-adventure .advanced-retry{justify-content:center}
+.advanced-story-adventure .masthead .eyebrow{font-size:.85rem;letter-spacing:normal;text-transform:none}
+.advanced-story-adventure .game-grid>*{min-width:0}
+.advanced-story-adventure .story-copy,.advanced-story-adventure .story-brief,.advanced-story-adventure .feedback-quote{overflow-wrap:anywhere}

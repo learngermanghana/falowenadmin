@@ -54,7 +54,7 @@ export function directionPosition(route,progress){
   const split=a/(a+b);
   return p<split?mix(route.from,route.via,p/split):mix(route.via,route.to,(p-split)/(1-split));
 }
-export function drawDirectionsTown(ctx,route,time,start,end,drawActor){
+export function drawDirectionsTown(ctx,route,time,start,end,drawActor,backdrop=()=>false){
   const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
   const line=(x,y,x2,y2,c,w=5)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();};
   const circle=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
@@ -63,7 +63,7 @@ export function drawDirectionsTown(ctx,route,time,start,end,drawActor){
   const duration=Number.isFinite(end)&&end>start?end-start:2.5;
   const p=Math.max(0,Math.min(1,(time-(Number.isFinite(start)?start:time))/duration));
   const [x,y]=directionPosition(route,p);
-  rect(0,0,1000,1000,"#c8ddc1");
+  if(!backdrop("townPlan"))rect(0,0,1000,1000,"#c8ddc1");
   // Wide streets, sidewalks and a marked pedestrian crossing.
   rect(195,0,130,760,"#e8dfcc");rect(215,0,90,760,"#637784");
   rect(0,265,1000,130,"#e8dfcc");rect(0,285,1000,90,"#637784");
@@ -72,7 +72,7 @@ export function drawDirectionsTown(ctx,route,time,start,end,drawActor){
   for(let i=0;i<6;i++)rect(218+i*14,228,8,34,"#fffaf0");
   const building=(x,y,w,h,name,color)=>{
     rect(x+6,y+9,w,h,"#9baa98");rect(x,y,w,h,color);
-    rect(x-5,y-10,w+10,23,"#72584f");
+    rect(x-5,y-10,w+10,23,"#72584f");rect(x-5,y-10,w+10,4,"#cc835c");
     for(let i=0;i<3;i++)rect(x+13+i*(w-20)/3,y+23,23,25,"#d9f1f2");
     rect(x+w/2-13,y+h-43,26,43,"#725b49");
     text(name,x+w/2,y+h+28,24);

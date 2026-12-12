@@ -1,3 +1,4 @@
+import {paintLessonPlace} from "./musicAnimationBackgrounds.js";
 import { drawIllustratedActor } from "./musicCharacterRig.js";
 import { drawExtraVocabulary } from "./musicExtraVocabulary.js";
 
@@ -54,7 +55,7 @@ const brotherActor = {...paul,shirt:"#8068ad",style:"short"};
 
 // Shared by the classroom animation and Studio preview/export. Leave the bottom
 // quarter clear for the existing optional lyric/subtitle overlays.
-export function drawFriendGrammar(ctx, line = "", elapsed = 0) {
+export function drawFriendGrammar(ctx, line = "", elapsed = 0, backgrounds = {}, time = elapsed) {
   const {width:w, height:h} = ctx.canvas;
   const u = Math.min(w,h), t = Math.max(0,Number(elapsed)||0);
   const p = Math.min(1,t/.85);
@@ -62,14 +63,26 @@ export function drawFriendGrammar(ctx, line = "", elapsed = 0) {
   const wash = ctx.createLinearGradient(0,0,w,h);
   wash.addColorStop(0,"#123743"); wash.addColorStop(1,"#192341");
   ctx.fillStyle=wash; ctx.fillRect(0,0,w,h);
+  const location=scene.prop==="bus"?"station":["table","chair","key"].includes(scene.prop)?"studyWall":"community";
+  ctx.save();
+  ctx.scale(w/1000,h/1000);
+  const illustrated=paintLessonPlace(ctx,backgrounds,location,time,.36);
+  ctx.restore();
+  if(illustrated){
+    ctx.fillStyle="rgba(15,35,49,.9)";
+    ctx.fillRect(0,h*.565,w,h*.435);
+    ctx.fillRect(w*.25,h*.05,w*.5,h*.108);
+  }
   ctx.textAlign="center"; ctx.textBaseline="middle";
   const text=(value,x,y,size,color="#f3f8ff",max=w*.85)=>{
     ctx.fillStyle=color;ctx.font=`700 ${size}px system-ui, sans-serif`;ctx.fillText(value,x,y,max);
   };
-  text("Mein Bester Freund",w*.5,h*.18,u*.056);
+  text("Mein Bester Freund",w*.5,h*.105,u*.056,"#fff3d4",w*.46);
   const actorScale=Math.min(h*.36/290,w*.25/160);
   const floor=h*.57, centerY=floor-155*actorScale;
   const actor=(character,x,action,flip=false)=>{
+    ctx.fillStyle="rgba(15,28,32,.35)";
+    ctx.beginPath();ctx.ellipse(x,floor,actorScale*59,actorScale*6,0,0,Math.PI*2);ctx.fill();
     ctx.save();ctx.translate(x,centerY);ctx.scale(actorScale*(flip?-1:1),actorScale);
     drawIllustratedActor(ctx,character,{time:t,action,mood:"happy"});ctx.restore();
   };
@@ -114,7 +127,7 @@ export function drawFriendGrammar(ctx, line = "", elapsed = 0) {
     const x=w*.05+i*cell;
     ctx.fillStyle="#102739";ctx.fillRect(x+2,h*.64,cell-4,h*.115);
     ctx.fillStyle=color;ctx.fillRect(x+2,h*.64,cell-4,u*.006);
-    text(label,x+cell/2,h*.67,u*.029,color,cell-12);
-    text(phrase,x+cell/2,h*.715,u*.047,color,cell-12);
+    text(label,x+cell/2,h*.67,u*.035,color,cell-12);
+    text(phrase,x+cell/2,h*.715,u*.051,color,cell-12);
   });
 }

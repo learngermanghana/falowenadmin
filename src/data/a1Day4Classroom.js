@@ -2,6 +2,8 @@ import { getA1Days1To5UnderstandingChecks } from "./a1Days1To5Understanding.js";
 
 // Dedicated, projector-first Day 4 sequence, matching the bespoke Day 2/3 A1 lessons.
 // The ten quiz prompts/answers are the existing, verified A1-2 understanding checks.
+export const A1_DAY4_TEACHER_LECTURE_URL = "https://youtu.be/T2TAqTAoKGw";
+
 export const A1_DAY4_QUIZ_ANSWERS = Object.freeze([
   ["sechszehn", "sechzehn", "sechzig"],
   ["siebenzehn", "siebzig", "siebzehn"],

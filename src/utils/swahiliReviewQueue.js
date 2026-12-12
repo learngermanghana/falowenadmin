@@ -1,12 +1,17 @@
-export const submissionDocId = day => day === "b2-day-1" ? day : [26, 27, 28].includes(day) ? `b1-day-${day}` : `day-${day}`;
+export const isB2LessonKey = day => typeof day === "string" && /^b2-day-(?:[1-9]|1[0-9]|20)$/.test(day);
+export const submissionDocId = day => isB2LessonKey(day) ? day : [26, 27, 28].includes(day) ? `b1-day-${day}` : `day-${day}`;
 export const submissionLessonId = day => "swahili-" + submissionDocId(day);
-export const swahiliLessonKey = id => String(id || "").endsWith("b2-day-1") ? "b2-day-1" : Number(String(id || "").split("-").at(-1));
+export const swahiliLessonKey = id => {
+  const key = String(id || "").replace(/^swahili-/, "");
+  if (key.startsWith("b2-")) return isB2LessonKey(key) ? key : NaN;
+  return Number(key.split("-").at(-1));
+};
 
 // Firestore user-owned lesson documents may contain learner-controlled fields.
 // The canonical path determines ownership; never derive review recipient IDs
 // from a submitted studentId, userId or display name.
 export function canonicalSwahiliSubmission(entry, day = 1) {
-  if (day !== "b2-day-1" && (!Number.isInteger(day) || (!(day >= 1 && day <= 20) && ![26, 27, 28].includes(day)))) return null;
+  if (!isB2LessonKey(day) && (!Number.isInteger(day) || (!(day >= 1 && day <= 20) && ![26, 27, 28].includes(day)))) return null;
   const path = String(entry?.ref?.path || "");
   const parts = path.split("/");
   if (parts.length !== 4 || parts[0] !== "users" || !parts[1] || parts[2] !== "swahiliLessons" || parts[3] !== submissionDocId(day)) return null;
@@ -15,7 +20,7 @@ export function canonicalSwahiliSubmission(entry, day = 1) {
   if (data.studentId && data.studentId !== ownerId) return null;
   if (data.userId && data.userId !== ownerId) return null;
   if (data.program !== "swahili" || data.lessonId !== submissionLessonId(day) || data.status !== "submitted") return null;
-  if (day === "b2-day-1" && data.level !== "B2") return null;
+  if (isB2LessonKey(day) && data.level !== "B2") return null;
   return { ...data, studentId: ownerId, userId: ownerId, path };
 }
 

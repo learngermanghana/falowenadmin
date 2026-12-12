@@ -1622,13 +1622,18 @@ export function computeObjectiveScore(assignmentIdOrReferenceEntry, submissionTe
 
   referenceItems.forEach((item, index) => {
     const student = getStudentAnswerForItem({ item, index, submissionText, sections, flatAnswers, sequentialPartAnswers, hasAnyMatchingPartSections });
-    const correct = isCorrectAnswer(item, student, assignmentId);
+    // V3 Teil 1 Q5 is a short-answer umlaut, not multiple choice A.
+    const umlautQuestion = selectedReference.workbookVersion === "A1-DAY2-ALPHABET-PRONOUNS-V3"
+      && isA1Day2Assignment(assignmentId) && item.partId === "teil1" && item.questionNumber === 5;
+    const correct = umlautQuestion
+      ? /^(?:ä|a[\s\-–—]*umlaut)$/iu.test(String(student || "").normalize("NFC").trim())
+      : isCorrectAnswer(item, student, assignmentId);
     if (correct) correctCount += 1;
     const detailKey = item.partId === "main" ? String(item.questionNumber || index + 1) : `${item.partId}.${item.questionNumber || index + 1}`;
     details[detailKey] = {
       student,
       expected: item.expected,
-      expectedDisplay: item.expectedDisplay || item.expectedRaw || item.expected,
+      expectedDisplay: umlautQuestion ? "Ä (A-Umlaut)" : item.expectedDisplay || item.expectedRaw || item.expected,
       rawExpected: item.expectedRaw,
       correct,
       partId: item.partId,

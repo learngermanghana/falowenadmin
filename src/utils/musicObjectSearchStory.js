@@ -80,7 +80,7 @@ export function objectSearchFrame(step,progress){
   return {kind:instruction.kind,focus,key:p>=.52?after.key:before.key,keyLocation:after.keyLocation,x,alpha,
     mia:before.mia||after.mia,outside:before.outside||(after.outside&&p>=.6),p:local,progress:p};
 }
-export function drawObjectSearchRoom(ctx,step,time,start,end,drawActor){
+export function drawObjectSearchRoom(ctx,step,time,start,end,drawActor,backdrop=()=>false){
   const duration=Number.isFinite(end)&&end>start?end-start:2.5;
   const frame=objectSearchFrame(step,(time-(Number.isFinite(start)?start:time))/duration);
   const {kind,key,keyLocation,x,alpha=1,mia,outside,p,progress}=frame;
@@ -101,7 +101,7 @@ export function drawObjectSearchRoom(ctx,step,time,start,end,drawActor){
     ctx.restore();
   };
   if(outside){
-    rect(0,0,1000,1000,"#c5e0e1");rect(0,680,1000,320,"#bdc6b9");
+    if(!backdrop("community")){rect(0,0,1000,1000,"#c5e0e1");rect(0,680,1000,320,"#bdc6b9");}
     rect(75,220,320,460,"#e4c4a4");rect(170,420,130,260,"#8b6850");text("Haus",235,195,36);
     if(keyLocation==="jacket"){
       drawBus(625,415,1);text("Bus",775,394,42);
@@ -111,9 +111,11 @@ export function drawObjectSearchRoom(ctx,step,time,start,end,drawActor){
     }
     drawActor(520,650,"idle",false);if(mia)drawActor(420,655,"idle",true);
   }else{
+    if(!backdrop("studyWall")){
     rect(0,0,1000,1000,"#f5e8d5");rect(0,690,1000,310,"#d4af87");
     for(let i=0;i<1000;i+=125)line(i,690,i-45,1000,"#c49f7b",3);
     rect(0,675,1000,16,"#a98768");
+    }
     // Fixed furniture layout. The highlighted location and props change, not the room.
     rect(320,115,260,155,"#8b7160");rect(332,127,236,131,"#c2e1e4");line(450,127,450,258,"#fff7e7",8);line(332,192,568,192,"#fff7e7",8);
     if(focus?.target==="bus")drawBus(414,164,.36);

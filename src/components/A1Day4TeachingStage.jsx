@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { A1_DAY4_NUMBERS, A1_DAY4_QUIZ_ANSWERS } from "../data/a1Day4Classroom.js";
+import { A1_DAY4_NUMBERS, A1_DAY4_QUIZ_ANSWERS, A1_DAY4_TEACHER_LECTURE_URL } from "../data/a1Day4Classroom.js";
 import "./A1Day4TeachingStage.css";
 
 const { basics, teens, tens, compound, hundreds, thousands, finalChallenge } = A1_DAY4_NUMBERS;
@@ -111,6 +111,7 @@ export default function A1Day4TeachingStage({ step, question, questions = [] }) 
       <span>Große Zahlen bilden</span>
       <span>Nummern im Alltag verstehen</span>
     </div>
+    <a className="a1-day4-tip" href={A1_DAY4_TEACHER_LECTURE_URL} target="_blank" rel="noopener noreferrer">Lehrervideo · Zahlen ansehen ↗</a>
   </section>;
 
   if (step === "basics") return <section className="a1-day4-lesson" lang="de">

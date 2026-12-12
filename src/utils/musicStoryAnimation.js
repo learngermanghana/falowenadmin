@@ -1,3 +1,4 @@
+import { places } from "./musicPlaces.js";
 import { isGreetingSong, greetingBeat, drawGreetingStory } from "./musicGreetingStory.js";
 import { isInterviewSong, interviewStep, drawInterviewStory } from "./musicInterviewStory.js";
 import { friendSongKey } from "./musicFriendGrammar.js";
@@ -9,16 +10,17 @@ import { isDogCasesSong, dogCasesStep, drawDogCasesGarden } from "./musicDogCase
 import { drawIllustratedActor } from "./musicCharacterRig.js";
 import { vocabularyAction } from "./musicExtraVocabulary.js";
 import { drawVocabularyProps, shoppingBeat, vocabularyProps, vocabularyLabels } from "./musicVocabularyProps.js";
-import { backgroundId } from "./musicAnimationBackgrounds.js";
+import { backgroundId, paintLessonPlace } from "./musicAnimationBackgrounds.js";
 // Local, deterministic scene matching. No network, generated images or paid services.
 export const STORY_SCENES = {
+  bedroom:places.bedroom,
   greetings:"Greetings / A1 Day 1", interview:"Job interview / A2 Day 13", friendGrammar:"Mein Bester Freund / grammar", dogCases:"Garden / dog and ball", radZug:"Bike / train journey", weatherAppointment:"Weather / appointments", homeSearch:"Home / object search", directions:"City directions / public signs", football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport / commute", station:"Station / waiting", bank:"Bank / card payment", city:"City / housing", research:"Research / information", civic:"Public meeting / participation", community:"Neighborhood / teamwork", stage:"Theater / performance", technology:"Technology / digital life",
   home:"Home / furniture", family:"Family / relationships", school:"School / learning",
   work:"Work / office", restaurant:"Restaurant", market:"Market / shopping", bakery:"Bakery", supermarket:"Supermarket", pharmacy:"Pharmacy",
   beach:"Beach / seaside", holiday:"Holiday / hotel", museum:"Museum / gallery",
   health:"Health / hospital", nature:"Nature / environment", world:"Culture / world"
 };
-export const STORY_ACTIONS = {idle:"Stand",walk:"Walk",dance:"Dance",call:"Phone call",eat:"Eat",drink:"Drink",work:"Work / study",talk:"Talk",wait:"Wait",sit:"Sit",rest:"Rest",ride:"Ride",headache:"Feel unwell",examine:"Examination",read:"Read",write:"Write",greet:"Greet / wave",throw:"Throw",pickup:"Pick up",search:"Search", "open-door":"Open door",carry:"Carry",give:"Give",look:"Look",buy:"Buy",cycle:"Cycle",run:"Run"};
+export const STORY_ACTIONS = {idle:"Stand",walk:"Walk",dance:"Dance",duet:"Duet · dance together",call:"Phone call",eat:"Eat",drink:"Drink",work:"Work / study",talk:"Talk",wait:"Wait",sit:"Sit",rest:"Rest",ride:"Ride",headache:"Feel unwell",examine:"Examination",read:"Read",write:"Write",greet:"Greet / wave",throw:"Throw",pickup:"Pick up",search:"Search", "open-door":"Open door",carry:"Carry",give:"Give",look:"Look",buy:"Buy",cycle:"Cycle",run:"Run"};
 const retailScenes = new Set(["market", "bakery", "supermarket", "pharmacy"]);
 const terms = {
   bakery: /(?:^|[^\p{L}])(?:bäckerei(?:en)?|baeckerei(?:en)?|duka la mikate)(?![\p{L}])/u,
@@ -66,6 +68,7 @@ export function chooseStoryScene({line="",screen="",title="",topic="",override="
   if(/\bein abend zu zweit\b/u.test(named))return "restaurant";
   if(/\bdie karte funktioniert nicht\b/u.test(named))return "bank";
   if(/\bfahrrad zur schule\b/u.test(named))return "radZug";
+  if(objectKey===friendSongKey)return "friendGrammar";
   if(isGreetingSong({title,objectKey}))return "greetings";
   if(/\bdie bank am fluss\b/u.test(named))return "community";
   if(/\bzwischen stadt und land\b|\bdie stadt aus schichten\b/u.test(named))return "city";
@@ -80,7 +83,7 @@ export function chooseStoryScene({line="",screen="",title="",topic="",override="
   if(/\bnicht noch ein karton\b|\bdas paket kam nicht an\b/u.test(named))return "market";
   if(/\bmein erster kleiner erfolg\b|\bvor der prüfung\b|\bdas offene heft\b/u.test(named))return "school";
   if(/\bdie stimme in der leitung\b/u.test(named))return "health";
-  return isInterviewSong({title,objectKey})?"interview":isDogCasesSong({title})?"dogCases":isRadZugTrack({title})?"radZug":isWeatherAppointmentSong({title,topic})?"weatherAppointment":isObjectSearchSong({title,topic})?"homeSearch":isDirectionsSong({title,topic})?"directions":match(line)||match(screen)||match(title)||match(topic)||"abstract";
+  return isInterviewSong({title,objectKey})?"interview":isDogCasesSong({title,objectKey})?"dogCases":isRadZugTrack({title})?"radZug":isWeatherAppointmentSong({title,topic})?"weatherAppointment":isObjectSearchSong({title,topic})?"homeSearch":isDirectionsSong({title,topic})?"directions":match(line)||match(screen)||match(title)||match(topic)||"abstract";
 }
 export function storyTempo(genre=""){
   const g=String(genre).toLowerCase();
@@ -92,12 +95,23 @@ export const STORY_CHARACTERS={
   violet:{skin:"#bd8864",shirt:"#a595da",hair:"#382632"},
   kwame:{name:"Kwame",skin:"#875338",shirt:"#e9af53",hair:"#27232a",style:"short"},
   ama:{name:"Ama",skin:"#9b6246",shirt:"#cb788a",hair:"#30212b",style:"braids"},
-  lukas:{name:"Lukas",skin:"#e5b394",shirt:"#688ebd",hair:"#68452e",style:"swept"},
+  jonas:{name:"Jonas Müller",skin:"#9f6744",shirt:"#267675",hair:"#211c27",style:"curls"},
+  leila:{name:"Leila",skin:"#bb7755",shirt:"#7554a3",hair:"#241d30",style:"bob"},
+  emma:{name:"Emma Schneider",skin:"#d99a74",shirt:"#b83e60",hair:"#492736",style:"ponytail"},
+  lukas:{name:"Lukas Weber",skin:"#e5b394",shirt:"#688ebd",hair:"#68452e",style:"swept"},
   amina:{name:"Amina",skin:"#704733",shirt:"#55b9b2",hair:"#252329",style:"bun"}
 };
+export function musicLead(title="",language="de"){
+  if(language==="sw")return "kwame";
+  return /\b(?:emma|die bank anrufen)\b/i.test(title) ? "emma" : "lukas";
+}
+export function musicPartner(lead){
+  return ({jonas:"leila",leila:"jonas",lukas:"emma",emma:"lukas",kwame:"ama",ama:"kwame",amina:"kwame"})[lead] || "amina";
+}
 export function storyAction(text=""){
   const v=String(text).toLowerCase();
   const rules=[
+    ["duet",/\b(?:wir tanzen (?:zusammen|zu zweit)|komm,? wir tanzen|tuna(?:cheza|imba) pamoja)\b/u],
     ["call",/telefon|anruf|anrufen|ruf\w*.*\ban\b|nampigia|\b(?:kupiga|ninapiga|anapiga|alipiga|tunapiga) simu\b/u],
     ["give",/bezahl\w*|\b(?:kulipa|ninalipa|nalipa|tunalipa|nimelipa)\b|\bzahl(?:e|en|st|t)\b|\b(bar|mit karte|stimmzettel|stimm\w* ab|kreuz.*stimmzettel)\b/u],
     ["cycle",/fahr\w*.*\b(?:rad|fahrrad|baiskeli)\b/u],
@@ -198,7 +212,7 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
       if(journey)transportState=journey;
       const interview=location==="interview"?interviewStep(line,interviewLocation):undefined;
       if(interview)interviewLocation=interview.stage;
-      return {key:location,greeting,interview,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props:vocabularyProps(line),labels:vocabularyLabels(line),shopping,route,search,weather,journey,dog};
+      return {key:selected==="duet"?"stage":location,greeting,interview,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props:vocabularyProps(line),labels:vocabularyLabels(line),shopping,route,search,weather,journey,dog};
     });
     lastLocation=location;
     return {key:manual?override:automatic,start:scene.start,beats,objectKey};
@@ -223,29 +237,50 @@ export function storyAtmosphere(text=""){
 export function drawStoryScene(ctx,key,time,genre="",options={}){
   const {width:w,height:h}=ctx.canvas;
   const t=Math.max(0,time)*storyTempo(genre);
+  const danceTime=Number.isFinite(options.pulse)?options.pulse*Math.PI/5:t;
+  const style=/palm|highlife/i.test(genre)?"highlife":/afro|amapiano/i.test(genre)?"afro":"pop";
+  const elapsed=Math.max(0,time-(options.beatStart||0));
+  const traveling=["walk","run"].includes(options.action);
+  const travel=traveling?Math.tanh(elapsed*(options.action==="run"?1.1:.58)):0;
   ctx.save();ctx.scale(w/1000,h/1000);
   // Keep the camera fixed within a shot. Character and environmental animation
   // still use t, but mouth cues must never cause visible reframing or drift.
   const zoom=1.02;ctx.translate(500,500);ctx.scale(zoom,zoom);ctx.translate(-500,-500);
+  if(options.action==="duet"){
+    drawDuet(ctx,w/h,danceTime,options,style);
+    ctx.restore();
+    return;
+  }
+  const backdrop=(id,dim)=>paintLessonPlace(ctx,options.backgrounds,id,time,dim);
   if(key==="greetings"){
     const aspect=w/h;
     drawGreetingStory(ctx,options.greeting,time,aspect,(x,y,action,who,mood)=>{
-      const character=STORY_CHARACTERS[who==="mia"?"ama":who==="ben"?"lukas":(options.character||"kwame")]||STORY_CHARACTERS.kwame;
+      const character=STORY_CHARACTERS[who==="mia"?"ama":who==="ben"?(options.character==="lukas"?"jonas":"lukas"):(options.character||"kwame")]||STORY_CHARACTERS.kwame;
       const fit=Math.min(1.05,aspect*1.7);
       ctx.save();ctx.translate(x,y);ctx.scale(fit/aspect,fit);
       drawIllustratedActor(ctx,character,{time:t,action,mood:mood||"neutral",mouthShape:"X"});
       ctx.restore();
-    });ctx.restore();return;
+    },backdrop);ctx.restore();return;
   }
   if(key==="interview"){
     const aspect=w/h, lead=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.kwame;
     const partner=STORY_CHARACTERS[options.character==="ama"?"amina":"ama"];
+    const conversation=["interview","experience","duties","offer"].includes(options.interview?.stage);
+    if(conversation && options.camera!=="wide"){
+      const question=options.interview.labels?.some(v=>/frag/i.test(v));
+      const length=(options.beatEnd??0)-(options.beatStart??0);
+      const edge=length>0?Math.min(elapsed,Math.max(0,length-elapsed)):0;
+      const ease=Math.sin(Math.min(1,edge/.65)*Math.PI/2)**2;
+      const zoom=1+.065*ease;
+      const focus=question?675:325;
+      ctx.translate(focus,450);ctx.scale(zoom,zoom);ctx.translate(-focus,-450);
+    }
     drawInterviewStory(ctx,options.interview,time,aspect,(x,y,action,isPartner)=>{
-      const fit=Math.min(1.26,aspect*2.1);
-      ctx.save();ctx.translate(x,y);ctx.scale(fit/aspect,fit);
-      drawIllustratedActor(ctx,isPartner?partner:lead,{time:t,action,mood:options.mood||"neutral",mouthShape:isPartner?"X":options.mouthShape||"X"});
+      const fit=Math.min(conversation?1.76:1.52,aspect*(conversation?1.65:2.1));
+      ctx.save();ctx.translate(x,y);ctx.scale((isPartner?-1:1)*fit/aspect,fit);
+      drawIllustratedActor(ctx,isPartner?partner:lead,{time:t,elapsed,action,mood:options.mood||"neutral",mouthShape:isPartner?"X":options.mouthShape||"X"});
       ctx.restore();
-    });ctx.restore();return;
+    },backdrop);ctx.restore();return;
   }
   if(key==="dogCases"){
     const aspect=w/h, character=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.kwame;
@@ -255,7 +290,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
       ctx.save();ctx.translate(x,y);ctx.scale(fit/aspect,fit);
       drawIllustratedActor(ctx,isWoman?woman:character,{time:t,action,mood:"happy",mouthShape:isWoman?"X":options.mouthShape||"X"});
       ctx.restore();
-    });ctx.restore();return;
+    },backdrop);ctx.restore();return;
   }
   if(key==="radZug"){
     const aspect=w/h,character=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.kwame;
@@ -264,7 +299,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
       ctx.save();ctx.translate(x,y);ctx.scale(fit/aspect,fit);
       drawIllustratedActor(ctx,partner?STORY_CHARACTERS[options.character==="ama"?"amina":"ama"]:character,{time:t,action,mood:"happy",mouthShape:partner?"X":options.mouthShape||"X"});
       ctx.restore();
-    });
+    },backdrop);
     if(options.props?.length)drawVocabularyProps(ctx,options.props,t,aspect,options.highlights||[],"",Math.max(0,time-(options.beatStart??time)),options.labels||{});
     ctx.restore();return;
   }
@@ -276,7 +311,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
       ctx.save();ctx.translate(x,y);ctx.scale(fit/aspect,fit);
       drawIllustratedActor(ctx,isPartner?partner:character,{time:t,action,mood,mouthShape:isPartner?"X":options.mouthShape||"X"});
       ctx.restore();
-    });ctx.restore();return;
+    },backdrop);ctx.restore();return;
   }
   if(key==="homeSearch"){
     const aspect=w/h, character=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber;
@@ -286,7 +321,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
       ctx.save();ctx.translate(x,y);ctx.scale(fit/aspect,fit);
       drawIllustratedActor(ctx,isHelper?helper:character,{time:t,action,mood:action==="greet"?"happy":options.mood||"neutral",mouthShape:isHelper?"X":options.mouthShape||"X"});
       ctx.restore();
-    });ctx.restore();return;
+    },backdrop);ctx.restore();return;
   }
   if(key==="directions"){
     const aspect=w/h, character=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber;
@@ -294,7 +329,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
       ctx.save();ctx.translate(760,700);ctx.scale(.70/aspect,.70);
       drawIllustratedActor(ctx,character,{time:t,action,mood:options.mood||"neutral",mouthShape:options.mouthShape||"X"});
       ctx.restore();
-    });ctx.restore();return;
+    },backdrop);ctx.restore();return;
   }
   const palette={
     football:["#193e48","#59945f","#f4d989"],
@@ -313,31 +348,56 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   const rect=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,a,b);};
   const circle=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
   const line=(x,y,a,b,c,width=8)=>{ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();};
+  // Follow walking shots with a shallow pan. Keep speech and lyric framing fixed.
+  if(traveling)ctx.translate(8-16*travel,0);
   let actorCount=0;
   const person=(x,y,phase=0)=>{
     const isLead=actorCount++===0;
-    const character=isLead?(STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber):STORY_CHARACTERS[options.character==="amina"?"lukas":"amina"];
-    const action=isLead?(options.action||"idle"):(key==="health"?(options.action==="examine"?"doctor":"talk"):"idle");
+    const supporting=key==="school"?"leila":key==="work"?"jonas":key==="health"?"leila":musicPartner(options.character);
+    const partner=supporting===options.character?musicPartner(options.character):supporting;
+    const character=isLead?(STORY_CHARACTERS[options.character]||STORY_CHARACTERS.amber):STORY_CHARACTERS[actorCount===2?partner:["jonas","ama","kwame"].find(id=>id!==partner && id!==options.character)];
+    const action=isLead?(options.action||"idle"):(key==="health"?(options.action==="examine"?"doctor":"talk"):options.action==="greet"?"greet":options.action==="give"?"buy":options.action==="talk"?"listen":"idle");
     const mood=isLead?(options.mood||"neutral"):"neutral";
     const aspect=w/h;
     // Compensate for scene-space stretching so the illustrated actor is not distorted.
     const camera=options.camera||"medium";
     const scale=isLead?(camera==="close"?3.0:camera==="medium"?2.35:1.65):1.55;
-    const fit=Math.min(scale,aspect*5.8);
-    const shift=action==="walk"||action==="run"?Math.sin(t*.6)*50:0;
+    const sideBySide=["school","work"].includes(key) && ["talk","greet"].includes(options.action);
+    const fit=Math.min(scale,aspect*(sideBySide?2.85:action==="open-door"?3.1:5.8));
+    const shift=isLead&&traveling?(travel-.5)*(aspect<1?155:250):0;
     if(isLead){
       x=key==="health"?650:key==="performance"?500:aspect<1?500:Math.min(710,Math.max(320,x));
       y=camera==="close"?545:camera==="medium"?560:570;
       if(action==="rest"||action==="sit"||action==="ride")y+=24;
     }else if(key==="health"){x=315;y=585;}
+    if(sideBySide){
+      x=isLead?700:300;
+      y=816-fit*156;
+    }
+    if(action==="open-door")x=Math.min(x,970-136*fit/aspect);
     ctx.save();ctx.translate(x+shift,y);ctx.scale(fit/aspect,fit);
-    drawIllustratedActor(ctx,character,{time:t+phase,action,mood,mouthShape:isLead?options.mouthShape||"X":"X",doctor:!isLead&&key==="health",performance:isLead?options.performance:undefined});
+    ctx.fillStyle="rgba(25,19,36,.2)";
+    ctx.beginPath();ctx.ellipse(0,["sit","ride","rest"].includes(action)?132:156,47,6,0,0,Math.PI*2);ctx.fill();
+    if(action==="sit"){
+      rect(-37,45,74,12,"#7a4530");
+      rect(-32,55,7,73,"#553225");rect(25,55,7,73,"#553225");
+    }
+    if(action==="open-door"){
+      const open=1-Math.exp(-elapsed*3);
+      rect(44,-128,68,282,"#36283c");
+      rect(44,-128,68-38*open,282,"#ac7147");
+      circle(100-38*open,-10,5,"#fce09c");
+    }
+    drawIllustratedActor(ctx,character,{time:action==="dance"?danceTime:t+phase,style,elapsed,action,mood,mouthShape:isLead?options.mouthShape||"X":"X",doctor:!isLead&&key==="health",performance:isLead?options.performance:undefined});
     ctx.restore();
   };
   const image=options.backgrounds?.[backgroundId(key,options.action)];
   if(image){
     // The approved background is behind all articulated actors and dynamic foreground layers.
-    ctx.drawImage(image,0,0,1000,1000);
+    const place=backgroundId(key,options.action);
+    if(Object.hasOwn(places,place) && image.naturalWidth){
+      drawLocalPlace(ctx,image,place,w/h,time,travel);
+    }else ctx.drawImage(image,0,0,1000,1000);
     if(options.night)rect(0,0,1000,1000,"rgba(21,31,62,.24)");
     if(key==="transport"&&options.action==="ride"){
       // Passing reflections provide motion without moving the camera.
@@ -360,7 +420,7 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     rect(40,90,250,150,"rgba(255,255,255,.32)");rect(54,104,222,122,"#b8d9dc");line(165,104,165,226,"#f7f3e8",9);line(54,165,276,165,"#f7f3e8",8);
     circle(840,110,45,"rgba(255,244,196,.55)");
   }else {circle(800,175,95,options.night?"#c9d7e7":"#ffeab4");rect(0,700,1000,300,mid);}
-  ctx.fillStyle="rgba(38,42,40,.13)";ctx.beginPath();ctx.ellipse(785,820,150,24,0,0,Math.PI*2);ctx.fill();
+
   if(key==="football"){
     // Friends watch a match on a screen in the park; the song does not say they play.
     rect(0,0,1000,700,"#80b9c9");circle(810,140,65,"#ffe29a");
@@ -484,10 +544,85 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
     for(let i=0;i<5;i++)line(center-160+i*72,690,center-160+i*72,830,"rgba(55,84,105,.18)",2);
   }
   if(!actorCount)person(800,670);
+  if(actorCount===1 && ["school","work"].includes(key) && ["talk","greet"].includes(options.action))person(300,600,1);
   const props=options.props?.length ? options.props : key==="holiday" ? ["suitcase"] : [];
   if(props.length || options.shopping)drawVocabularyProps(ctx,props,t,w/h,options.highlights,options.shopping,Math.max(0,time-(options.beatStart ?? time)),options.labels);
   if(options.rain)for(let i=0;i<32;i++){const x=(i*83+t*60)%1000,y=(i*137+t*340)%1000;line(x,y,x-10,y+30,"rgba(185,220,240,.45)",3);}
   if(!image)for(let i=0;i<5;i++)circle(80+i*215+12*Math.sin(t*.35+i),950,48,mid);
 
+  ctx.restore();
+}
+
+// Keep both performers in frame in a landscape lesson and a vertical short.
+// Motion uses playback time so scrubbing and exporting reproduce the same pose.
+function drawDuet(ctx,aspect,time,options,style){
+  const lead=options.character || "lukas";
+  const cast=[lead,musicPartner(lead)];
+  const sky=ctx.createLinearGradient(0,0,0,1000);
+  sky.addColorStop(0,"#201835");
+  sky.addColorStop(.69,"#734059");
+  sky.addColorStop(1,"#251831");
+  ctx.fillStyle=sky;
+  ctx.fillRect(0,0,1000,1000);
+  const scale=Math.min(2.12,aspect*2.52);
+  const spacing=Math.min(238,225/aspect);
+  const floor=760;
+  const accent=(1+Math.cos(time*10))*.5;
+  for(let j=0;j<19;j++){
+    ctx.fillStyle=j%2?"#f9c68c":"#96dae0";
+    ctx.beginPath();ctx.arc(50+50*j,85+60*Math.sin(Math.PI*j/18),3+accent*1.5,0,Math.PI*2);ctx.fill();
+  }
+  for(let j=0;j<6;j++){
+    ctx.fillStyle="rgba(255,211,163,.12)";
+    ctx.fillRect(0,floor+j*j*8,1000,2);
+  }
+  for(let i=0;i<2;i++){
+    const side=i?1:-1;
+    const x=500+side*spacing;
+    const lamp=x+side*45*Math.sin(time*.65);
+    ctx.fillStyle=i?"rgba(255,179,104,.15)":"rgba(127,222,247,.15)";
+    ctx.beginPath();
+    ctx.moveTo(lamp-24,0);ctx.lineTo(lamp+24,0);
+    ctx.lineTo(x+205,floor);ctx.lineTo(x-205,floor);ctx.fill();
+    ctx.fillStyle="#ffe4ac";
+    ctx.beginPath();ctx.ellipse(lamp,27,25,10,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="rgba(20,12,35,.55)";
+    ctx.beginPath();ctx.ellipse(x,floor,scale*60/aspect,scale*7,0,0,Math.PI*2);ctx.fill();
+    ctx.save();
+    ctx.translate(x,floor-scale*156);
+    ctx.scale(-side*scale/aspect,scale);
+    drawIllustratedActor(ctx,STORY_CHARACTERS[cast[i]]||STORY_CHARACTERS.lukas,{
+      time:time+i*.045,style,action:"dance",mood:"happy",
+      mouthShape:i?"X":options.mouthShape||"X",performance:i?undefined:options.performance
+    });
+    ctx.restore();
+  }
+}
+
+// Crop in source coordinates, so round objects remain round on vertical exports.
+// Drift is limited to the overscan margin and follows the audio clock.
+function drawLocalPlace(ctx,image,place,aspect,time,travel){
+  const w=image.naturalWidth,h=image.naturalHeight;
+  const scale=Math.min(w/aspect,h)/1.025;
+  const sw=scale*aspect,sh=scale;
+  const focus=place==="bank"?.65:place==="school"?.61:.5;
+  const x=(w-sw)*(focus+.025*Math.sin(time*.31)+.04*travel);
+  const y=(h-sh)*.5;
+  ctx.drawImage(image,x,y,sw,sh,0,0,1000,1000);
+  ctx.save();
+  ctx.scale(1000/sw,1000/sh);ctx.translate(-x,-y);
+  if(place==="station"){
+    const angle=time*Math.PI/30;
+    ctx.strokeStyle="#a34732";ctx.lineWidth=2.5;ctx.beginPath();
+    ctx.moveTo(817,198);ctx.lineTo(817+53*Math.sin(angle),198-53*Math.cos(angle));ctx.stroke();
+  }else if(place==="bank"){
+    ctx.fillStyle="rgba(205,255,226,"+(.5+.4*Math.cos(time*4))+")";
+    for(const left of [730,1116])ctx.fillRect(left+88,375,123,7);
+  }else if(["home","bedroom","restaurant","school","work"].includes(place)){
+    ctx.fillStyle="rgba(255,245,198,.39)";
+    for(let i=0;i<16;i++){
+      ctx.beginPath();ctx.arc(190+i*24+15*Math.sin(time*.65+i),525-(i*53+time*12)%310,1.2+i%3*.45,0,Math.PI*2);ctx.fill();
+    }
+  }
   ctx.restore();
 }

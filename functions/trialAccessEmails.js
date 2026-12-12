@@ -682,7 +682,7 @@ function createTrialAccessReminderEmailJob({
     throw new Error("Trial access scheduler is unavailable.");
   }
   return onSchedule({
-    schedule: "0 12,18 * * *",
+    schedule: "0 12 * * *",
     timeZone: TZ,
     retryCount: 1,
     memory: "256MiB",

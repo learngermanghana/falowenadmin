@@ -137,9 +137,7 @@ jobs:
             scripts/patchClassReminderDiagnosticBestEffort.mjs \
             scripts/patchClassReminderConciseLinks.mjs \
             scripts/patchCheckinStatusMetadataHydration.mjs \
-            scripts/patchAutoCompleteClassSessions.mjs \
             scripts/patchCloudCostOptimizations.mjs \
-            scripts/patchCourseReviewRequestEmails.mjs \
             scripts/patchGoetheExamConfig.mjs
           do
             echo "Checking $script"
@@ -175,7 +173,7 @@ jobs:
           grep -F 'app.post("/payments/start-upgrade"' functions/index.js
           grep -F 'app.post("/payments/reconcile-student/:studentId"' functions/index.js
           grep -F 'exports.maintainStudentPaymentContracts = onSchedule' functions/index.js
-          grep -F 'schedule: "0 7,19 * * *"' functions/index.js
+          grep -F 'schedule: "0 7 * * *"' functions/index.js
           grep -A 4 -F 'exports.syncPendingOperationalSheets = onSchedule({' functions/index.js |
           grep -F 'schedule: "0 6 * * *"'
           grep -F 'exports.autoSyncPaidStudentOrientation = onDocumentUpdated' functions/index.js
@@ -196,13 +194,20 @@ jobs:
           fi
           grep -F 'module.exports.cleanupExpiredPendingStudents = onSchedule' functions/main.js
           grep -F 'schedule: "0 3 1 * *"' functions/main.js
-          grep -F 'exports.autoCompleteClassSessions = createAutoCompleteClassSessionsJob' functions/index.js
-          grep -F 'exports.sendCourseReviewRequestEmails = createCourseReviewRequestEmailJob' functions/index.js
+          if grep -Eq '^(exports|module\.exports)\.autoCompleteClassSessions[[:space:]]*=' functions/index.js functions/main.js; then
+            echo 'Retired automatic class completion scheduler must not be exported.'
+            exit 1
+          fi
+          if grep -Eq '^(exports|module\.exports)\.sendCourseReviewRequestEmails[[:space:]]*=' functions/index.js functions/main.js; then
+            echo 'Retired course review request scheduler must not be exported.'
+            exit 1
+          fi
           if grep -F 'exports.sendDueHolidayNotices = onSchedule' functions/index.js; then echo "Daily holiday emails must stay retired"; exit 1; fi
           grep -F 'exports.trackStudentRegistrationReceived = registrationLifecycleTriggers.registrationReceived' functions/index.js
           grep -F 'exports.sendEnrollmentConfirmationDocuments = registrationLifecycleTriggers.enrollmentConfirmed' functions/index.js
           grep -F 'exports.sendTrialAccessWelcomeEmail = createTrialAccessWelcomeEmailTrigger' functions/index.js
           grep -F 'exports.sendTrialAccessReminderEmails = createTrialAccessReminderEmailJob' functions/index.js
+          grep -F 'schedule: "0 12 * * *"' functions/trialAccessEmails.js
           grep -F 'exports.sendFinalMockResultEmail = createFinalMockResultEmailTrigger' functions/index.js
           grep -F 'async function loadReminderSessionWindow' functions/classSessionReminderEmails.js
           grep -F 'async function loadStudentsForDueClasses' functions/classSessionReminderEmails.js
@@ -221,10 +226,8 @@ jobs:
           node scripts/patchAttendanceConfirmationEventDriven.mjs
           if grep -Eq 'module\.exports\.sendStudentLearningNudges\s*=' functions/main.js; then exit 1; fi
           grep -F 'acceptClassNameSessionMatch(session, klass)' functions/attendanceConfirmationEmails.js
-          grep -F 'schedule: "5 21 * * 1-6"' functions/autoCompleteClassSessions.js
           grep -F 'async function loadRecentCompletionCandidates' functions/autoCompleteClassSessions.js
           ! grep -F 'const snapshot = await db.collection("classSessions").get();' functions/autoCompleteClassSessions.js
-          grep -F 'schedule: "0 10 1 * *"' functions/courseReviewRequestEmails.js
           grep -F 'app.get("/exam-file/config"' functions/index.js
           grep -F 'app.put("/exam-file/config"' functions/index.js
 
@@ -350,8 +353,6 @@ jobs:
           deploy_group "final mock result email worker" \
             "functions:falowenadmin:sendFinalMockResultEmail"
 
-          deploy_group "automatic class completion worker" \
-            "functions:falowenadmin:autoCompleteClassSessions"
 
       - name: Upload Firebase failure log
         if: failure()

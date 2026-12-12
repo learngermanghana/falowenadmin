@@ -49,7 +49,7 @@ export function weatherAppointmentFrame(step,progress){
   if(!step)return {weather:"cloud",call:"none",weekday:null,mood:"neutral",kind:"idle",label:"",hope:false,p};
   return {...step.after,...step.instruction,weather:step.after.weather,weekday:step.after.weekday,p};
 }
-export function drawWeatherAppointment(ctx,step,time,start,end,drawActor){
+export function drawWeatherAppointment(ctx,step,time,start,end,drawActor,backdrop=()=>false){
   const duration=Number.isFinite(end)&&end>start?end-start:3;
   const f=weatherAppointmentFrame(step,(time-(Number.isFinite(start)?start:time))/duration);
   const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
@@ -83,9 +83,12 @@ export function drawWeatherAppointment(ctx,step,time,start,end,drawActor){
     }
     ctx.restore();
   }
+  const illustrated=backdrop("studyWall");
   function room(x,w,weather,second=false){
+    if(!illustrated){
     rect(x,0,w,1000,second?"#e6e1d5":"#e4d5c3");
     rect(x,690,w,310,second?"#aab4a7":"#bfa58d");
+    }
     const wx=x+w*.09,ww=w*.82;
     rect(wx-10,105,ww+20,420,"#8f8176");sky(wx,115,ww,400,weather);
     rect(wx+ww*.49,115,10,400,"#faf3e7");rect(wx,305,ww,10,"#faf3e7");

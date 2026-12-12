@@ -189,3 +189,24 @@ test('Leonard’s A2 Day 16 weekend-before-Lust invitation releases without fals
  assert.equal(result.status,'marked');assert.equal(result.finalScore,92);
  assert.doesNotMatch(result.feedback,/2 of 3|Invite Markus.*missing|required content point.*addressed/);
 });
+
+test('bundled V3 Day 2 worker marks the fixed introduction without examiner disagreement or AI calls', async () => {
+  const pipeline = loadPipeline();
+  const assignmentKey = 'A1-0.2_1.1';
+  const submissionText = 'TEIL 1\nA1-DAY2-ALPHABET-PRONOUNS-V3\n1. B\n2. D\n3. A\n4. D\n5. ẞ\nTEIL 2\n1. B\n2. A\n3. B\n4. A\n5. B\nTEIL 3\n1. A\n2. B\n3. C\n4. D\n5. B\nTEIL 4\n1. B\n2. B\n3. C\n4. D\n5. A\nTEIL 5\nHallo! Ich heiße Emil\nIch wohne in Accra\nIch lerne deutsch\nE-M-I-L (eh, em, ih, el)';
+  let calls = 0;
+  const mark = text => withMarkingTransport(async () => { calls++; throw Error('No examiner needed for fixed introduction'); },
+    () => pipeline.markSubmissionWithAI({ referenceEntry: pipeline.canonicalCourseReference(assignmentKey), submission: { level: 'A1', assignmentKey }, submissionText: text }));
+  const result = await mark(submissionText);
+  assert.equal(result.finalScore, 80);
+  assert.equal(result.writingScore, 20);
+  assert.equal(result.writingScorePercent, 100);
+  assert.equal(result.objectiveCorrect, 15);
+  assert.equal(result.status, 'marked');
+  assert.equal(require('./automaticCourseMarking').releasable(result), true, JSON.stringify({warnings:result.consistencyWarnings,reasons:result.reviewReasons}));
+  const incomplete = await mark(submissionText.replace('E-M-I-L', 'E-M-L'));
+  assert.equal(incomplete.status, 'needs_review');
+  assert.equal(incomplete.finalScore, null);
+  assert.equal(require('./automaticCourseMarking').releasable(incomplete), false);
+  assert.equal(calls, 0);
+});

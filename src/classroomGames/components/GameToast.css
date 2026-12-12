@@ -1,0 +1,27 @@
+.falowen-game-toast {
+  position: fixed;
+  z-index: 10010;
+  inset: auto 0 calc(1rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.falowen-game-toast > span {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  max-width: 90vw;
+  padding: .7rem 1.1rem;
+  border-radius: 2rem;
+  border: 1px solid #e9c688;
+  background: #271e33;
+  color: #fff9ed;
+  box-shadow: 0 4px 18px #160e2540;
+  font: 600 1rem/1.4 system-ui, sans-serif;
+}
+.falowen-game-toast b { color: #ffda93; }
+.falowen-game-toast [data-kind="success"] b { color: #8ef0bf; }
+@media (prefers-reduced-motion: no-preference) {
+  .falowen-game-toast > span { animation: gameToastIn .18s ease-out; }
+  @keyframes gameToastIn { from { opacity: 0; transform: translateY(.5rem); } }
+}

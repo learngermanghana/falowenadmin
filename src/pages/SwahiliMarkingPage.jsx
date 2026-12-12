@@ -3,7 +3,7 @@ import answerKeys from "../../functions/swahili-answers.json";
 import MarkingSectionTabs from "../components/MarkingSectionTabs.jsx";
 import { useEffect, useState } from "react";
 import { loadAllSwahiliMarkingPage, loadSwahiliMarkingPage, loadSwahiliRoster, loadSwahiliStudentSubmission, loadSwahiliReview, loadSwahiliReviewStatuses, saveSwahiliReview, retryQueuedSwahiliDelivery, watchSwahiliReview, retrySwahiliMarking, canRetrySwahiliMarking } from "../services/swahiliMarkingService";
-import { filterSwahiliMarkingRows, getSwahiliMarkingIssue, getSwahiliReviewStatus, swahiliLessonKey } from "../utils/swahiliReviewQueue";
+import { filterSwahiliMarkingRows, getSwahiliMarkingIssue, getSwahiliReviewStatus, swahiliLessonKey, isB2LessonKey } from "../utils/swahiliReviewQueue";
 
 const MARKING_ISSUES = {
   missing_reference_or_work: "The submitted sections or workbook version could not be matched to a complete marking reference.",
@@ -99,7 +99,7 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
     setSaved(false);
     setError("");
     try {
-      const finalScore = day === "b2-day-1" ? scoreB2PilotRubric(rubric) : score === "" ? null : Number(score);
+      const finalScore = isB2LessonKey(day) ? scoreB2PilotRubric(rubric) : score === "" ? null : Number(score);
       await saveSwahiliReview({ submission, day, status, feedback, score: finalScore, rubric });
       setSaved(true);
       onReviewSaved?.(submission, status);
@@ -125,7 +125,7 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
     }
   }
 
-  if (day === "b2-day-1") return <section role="alert" className="marking-card">
+  if (isB2LessonKey(day)) return <section role="alert" className="marking-card">
     <h3>B2 marking unavailable</h3>
     <p>The pilot reference is unavailable. A replacement task and protected tutor reference must be reviewed before marking can resume.</p>
   </section>;
@@ -166,7 +166,7 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
             <option value="needs_revision">Needs revision</option>
           </select>
         </label>
-        {day === "b2-day-1" ? <section aria-label="B2 structured marking rubric">
+        {isB2LessonKey(day) ? <section aria-label="B2 structured marking rubric">
           <h4>Kusoma · 50</h4>
           {B2_READING_IDS.map(id => <label key={id}>{readingReference?.[id]?.prompt || id}
             <select required value={rubric.reading[id] ?? ""} onChange={event => { const value = event.target.value; setRubric(old => ({ ...old, reading: { ...old.reading, [id]: value === "" ? undefined : Number(value) } })); setSaved(false); }}>
@@ -307,7 +307,7 @@ function LessonQueue({ day, automatic }) {
         <label>Learner submission
           <select value={activePath} onChange={(event) => setSelectedPath(event.target.value)}>
             {visibleRows.map((row) => <option key={row.path} value={row.path}>
-              {row.studentName || row.studentEmail || row.studentId} · {row.lessonId.startsWith("swahili-b2-") ? "B2 · Sura 1.1" : "Day " + (row.lessonId.startsWith("swahili-b1-") ? Number(row.lessonId.split("-").at(-1))-8 : row.lessonId.split("-").at(-1))}
+              {row.studentName || row.studentEmail || row.studentId} · {row.lessonId.startsWith("swahili-b2-") ? `B2 · Sura ${Math.ceil(Number(row.lessonId.split("-").at(-1))/5)}.${((Number(row.lessonId.split("-").at(-1))-1)%5)+1}` : "Day " + (row.lessonId.startsWith("swahili-b1-") ? Number(row.lessonId.split("-").at(-1))-8 : row.lessonId.split("-").at(-1))}
             </option>)}
           </select>
         </label>
@@ -420,7 +420,7 @@ function SwahiliLessonSelection({ manual, automatic }) {
   return (
     <>
       <label className="swahili-marking-lesson">Lesson
-        <select value={day} onChange={(event) => setDay(event.target.value === "b2-day-1" ? event.target.value : Number(event.target.value))}>
+        <select value={day} onChange={(event) => setDay(isB2LessonKey(event.target.value) ? event.target.value : Number(event.target.value))}>
           {!manual && <option value={0}>All lessons</option>}
           {Object.entries(LESSONS).map(([number, { title }]) => <option key={number} value={number}>Day {["26","27","28"].includes(number) ? Number(number)-8 : number} · {title}</option>)}
         </select>
