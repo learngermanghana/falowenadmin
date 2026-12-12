@@ -29,7 +29,6 @@
         "node --check functions/registrationLifecycleEvents.js",
         "node --check functions/trialAccessEmails.js",
         "node --check functions/finalMockResultEmails.js",
-        "node --check functions/studentLearningInterventionEmails.js",
         "node --check functions/main.js",
         "node scripts/patchSheetRowManagementRoutes.mjs",
         "node scripts/patchOperationalSheetAutoSyncJobs.mjs",
@@ -53,7 +52,6 @@
         "node scripts/patchCheckinStatusMetadataHydration.mjs",
         "node scripts/patchAutoCompleteClassSessions.mjs",
         "node scripts/patchCloudCostOptimizations.mjs",
-        "node scripts/patchCourseReviewRequestEmails.mjs",
         "node scripts/patchGoetheExamConfig.mjs",
         "node scripts/buildAutomaticMarking.mjs"
       ],
