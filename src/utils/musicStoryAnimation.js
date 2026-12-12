@@ -1,3 +1,4 @@
+import { places } from "./musicPlaces.js";
 import { isGreetingSong, greetingBeat, drawGreetingStory } from "./musicGreetingStory.js";
 import { isInterviewSong, interviewStep, drawInterviewStory } from "./musicInterviewStory.js";
 import { friendSongKey } from "./musicFriendGrammar.js";
@@ -12,6 +13,7 @@ import { drawVocabularyProps, shoppingBeat, vocabularyProps, vocabularyLabels } 
 import { backgroundId } from "./musicAnimationBackgrounds.js";
 // Local, deterministic scene matching. No network, generated images or paid services.
 export const STORY_SCENES = {
+  bank:places.bank, community:places.community, station:places.station, bedroom:places.bedroom,
   greetings:"Greetings / A1 Day 1", interview:"Job interview / A2 Day 13", friendGrammar:"Mein Bester Freund / grammar", dogCases:"Garden / dog and ball", radZug:"Bike / train journey", weatherAppointment:"Weather / appointments", homeSearch:"Home / object search", directions:"City directions / public signs", football:"Football / park", abstract:"Abstract / symbolic", transport:"Transport / commute", station:"Station / waiting", bank:"Bank / card payment", city:"City / housing", research:"Research / information", civic:"Public meeting / participation", community:"Neighborhood / teamwork", stage:"Theater / performance", technology:"Technology / digital life",
   home:"Home / furniture", family:"Family / relationships", school:"School / learning",
   work:"Work / office", restaurant:"Restaurant", market:"Market / shopping", bakery:"Bakery", supermarket:"Supermarket", pharmacy:"Pharmacy",
@@ -380,7 +382,10 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   const image=options.backgrounds?.[backgroundId(key,options.action)];
   if(image){
     // The approved background is behind all articulated actors and dynamic foreground layers.
-    ctx.drawImage(image,0,0,1000,1000);
+    const place=backgroundId(key,options.action);
+    if(Object.hasOwn(places,place) && image.naturalWidth){
+      drawLocalPlace(ctx,image,place,w/h,time,travel);
+    }else ctx.drawImage(image,0,0,1000,1000);
     if(options.night)rect(0,0,1000,1000,"rgba(21,31,62,.24)");
     if(key==="transport"&&options.action==="ride"){
       // Passing reflections provide motion without moving the camera.
@@ -580,4 +585,32 @@ function drawDuet(ctx,aspect,time,options,style){
     });
     ctx.restore();
   }
+}
+
+// Crop in source coordinates, so round objects remain round on vertical exports.
+// Drift is limited to the overscan margin and follows the audio clock.
+function drawLocalPlace(ctx,image,place,aspect,time,travel){
+  const w=image.naturalWidth,h=image.naturalHeight;
+  const scale=Math.min(w/aspect,h)/1.025;
+  const sw=scale*aspect,sh=scale;
+  const focus=place==="bank"?.65:place==="school"?.61:.5;
+  const x=(w-sw)*(focus+.025*Math.sin(time*.31)+.04*travel);
+  const y=(h-sh)*.5;
+  ctx.drawImage(image,x,y,sw,sh,0,0,1000,1000);
+  ctx.save();
+  ctx.scale(1000/sw,1000/sh);ctx.translate(-x,-y);
+  if(place==="station"){
+    const angle=time*Math.PI/30;
+    ctx.strokeStyle="#a34732";ctx.lineWidth=2.5;ctx.beginPath();
+    ctx.moveTo(817,198);ctx.lineTo(817+53*Math.sin(angle),198-53*Math.cos(angle));ctx.stroke();
+  }else if(place==="bank"){
+    ctx.fillStyle="rgba(205,255,226,"+(.5+.4*Math.cos(time*4))+")";
+    for(const left of [730,1116])ctx.fillRect(left+88,375,123,7);
+  }else if(["home","bedroom","restaurant","school","work"].includes(place)){
+    ctx.fillStyle="rgba(255,245,198,.39)";
+    for(let i=0;i<16;i++){
+      ctx.beginPath();ctx.arc(190+i*24+15*Math.sin(time*.65+i),525-(i*53+time*12)%310,1.2+i%3*.45,0,Math.PI*2);ctx.fill();
+    }
+  }
+  ctx.restore();
 }

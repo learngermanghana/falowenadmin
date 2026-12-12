@@ -4,7 +4,7 @@ import { drawFriendGrammar, friendSongKey } from '../utils/musicFriendGrammar.js
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { activeLyricIndex, hasCompleteSongTiming, lyricLines } from '../utils/songLyrics.js';
 import { musicLead, buildStoryPlan, chooseStoryScene, drawStoryScene, resolveStoryBeat, storyAtmosphere } from '../utils/musicStoryAnimation.js';
-import { animationBackgroundIds, configuredAnimationAssetBase, loadAnimationBackgrounds } from '../utils/musicAnimationBackgrounds.js';
+import { animationBackgroundIds, loadAnimationBackgrounds } from '../utils/musicAnimationBackgrounds.js';
 import './TeachingSongAnimation.css';
 
 // The visual follows the existing audio element; it never starts another player.
@@ -18,7 +18,7 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
   const [backgrounds,setBackgrounds]=useState({});
   useEffect(()=>{
     let live=true;
-    loadAnimationBackgrounds(ids.split(","),configuredAnimationAssetBase).then(images=>{if(live)setBackgrounds(images);});
+    loadAnimationBackgrounds(ids.split(",")).then(images=>{if(live)setBackgrounds(images);});
     return()=>{live=false;};
   },[ids]);
   useEffect(()=>{ if (!timed) setShowLyrics(false); },[timed]);
