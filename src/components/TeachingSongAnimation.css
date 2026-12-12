@@ -1,6 +1,42 @@
-.teaching-song-animation{display:grid;gap:.5rem;max-width:720px;margin:.75rem auto}
-.teaching-song-animation canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#223549}
-.teaching-song-animation label{display:flex;align-items:center;gap:.35rem;font-size:.9rem}
-.teaching-song-animation small{font-size:.8rem}
-
-.teaching-song-animation canvas.song-caption-strip{aspect-ratio:1280/108;background:#102739;border-radius:8px}
+.teaching-song-animation {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:.5rem;
+  width:100%;
+  min-width:0;
+  margin:.75rem auto;
+}
+.teaching-song-animation canvas {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:16/9;
+  border-radius:12px;
+  background:#223549;
+}
+.teaching-song-animation canvas.song-caption-strip {
+  aspect-ratio:1280/108;
+  background:#102739;
+  border-radius:8px;
+}
+.teaching-song-animation canvas.song-caption-strip[hidden] {display:none}
+.teaching-song-animation label.song-lyrics-toggle {
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  justify-self:start;
+  gap:.5rem;
+  width:fit-content;
+  min-height:36px;
+  font-size:.95rem;
+  cursor:pointer;
+}
+.teaching-song-animation .song-lyrics-toggle input[type="checkbox"] {
+  width:1.1rem;
+  height:1.1rem;
+  min-width:0;
+  flex:none;
+  margin:0;
+  padding:0;
+}
+.teaching-song-animation small {font-size:.8rem}

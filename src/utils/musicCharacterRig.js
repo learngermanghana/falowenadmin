@@ -81,6 +81,15 @@ export function actorPose(action="idle",time=0,mood="neutral",mouthShape="X",sty
   else if(action==="look"){pose.headTilt=-.11;pose.right=[48,-24,37,-70];}
   else if(action==="wait"){pose.left=[-41,8,-13,28];pose.right=[41,8,13,28];}
   if(action==="read"){pose.headTilt=.055+.04*sway;pose.lean=.018*Math.sin(time);}
+  if(action==="seated-talk" || action==="seated-listen"){
+    const speaking=action==="seated-talk";
+    pose.seated=true;
+    pose.legs=[[15,52,19,119],[49,49,54,119]];
+    pose.left=[-33,2,8,25];
+    pose.right=speaking?[48,0,77,-23+sway*10]:[43,3,65,20];
+    pose.lean=.035+(speaking?.023:.009)*sway;
+    pose.headTilt=.04+Math.sin(time*3)*(speaking?.024:.052);
+  }
   if(action==="listen"){pose.headTilt=.055+.035*Math.sin(time*3);pose.right=[44,3,27,28];}
   return pose;
 }
@@ -106,6 +115,11 @@ export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="n
   if (standing && gesture === "turn") {
     ctx.scale(1 - Math.sin(amount * Math.PI) * .42, 1);
     ctx.rotate(Math.sin(amount * Math.PI * 2) * .14);
+  }
+  const interviewSeat=action==="seated-talk" || action==="seated-listen";
+  if(interviewSeat){
+    path(ctx,"#23535b",[M(-60,-20),Q(-63,-43,-43,-38),L(-33,48),L(34,48),L(35,62),L(-54,62),Z],INK);
+    for(const x of [-43,25])line(ctx,[[x,61],[x-6,127]],"#634639",7);
   }
   // Back hair, legs, shoes and torso are separate layers.
   if(character.style==="bob")path(ctx,hair,[M(-37,-99),Q(-37,-148,0,-137),Q(43,-139,38,-87),L(46,-48),Q(0,-39,-44,-48),Z],INK);
@@ -137,7 +151,7 @@ export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="n
   if(doctor){line(ctx,[[-18,-44],[-14,-13],[0,1],[14,-13],[18,-44]],"#4c6577",3);oval(ctx,0,2,4,4,"#617f92");path(ctx,"#6e9cac",[M(15,-7),L(29,-7),L(29,5),L(15,5),Z]);}
   else if(!["swept","ponytail"].includes(character.style)){path(ctx,"rgba(35,28,48,.12)",[M(-19,13),L(19,13),L(14,32),L(-14,32),Z]);}
   // Head rotates independently; eyes and visemes are drawn in the same local space.
-  ctx.save();ctx.translate(0,-89);ctx.rotate(pose.headTilt);
+  ctx.save();ctx.translate(interviewSeat?6:0,-89);ctx.rotate(pose.headTilt);
   oval(ctx,-31,1,7,11,skin,INK);oval(ctx,31,1,7,11,skin,INK);
   path(ctx,face,[M(-30,-22),Q(-25,-43,0,-42),Q(26,-43,30,-22),L(29,8),Q(24,31,0,36),Q(-24,31,-29,8),Z],INK,1.8);
   path(ctx,hair,[M(-33,-11),Q(-38,-44,-15,-49),Q(13,-58,32,-35),Q(38,-22,29,-10),L(25,-25),Q(8,-19,-3,-30),Q(-20,-21,-28,-12),Z],INK);
@@ -156,11 +170,12 @@ export function drawIllustratedActor(ctx,character,{time=0,action="idle",mood="n
   const troubled=["sick","sad","worried"].includes(mood);
   const blink= Math.sin(time*1.53)>.992 || action==="rest"&&mouthShape==="X";
   for(const side of [-1,1]){
-    const ex=side*12;
+    const ex=side*12+(interviewSeat?5:0);
     path(ctx,null,[M(ex-7,-7),Q(ex,-12+(troubled?side*2:0),ex+7,-7)],hair,2.5);
     if(blink)path(ctx,null,[M(ex-6,2),Q(ex,5,ex+6,2)],INK,2);
-    else {oval(ctx,ex,2,8,5,"#fff5e5",INK);oval(ctx,ex+Math.sin(time*.4),2,3.5,4,"#49332b");oval(ctx,ex+1,1,1.2,1.3,"#fff");}
+    else {oval(ctx,ex,2,8,5,"#fff5e5",INK);oval(ctx,ex+(interviewSeat?2:Math.sin(time*.4)),2,3.5,4,"#49332b");oval(ctx,ex+1,1,1.2,1.3,"#fff");}
   }
+  if(interviewSeat)ctx.translate(6,0);
   path(ctx,null,[M(0,2),Q(-4,12,1,13)],"rgba(77,40,32,.55)",1.6);
   if(mood==="sick"){oval(ctx,-18,14,7,4,"rgba(220,91,88,.34)");oval(ctx,18,14,7,4,"rgba(220,91,88,.34)");}
   ctx.save();ctx.translate(0,22);ctx.scale(1.25,1.12);drawActorMouth(ctx,0,0,mouthShape,troubled?"sad":mood);ctx.restore();

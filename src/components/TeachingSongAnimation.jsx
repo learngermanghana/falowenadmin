@@ -29,7 +29,7 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
     let frame=0;
     const draw=()=>{
       const time=Number.isFinite(player.currentTime)?player.currentTime:0;
-      const i=timed ? activeLyricIndex(cues,time) : -1;
+      const i=timed && !player.ended ? activeLyricIndex(cues,time) : -1;
       const line=i>=0?lines[i]:'';
       const beat=resolveStoryBeat(plan[0],time);
       const highlights=vocabularyHighlight({line,cue:cues[i],nextStart:cues[i+1]?.start,time,objectKey});
@@ -40,7 +40,12 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
       ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,ctx.canvas.width,104);
       ctx.font='bold 48px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(title,ctx.canvas.width/2,68,ctx.canvas.width-60);
       }
-      const caption=lyricCanvas.current?.getContext("2d");
+      const strip=lyricCanvas.current;
+      if(!strip)return;
+      const hide=!line;
+      if(strip.hidden!==hide)strip.hidden=hide;
+      if(hide)return;
+      const caption=strip.getContext("2d");
       if(showLyrics && caption){
         caption.fillStyle="#102739";
         caption.fillRect(0,0,1280,108);
@@ -65,8 +70,8 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
   return <div className="teaching-song-animation">
     <canvas ref={canvas} width="1280" height="720" role="img" aria-label={sw?'Uhuishaji wa wimbo':'Liedanimation'} />
     {showLyrics && timed && <canvas className="song-caption-strip" ref={lyricCanvas} width="1280" height="108" aria-label={sw?"Maneno ya wimbo":"Liedtext"} />}
-    <label><input type="checkbox" checked={showLyrics} disabled={!timed} onChange={e=>setShowLyrics(e.target.checked)}/>{sw?' Onyesha maneno':' Liedtext anzeigen'}</label>
-    {timed && showLyrics && <small>{sw?'Muda wa kila neno umekadiriwa.':'Die Wortzeiten sind geschätzt.'}</small>}
+    <label className="song-lyrics-toggle"><input type="checkbox" checked={showLyrics} disabled={!timed} onChange={e=>setShowLyrics(e.target.checked)}/>{sw?' Onyesha maneno':' Liedtext anzeigen'}</label>
+    {timed && showLyrics && timingStatus!=='estimated' && <small>{sw?'Muda wa kila neno umekadiriwa.':'Die Wortzeiten sind geschätzt.'}</small>}
     {!timed && <small>{sw?'Maneno yanayofuata sauti hayapatikani bado.':'Synchronisierter Liedtext ist für diese Aufnahme noch nicht verfügbar.'}</small>}
     {showLyrics && timingStatus==='estimated' && <small>{sw?'Muda wa maneno umekadiriwa; tafadhali kagua.':'Zeitmarken sind geschätzt und sollten beim Hören geprüft werden.'}</small>}
   </div>;
