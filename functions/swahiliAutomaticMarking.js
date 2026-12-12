@@ -146,19 +146,24 @@ function createSwahiliAutomaticMarkingWorker({ db, examine, serverTimestamp, now
     const work = snap?.data();
     const { uid, lessonDoc } = params;
     const submissionVersion = versionOf(work?.submittedAt);
+    const retryVersion = versionOf(work?.regradeForVersion);
+    const retryRequested = Boolean(submissionVersion && retryVersion === submissionVersion &&
+      versionOf(data.before?.data()?.regradeForVersion) !== retryVersion && work.markingStatus === "pending");
     if (!uid || !lessonDoc || !work || work.autoMarkingContract !== CONTRACT || work.program !== "swahili" ||
         work.status !== "submitted" || !submissionVersion ||
         work.studentId !== uid || work.userId !== uid || work.lessonId !== `swahili-${lessonDoc}` ||
         snap.ref.path !== `users/${uid}/swahiliLessons/${lessonDoc}` ||
-        versionOf(data.before?.data()?.submittedAt) === submissionVersion) return;
+        (versionOf(data.before?.data()?.submittedAt) === submissionVersion && !retryRequested)) return;
 
     const reviewRef = db.doc(`swahiliTeacherReviews/${lessonDoc === "day-1" ? uid : `${uid}_${lessonDoc}`}`);
-    const auditId = createHash("sha256").update(`${snap.ref.path}:${submissionVersion}`).digest("hex");
+    const auditId = createHash("sha256").update(`${snap.ref.path}:${submissionVersion}${retryRequested ? ":regrade-v2" : ""}`).digest("hex");
     const auditRef = db.doc(`aiMarkingAudit/swahili_${auditId}`);
     const token = randomUUID();
     const attempt = await db.runTransaction(async tx => {
-      const latest = (await tx.get(snap.ref)).data();
-      if (versionOf(latest?.submittedAt) !== submissionVersion ||
+      const [latestSnapshot, priorSnapshot] = await Promise.all([tx.get(snap.ref), tx.get(reviewRef)]);
+      const latest = latestSnapshot.data();
+      if (retryRequested && priorSnapshot.data()) return 0;
+      if (versionOf(latest?.submittedAt) !== submissionVersion || versionOf(latest?.regradeForVersion) !== retryVersion ||
           !["pending", "processing"].includes(latest.markingStatus)) return 0;
       if (latest.markingLeaseUntil > now()) throw new Error("Automatic marking is already processing");
       const count = (latest.markingAttempts || 0) + 1;
