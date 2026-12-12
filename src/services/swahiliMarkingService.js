@@ -170,7 +170,7 @@ export async function retrySwahiliMarking(submission) {
       throw new Error("This workbook is no longer eligible for automatic reassessment. Refresh the queue.");
     }
     transaction.update(target, {
-      regradeForVersion: latest.submittedAt, markingStatus: "pending",
+      regradeForVersion: latest.submittedAt, regradeRequestedAt: serverTimestamp(), markingStatus: "pending",
       markingAttempts: 0, markingReason: "", markingLeaseUntil: 0,
     });
   });
