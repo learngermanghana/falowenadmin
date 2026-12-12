@@ -28,10 +28,6 @@ test("Firebase predeploy regenerates all scheduled Falowen Admin handlers after 
   }
 
   assert.ok(
-    predeploy.includes("node --check functions/studentLearningInterventionEmails.js"),
-    "Missing learning-nudge scheduler syntax validation",
-  );
-  assert.ok(
     predeploy.includes("node --check functions/main.js"),
     "Missing functions/main.js syntax validation",
   );
@@ -49,5 +45,15 @@ test("Retired daily lead class-start reminder cannot be recreated", () => {
   for (const file of ["functions/index.js", "functions/main.js", "firebase.json", ".github/workflows/deploy-firebase.yml"]) {
     const source = fs.readFileSync(path.join(root, file), "utf8");
     assert.doesNotMatch(source, /sendLeadClassStartReminderEmails|createLeadClassStartReminderEmailJob|patchLeadClassStartReminderEmails/);
+  }
+});
+
+test("Retired student learning nudges cannot be recreated", () => {
+  for (const file of ["functions/studentLearningInterventionEmails.js", "tests/student-learning-intervention-emails.test.js"]) {
+    assert.equal(fs.existsSync(path.join(root, file)), false, `Retired file exists: ${file}`);
+  }
+  for (const file of ["functions/index.js", "functions/main.js", "firebase.json"]) {
+    const source = fs.readFileSync(path.join(root, file), "utf8");
+    assert.doesNotMatch(source, /sendStudentLearningNudges|createStudentLearningNudgeJob|studentLearningInterventionEmails/);
   }
 });
