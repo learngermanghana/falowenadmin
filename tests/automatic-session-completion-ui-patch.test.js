@@ -154,13 +154,13 @@ test("completion generator supports the unified session editor and preserves Reo
       assert.equal(result.status, 0, result.stderr || result.stdout);
     }
     const page = await readFile(path.join(root, "src/pages/LiveClassesPageV2.jsx"), "utf8");
-    assert.match(page, /allowAutomaticSessionCompletion,/);
+    assert.doesNotMatch(page, /allowAutomaticSessionCompletion,/);
     assert.match(page, /undoSessionCompletion,/);
     assert.match(page, /markSessionCompleted\(session\.id, adminId, canonicalClassId\)/);
     assert.match(page, /reopenSession\(session\.id, \{ reason, adminId \}\)/);
     assert.match(page, /handleSessionAction\(session, "undo-completion"\)/);
-    assert.match(page, /handleSessionAction\(session, "allow-auto-completion"\)/);
-    assert.match(page, /Automatic completion paused/);
+    assert.doesNotMatch(page, /handleSessionAction\(session, "allow-auto-completion"\)/);
+    assert.doesNotMatch(page, /Automatic completion paused|Allow auto-complete/);
     assert.equal(page.match(/function openSessionChange\(/g).length, 1);
   } finally {
     await rm(root, { recursive: true, force: true });
