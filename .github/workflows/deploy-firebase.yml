@@ -173,7 +173,7 @@ jobs:
           grep -F 'app.post("/payments/start-upgrade"' functions/index.js
           grep -F 'app.post("/payments/reconcile-student/:studentId"' functions/index.js
           grep -F 'exports.maintainStudentPaymentContracts = onSchedule' functions/index.js
-          grep -F 'schedule: "0 7,19 * * *"' functions/index.js
+          grep -F 'schedule: "0 7 * * *"' functions/index.js
           grep -A 4 -F 'exports.syncPendingOperationalSheets = onSchedule({' functions/index.js |
           grep -F 'schedule: "0 6 * * *"'
           grep -F 'exports.autoSyncPaidStudentOrientation = onDocumentUpdated' functions/index.js
@@ -207,6 +207,7 @@ jobs:
           grep -F 'exports.sendEnrollmentConfirmationDocuments = registrationLifecycleTriggers.enrollmentConfirmed' functions/index.js
           grep -F 'exports.sendTrialAccessWelcomeEmail = createTrialAccessWelcomeEmailTrigger' functions/index.js
           grep -F 'exports.sendTrialAccessReminderEmails = createTrialAccessReminderEmailJob' functions/index.js
+          grep -F 'schedule: "0 12 * * *"' functions/trialAccessEmails.js
           grep -F 'exports.sendFinalMockResultEmail = createFinalMockResultEmailTrigger' functions/index.js
           grep -F 'async function loadReminderSessionWindow' functions/classSessionReminderEmails.js
           grep -F 'async function loadStudentsForDueClasses' functions/classSessionReminderEmails.js
