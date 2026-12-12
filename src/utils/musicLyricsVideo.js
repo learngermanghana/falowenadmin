@@ -267,7 +267,7 @@ export function drawMusicVideoFrame(ctx, {title = "Falowen Music", level = "", d
     const fade=Math.max(0,Math.min(1,(time-beatStart)/.35));
     if (key === "friendGrammar") {
       ctx.save();
-      drawFriendGrammar(ctx, line, cue ? time - cue.start : 0);
+      drawFriendGrammar(ctx, line, cue ? time - cue.start : 0, backgrounds, time);
       ctx.restore();
     } else if(!skipStoryTransition && index>=0 && (index>0||beatStart>(current?.start||0)) && motion!=="singer" && previousBeat.key!==key && previousBeat.key!=="friendGrammar" && fade<1){
       drawStoryScene(ctx,previousBeat.key,time,storyGenre,{...options,action:previousBeat.action,mood:previousBeat.mood,props:previousBeat.props,labels:previousBeat.labels,shopping:previousBeat.shopping,beatStart:previousBeat.start,beatEnd:previousBeat.end,route:previousBeat.route,search:previousBeat.search,weather:previousBeat.weather,journey:previousBeat.journey,dog:previousBeat.dog,greeting:previousBeat.greeting,interview:previousBeat.interview,highlights:[]});

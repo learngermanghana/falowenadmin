@@ -4,12 +4,13 @@ import { drawFriendGrammar, friendSongKey } from '../utils/musicFriendGrammar.js
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { activeLyricIndex, hasCompleteSongTiming, lyricLines } from '../utils/songLyrics.js';
 import { musicLead, buildStoryPlan, chooseStoryScene, drawStoryScene, resolveStoryBeat, storyAtmosphere } from '../utils/musicStoryAnimation.js';
-import { animationBackgroundIds, configuredAnimationAssetBase, loadAnimationBackgrounds } from '../utils/musicAnimationBackgrounds.js';
+import { animationBackgroundIds, loadAnimationBackgrounds } from '../utils/musicAnimationBackgrounds.js';
 import './TeachingSongAnimation.css';
 
 // The visual follows the existing audio element; it never starts another player.
 export default function TeachingSongAnimation({audioRef, title='', objectKey='', lyrics='', cues=[], timingStatus='', language='de'}) {
   const canvas=useRef(null);
+  const lyricCanvas=useRef(null);
   const [showLyrics,setShowLyrics]=useState(false);
   const lines=useMemo(()=>lyricLines(lyrics),[lyrics]);
   const timed=hasCompleteSongTiming(cues,lyrics);
@@ -18,7 +19,7 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
   const [backgrounds,setBackgrounds]=useState({});
   useEffect(()=>{
     let live=true;
-    loadAnimationBackgrounds(ids.split(","),configuredAnimationAssetBase).then(images=>{if(live)setBackgrounds(images);});
+    loadAnimationBackgrounds(ids.split(",")).then(images=>{if(live)setBackgrounds(images);});
     return()=>{live=false;};
   },[ids]);
   useEffect(()=>{ if (!timed) setShowLyrics(false); },[timed]);
@@ -32,19 +33,24 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
       const line=i>=0?lines[i]:'';
       const beat=resolveStoryBeat(plan[0],time);
       const highlights=vocabularyHighlight({line,cue:cues[i],nextStart:cues[i+1]?.start,time,objectKey});
-      if(objectKey===friendSongKey) drawFriendGrammar(ctx,line,i>=0?time-cues[i].start:0);
+      if(objectKey===friendSongKey) drawFriendGrammar(ctx,line,i>=0?time-cues[i].start:0,backgrounds,time);
       else drawStoryScene(ctx,beat.key,time,'',{backgrounds,character:musicLead(title,language),action:beat.action,mood:beat.mood,props:beat.props,labels:beat.labels,
         shopping:beat.shopping,beatStart:beat.start,beatEnd:beat.end,route:beat.route,search:beat.search,weather:beat.weather,journey:beat.journey,dog:beat.dog,greeting:beat.greeting,interview:beat.interview,highlights,...storyAtmosphere(line)});
       if(objectKey!==friendSongKey){
-      ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,ctx.canvas.width,52);
-      ctx.font='bold 24px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(title,ctx.canvas.width/2,34,ctx.canvas.width-30);
+      ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,ctx.canvas.width,104);
+      ctx.font='bold 48px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(title,ctx.canvas.width/2,68,ctx.canvas.width-60);
       }
-      if(showLyrics && line){
-        const strip=beat.key==='homeSearch'?53:84;
-        ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,ctx.canvas.height-strip,ctx.canvas.width,strip);
-        ctx.fillStyle='#fff';ctx.font='bold 26px sans-serif';ctx.textAlign="center";
-        const starts=estimateWordStarts(line,cues[i],cues[i+1]?.start,player.duration);
-        drawHighlightedWord(ctx,line,wordAtTime(starts,time),ctx.canvas.height-strip/2+9,ctx.canvas.width-36,"#fff");
+      const caption=lyricCanvas.current?.getContext("2d");
+      if(showLyrics && caption){
+        caption.fillStyle="#102739";
+        caption.fillRect(0,0,1280,108);
+        caption.font="bold 48px sans-serif";
+        caption.textAlign="center";
+        caption.textBaseline="middle";
+        if(line){
+          const starts=estimateWordStarts(line,cues[i],cues[i+1]?.start,player.duration);
+          drawHighlightedWord(caption,line,wordAtTime(starts,time),54,1210,"#fff");
+        }
       }
     };
     const tick=()=>{draw();if(!player.paused&&!player.ended)frame=requestAnimationFrame(tick);};
@@ -57,7 +63,8 @@ export default function TeachingSongAnimation({audioRef, title='', objectKey='',
   },[audioRef,title,objectKey,lines,cues,timed,showLyrics,plan,backgrounds,language]);
   const sw=language==='sw';
   return <div className="teaching-song-animation">
-    <canvas ref={canvas} width="640" height="360" role="img" aria-label={sw?'Uhuishaji wa wimbo':'Liedanimation'} />
+    <canvas ref={canvas} width="1280" height="720" role="img" aria-label={sw?'Uhuishaji wa wimbo':'Liedanimation'} />
+    {showLyrics && timed && <canvas className="song-caption-strip" ref={lyricCanvas} width="1280" height="108" aria-label={sw?"Maneno ya wimbo":"Liedtext"} />}
     <label><input type="checkbox" checked={showLyrics} disabled={!timed} onChange={e=>setShowLyrics(e.target.checked)}/>{sw?' Onyesha maneno':' Liedtext anzeigen'}</label>
     {timed && showLyrics && <small>{sw?'Muda wa kila neno umekadiriwa.':'Die Wortzeiten sind geschätzt.'}</small>}
     {!timed && <small>{sw?'Maneno yanayofuata sauti hayapatikani bado.':'Synchronisierter Liedtext ist für diese Aufnahme noch nicht verfügbar.'}</small>}

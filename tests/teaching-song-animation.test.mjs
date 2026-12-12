@@ -13,7 +13,7 @@ test('animation follows the existing player and shows lyrics only with complete 
  const previous={window:globalThis.window,document:globalThis.document,requestAnimationFrame:globalThis.requestAnimationFrame,cancelAnimationFrame:globalThis.cancelAnimationFrame,IS_REACT_ACT_ENVIRONMENT:globalThis.IS_REACT_ACT_ENVIRONMENT};
  globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
- const words=[];const ctx=new Proxy({canvas:{width:640,height:360},createLinearGradient:()=>({addColorStop(){}}),fillText:(s)=>words.push(s)},{get:(t,k)=>k in t?t[k]:()=>{},set:(t,k,v)=>(t[k]=v,true)});
+ const words=[];const ctx=new Proxy({canvas:{width:1280,height:720},measureText:text=>({width:text.length*20}),createLinearGradient:()=>({addColorStop(){}}),fillText:(s)=>words.push(s)},{get:(t,k)=>k in t?t[k]:()=>{},set:(t,k,v)=>(t[k]=v,true)});
  dom.window.HTMLCanvasElement.prototype.getContext=()=>ctx;
  const player=new dom.window.EventTarget();player.currentTime=2;player.paused=true;player.ended=false;
  const {default:Component}=await import('../'+out+'?test='+Date.now());
@@ -22,10 +22,10 @@ test('animation follows the existing player and shows lyrics only with complete 
   const props={audioRef:{current:player},title:'Ich brauche einen Termin',lyrics:'Hallo\nTschüss',cues:[{start:1,text:'Hallo'},{start:4,text:'Tschüss'}],timingStatus:'estimated'};
   await act(()=>root.render(React.createElement(Component,props)));
   const checkbox=document.querySelector('input');assert.equal(checkbox.disabled,false);assert.equal(words.includes('Hallo'),false);
-  await act(()=>checkbox.click());assert.ok(words.includes('Hallo'));assert.match(document.body.textContent,/geschätzt/);
+  await act(()=>checkbox.click());assert.equal(document.querySelectorAll("canvas").length,2);assert.ok(words.includes('Hallo'));assert.match(document.body.textContent,/geschätzt/);
   words.length=0;player.currentTime=4.5;await act(()=>player.dispatchEvent(new dom.window.Event('seeked')));assert.ok(words.includes('Tschüss'));
   await act(()=>root.render(React.createElement(Component,{...props,cues:[{start:1,text:'unrelated'}]})));
-  assert.equal(document.querySelector('input').disabled,true);assert.match(document.body.textContent,/noch nicht verfügbar/);
+  assert.equal(document.querySelectorAll("canvas").length,1);assert.equal(document.querySelector('input').disabled,true);assert.match(document.body.textContent,/noch nicht verfügbar/);
  }finally{await act(()=>root.unmount());dom.window.close();Object.assign(globalThis,previous);await unlink(out);}
 });
 
