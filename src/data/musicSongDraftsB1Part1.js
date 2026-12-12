@@ -16,10 +16,10 @@ export const MUSIC_SONG_DRAFTS_B1_PART1 = Object.freeze([
   },
   {
     "assignmentKey": "B1-1.3",
-    "title": "Mein erster kleiner Erfolg",
-    "musicStyle": "Soft Pop-Rock, 92 BPM: light pop-rock with clean electric guitars, soft live drum kit, gentle bass and a singable, uplifting hook. One lead singer, clear German phrases, quiet instrumental mix.",
-    "lyrics": "[Verse 1]\nAls Sara ihren ersten Kurs begann,\nkonnte sie kaum einen Satz sagen.\nSie machte Fehler und schämte sich,\nobwohl sie jeden Abend fleißig übte.\n\n[Chorus]\nEin kleiner Erfolg verändert viel,\nauch wenn noch nicht alles gelingt.\nIch bleibe dran und glaube an mich.\n\n[Verse 2]\nEines Tages hielt sie einen kurzen Vortrag.\nSie zitterte, doch sie sprach bis zum Schluss.\nDie Gruppe hörte aufmerksam zu.\nDanach sagte jemand: Das hast du gut gemacht.\n\n[Chorus]\nEin kleiner Erfolg verändert viel,\nauch wenn noch nicht alles gelingt.\nIch bleibe dran und glaube an mich.\n\n[Outro]\nSara ging lächelnd nach Hause.\nSie wusste, dass Übung wirklich hilft.\nMit Falowen wachsen meine Sätze und mein Mut.",
-    "genre": "Soft Pop-Rock"
+    "title": "Wo ein Wille ist",
+    "musicStyle": "West African palm-wine highlife, Afro-soul and light funk; warm vocals, soft piano, melodic bass and organic percussion; clear German pronunciation.",
+    "lyrics": "[Verse 1]\nIch hatte einen großen Traum,\ndoch viele glaubten an mich kaum.\nIch musste oft von vorne anfangen,\ndoch ich ließ den Kopf nicht hängen.\n\n[Chorus]\nWo ein Wille ist, ist auch ein Weg,\nauch wenn mir vieles im Wege steht.\nIch gebe nicht auf, ich glaube an mich,\ndenn meine Träume warten auf mich.\n\n[Verse 2]\nIch ging durch Höhen und Tiefen,\nwährend andere noch schliefen.\nIch biss die Zähne zusammen,\nauch wenn neue Zweifel kamen.\n\nIch sprang über meinen Schatten,\nstatt auf bessere Zeiten zu warten.\nIch nahm mein Leben selbst in die Hand,\nbis ich endlich meinen Weg fand.\n\n[Chorus]\nWo ein Wille ist, ist auch ein Weg,\nauch wenn mir vieles im Wege steht.\nIch gebe nicht auf, ich glaube an mich,\ndenn meine Träume warten auf mich.\n\nMeine Mühe hat sich ausgezahlt,\nich habe nie den Mut verloren.\nHeute bin ich stolz auf mich,\ndas ist meine Erfolgsgeschichte.\n\n[Outro]\nOh, jeder Traum hat seinen Preis,\ndoch wer nicht aufgibt, kommt ans Ziel.",
+    "genre": "West African Highlife / Afro-Soul"
   },
   {
     "assignmentKey": "B1-2.4",
