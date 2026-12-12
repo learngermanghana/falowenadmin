@@ -380,6 +380,12 @@ The exact published Day 13 recording uses a dedicated illustrated interview stor
 
 ### Recurring music characters
 
-In Story mode, select the lead and open Storyboard & scene changes. Select **Duet · dance together** for a screen to put the lead and partner on stage. Lukas and Emma pair together. Kwame and Ama pair together. The lead alone follows imported mouth cues. Movement follows playback time and genre tempo, without detecting beats in the recording.
+In Story mode, select the lead and open Storyboard & scene changes. Select **Duet · dance together** for a screen to put the lead and partner on stage. Lukas and Emma pair together. Kwame and Ama pair together. The lead alone follows imported mouth cues. Movement follows playback time. Studio can also estimate the pulse of the recording for dance scenes.
 
 New German projects default to Lukas, or Emma for “Die Bank anrufen” and titles naming Emma. Saved selections take priority. Teaching slides use the automatic cast and lyric cues independently of local Studio edits. “Wir tanzen zusammen” and “Tunacheza pamoja” trigger the duet automatically. Singer mode keeps its solo framing.
+
+### Recording rhythm and choreography
+
+In a Story animation, select **Analyze recording for preview** to estimate the pulse locally. Export analyzes the decoded recording automatically when **Detect beats during export** is enabled. A manual tempo and first beat take priority. Detection uses a 72–158 BPM search range and can follow subdivisions on syncopated tracks. Verify the preview and use manual timing if needed. Short or unclear recordings fall back to genre timing. No beat data is published.
+
+Choose Dance or Duet for choreography. Highlife and Afrobeat use different gestures. School and work greetings and conversations bring in a supporting performer. Teaching animations use genre timing and estimate word highlights from available line cues when lyrics are shown. Studio retains manual word marks. Neither beat analysis nor word estimates provide verified vocal timings.

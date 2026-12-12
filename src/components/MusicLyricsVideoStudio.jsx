@@ -1,3 +1,4 @@
+import { detectPulse } from "../utils/musicPulse.js";
 import MusicPerformanceEditor from "./MusicPerformanceEditor.jsx";
 import { animationBackgroundIds, loadAnimationBackgrounds, configuredAnimationAssetBase } from "../utils/musicAnimationBackgrounds.js";
 import { validateLipSyncPack, recordingSha256 } from "../utils/musicLipSync.js";
@@ -152,6 +153,32 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const previousEditorLyrics=useRef(lyrics), currentLyricText=useRef(lyrics || "");
   const activeUrl=fileUrl || publishedTrack?.audioUrl || generated?.url || "";
   const lipSource=JSON.stringify([activeUrl,publishedTrack?.objectKey||""]);
+  const [pulseSync,setPulseSync]=useState(true);
+  const [analysis,setAnalysis]=useState(null);
+  const pulseGrid=pulseSync && analysis?.source===lipSource ? analysis.grid : null;
+  const analysisRequest=useRef(null);
+  useEffect(()=>{
+    setAnalysis(null);
+    return ()=>analysisRequest.current?.abort();
+  },[lipSource]);
+  async function analyzeRhythm(){
+    const controller=new AbortController();
+    analysisRequest.current=controller;
+    setAnalysis({source:lipSource,busy:true});
+    try{
+      const response=await fetch(musicVideoAudioUrl(activeUrl,publishedTrack),{
+        signal:AbortSignal.any([controller.signal,AbortSignal.timeout(45000)])
+      });
+      if(!response.ok)throw Error();
+      const bytes=await response.arrayBuffer();
+      if(bytes.byteLength>40000000)throw Error();
+      const decoder=new OfflineAudioContext(2,1,22050);
+      const grid=detectPulse(await decoder.decodeAudioData(bytes));
+      if(!controller.signal.aborted)setAnalysis({source:lipSource,grid});
+    }catch{
+      if(!controller.signal.aborted)setAnalysis({source:lipSource,failed:true});
+    }
+  }
   const lipSyncCues=lipSync?.source===lipSource ? lipSync.pack.mouthCues : [];
   useEffect(()=>{lipRequest.current++;lipHashCache.current=null;setLipSync(null);setLipNotice("");setLipBusy(false);if(activeUrl)loadLipSync(null);return()=>{lipRequest.current++;};},[lipSource,file]);
   async function downloadLipSyncRecording(){
@@ -234,6 +261,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const performanceKey = file ? (performanceFile?.file === file ? performanceFile.hash : "")
     : publishedTrack?.objectKey || activeUrl;
   const performanceSettings = { automatic: true, ...storyProject.performances?.[performanceKey] };
+  const manualTempo=Number.isFinite(performanceSettings.bpm) && performanceSettings.bpm>=40 && performanceSettings.bpm<=240;
   function updatePerformance(patch) {
     setStoryEdits(old => {
       const project = old[storyIdentity] || {};
@@ -551,9 +579,9 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
   const hasLyrics=videoLyricLines(lyricText).length>0;
   const drawAt=(seconds)=>{
     const canvas=canvasRef.current,ctx=canvas?.getContext("2d");
-    if(ctx) drawMusicVideoFrame(ctx,{title:videoTitle,level:videoLevel,day:videoDay,scenes,time:seconds,duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan,backgrounds,cameraOverrides,subtitleMode,performance:performanceSettings,lipSyncCues,learningWords,clipStart:clip.start,clipLength:clip.length,branding});
+    if(ctx) drawMusicVideoFrame(ctx,{pulseGrid,title:videoTitle,level:videoLevel,day:videoDay,scenes,time:seconds,duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan,backgrounds,cameraOverrides,subtitleMode,performance:performanceSettings,lipSyncCues,learningWords,clipStart:clip.start,clipLength:clip.length,branding});
   };
-  useEffect(()=>{if(!exporting)drawAt(audioRef.current?.currentTime||0);},[scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer,storyTopic,selectedPostingGenre,storyEdits,storyIdentity,learningWords,clipStart,clipLength,quality,branding,lipSync,backgrounds,performanceKey]);
+  useEffect(()=>{if(!exporting)drawAt(audioRef.current?.currentTime||0);},[scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer,storyTopic,selectedPostingGenre,storyEdits,storyIdentity,learningWords,clipStart,clipLength,quality,branding,lipSync,backgrounds,performanceKey,pulseGrid]);
   useEffect(()=>{
     if(exporting || !activeUrl || !active)return;
     let frame=0;
@@ -569,7 +597,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     audio?.addEventListener("seeked",seek);
     if(audio&&!audio.paused)start();
     return()=>{stop();document.removeEventListener("visibilitychange",visibility);audio?.removeEventListener("play",start);audio?.removeEventListener("pause",stop);audio?.removeEventListener("ended",stop);audio?.removeEventListener("seeked",seek);};
-  },[active,activeUrl,scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer,storyTopic,selectedPostingGenre,storyEdits,storyIdentity,learningWords,clipStart,clipLength,quality,branding,lipSync,backgrounds,performanceKey]);
+  },[active,activeUrl,scenes,videoTitle,videoLevel,videoDay,duration,exporting,videoPresetId,coverImage,reviewNote,motion,visualizer,storyTopic,selectedPostingGenre,storyEdits,storyIdentity,learningWords,clipStart,clipLength,quality,branding,lipSync,backgrounds,performanceKey,pulseGrid]);
   useEffect(()=>()=>{cancelRef.current?.();if(exportedUrlRef.current)URL.revokeObjectURL(exportedUrlRef.current);},[]);
   async function publishTimingDirectly(){
     if(savingTiming || exporting || timingReview)return;
@@ -613,7 +641,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     finally{setLoadingTracks(false);}
   }
   async function exportVideo(){
-    if(exportLock.current||exporting||!activeUrl||!hasLyrics)return;
+    if(exportLock.current||exporting||analysis?.busy||!activeUrl||!hasLyrics)return;
     if(!completeCues){setError("This recording has no complete line-by-line lyric timing. Mark each sung line in the timing editor before exporting; screen timings alone cannot highlight the current lyric accurately.");return;}
     setError("");setMessage("");setProgress(0);
     const canvas=canvasRef.current;
@@ -655,6 +683,8 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       const buffer=await context.decodeAudioData(bytes);
       if(cancelled)throw Error("Export cancelled.");
       if(!Number.isFinite(buffer.duration)||buffer.duration<1||buffer.duration>600)throw Error("Use an audio track between 1 second and 10 minutes.");
+      const exportGrid=pulseSync && !manualTempo && motion.startsWith("story") ? detectPulse(buffer) : null;
+      if(pulseSync && !manualTempo && motion.startsWith("story"))setAnalysis({source:lipSource,grid:exportGrid});
       if(completeCues && cues.at(-1).start>=buffer.duration)
         throw Error("The last lyric mark is outside this recording. Check the MP3 and timing marks.");
       const exportClip=musicClipRange(buffer.duration,clipStart,clipLength);
@@ -670,7 +700,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       const exportStoryPlan=buildStoryPlan(exportScenes,{title:videoTitle,topic:storyTopic,overrides:storyOverrides,actions:actionOverrides,objectKey});
       const exportBackgrounds=storyMode?await loadAnimationBackgrounds(animationBackgroundIds(exportStoryPlan),configuredAnimationAssetBase):{};
       if(cancelled||document.hidden)throw Error("Export cancelled or tab hidden.");
-      drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:exportClip.start,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,backgrounds:exportBackgrounds,cameraOverrides,subtitleMode,performance:performanceSettings,lipSyncCues,learningWords,clipStart:exportClip.start,clipLength:exportClip.length,branding});
+      drawMusicVideoFrame(exportContext,{pulseGrid:exportGrid,title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:exportClip.start,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,backgrounds:exportBackgrounds,cameraOverrides,subtitleMode,performance:performanceSettings,lipSyncCues,learningWords,clipStart:exportClip.start,clipLength:exportClip.length,branding});
       canvasStream=quality==="standard"?exportCanvas.captureStream(24):exportCanvas.captureStream(videoPreset.fps);
       const destination=context.createMediaStreamDestination();
       source=context.createBufferSource();source.buffer=buffer;source.connect(destination);
@@ -703,7 +733,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         const t=exportClip.start+elapsed;
         analyser.getByteTimeDomainData(samples);
         const energy=Math.min(1,Math.sqrt(samples.reduce((sum,v)=>sum+((v-128)/128)**2,0)/samples.length)*3);
-        drawMusicVideoFrame(exportContext,{title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:t,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,backgrounds:exportBackgrounds,cameraOverrides,subtitleMode,performance:performanceSettings,lipSyncCues,energy,learningWords,clipStart:exportClip.start,clipLength:exportClip.length,branding});
+        drawMusicVideoFrame(exportContext,{pulseGrid:exportGrid,title:videoTitle,level:videoLevel,day:videoDay,scenes:exportScenes,time:t,duration:buffer.duration,artwork:coverImage,reviewNote,motion,visualizer,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan:exportStoryPlan,backgrounds:exportBackgrounds,cameraOverrides,subtitleMode,performance:performanceSettings,lipSyncCues,energy,learningWords,clipStart:exportClip.start,clipLength:exportClip.length,branding});
         canvas.getContext("2d").drawImage(exportCanvas,0,0,canvas.width,canvas.height);
         setProgress(previous=>Math.abs(previous-elapsed)>0.5?elapsed:previous);
 
@@ -832,6 +862,12 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         <label>Lead character <select style={fieldStyle} disabled={exporting} value={storyCharacter} onChange={event=>{const character=event.target.value;setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],character}}));}}>
           {Object.keys(STORY_CHARACTERS).map(key=><option key={key} value={key}>{STORY_CHARACTERS[key].name||key}</option>)}
         </select></label>
+        {motion.startsWith("story") && (manualTempo ? <small>Using the manually marked tempo and first beat.</small> : <fieldset>
+          <legend>Dance timing</legend>
+          <label><input type="checkbox" checked={pulseSync} disabled={exporting} onChange={e=>setPulseSync(e.target.checked)}/> Detect beats during export</label>
+          <button type="button" disabled={!pulseSync||!activeUrl||exporting||analysis?.busy} onClick={analyzeRhythm}>Analyze recording for preview</button>
+          <small role="status">{!pulseSync?"Using genre timing.":analysis?.busy?"Listening for a steady pulse…":pulseGrid?"Estimated tempo · "+pulseGrid.bpm+" BPM":analysis?.failed?"Preview analysis unavailable. Using genre timing.":analysis?.source===lipSource?"No steady pulse found. Using genre timing.":"Preview uses genre timing until analyzed. Beat detection runs locally."}</small>
+        </fieldset>)}
         <small>In Story mode, choose “Duet · dance together” in the storyboard to pair this lead with {STORY_CHARACTERS[musicPartner(storyCharacter)].name}. Only the lead uses recorded mouth cues.</small>
         <section aria-label="Recording lip sync" style={{display:"grid",gap:6,border:"1px solid #cbd5e1",borderRadius:8,padding:8}}>
           <strong>Actor lip-sync</strong>
@@ -858,7 +894,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
         <button type="button" disabled={exporting} onClick={()=>setStoryEdits(old=>({...old,[storyIdentity]:{...old[storyIdentity],overrides:{}}}))}>Reset to automatic scenes</button>
         <div aria-label="Storyboard timeline" style={{display:"flex",overflowX:"auto",gap:4,padding:4}}>
           {scenes.map((scene,i)=><button type="button" key={i} disabled={exporting} style={{minWidth:136,flex:"0 0 auto",padding:8,borderRadius:8}} onClick={()=>{if(audioRef.current)audioRef.current.currentTime=scene.start;drawAt(scene.start);}}>
-            {storyboardOpen&&!exporting&&<StoryThumbnail time={scene.start} options={{title:videoTitle,level:videoLevel,day:videoDay,scenes,duration,artwork:coverImage,motion,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan,backgrounds,cameraOverrides,subtitleMode,performance:performanceSettings,lipSyncCues,learningWords}} />}
+            {storyboardOpen&&!exporting&&<StoryThumbnail time={scene.start} options={{pulseGrid,title:videoTitle,level:videoLevel,day:videoDay,scenes,duration,artwork:coverImage,motion,storyTopic,storyGenre:selectedPostingGenre,storyOverrides,storyCharacter,storyPlan,backgrounds,cameraOverrides,subtitleMode,performance:performanceSettings,lipSyncCues,learningWords}} />}
             {i+1} · {STORY_SCENES[storyPlan[i]?.key]||"Abstract"}<br/>{scene.start.toFixed(1)}s
           </button>)}
         </div>
@@ -1012,7 +1048,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
       <p>WebM videos may not open in your Windows or phone video player even when the file contains valid audio and video. For a widely supported MP4, export in a browser that supports native MP4 recording (often Chrome or Edge).</p>
       <label><input type="checkbox" checked={allowWebm} onChange={event=>setAllowWebm(event.target.checked)}/> I understand — export WebM anyway</label>
     </div>}
-    <button type="button" className="music-generate" disabled={!activeUrl||!hasLyrics||!supported||exporting||timingStatus==="loading"||!completeCues||(supported?.extension==="webm"&&!allowWebm)||scenes.some((scene,i)=>i>0&&scene.start<=scenes[i-1].start)}
+    <button type="button" className="music-generate" disabled={analysis?.busy||!activeUrl||!hasLyrics||!supported||exporting||timingStatus==="loading"||!completeCues||(supported?.extension==="webm"&&!allowWebm)||scenes.some((scene,i)=>i>0&&scene.start<=scenes[i-1].start)}
       onClick={exportVideo}>{exporting?"Recording music video…":"Export "+(supported?.extension==="mp4"?"MP4":supported?.extension==="webm"?"WebM":"video")+" · "+(videoPresetId==="youtube"?"16:9 YouTube":videoPresetId==="tiktok"?"9:16 vertical":"1:1 square")+" with MP3"}</button>
     {exportedVideo && <section className="music-video-export-preview" aria-label="Verify downloaded video">
       <h3>Check your exported video</h3>
@@ -1023,7 +1059,7 @@ export default function MusicLyricsVideoStudio({ generated = null, lyrics = "", 
     <details className="animation-fold"><summary>Publishing tools · thumbnail, subtitles, social copy</summary>
     <section aria-label="Publishing assets" style={{display:"grid",gap:6}}>
       <strong>Publishing assets</strong>
-      <button type="button" disabled={exporting||!hasLyrics} onClick={()=>{const c=document.createElement("canvas");c.width=1280;c.height=720;const ctx=c.getContext("2d");drawMusicVideoFrame(ctx,{title:videoTitle,level:videoLevel,day:videoDay,scenes,time:clip.start,duration,artwork:coverImage,motion,storyTopic,storyGenre:selectedPostingGenre,storyCharacter,storyPlan,backgrounds,cameraOverrides,subtitleMode,performance:performanceSettings,lipSyncCues,clipStart:clip.start,clipLength:clip.length,branding:true});c.toBlob(blob=>{if(blob)saveBlob(blob,"falowen-"+nameSlug(videoTitle)+"-thumbnail.png");else setError("Unable to create thumbnail.");},"image/png");}}>Download YouTube thumbnail</button>
+      <button type="button" disabled={exporting||!hasLyrics} onClick={()=>{const c=document.createElement("canvas");c.width=1280;c.height=720;const ctx=c.getContext("2d");drawMusicVideoFrame(ctx,{pulseGrid,title:videoTitle,level:videoLevel,day:videoDay,scenes,time:clip.start,duration,artwork:coverImage,motion,storyTopic,storyGenre:selectedPostingGenre,storyCharacter,storyPlan,backgrounds,cameraOverrides,subtitleMode,performance:performanceSettings,lipSyncCues,clipStart:clip.start,clipLength:clip.length,branding:true});c.toBlob(blob=>{if(blob)saveBlob(blob,"falowen-"+nameSlug(videoTitle)+"-thumbnail.png");else setError("Unable to create thumbnail.");},"image/png");}}>Download YouTube thumbnail</button>
       <button type="button" disabled={exporting||!completeCues||!clip.length} onClick={()=>saveBlob(new Blob([subtitleSrt(cues,lines,showEnglish?englishLines:[],clip)],{type:"text/plain;charset=utf-8"}),"falowen-"+nameSlug(videoTitle)+".srt")}>Download SRT subtitles</button>
       <button type="button" disabled={exporting} onClick={()=>saveBlob(new Blob([postingTitle+"\n\n"+postingDescription],{type:"text/plain;charset=utf-8"}),"falowen-"+nameSlug(videoTitle)+"-publishing.txt")}>Download publishing text</button>
     </section>
