@@ -155,10 +155,10 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
   const isB1Day27 = slideId === swahiliB1Day27.id;
   const isB1Day28 = slideId === swahiliB1Day28.id;
   const existingPresenterSlide = isDaySix ? daySixPresenterSlide : presenterSlide;
-  const selectedPresenterSlide = gameOnlyA1.find(entry=>entry.id===slideId) || calendarRoutinePresenters[slideId] || (isB1Day26 ? swahiliB1Day26 : isB1Day27 ? swahiliB1Day27 : slideId === SWAHILI_DAY_ELEVEN_ADMIN_LESSON.id ? dayElevenPresenterSlide : isB1Day28 ? b1Day28PresenterSlide : isDayTen ? dayTenPresenterSlide : isDayFive ? dayFivePresenterSlide : isDayTwo ? dayTwoPresenterSlide : existingPresenterSlide);
+  const selectedPresenterSlide = swahiliSlidePacks.B2?.find(entry=>entry.id===slideId) || gameOnlyA1.find(entry=>entry.id===slideId) || calendarRoutinePresenters[slideId] || (isB1Day26 ? swahiliB1Day26 : isB1Day27 ? swahiliB1Day27 : slideId === SWAHILI_DAY_ELEVEN_ADMIN_LESSON.id ? dayElevenPresenterSlide : isB1Day28 ? b1Day28PresenterSlide : isDayTen ? dayTenPresenterSlide : isDayFive ? dayFivePresenterSlide : isDayTwo ? dayTwoPresenterSlide : existingPresenterSlide);
   const lesson = selectedPresenterSlide;
   const selectedWorkbook = selectedPresenterSlide.workbookConnection.workbookUrl;
-  const teachingStages = withSwahiliGameFinale(lesson,lesson.gameOnly?lesson.stages:buildSwahiliClassroomStages(lesson));
+  const teachingStages = withSwahiliGameFinale(lesson,lesson.gameOnly||lesson.previewOnly?lesson.stages:buildSwahiliClassroomStages(lesson));
   const exportLesson = {...lesson, level:lessonLevel || lesson.level || "A1"};
   const stages = teachingStages;
   const activityTimer = usePresenterActivityTimer(7);
@@ -269,7 +269,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
             <strong>{lesson.title}</strong>
             <span>{lesson.day}</span>
           </div>
-          {!lesson.gameOnly && <PresenterSessionTimer
+          {!lesson.gameOnly && !lesson.previewOnly && <PresenterSessionTimer
             slide={selectedPresenterSlide}
             stage={stage}
             toolbarActions={
@@ -300,7 +300,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
         </header>
       )}
 
-      {!lesson.gameOnly && <PresenterStudentPicker
+      {!lesson.gameOnly && !lesson.previewOnly && <PresenterStudentPicker
         slide={selectedPresenterSlide}
         reportOpen={reportOpen}
         onReportClose={() => setReportOpen(false)}
@@ -326,7 +326,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
         )}
         {stage.type === "classroom-game" ? <SwahiliClassroomGame key={lesson.id+":"+stage.day} day={stage.day}/> : stage.type === "classroom-reading" ? <SwahiliClassroomReading key={`${lesson.id}-${stage.id}`} stage={stage} readingPhase={readingPhase} onReadingPhase={setReadingPhase} assignment={readingAssignment}>{isDaySix ? <SwahiliA2LessonStage stage={{...stage,type:"reading"}} isDaySix={true} /> : null}</SwahiliClassroomReading> : stage.type === "classroom-roleplay" ? <SwahiliClassroomRoleplay key={`${lesson.id}-${stage.id}`} stage={stage} /> : stage.type === "classroom-presentation" ? <SwahiliClassroomPresentation key={`${lesson.id}-${stage.id}`} stage={stage}>{isDaySix && stage.scenarios ? <SwahiliA2LessonStage stage={{...stage,type:"scenario"}} isDaySix={true} /> : null}</SwahiliClassroomPresentation> : stage.type === "classroom-listening" ? <InteractiveLessonOpening key={`${lesson.id}-${stage.id}`} stage={stage} slide={lesson} /> : isDaySix && stage.type === "music" ? <SwahiliSlideMusic track={SWAHILI_MUSIC_TRACKS.find(track => track.id === "swahili-a1-day-06")} /> : (stage.audio || (isDayFive && stage.type === "day-five")) ? <section className="swahili-a2-presenter__media-stage">
           {stage.audio ? <SwahiliSlideMusic track={stage.audio} /> : <p style={{ whiteSpace: "pre-line" }}>{stage.content}</p>}
-        </section> : <SwahiliA2LessonStage stage={stage} grammar={grammar} isDaySix={isDaySix} level={isB1Day26 || isB1Day27 || isB1Day28 ? "B1" : "A1"} />}
+        </section> : <SwahiliA2LessonStage stage={stage} grammar={grammar} isDaySix={isDaySix} level={lessonLevel || (isB1Day26 || isB1Day27 || isB1Day28 ? "B1" : "A1")} />}
 
         {stage.teacherScript && <details className="swahili-classroom-check"><summary>Teacher script · Read aloud twice (open privately)</summary><p style={{whiteSpace:"pre-line"}}>{stage.notes}</p></details>}
         {stage.listeningWorkbookUrl && <a href={stage.listeningWorkbookUrl} target="_blank" rel="noreferrer">{stage.teacherScript ? "Open the separate recorded listening exercise in Campus" : "Open the related exercise in Campus"}</a>}
@@ -360,12 +360,13 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
         onPrevious={() => goTo(index - 1)}
         onNext={() => goTo(index + 1)}
         onRestore={() => setFocusMode(false)}
-        onReport={() => setReportOpen(true)}
+        onReport={lesson.previewOnly ? () => navigate(backToPack) : () => setReportOpen(true)}
         nextLabel="Next stage →"
+        previewOnly={lesson.previewOnly}
       />
       {!focusMode && <footer className="swahili-a2-presenter__foot no-print">
         <a href={selectedWorkbook} target="_blank" rel="noreferrer">Open {lesson.day} learner workbook</a>
-        <span>{isB1Day26 ? "B1 · Matatizo ya safari" : isB1Day27 ? "B1 · Uchafuzi wa mazingira" : isB1Day28 ? "B1 · Kutunza Mazingira" : isDayTen ? "A1 · Sokoni" : isDayTwo ? "A1 · Salamu" : isDayFive ? "A1 · Day 5 practice" : isDaySix ? "Restaurant lesson · Music and listening" : "Music and recorded Hören will be linked after upload."}</span>
+        <span>{lesson.previewOnly ? "Kiswahili B2 · Tutor-review preview (no attendance or grades)" : isB1Day26 ? "B1 · Matatizo ya safari" : isB1Day27 ? "B1 · Uchafuzi wa mazingira" : isB1Day28 ? "B1 · Kutunza Mazingira" : isDayTen ? "A1 · Sokoni" : isDayTwo ? "A1 · Salamu" : isDayFive ? "A1 · Day 5 practice" : isDaySix ? "Restaurant lesson · Music and listening" : "Music and recorded Hören will be linked after upload."}</span>
       </footer>}
     </main>
     </div>
