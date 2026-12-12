@@ -1,3 +1,4 @@
+import C1FocusedGame from "./C1FocusedGame.jsx";
 import GameEnglishHelp from "./GameEnglishHelp.jsx";
 import AdvancedGameScene from "./AdvancedGameScene";
 import { playAdvance } from "./gameAudio.js";
@@ -61,6 +62,10 @@ export function decisionTotals(choices, count) {
 }
 
 export default function DecisionWorld({ id, storageKey, world = getDecisionWorld(id), language = "de" }) {
+  if(language==="de"&&/^(B2|C1):/.test(id)&&world)return <C1FocusedGame key={id+":"+storageKey} id={id} storageKey={storageKey} world={world}/>;
+  return <LegacyDecisionWorld key={id+":"+storageKey} id={id} storageKey={storageKey} world={world} language={language}/>;
+}
+function LegacyDecisionWorld({id,storageKey,world,language}){
   const copy = COPY[language];
   const immersive = language === "de" && id.startsWith("B1:");
   const advancedDebate = language === "de" && id.startsWith("B2:");
