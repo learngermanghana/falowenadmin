@@ -46,6 +46,8 @@ test("generated Live Classes source enforces explicit early-completion override"
   assert.match(service, /restoresReminders[\s\S]*remindersSuppressed: false/);
   assert.match(compatibility, /activeSessionStatusRestoresReminders/);
   assert.match(compatibility, /remindersSuppressed: false/);
+  assert.match(page, /window\.confirm\("Mark this session completed now\?"\)/);
+  assert.doesNotMatch(page, /Automatic completion normally happens/);
   assert.match(page, /Confirm EARLY completion override\?/);
   assert.match(page, /allowEarlyCompletion: earlyCompletion/);
   assert.equal(EARLY_COMPLETION_ERROR_CODE, "live-class/early-completion-confirmation-required");

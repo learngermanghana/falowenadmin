@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Build on the canonical automatic-completion/undo patch first so this guard can
+// Build on the canonical manual-completion/undo patch first so this guard can
 // safely target one stable generated service + page shape in every lifecycle.
 await import("./patchAutomaticSessionCompletionUi.mjs");
 
@@ -97,12 +97,12 @@ function patchPage() {
   }
 
   const oldCompletion = `      if (action === "complete") {
-        if (!window.confirm("Mark this session completed now? Automatic completion normally happens 30 minutes after the class ends.")) return;
+        if (!window.confirm("Mark this session completed now?")) return;
         await markSessionCompleted(session.id, adminId, canonicalClassId);
         successMessage = "Session marked completed.";
       }`;
   const guardedCompletion = `      if (action === "complete") {
-        if (!window.confirm("Mark this session completed now? Automatic completion normally happens 30 minutes after the class ends.")) return;
+        if (!window.confirm("Mark this session completed now?")) return;
         const earlyCompletion = requiresEarlySessionCompletionOverride(session);
         if (earlyCompletion && !window.confirm("This class has NOT reached its scheduled end time. Completing it early will stop class-start reminder emails and mark the session completed. Confirm EARLY completion override?")) return;
         await markSessionCompleted(session.id, adminId, canonicalClassId, { allowEarlyCompletion: earlyCompletion });

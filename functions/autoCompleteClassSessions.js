@@ -220,16 +220,7 @@ async function runAutoCompleteClassSessionsJob({
   return { due: due.length, completed, results };
 }
 
-function createAutoCompleteClassSessionsJob({ admin, db, onSchedule }) {
-  return onSchedule({
-    schedule: "5 21 * * 1-6",
-    timeZone: "Africa/Accra",
-    retryCount: 1,
-  }, async () => runAutoCompleteClassSessionsJob({ admin, db }));
-}
-
 module.exports = {
-  createAutoCompleteClassSessionsJob,
   runAutoCompleteClassSessionsJob,
   _test: {
     asDate,
