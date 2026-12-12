@@ -265,9 +265,19 @@ export function drawStoryScene(ctx,key,time,genre="",options={}){
   if(key==="interview"){
     const aspect=w/h, lead=STORY_CHARACTERS[options.character]||STORY_CHARACTERS.kwame;
     const partner=STORY_CHARACTERS[options.character==="ama"?"amina":"ama"];
+    const conversation=["interview","experience","duties","offer"].includes(options.interview?.stage);
+    if(conversation && options.camera!=="wide"){
+      const question=options.interview.labels?.some(v=>/frag/i.test(v));
+      const length=(options.beatEnd??0)-(options.beatStart??0);
+      const edge=length>0?Math.min(elapsed,Math.max(0,length-elapsed)):0;
+      const ease=Math.sin(Math.min(1,edge/.65)*Math.PI/2)**2;
+      const zoom=1+.065*ease;
+      const focus=question?675:325;
+      ctx.translate(focus,450);ctx.scale(zoom,zoom);ctx.translate(-focus,-450);
+    }
     drawInterviewStory(ctx,options.interview,time,aspect,(x,y,action,isPartner)=>{
-      const fit=Math.min(1.26,aspect*2.1);
-      ctx.save();ctx.translate(x,y);ctx.scale(fit/aspect,fit);
+      const fit=Math.min(conversation?1.76:1.52,aspect*(conversation?1.65:2.1));
+      ctx.save();ctx.translate(x,y);ctx.scale((isPartner?-1:1)*fit/aspect,fit);
       drawIllustratedActor(ctx,isPartner?partner:lead,{time:t,elapsed,action,mood:options.mood||"neutral",mouthShape:isPartner?"X":options.mouthShape||"X"});
       ctx.restore();
     },backdrop);ctx.restore();return;

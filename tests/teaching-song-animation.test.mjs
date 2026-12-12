@@ -19,11 +19,14 @@ test('animation follows the existing player and shows lyrics only with complete 
  const {default:Component}=await import('../'+out+'?test='+Date.now());
  const root=createRoot(document.getElementById('root'));
  try{
-  const props={audioRef:{current:player},title:'Ich brauche einen Termin',lyrics:'Hallo\nTschüss',cues:[{start:1,text:'Hallo'},{start:4,text:'Tschüss'}],timingStatus:'estimated'};
+  const props={audioRef:{current:player},title:'Ich brauche einen Termin',lyrics:'Hallo\nTschüss',cues:[{start:1,end:2.5,text:'Hallo'},{start:4,text:'Tschüss'}],timingStatus:'estimated'};
   await act(()=>root.render(React.createElement(Component,props)));
   const checkbox=document.querySelector('input');assert.equal(checkbox.disabled,false);assert.equal(words.includes('Hallo'),false);
   await act(()=>checkbox.click());assert.equal(document.querySelectorAll("canvas").length,2);assert.ok(words.includes('Hallo'));assert.match(document.body.textContent,/geschätzt/);
+  const strip=document.querySelector('.song-caption-strip');assert.equal(strip.hidden,false);
+  player.currentTime=3;await act(()=>player.dispatchEvent(new dom.window.Event('seeked')));assert.equal(strip.hidden,true);
   words.length=0;player.currentTime=4.5;await act(()=>player.dispatchEvent(new dom.window.Event('seeked')));assert.ok(words.includes('Tschüss'));
+  assert.equal(strip.hidden,false);
   await act(()=>root.render(React.createElement(Component,{...props,cues:[{start:1,text:'unrelated'}]})));
   assert.equal(document.querySelectorAll("canvas").length,1);assert.equal(document.querySelector('input').disabled,true);assert.match(document.body.textContent,/noch nicht verfügbar/);
  }finally{await act(()=>root.unmount());dom.window.close();Object.assign(globalThis,previous);await unlink(out);}

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { interviewSongKey,isInterviewSong,interviewStep } from "../src/utils/musicInterviewStory.js";
+import { drawInterviewStory,interviewSongKey,isInterviewSong,interviewStep } from "../src/utils/musicInterviewStory.js";
 import { buildStoryPlan,chooseStoryScene,resolveStoryBeat,drawStoryScene } from "../src/utils/musicStoryAnimation.js";
 
 const title="Am Montag fange ich an";
@@ -35,5 +35,15 @@ test("interview drawings render in landscape and portrait with vocabulary labels
       assert.ok(labels.includes(interview.labels.join(" · ")));
     }
     assert.doesNotThrow(()=>drawStoryScene(ctx,"interview",0));
+  }
+});
+test("the conversation leaves the bus and switches seated speakers",()=>{
+  assert.equal(interviewStep("wo das Gespräch begann.", "bus").stage,"interview");
+  const ctx=new Proxy({},{get:()=>()=>{}});
+  for(const question of [true,false]){
+    const poses=[];
+    drawInterviewStory(ctx,{stage:"interview",labels:question?["fragten"]:[]},2,16/9,
+      (x,y,pose,mirror=false)=>poses.push([pose,mirror]));
+    assert.deepEqual(poses,[[question?"seated-listen":"seated-talk",false],[question?"seated-talk":"seated-listen",true]]);
   }
 });

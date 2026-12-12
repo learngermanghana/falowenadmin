@@ -391,3 +391,7 @@ Choose Dance or Duet for choreography. Highlife and Afrobeat use different gestu
 ### Dedicated teaching scenes
 
 The greetings, friend grammar, dog and ball, interview, bicycle and rail journey, directions, key search and weather stories use local illustrations behind their original teaching actions. The classroom player shows optional timed lyrics in a separate strip below the scene. Missing timing keeps the lyric switch disabled. The Studio export retains its selected subtitle layout. The interview, grammar and route cues still depend on the selected recording and lyric line. No extra media or rendering service is required.
+
+### Classroom playback
+
+Song animations fill the available slide width. With lyrics enabled, the caption strip disappears between timed lines and returns at the next cue, including after seeking. The A2 Day 13 interview uses seated gestures and gentle camera movement rendered locally in the browser. No extra media service is required.

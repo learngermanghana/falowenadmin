@@ -12,7 +12,7 @@ const rules = [
   ["prepare","Lebenslauf",/\blebensl(?:auf|äufe)(?:s|es|en)?\b/iu],
   ["prepare","Bewerbung",/\bbewerbung(?:en)?\b|\bbewarb\b|\bbeworben\b/iu],
   ["prepare","Zeugnis",/\bzeugnis(?:se|sen|ses)?\b|\bunterlagen\b/iu],
-  ["interview","Vorstellungsgespräch",/\bvorstellungsgespräch(?:e|en|s)?\b/iu],
+  ["interview","Vorstellungsgespräch",/\b(?:vorstellungs)?gespräch(?:e|en|s)?\b/iu],
   ["interview","Frage",/\bfrag(?:e|en|te|ten|t)\b/iu],
   ["interview","Antwort",/\bantwort(?:en|ete|ete[n]?|et)?\b/iu],
   ["interview","Chef / Chefin",/\bchef(?:in|s|innen)?\b/iu],
@@ -62,7 +62,20 @@ export function drawInterviewStory(ctx,beat,time,aspect,actor,backdrop=()=>false
     if(heading)T(heading,x+w/2,y+38,30,navy,w-15);
     for(let i=0;i<4;i++)R(x+22,y+55+i*24,w-45-(i%2)*25,7,"#a6b8bd");
   };
-  const desk=()=>{R(95,630,810,54,"#905842");R(95,630,810,10,"#f6c98c");R(104,684,791,8,"#38202d33");R(125,684,35,94,"#705e56");R(840,684,35,94,"#705e56");};
+  const conversation=["interview","experience","duties","offer"].includes(stage);
+  const question=labels.some(v=>/frag/i.test(v));
+  const pair=()=>{
+    actor(298,503,question?"seated-listen":"seated-talk");
+    actor(702,503,question?"seated-talk":"seated-listen",true);
+  };
+  const desk=()=>{
+    if(conversation){
+      R(334,553,332,24,"#ad7149");R(334,553,332,5,"#ffd39c");
+      R(362,577,18,164,"#633f32");R(620,577,18,164,"#633f32");
+      R(379,577,241,53,"#895338");
+      return;
+    }
+    R(95,630,810,54,"#905842");R(95,630,810,10,"#f6c98c");R(104,684,791,8,"#38202d33");R(125,684,35,94,"#705e56");R(840,684,35,94,"#705e56");};
   const office=()=>{R(0,0,1000,650,"#e2ecea");R(0,650,1000,350,"#9bb1b3");R(95,175,340,240,"#adcdd9");L(265,175,265,415,paper,12);L(95,295,435,295,paper,12);R(805,300,100,275,"#8ca9a7");for(let i=0;i<3;i++)R(815,325+i*72,80,8,paper);};
   if(stage!=="bus" && stage!=="arrival" && !backdrop(stage==="prepare"||stage==="home"?"home":"meetingRoom"))office();
   if(stage==="bus"){
@@ -93,20 +106,20 @@ export function drawInterviewStory(ctx,beat,time,aspect,actor,backdrop=()=>false
     if(labels.some(v=>/wecker|aufgestanden|stand/i.test(v))){O(445,400,60,100,navy);O(445,400,49,85,paper);L(445,400,445,345,navy,8);L(445,400,480,415,navy,8);}
     if(labels.some(v=>/hemd|anzug/i.test(v))){R(420,450,110,130,blue);L(475,450,475,580,paper,8);L(420,450,475,480,paper,8);L(530,450,475,480,paper,8);}
   } else if(stage==="experience"||stage==="duties"){
-    actor(270,545,action);actor(725,545,"talk",true);desk();
-    R(410,475,180,140,navy);R(425,489,150,107,"#abd4df");R(390,615,220,15,navy);
-    if(labels.some(v=>/aufgabe|verantwortung/i.test(v))){doc(125,395,145,210);for(let i=0;i<3;i++)L(145,460+i*35,155,473+i*35,green,5);}
+    pair();desk();
+    R(435,431,130,112,navy);R(444,440,112,93,"#abd4df");R(425,543,150,10,navy);
+    if(labels.some(v=>/aufgabe|verantwortung/i.test(v))){doc(43,365,118,178);for(let i=0;i<3;i++)L(50,420+i*24,60,429+i*24,green,5);}
     if(labels.some(v=>/arbeitszeit/i.test(v))){O(510,275,54,90,navy);O(510,275,45,74,paper);L(510,275,510,225,navy,6);L(510,275,540,295,navy,6);}
   } else {
-    actor(260,545,stage==="offer"?"greet":"talk");actor(740,545,stage==="offer"?"greet":labels.some(v=>/frag/i.test(v))?"talk":"listen",true);
+    pair();
     desk();
     if(stage==="offer"){
-      doc(410,385,190,220,labels.some(v=>/vertrag/i.test(v))?"Vertrag":"");
-      L(435,570,565,570,green,5);L(470,563,505,548,green,5);
+      doc(419,334,162,219,labels.some(v=>/vertrag/i.test(v))?"Vertrag":"");
+      L(435,516,565,516,green,5);L(470,509,505,494,green,5);
     } else {
-      doc(450,485,115,130);
-      if(labels.some(v=>/frag/i.test(v))) {O(745,260,85,100,paper);T("?",745,290,100,navy,160);}
-      if(labels.some(v=>/antwort/i.test(v))) {O(265,260,85,100,paper);T("…",265,285,70,navy,160);}
+      doc(443,399,115,154);
+      if(labels.some(v=>/frag/i.test(v))) {O(540,277,50,60,paper);T("?",540,303,72,navy,92);}
+      if(labels.some(v=>/antwort/i.test(v))) {O(460,277,50,60,paper);T("…",460,288,64,navy,92);}
     }
   }
   if(labels.length){
