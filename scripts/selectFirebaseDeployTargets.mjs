@@ -67,7 +67,7 @@ export const WORKER_TARGETS = {
   "functions/studentLearningInterventionEmails.js": [],
   "functions/attendanceConfirmationEmails.js": ["api"],
   "functions/classSessionReminderEmails.js": ["api"],
-  "functions/autoCompleteClassSessions.js": ["api", "autoCompleteClassSessions"],
+  "functions/autoCompleteClassSessions.js": [],
 };
 
 // Frontend-only build patches must not consume Cloud Run deployment quota.
