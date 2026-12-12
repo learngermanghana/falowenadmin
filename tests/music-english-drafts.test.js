@@ -42,10 +42,10 @@ test('A1, A2 and B1 provide complete exact-line English for all 84 studio songs'
 });
 
 test('existing editorial work is preserved and machine drafts are identified', () => {
-  // One old editorial translation belongs to a replaced recording and is now a draft.
-  assert.equal(english.entries.filter(x => x.source === 'editor').length, 43);
-  assert.equal(english.entries.filter(x => x.source === 'machine-draft').length, 40);
-  assert.equal(english.entries.filter(x => x.source === 'manual-lyric-update').length, 1);
+  // Three replaced recordings have new, manually translated lyric drafts.
+  assert.equal(english.entries.filter(x => x.source === 'editor').length, 42);
+  assert.equal(english.entries.filter(x => x.source === 'machine-draft').length, 39);
+  assert.equal(english.entries.filter(x => x.source === 'manual-lyric-update').length, 3);
   const studio = read('src/pages/MusicStudioPage.jsx');
   const video = read('src/components/MusicLyricsVideoStudio.jsx');
   assert.match(studio, /matchingMusicEnglishDraft\(assignmentKey, lyrics\)/);
