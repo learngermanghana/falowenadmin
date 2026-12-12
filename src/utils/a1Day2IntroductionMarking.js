@@ -26,7 +26,7 @@ function decodeLetterSounds(line) {
   const tokens = line.toLocaleLowerCase("de").trim().split(/[\s\-–—]+/u);
   if (tokens.length < 2 || !tokens.some(token => soundToLetter.has(token))) return null;
   const letters = tokens.map(token => /^[a-z]$/u.test(token) ? token : soundToLetter.get(token));
-  return letters.every(Boolean) ? letters.join("") : null;
+  return letters.every(Boolean) ? { name: letters.join(""), marks: tokens.some(token => ["ay", "upsilon", "ee", "yot"].includes(token)) ? 3 : 4 } : null;
 }
 
 export function isDay2V3Introduction(reference = {}, text = "", assignmentKey = "") {
@@ -34,7 +34,7 @@ export function isDay2V3Introduction(reference = {}, text = "", assignmentKey = 
     && String(text).split(/\r?\n/).some(line => line.trim() === A1_DAY2_V3_MARKER);
 }
 
-// Only exact, straightforward beginner responses are automatically released.
+// Recognizable beginner responses receive credit and corrections; ambiguous answers remain reviewable.
 // Unrecognized, incomplete or conflicting text is not treated as wrong.
 export function assessDay2Introduction(text = "") {
   const sections = parseSubmissionSections(text).filter(part => part.partId === "teil5");
@@ -81,8 +81,8 @@ export function assessDay2Introduction(text = "") {
     }
     const phonetic = decodeLetterSounds(line);
     if (phonetic) {
-      add(4, phonetic, raw, 3);
-      corrections.push({ from: raw, to: phonetic.toUpperCase().split("").join(" – "), message: "The name is recognizable. Practise the German letter sounds and write the individual letters clearly." });
+      add(4, phonetic.name, raw, phonetic.marks);
+      if (phonetic.marks < 4) corrections.push({ from: raw, to: phonetic.name.toUpperCase().split("").join(" – "), message: "The name is recognizable. Practise the German letter sounds and write the individual letters clearly." });
       continue;
     }
     uncertain.push("Unrecognized introduction wording");
