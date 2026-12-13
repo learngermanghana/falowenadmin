@@ -263,8 +263,8 @@ test("common German vocabulary selects specific scenes and props at lyric bounda
 test("Day 7 stays at the market through the apple, price and euro beats", async () => {
   const { vocabularyHighlight } = await import("../src/utils/musicVocabularyProps.js");
   const objectKey = "music/a1/day-07/Was kostet das_.mp3";
-  const lines = ["Heute gehe ich auf den Markt, ich sehe", "Äpfel, Rot und Grün",
-    "Ich frage freundlich, was kostet das?", "Der Verkäufer sagt zwei Euro Ich nenne mir"];
+  const lines = ["Heute gehe ich auf den Markt, ich sehe", "Äpfel, rot und grün.",
+    "Ich frage freundlich: „Was kostet das?“", "Der Verkäufer sagt: „Zwei Euro.“ Ich nehme mir"];
   const lineCues = [{start:0,end:3.22},{start:3.22,end:5.12},{start:6.12,end:9.08},{start:9.2,end:12.88}];
   const plan = buildStoryPlan([{lines:lines.slice(0,3),start:0,lineCues:lineCues.slice(0,3)},
     {lines:lines.slice(3),start:9.2,lineCues:lineCues.slice(3)}], {objectKey});
@@ -275,6 +275,10 @@ test("Day 7 stays at the market through the apple, price and euro beats", async 
   assert.deepEqual(vocabularyHighlight({...input,time:4.1}),[]);
   assert.deepEqual(vocabularyHighlight({...input,objectKey:"another recording",time:4.1}),["apple"]);
   assert.deepEqual(vocabularyHighlight({...input,time:5.12}),[]);
+  const bread = {objectKey, line:"ein Stück Brot. Ich sage: „Danke, schönen Tag!“", cue:{start:16.74,end:20.56}};
+  assert.deepEqual(vocabularyHighlight({...bread,time:17}),[]);
+  assert.deepEqual(vocabularyHighlight({...bread,time:17.3}),["bread"]);
+  assert.deepEqual(vocabularyHighlight({...bread,time:18}),[]);
 });
 
 test("manual word timings highlight produce in order and named places override a shop", async () => {
