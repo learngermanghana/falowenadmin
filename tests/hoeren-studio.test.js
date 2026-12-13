@@ -473,12 +473,12 @@ test("batch exposes downloads for complete Teile independently of ZIP completion
   const page = readFileSync(new URL("../src/components/HoerenBatchPanel.jsx", import.meta.url), "utf8");
   assert.match(page, /hasAudio\?<div className="hoeren-batch-part-actions">/);
   assert.match(page, /downloadBlob\(r\.audio,/);
-  assert.match(page, /Download Teil \{i\} MP3/);
+  assert.match(page, /Download \{displayPart\(i\)\} MP3/);
   assert.match(page, /failures\.push/);
-  assert.match(page, /Some Teile failed/);
+  assert.match(page, /Some parts failed/);
   assert.match(page, /Save transcript &amp; speaker changes/);
   assert.match(page, /suggestRecordingScene/);
-  assert.match(page, /Remix Teil \{i\}/);
+  assert.match(page, /Remix \{displayPart\(i\)\}/);
 });
 
 test("teacher speaker edits persist and preserve questions when words stay the same", () => {

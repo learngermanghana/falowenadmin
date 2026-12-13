@@ -66,6 +66,7 @@ function SpeechSegmentEditor({ line, index, onSave, hasAudio, disabled }) {
 export default function HoerenStudioPage() {
   const toast = useToast();
   const [workspace, setWorkspace] = useState("single");
+  const [batchProvider, setBatchProvider] = useState("goethe");
   const [packBusy, setPackBusy] = useState(false);
   const [mode, setMode] = useState("course");
   const [level, setLevel] = useState("A1");
@@ -457,9 +458,9 @@ export default function HoerenStudioPage() {
            <span>Turn a grammar script into clear English explanations and German examples. Preview, reuse clips and download MP3/WAV.</span>
          </button>
          <button type="button" className={`hoeren-mode-choice ${workspace === "pack" ? "is-active" : ""}`}
-          aria-pressed={workspace === "pack"} disabled={!!busy || packBusy || !status?.profiles} onClick={() => setWorkspace("pack")}>
+          aria-pressed={workspace === "pack"} disabled={!!busy || packBusy || !status?.profiles} onClick={() => { setBatchProvider(isOsd ? "osd" : "goethe"); setWorkspace("pack"); }}>
           <strong>Complete level ZIP</strong>
-          <span>Generate every Goethe Hören Teil for one level and mock. Review once, then download MP3s, transcripts, questions and answers together.</span>
+          <span>Generate all Goethe or ÖSD listening tasks for one level. Review once, then download MP3s, transcripts, questions and answers together.</span>
         </button>
         <button type="button" className={`hoeren-mode-choice ${workspace === "swahili" ? "is-active" : ""}`}
           aria-pressed={workspace === "swahili"} disabled={!!busy || packBusy} onClick={() => setWorkspace("swahili")}>
@@ -471,7 +472,7 @@ export default function HoerenStudioPage() {
         <SwahiliConversationStudio ready={ready} remaining={status?.remaining} refreshStatus={reloadStatus} onBusyChange={setPackBusy} />
       </div>
       <div hidden={workspace !== "pack"}>
-        <HoerenBatchPanel profiles={status?.profiles || {}} ready={ready} initialLevel={level} onBusyChange={setPackBusy} onStatusChange={setStatus} />
+        <HoerenBatchPanel key={batchProvider} provider={batchProvider} onProviderChange={setBatchProvider} canSelectOsd={Boolean(status?.osdProfiles)} profiles={(batchProvider === "osd" ? status?.osdProfiles : status?.profiles) || {}} ready={ready} initialLevel={level} onBusyChange={setPackBusy} onStatusChange={setStatus} />
       </div>
       <div hidden={workspace !== "grammar"}>
         <GrammarAudioStudio ready={ready} status={status} onStatusChange={setStatus} onBusyChange={setPackBusy} />
@@ -502,6 +503,7 @@ export default function HoerenStudioPage() {
             <p>{selectedProfile.structure}</p>
             <p>{questionCount} questions · {selectedProfile.repeats === 1 ? "Listen once" : "Listen twice"} · target ~{selectedProfile.wordTarget} spoken words. Original Falowen practice, not an official {examBrand} recording.</p>
             {isOsd ? <p>Official module: about {selectedProfile.moduleMinutes} minutes. Falowen generates one practice task at a time.{selectedProfile.adaptation ? ` Worksheet adaptation: ${selectedProfile.adaptation}.` : ""} <a href={selectedProfile.sourceUrl} target="_blank" rel="noreferrer">Official ÖSD format</a></p> : null}
+            {isOsd ? <button className="hoeren-quiet" type="button" disabled={!!busy || packBusy} onClick={() => { setBatchProvider("osd"); setWorkspace("pack"); }}>Build complete ÖSD level ZIP</button> : null}
             {!isOsd && level === "C1" && examPart === "1" ? <p><strong>Book matching:</strong> 3 original books (Buch 1, Buch 2, Buch 3), 6 statements, one play. Exam reading time: 60 seconds.</p> : null}
           </div> : null}
           {mode === "course" ? <div className="hoeren-course-destination">

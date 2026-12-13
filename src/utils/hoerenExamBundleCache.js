@@ -1,4 +1,4 @@
-// Local-only complete Goethe-style exam packs. These files are never uploaded
+// Local-only complete Goethe and ÖSD-style exam packs. These files are never uploaded
 // to a new API: even large MP3s are stored and packaged on the owner's device.
 const DB = "falowen-hoeren-exam-bundles";
 const STORE = "parts-v1";
@@ -37,7 +37,7 @@ async function transaction(mode, action) {
     });
   } finally { db.close(); }
 }
-export const bundleKey = (level, mock) => `${level}-mock-${String(mock).padStart(2, "0")}`;
+export const bundleKey = (level, mock, provider = "goethe") => `${provider === "osd" ? "osd-" : ""}${level}-mock-${String(mock).padStart(2, "0")}`;
 export async function loadExamParts(key) {
   const record = await transaction("readonly", store => store.get(key));
   return record?.parts || {};

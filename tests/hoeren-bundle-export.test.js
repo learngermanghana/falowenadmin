@@ -147,3 +147,54 @@ test("CapCut export groups each Teil and puts the cumulative answer key last",as
    if(previous===undefined)delete globalThis.document;else globalThis.document=previous;
  }
 });
+
+const {bundleKey}=await import("../src/utils/hoerenExamBundleCache.js");
+test("ÖSD bundles use separate saved drafts without invalidating older Goethe drafts",()=>{
+ assert.equal(bundleKey("B1","03"),"B1-mock-03");
+ assert.equal(bundleKey("B1","03","goethe"),"B1-mock-03");
+ assert.equal(bundleKey("B1","03","osd"),"osd-B1-mock-03");
+});
+
+test("ÖSD packs export original task labels, answers and replay metadata without Goethe upload keys",async()=>{
+ const questions=[
+   {kind:"short-answer",question:"Wann öffnet das Büro?",answer:"um neun Uhr",evidence:"Das Büro öffnet um neun Uhr."},
+   {kind:"multi-select",question:"Welche Angaben sind richtig?",options:["Bus","Tram","Bahn","Taxi","Schiff","Seilbahn","Flug","Rad"],correctIndices:[0,2,5,7],evidence:"Bus, Bahn, Seilbahn und Rad."},
+ ];
+ const parts=questions.map((q,i)=>({part:String(i+1),label:"Aufgabe",approved:true,topic:"Termine",script:"A: Test.\nB: "+q.evidence,questions:[q],audio:new Blob(["ID3",String(i)]),repeats:i?1:2,prepSeconds:90}));
+ const options={level:"B2",mock:"03",provider:"osd",includeSlides:false};
+ await assert.rejects(()=>buildExamZip({...options,parts:parts.slice(0,1)}),/all ÖSD tasks/);
+ await assert.rejects(()=>buildExamZip({...options,parts:[parts[1],parts[0]]}),/in order/);
+ await assert.rejects(()=>buildExamZip({...options,parts:parts.map((p,i)=>i?{...p,approved:false}:p)}),/approve/);
+ const bundle=await buildExamZip({...options,parts});
+ const files=await entriesOf(bundle.blob);
+ const get=s=>decoder.decode(files.find(f=>f.name.endsWith(s)).data);
+ assert.equal(bundle.filename,"Falowen-OSD-B2-Mock-03.zip");
+ assert.equal(files.filter(f=>f.name.endsWith(".mp3")).length,2);
+ assert.ok(files[0].name.endsWith("/Aufgabe-1/aufgabe-1.mp3"));
+ assert.match(get("/Fragen.pdf"),/Antwort: ______/);
+ assert.ok(get("/Fragen.pdf").includes("[ ] h"));
+ assert.ok(!get("/Fragen.pdf").includes("um neun Uhr"));
+ assert.match(get("/Loesungen.pdf"),/um neun Uhr/);
+ assert.match(get("/Loesungen.pdf"),/a, c, f, h/);
+ const student=JSON.parse(get("/Aufgabe-2/fragen.json"))[0];
+ assert.ok(!Object.hasOwn(student,"correctIndices")&&!Object.hasOwn(student,"evidence"));
+ const manifest=JSON.parse(get("/manifest.json"));
+ assert.equal(manifest.provider,"osd");
+ assert.equal(manifest.localOnly,true);
+ assert.equal(manifest.parts[0].prepSeconds,90);
+ assert.equal(manifest.parts[0].audioFile,"Aufgabe-1/aufgabe-1.mp3");
+ assert.ok(manifest.parts.every(p=>!Object.hasOwn(p,"mediaKey")));
+ assert.match(get("/README.txt"),/not official ÖSD/);
+ assert.doesNotMatch(get("/README.txt"),/Cloudflare/);
+});
+
+test("both Audio Studio entry points select the same ÖSD batch workflow",()=>{
+ const page=readFileSync(new URL("../src/pages/HoerenStudioPage.jsx",import.meta.url),"utf8");
+ const panel=readFileSync(new URL("../src/components/HoerenBatchPanel.jsx",import.meta.url),"utf8");
+ assert.match(page,/setBatchProvider\("osd"\); setWorkspace\("pack"\)/);
+ assert.match(page,/batchProvider === "osd" \? status\?\.osdProfiles/);
+ assert.match(panel,/mode:provider/);
+ assert.match(panel,/osdPlaybackPlan\(plan,preset,repeatGap\)/);
+ assert.match(panel,/provider,parts:indexes\.map/);
+ assert.match(panel,/existingB1Pairs=index=>!isOsd/);
+});

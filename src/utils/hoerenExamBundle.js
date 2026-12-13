@@ -47,8 +47,8 @@ function wrapText(text,max=91){
   if(line)lines.push(line);
   return lines.length?lines:[""];
 }
-export function printPdf(title,sections){
-  const textLines=[title,"Falowen · Original German exam-style practice (not an official Goethe-Institut paper)",""];
+export function printPdf(title,sections, provider = "goethe"){
+  const textLines=[title,provider === "osd" ? "Falowen · Original ÖSD-style practice (not an official ÖSD paper)" : "Falowen · Original German exam-style practice (not an official Goethe-Institut paper)",""];
   for(const section of sections){
     textLines.push(section.heading);
     textLines.push(...section.lines,"");
@@ -80,9 +80,10 @@ export function printPdf(title,sections){
   return new Blob([bytes(raw)],{type:"application/pdf"});
 }
 const normal = q => ({question:q.question,options:q.options,kind:q.kind});
-function answerFor(q){
-  if(q.kind==="richtig-falsch")return q.answer;
-  return "abc"[Number(q.correctIndex)];
+export function answerFor(q){
+  if(q.kind==="richtig-falsch" || q.kind==="short-answer") return q.answer || "";
+  if(q.kind==="multi-select") return (q.correctIndices || []).map(i => "abcdefgh"[i]).filter(Boolean).join(", ");
+  return "abc"[Number(q.correctIndex)] || "";
 }
 function paperSections(parts,answers=false){
   let offset=0;
@@ -95,7 +96,11 @@ function paperSections(parts,answers=false){
       const item=[`${firstNumber+i+1}. ${q.question}`];
       if(!answers){
         if(q.kind==="richtig-falsch")item.push("    [ ] Richtig      [ ] Falsch");
-        else q.options.forEach((option,j)=>item.push(`    [ ] ${"abc"[j]}) ${option}`));
+        else if(q.kind==="short-answer") item.push("    Antwort: ________________________________________");
+        else {
+          if(q.kind==="multi-select") item.push("    Mehrere Antworten möglich.");
+          q.options.forEach((option,j)=>item.push(`    [ ] ${"abcdefgh"[j]}) ${option}`));
+        }
       }else item.push(`    Lösung: ${answerFor(q)}`);
       return [...item,""];
     })
@@ -156,7 +161,9 @@ function partLayout(ctx, questions, offset, size, columns, sharedChoices) {
     if (!sharedChoices) {
       const options = question.kind === "richtig-falsch"
         ? ["Richtig oder falsch?"]
-        : question.options.map((option, j) => `${"ABC"[j]})  ${option}`);
+        : question.kind === "short-answer" ? ["Antwort: __________________________"] :
+          [...(question.kind === "multi-select" ? ["Mehrere Antworten möglich."] : []),
+            ...question.options.map((option, j) => `${"ABCDEFGH"[j]})  ${option}`)];
       blocks.push(...options.map(option => [option, false]));
     }
     const rows = [];
@@ -194,13 +201,13 @@ async function appendExamSlides(entries, folder, level, mock, parts, keys) {
   }
   for (const [index, part] of parts.entries()) {
     const { questions } = part;
-    const title = `Teil ${index + 1}${part.topic ? "   /   " + part.topic : ""}`;
+    const title = `${part.label || "Teil"} ${index + 1}${part.topic ? "   /   " + part.topic : ""}`;
     let instruction = "Wählen Sie die richtige Antwort.";
     let shared = questions.every(q => q.kind === "richtig-falsch");
     const { canvas, ctx } = newSlide(level, mock, title, "");
     if (shared) {
       instruction = "Ist die Aussage richtig oder falsch?";
-    } else if (questions.every(q => q.kind !== "richtig-falsch" &&
+    } else if (questions.every(q => q.kind === "multiple-choice" && Array.isArray(q.options) &&
         JSON.stringify(q.options) === JSON.stringify(questions[0].options))) {
       const legend = questions[0].options.map((o, i) => `${"ABC"[i]})  ${o}`).join("      ");
       if (ctx.measureText(legend).width <= 1790) {
@@ -231,7 +238,7 @@ async function appendExamSlides(entries, folder, level, mock, parts, keys) {
   const columns = [];
   for (const key of keys) {
     for (let start = 0; start < key.answers.length; start += 12) {
-      columns.push({ part: key.part, answers: key.answers.slice(start, start + 12) });
+      columns.push({ part: key.part, label: parts[key.part - 1].label || "Teil", answers: key.answers.slice(start, start + 12) });
     }
   }
   for (let start = 0; start < columns.length; start += 4) {
@@ -239,7 +246,7 @@ async function appendExamSlides(entries, folder, level, mock, parts, keys) {
     columns.slice(start, start + 4).forEach((column, col) => {
       const x = 65 + col * 450;
       ctx.font = slideFont(40, true);
-      ctx.fillText(`Teil ${column.part}`, x, 290);
+      ctx.fillText(`${column.label} ${column.part}`, x, 290);
       ctx.font = slideFont(38);
       column.answers.forEach((item, i) => {
         const answer = item.answer.length === 1 ? item.answer.toUpperCase() : item.answer;
@@ -249,26 +256,35 @@ async function appendExamSlides(entries, folder, level, mock, parts, keys) {
     await append(canvas, `Loesungen-${1 + start / 4}`);
   }
 }
-export async function buildExamZip({level,mock,parts,includeSlides=true}){
+export async function buildExamZip({level,mock,parts,includeSlides=true,provider="goethe"}){
   if(!Array.isArray(parts)||!parts.length||parts.some(p=>!(p.audio instanceof Blob)||!p.questions?.length||!p.approved))throw new Error("Review and approve every part with questions and MP3 before exporting.");
-  const folder=`Falowen-${level}-Mock-${String(mock).padStart(2,"0")}`;
+  const isOsd = provider === "osd";
+  if (isOsd) {
+    const expectedParts = { A1: 3, A2: 3, B1: 4, B2: 2, C1: 2 }[level];
+    if (!expectedParts || parts.length !== expectedParts || parts.some((p,i)=>String(p.part)!==String(i+1))) {
+      throw new Error("Include all ÖSD tasks for the selected level in order.");
+    }
+  }
+  const folder=`Falowen-${isOsd ? "OSD-" : ""}${level}-Mock-${String(mock).padStart(2,"0")}`;
   const entries=[],publicParts=[],teacherKeys=[];
   let totalQuestions=0;
   for(const [i,p] of parts.entries()){
-    const number=i+1,part=`Teil-${number}`,key=`${level.toLowerCase()}/mock-hoeren/mock-${String(mock).padStart(2,"0")}/teil-${number}.mp3`;
-    entries.push([`${folder}/${part}/teil-${number}.mp3`,p.audio]);
+    const number=i+1,label=isOsd&&level!=="B1"?"Aufgabe":"Teil",part=`${label}-${number}`,key=`${level.toLowerCase()}/mock-hoeren/mock-${String(mock).padStart(2,"0")}/teil-${number}.mp3`;
+    entries.push([`${folder}/${part}/${label.toLowerCase()}-${number}.mp3`,p.audio]);
     entries.push([`${folder}/${part}/script.txt`,p.script]);
     entries.push([`${folder}/${part}/fragen.json`,JSON.stringify(p.questions.map(normal),null,2)]);
-    publicParts.push({part:number,questionCount:p.questions.length,mediaKey:key,topic:p.topic||"",repeats:p.repeats||1});
+    publicParts.push({part:number,questionCount:p.questions.length,...(isOsd ? { label, audioFile: `${part}/${label.toLowerCase()}-${number}.mp3`, prepSeconds:p.prepSeconds || 0, repeatEachText:Boolean(p.repeatEachText), adaptation:p.adaptation || "" } : { mediaKey:key }),topic:p.topic||"",repeats:p.repeats||1});
     teacherKeys.push({part:number,answers:p.questions.map((q,j)=>({number:totalQuestions+j+1,answer:answerFor(q),evidence:q.evidence||""}))});
     totalQuestions+=p.questions.length;
   }
   if (includeSlides) await appendExamSlides(entries, folder, level, mock, parts, teacherKeys);
-  const manifest={level,mockId:`mock-${String(mock).padStart(2,"0")}`,task:"Hören",type:"original-practice",questionCount:totalQuestions,parts:publicParts};
+  const manifest={...(isOsd ? { provider:"osd", localOnly:true } : {}),level,mockId:`mock-${String(mock).padStart(2,"0")}`,task:"Hören",type:"original-practice",questionCount:totalQuestions,parts:publicParts};
   entries.push([`${folder}/manifest.json`,JSON.stringify(manifest,null,2)]);
   entries.push([`${folder}/Antwortschluessel.json`,JSON.stringify(teacherKeys,null,2)]);
-  entries.push([`${folder}/Fragen.pdf`,printPdf(`Falowen ${level} Mock ${mock} - Hören · Fragen`,paperSections(parts))]);
-  entries.push([`${folder}/Loesungen.pdf`,printPdf(`Falowen ${level} Mock ${mock} - Hören · Lösungen`,paperSections(parts,true))]);
-  entries.push([`${folder}/README.txt`,`Falowen original Goethe-style Hören practice, NOT official Goethe-Institut material.\nTeacher-reviewed on this device.\nNo material was automatically published to students.\nKeep Antwortschluessel.json and Loesungen.pdf private until learners finish.\nCloudflare object keys in manifest.json are planned upload destinations, not proof of upload.\nAudio is already repeated according to each Teil's local repeat setting; do not duplicate in CapCut.\n`]);
+  entries.push([`${folder}/Fragen.pdf`,printPdf(`Falowen ${isOsd ? "ÖSD " : ""}${level} Mock ${mock} - Hören · Fragen`,paperSections(parts),provider)]);
+  entries.push([`${folder}/Loesungen.pdf`,printPdf(`Falowen ${isOsd ? "ÖSD " : ""}${level} Mock ${mock} - Hören · Lösungen`,paperSections(parts,true),provider)]);
+  entries.push([`${folder}/README.txt`,isOsd ?
+    "Original Falowen ÖSD-style practice, not official ÖSD material.\nKeep the answer key and solutions private until learners finish.\nAudio already includes preparation time and the intended replays.\nTask adaptations, when present, are listed in the manifest.\nThis pack is local only; no learner publication or upload paths.\n" :
+    `Falowen original Goethe-style Hören practice, NOT official Goethe-Institut material.\nTeacher-reviewed on this device.\nNo material was automatically published to students.\nKeep Antwortschluessel.json and Loesungen.pdf private until learners finish.\nCloudflare object keys in manifest.json are planned upload destinations, not proof of upload.\nAudio is already repeated according to each Teil's local repeat setting; do not duplicate in CapCut.\n`]);
   return {blob:await zipFiles(entries),filename:`${folder}.zip`,questionCount:totalQuestions};
 }
