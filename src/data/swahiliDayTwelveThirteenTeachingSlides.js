@@ -268,7 +268,7 @@ export const SWAHILI_DAY_THIRTEEN_ADMIN_LESSON = Object.freeze({
   "dayNumber": 13,
   "title": "Somo la 13 · Kutaja Saa na Shughuli za Kila Siku",
   "topic": "Kutaja Saa na Shughuli za Kila Siku",
-  "objective": "Tell time in Kiswahili and describe daily routines using present and habitual forms.",
+  "objective": "Tell at least five times in Kiswahili, describe daily routines, compare -na- and hu-, and connect actions using sequencing words.",
   "stages": [
     {
       "id": "intro",
@@ -276,9 +276,9 @@ export const SWAHILI_DAY_THIRTEEN_ADMIN_LESSON = Object.freeze({
       "kicker": "Utangulizi · Introduction",
       "title": "Somo la 13 · Kutaja Saa na Shughuli za Kila Siku",
       "heading": "Saa · Mazoea · Siku Yangu",
-      "content": "Soma saa kwa Kiswahili.\nEleza shughuli za kila siku.\nTumia -na-, hu- na maneno ya mpangilio.",
-      "english": "Tell time in Kiswahili and describe daily routines using present and habitual forms.",
-      "notes": "Start with weekday revision and ask students what time they woke up."
+      "content": "Soma na taja angalau saa tano kwa Kiswahili.\nEleza shughuli zako za kila siku.\nTumia -na-, hu- na viunganishi.",
+      "english": "Tell at least five times in Kiswahili, describe daily routines, compare -na- and hu-, and connect actions using sequencing words.",
+      "notes": "Adapted from Dr. Ruth’s UHH presentation. Start by asking Habari za asubuhi? Act out waking up or brushing teeth and let learners guess. Teach the clock first; then daily routines and grammar."
     },
     {
       "id": "ai-video",
@@ -297,11 +297,19 @@ export const SWAHILI_DAY_THIRTEEN_ADMIN_LESSON = Object.freeze({
       "details": [
         {
           "title": "Kutaja saa · The Swahili clock",
-          "rule": "Hesabu saa kuanzia saa 6:00 asubuhi au jioni kwa mfumo wa kawaida.",
+          "rule": "Kwa saa 7–12, toa 6; kwa saa 1–5, ongeza 6; saa 6 ni saa 12. Dakika hazibadiliki wakati wa kubadili saa.",
           "body": "Saa kumi na mbili asubuhi = 6:00 AM\nSaa moja asubuhi = 7:00 AM\nSaa mbili asubuhi = 8:00 AM\nSaa sita mchana = 12:00 PM",
-          "english": "Count from 6 a.m. and 6 p.m., not midnight and noon.",
+          "english": "The conventional 12-hour clock is six hours different: for 7–12 subtract six; for 1–5 add six; 6 becomes 12. Minutes stay unchanged when converting the hour. Add the part of day. For kasoro use the next hour.",
           "question": "1. Saa tatu asubuhi ni saa ngapi kwa mfumo wa kawaida?\n2. Saa mbili asubuhi ni saa ngapi kwa mfumo wa kawaida?\n3. Sema 10:00 AM kwa Kiswahili.",
           "answer": "1. 9:00 AM.\n2. 8:00 AM.\n3. Saa nne asubuhi."
+        },
+        {
+          "title": "Sehemu za siku · Parts of the day",
+          "rule": "Taja sehemu ya siku. Mipaka ya nyakati ni ya kukadiria.",
+          "body": "alfajiri\nasubuhi\nmchana\nalasiri\njioni\nusiku",
+          "english": "Dawn (approximately 05:00–05:59)\nMorning (06:00–11:59)\nMidday / early afternoon (12:00–14:59)\nLate afternoon (15:00–16:59)\nEvening (17:00–18:59)\nNight (19:00–04:59)",
+          "question": "1. Saa tatu asubuhi ni saa ngapi?\n2. Saa tatu usiku ni saa ngapi?",
+          "answer": "1. 09:00.\n2. 21:00."
         },
         {
           "title": "Saa za mchana na usiku · Afternoon and night",
@@ -312,12 +320,12 @@ export const SWAHILI_DAY_THIRTEEN_ADMIN_LESSON = Object.freeze({
           "answer": "1. 10:00 PM.\n2. Saa mbili usiku.\n3. 12:00 PM."
         },
         {
-          "title": "Dakika · Minutes",
-          "rule": "Tumia na robo, na nusu, kasoro robo au na dakika.",
-          "body": "Saa nane na robo mchana = 2:15 PM\nSaa tisa na nusu alasiri = 3:30 PM\nSaa kumi na moja kasoro robo jioni = 4:45 PM\nSaa tatu na dakika kumi na mbili asubuhi = 9:12 AM",
-          "english": "Quarter past · half past · quarter to · minutes past",
-          "question": "1. Unasemaje 3:30 PM kwa Kiswahili?\n2. Sema 2:15 PM kwa Kiswahili.\n3. Sema 4:45 PM kwa Kiswahili.",
-          "answer": "1. Saa tisa na nusu alasiri.\n2. Saa nane na robo mchana.\n3. Saa kumi na moja kasoro robo jioni."
+          "title": "Dakika · Kamili, robo, nusu",
+          "rule": "Kwa kasoro, taja saa inayofuata na dakika zilizobaki.",
+          "body": "saa moja kamili asubuhi\nsaa mbili na robo asubuhi\nsaa moja na nusu asubuhi\nsaa kumi na moja kasoro robo alasiri\nsaa tatu na dakika kumi na mbili asubuhi\nsaa tisa kasoro dakika ishirini mchana",
+          "english": "07:00\n08:15\n07:30\n16:45\n09:12\n14:40",
+          "question": "1. Sema 10:30.\n2. Sema 04:55 karibu na alfajiri.\n3. Kwa nini tunataja saa inayofuata kwa kasoro?",
+          "answer": "1. Saa nne na nusu asubuhi.\n2. Saa kumi na moja kasoro dakika tano alfajiri.\n3. Kwa sababu tunahesabu dakika zilizobaki kabla ya saa inayofuata."
         },
         {
           "title": "Wakati uliopo · Present -na-",
@@ -337,11 +345,27 @@ export const SWAHILI_DAY_THIRTEEN_ADMIN_LESSON = Object.freeze({
         },
         {
           "title": "Mpangilio · Sequencing",
-          "rule": "Tumia kwanza, halafu, kisha na mwishowe.",
-          "body": "Kwanza, ninaamka.\nHalafu, ninaoga.\nKisha, ninakwenda kazini.\nMwishowe, ninalala.",
-          "english": "First · then · after that · finally",
+          "rule": "Tumia na, kwanza, kisha, halafu, baadaye, mwisho au mwishowe.",
+          "body": "Kwanza, ninaamka.\nHalafu, ninaoga.\nKisha, ninakwenda kazini.\nMwishowe, ninalala.\nNinaoga na ninavaa.\nBaadaye, ninaenda kazini.\nMwisho wa siku, ninalala.",
+          "english": "First · then · after that · finally · and · later · at the end of the day",
           "question": "1. Ni neno gani linaonyesha tendo la mwisho?\n2. Jaza pengo: __, ninaamka. Halafu, ninaoga.\n3. Kamilisha: Kwanza ninaamka. __, ninaoga.",
           "answer": "1. Mwishowe.\n2. Kwanza.\n3. Halafu au kisha."
+        },
+        {
+          "title": "Linganisha -na- na hu-",
+          "rule": "-na- hubadilika kwa nafsi; hu- haibadiliki. -na- pia inaweza kueleza mazoea pamoja na kila siku.",
+          "body": "Ninaamka sasa.\nMimi huamka kila siku.\nWewe huamka kila siku.\nYeye huamka kila siku.",
+          "english": "I am waking up now.\nI wake up every day.\nYou wake up every day.\nHe/she wakes up every day.",
+          "question": "1. Badili: Mimi ninaswaki meno → Wewe, Yeye, Sisi.\n2. Tunga sentensi moja ya -na- na moja ya hu-.",
+          "answer": "1. Unaswaki meno; anaswaki meno; tunaswaki meno.\n2. Mfano: Ninaamka sasa. Mimi huamka kila siku."
+        },
+        {
+          "title": "Shughuli na saa · Daily activities",
+          "rule": "Eleza shughuli na saa yake.",
+          "body": "Ninaamka saa kumi na mbili asubuhi.\nNinaswaki meno.\nNinaoga na ninavaa nguo.\nNinakula kifungua kinywa saa moja asubuhi.\nNinaenda chuo saa moja na nusu asubuhi.\nAlasiri ninafanya kazi za shule.\nNinalala saa nne usiku.",
+          "english": "I wake up at 06:00.\nI brush my teeth.\nI shower and get dressed.\nI eat breakfast at 07:00.\nI go to university at 07:30.\nIn the late afternoon I do schoolwork.\nI sleep at 22:00.",
+          "question": "Unaamka saa ngapi? Unakula nini asubuhi? Unalala saa ngapi?",
+          "answer": "Majibu ya mwanafunzi; tumia sentensi kamili na sehemu ya siku."
         }
       ],
       "notes": "Show one rule at a time, ask learners to try the question before revealing the answer."
@@ -351,19 +375,35 @@ export const SWAHILI_DAY_THIRTEEN_ADMIN_LESSON = Object.freeze({
       "type": "reading",
       "kicker": "Msamiati · Vocabulary",
       "title": "Shughuli za kila siku",
-      "content": "kuamka · wake up\nkupiga mswaki · brush teeth\nkunawa uso · wash one's face\nkutandika kitanda · make the bed\nkuoga · bathe\nkuvaa nguo · get dressed\nkiamsha kinywa · breakfast\nchuo kikuu · university\nmihadhara · lectures\nkupumzika · rest\nkazi za nyumbani · household chores\nkulala · sleep",
+      "content": "kuamka · wake up\nkupiga mswaki · brush teeth\nkunawa uso · wash one's face\nkutandika kitanda · make the bed\nkuoga · bathe\nkuvaa nguo · get dressed\nkiamsha kinywa · breakfast\nchuo kikuu · university\nmihadhara · lectures\nkupumzika · rest\nkazi za nyumbani · household chores\nkulala · sleep\nkuswaki meno · brush teeth\nkula kifungua kinywa · eat breakfast\nkwenda chuo · go to university\nkufanya kazi za shule · do schoolwork\nkurudi nyumbani · return home",
       "english": "Read aloud and practise in pairs.",
       "prompt": "Unasemaje ‘to brush teeth’ kwa Kiswahili?",
       "answer": "Kupiga mswaki."
     },
     {
       "id": "music",
-      "type": "media-pending",
+      "type": "music",
       "kicker": "Muziki · Music",
-      "title": "Muziki · Kutaja Saa na Shughuli za Kila Siku",
-      "content": "Wimbo bado haujaongezwa. Endelea na Kusikiliza.",
-      "english": "No song is available yet. Continue to the listening activity.",
-      "status": "pending-media"
+      "title": "Tunasoma Saa Pamoja",
+      "audio": SWAHILI_MUSIC_TRACKS.find(track => track.id === "swahili-a1-day-13"),
+      "questions": [
+        {
+          "prompt": "Mhusika anaamka saa ngapi?",
+          "answer": "Saa kumi na mbili asubuhi."
+        },
+        {
+          "prompt": "Na robo ni dakika ngapi?",
+          "answer": "Dakika kumi na tano."
+        },
+        {
+          "prompt": "Na nusu ni dakika ngapi?",
+          "answer": "Dakika thelathini."
+        },
+        {
+          "prompt": "Saa tatu kasoro robo ni saa ngapi kwa mfumo wa kawaida (asubuhi)?",
+          "answer": "08:45."
+        }
+      ]
     },
     {
       "id": "radio",
@@ -430,6 +470,17 @@ export const SWAHILI_DAY_THIRTEEN_ADMIN_LESSON = Object.freeze({
           "answer": "Saa kumi na moja."
         }
       ]
+    },
+    {
+      "id": "ruth-asha-reading",
+      "type": "reading",
+      "kicker": "Kusoma · Class warm-up",
+      "title": "Siku ya Asha",
+      "content": "Asha anaamka saa kumi na mbili kamili asubuhi. Anaoga na anavaa nguo. Anakula kifungua kinywa saa moja kamili asubuhi. Anaenda chuo saa moja na nusu. Alasiri anafanya kazi za shule. Analala saa tatu kamili usiku.",
+      "english": "Asha wakes up at exactly 6 a.m. She showers and gets dressed. She eats breakfast at 7 a.m. She goes to university at 7:30 a.m. In the late afternoon she does schoolwork. She goes to sleep at 9 p.m.",
+      "prompt": "Asha anaamka saa ngapi?\nAsha anakula kifungua kinywa saa ngapi?\nAsha anafanya nini alasiri?\nAsha analala saa ngapi?",
+      "answer": "Saa kumi na mbili asubuhi.\nSaa moja asubuhi.\nAnafanya kazi za shule.\nSaa tatu usiku.",
+      "notes": "Dr. Ruth, slides 41–42. Read aloud, then silently; answer in full sentences. Continue to the existing marked reading."
     },
     {
       "id": "reading",
@@ -506,21 +557,23 @@ export const SWAHILI_DAY_THIRTEEN_ADMIN_LESSON = Object.freeze({
       "type": "scenario",
       "kicker": "Kuzungumza · Scenario",
       "title": "Siku Yangu · Student exchange",
-      "content": "Uliza mwenzako anaamka saa ngapi.\nUliza kuhusu chakula cha mchana, kazi au shule na jioni.\nEleza ratiba yako kwa kutumia saa nne.\nTumia kwanza, halafu, kisha na mwishowe.",
+      "content": "Unaamka saa ngapi?\nUnakula nini asubuhi?\nUnaenda wapi mchana?\nUnafanya nini jioni?\nUnalala saa ngapi?\nRipoti: Mwenzangu anaamka saa…",
       "english": "Student exchange scenario: tell a Tanzanian partner about your usual weekday, using times and sequencing words.",
       "prompt": "Unaulizaje wakati wa kuamka?",
-      "answer": "Unaamka saa ngapi?"
+      "answer": "Unaamka saa ngapi?",
+      "notes": "Interview in pairs; each student reports one answer about the partner. Use 5 minutes."
     },
     {
       "id": "writing",
       "type": "writing",
       "kicker": "Kuandika · Writing",
       "title": "Kuandika · Siku Yangu",
-      "content": "Say when you wake up.\nDescribe breakfast, school or work, and lunch.\nExplain what you do in the evening and when you sleep.\nUse kwanza, halafu, kisha and mwishowe.",
+      "content": "Class warm-up: write five sentences with two times.\nSay when you wake up.\nDescribe breakfast, school or work, and lunch.\nExplain what you do in the evening and when you sleep.\nUse kwanza, halafu, kisha and mwishowe.",
       "english": "Andika kuhusu siku yako. Write 6–8 short sentences about your usual day with at least four Swahili clock times and sequencing words.",
       "prompt": "Onyesha mfano.",
       "answer": "Mfano: Mimi huamka saa kumi na mbili asubuhi. Kwanza, ninaoga na kupiga mswaki. Halafu, hula kifungua kinywa saa moja asubuhi. Ninaenda kazini saa mbili asubuhi. Hula chakula cha mchana saa sita mchana. Kisha, hurudi nyumbani saa kumi na moja jioni. Mwishowe, hulala saa nne usiku. Kubali ratiba nyingine sahihi; angalia angalau saa nne, viunganishi na sentensi 6–8.",
-      "listeningWorkbookUrl": "https://www.falowen.app/campus/course/swahili/day-13?view=schreiben"
+      "listeningWorkbookUrl": "https://www.falowen.app/campus/course/swahili/day-13?view=schreiben",
+      "notes": "Dr. Ruth’s five-sentence class exercise is preparation; keep the existing 6–8 sentence assessed workbook unchanged."
     },
     {
       "id": "presentation",
