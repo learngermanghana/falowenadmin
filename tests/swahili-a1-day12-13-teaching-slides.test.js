@@ -9,8 +9,10 @@ const presenter=readFileSync(new URL("../src/components/SwahiliTeachingSlides.js
 for (const lesson of [day12,day13]) {
  test(`A1 Day ${lesson.dayNumber} uses the existing classroom flow and its own workbook`,()=>{
   assert.ok(swahiliSlidePacks.A1.includes(lesson));
-  assert.deepEqual(lesson.stages.map(s=>s.id),day11.stages.map(s=>s.id));
-  assert.equal(lesson.stages.find(s=>s.id==="grammar").details.length,6);
+  const expectedIds = day11.stages.map(s=>s.id);
+  if (lesson.dayNumber === 13) expectedIds.splice(expectedIds.indexOf("reading"), 0, "ruth-asha-reading");
+  assert.deepEqual(lesson.stages.map(s=>s.id),expectedIds);
+  assert.equal(lesson.stages.find(s=>s.id==="grammar").details.length,lesson.dayNumber === 13 ? 9 : 6);
   assert.ok(lesson.stages.find(s=>s.id==="grammar").details.every(s=>s.rule&&s.body&&s.question&&s.answer));
   assert.match(presenter,/calendarRoutinePresenters\[slideId\]/);
   assert.ok(lesson.stages.find(s=>s.id==="listening").listeningWorkbookUrl.endsWith(`day-${lesson.dayNumber}?view=hoeren`));
@@ -30,11 +32,22 @@ for (const lesson of [day12,day13]) {
    assert.ok(radio.radioActivities.flatMap(group => group.activities).every(activity => activity.answer));
    assert.equal(music.audio.objectKey, "swahili/music/A1/day-12/Angalia Kalenda.mp3.mpeg");
   }
-  for(const id of lesson.dayNumber === 12 ? [] : ["ai-video","music","radio"]) {
+  for(const id of lesson.dayNumber === 12 ? [] : ["ai-video","radio"]) {
    const s=lesson.stages.find(s=>s.id===id);
    assert.equal(s.type,"media-pending");
    assert.equal(s.status,"pending-media");
    assert.ok(!s.audio&&!s.videoId&&!s.radioVideoId);
+  }
+  if (lesson.dayNumber === 13) {
+   assert.equal(music.type, "music");
+   assert.equal(music.audio.id, "swahili-a1-day-13");
+   assert.equal(music.audio.objectKey, "swahili/music/A1/day-13/Tunasoma Saa Pamoja.mp3.mpeg");
+   assert.equal(music.questions.length, 4);
+   const warmup = lesson.stages.find(s => s.id === "ruth-asha-reading");
+   assert.match(warmup.content, /Asha anaamka/);
+   assert.match(warmup.english, /6 a.m./);
+   assert.ok(warmup.prompt && warmup.answer);
+   assert.ok(lesson.stages.find(s=>s.id==="grammar").details.some(s=>s.body.includes("kasoro dakika ishirini")));
   }
   const ref=keys[lesson.id];
   for(const [section,id] of [["reading","reading"],["listening","listening"]]) {
@@ -65,7 +78,9 @@ test("Day 13 guided routine reading has translations, distributable paragraphs, 
  assert.ok(reading.units[7].english.includes("2:30 p.m."));
  assert.deepEqual(listening.comprehension.map(q=>[q.prompt,q.answer]),Object.values(key.listening).map(q=>[q.prompt,q.answer]));
  assert.ok(listening.comprehension.every(q=>q.choices.includes(q.answer)));
- assert.equal(stages.find(s=>s.id==="music").type,"media-pending");
+ assert.equal(stages.find(s=>s.id==="music").type,"music");
+ assert.equal(stages.find(s=>s.id==="music").audio.id,"swahili-a1-day-13");
+ assert.ok(stages.some(s=>s.id==="ruth-asha-reading"));
  assert.equal(stages.find(s=>s.id==="scenario").situations.length,3);
  assert.equal(stages.find(s=>s.id==="presentation").type,"classroom-presentation");
 });
