@@ -2,6 +2,8 @@
 const LEVELS=["A1","A2","B1","B2","C1"];
 const FEES={A1:3000,A2:3000,B1:3000,B2:3000,C1:3000};
 const MODE="payment_driven_upgrade_v1";
+const INITIAL_MODE="public_kiswahili_a1_v1";
+const isPublicKiswahiliEnrollment=r=>r?.accountingMode===INITIAL_MODE&&r.program==="swahili"&&r.level==="A1";
 const dateOnly=value=>typeof value==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
 function addMonths(date,months){
  if(!dateOnly(date))throw Error("Invalid payment or contract date");
@@ -29,6 +31,16 @@ function preparePlan({student,rows,targetLevel,today}){
  return {source:paid,row:{program:"german",level:expected,tuitionFee:FEES[expected],paid:0,balanceDue:FEES[expected],paymentStatus:"Unpaid",status:"planned",contractStart:"",contractEnd:"",paymentDeadline:"",className:"",accountingMode:MODE,upgradeFromLevel:paid.level,upgradeBaseContractEnd:paid.contractEnd,upgradePreparedDate:today,openingBalanceImported:false,sheetVersion:1,sheetSyncStatus:"pending"}};
 }
 function paymentLifecycle(row,remaining,date){
+ if(isPublicKiswahiliEnrollment(row)){
+  if(!dateOnly(date)||!reconciled(row)||row.tuitionFee!==3000||!Number.isFinite(remaining)||remaining<0||remaining>=row.balanceDue||!["planned","active","expired"].includes(row.status))throw Error("Kiswahili contract needs review");
+  if(row.paid===0&&row.status==="planned"){
+   const end=addMonths(date,remaining===0?6:1);
+   return {status:"active",contractStart:date,contractEnd:end,paymentDeadline:remaining===0?"":end};
+  }
+  if(!dateOnly(row.contractStart)||!dateOnly(row.paymentDeadline)||!dateOnly(row.contractEnd))throw Error("Kiswahili contract dates need review");
+  if(remaining===0)return {status:"active",contractEnd:addMonths(row.contractStart,6),paymentDeadline:""};
+  return date>row.paymentDeadline?{status:"expired"}:{};
+ }
  if(!isManagedUpgrade(row)){
   if(!dateOnly(date)||!Number.isFinite(remaining)||remaining<0||!reconciled(row))throw Error("Enrollment payment needs review");
   if(remaining===0)return {paymentDeadline:""};
@@ -50,5 +62,5 @@ function paymentLifecycle(row,remaining,date){
  if(!dateOnly(row.paymentDeadline)||!dateOnly(row.contractStart)||!dateOnly(row.contractEnd))throw Error("Temporary access dates need review");
  return date>row.paymentDeadline?{status:"expired"}:{};
 }
-function payableStatus(row){return ["active","expired","completed"].includes(row?.status)||(isManagedUpgrade(row)&&row.status==="planned"&&row.paid===0);}
-module.exports={MODE,FEES,LEVELS,dateOnly,addMonths,reconciled,isManagedUpgrade,activePaid,preparePlan,paymentLifecycle,payableStatus};
+function payableStatus(row){return ["active","expired","completed"].includes(row?.status)||((isManagedUpgrade(row)||isPublicKiswahiliEnrollment(row))&&row.status==="planned"&&row.paid===0);}
+module.exports={MODE,INITIAL_MODE,isPublicKiswahiliEnrollment,FEES,LEVELS,dateOnly,addMonths,reconciled,isManagedUpgrade,activePaid,preparePlan,paymentLifecycle,payableStatus};

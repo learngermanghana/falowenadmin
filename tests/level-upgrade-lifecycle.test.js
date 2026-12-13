@@ -21,3 +21,16 @@ function cases(){
  assert.equal(preparePlan({student:{program:"german"},rows:[a1,row],targetLevel:"A2",today:"2026-11-25"}).existing.level,"A2");
 }
 require("node:test")("event driven upgrade policy",cases);
+
+function kiswahiliCases(){
+ const row={program:"swahili",level:"A1",accountingMode:"public_kiswahili_a1_v1",status:"planned",tuitionFee:3000,paid:0,balanceDue:3000,contractStart:"",contractEnd:"",paymentDeadline:""};
+ assert.equal(payableStatus(row),true);
+ assert.deepEqual(paymentLifecycle(row,0,"2026-12-09"),{status:"active",contractStart:"2026-12-09",contractEnd:"2027-06-09",paymentDeadline:""});
+ const partial=paymentLifecycle(row,1000,"2026-12-09");
+ assert.deepEqual(partial,{status:"active",contractStart:"2026-12-09",contractEnd:"2027-01-09",paymentDeadline:"2027-01-09"});
+ const paid={...row,...partial,paid:2000,balanceDue:1000};
+ assert.deepEqual(paymentLifecycle(paid,0,"2027-01-05"),{status:"active",contractEnd:"2027-06-09",paymentDeadline:""});
+ assert.throws(()=>paymentLifecycle({...row,tuitionFee:0,balanceDue:0},0,"2026-12-09"));
+ assert.throws(()=>paymentLifecycle({...row,status:"cancelled"},0,"2026-12-09"));
+}
+require("node:test")("public Kiswahili A1 activates only after confirmed tuition",kiswahiliCases);
