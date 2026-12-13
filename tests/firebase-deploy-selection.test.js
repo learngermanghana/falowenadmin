@@ -160,3 +160,13 @@ test("enrollment reconciliation deploys API and event worker",()=>{
  assert.deepEqual(plan.targets,["api","cleanupExpiredPendingStudents","reconcileStudentEnrollmentProfile"]);
  assert.match(fs.readFileSync(".github/workflows/deploy-firebase.yml","utf8"),/functions:falowenadmin:reconcileStudentEnrollmentProfile/);
 });
+
+test("ÖSD Studio changes target only the existing Firebase HTTP API", () => {
+  const changedPaths = [
+    "functions/hoerenStudioApi.js", "functions/hoerenOsdProfiles.js", "functions/hoerenQuestions.js",
+    "src/pages/HoerenStudioPage.jsx", "src/utils/hoerenOsdPlayback.js", "scripts/selectFirebaseDeployTargets.mjs",
+  ];
+  assert.deepEqual(selectFirebaseDeployTargets({ changedPaths }).targets, ["api"]);
+  assert.equal(selectFirebaseDeployTargets({ changedPaths }).mode, "targeted");
+  assert.equal(selectFirebaseDeployTargets({ changedPaths: [...changedPaths, "functions/unknown.js"] }).mode, "full");
+});
