@@ -93,3 +93,35 @@ test("maintenance router forwards both POST actions with private cache policy, t
     }
   } finally {global.fetch=saved;}
 });
+
+test("class loader preserves recovery metadata in both sheet-backed and Firestore fallback results", async () => {
+  const {readFileSync}=await import("node:fs");
+  const {runInNewContext}=await import("node:vm");
+  const source=readFileSync(new URL("../src/services/classesService.js",import.meta.url),"utf8");
+  const start=source.indexOf("function normalizeClassId(");
+  const end=source.indexOf("export async function listClasses()");
+  assert.ok(start>=0 && end>start);
+  const code=source.slice(start,end).replace(/export async function /g,"async function ");
+  const checkedAt={seconds:123,nanoseconds:0};
+  const syncedAt={seconds:456,nanoseconds:0};
+  const docs=[
+    {id:"class-failed",data:()=>({name:"A2 Hamburg Klasse",classScheduleSheetAutoSyncStatus:"failed",classScheduleSheetAutoSyncLastError:"Temporary upstream error",classScheduleSheetAutoSyncCheckedAt:checkedAt})},
+    {id:"class-sent",data:()=>({name:"A1 Leipzig Klasse",classScheduleSheetAutoSyncStatus:"sent",classScheduleSheetAutoSyncedAt:syncedAt})}
+  ];
+  const snap={docs,empty:false,forEach:callback=>docs.forEach(callback)};
+  for(const fallback of [false,true]){
+    const list=runInNewContext(code+"\nlistClassesWithDeps;",{
+      collection:()=>{},getDocs:async()=>snap,orderBy:()=>{},query:()=>{},db:{},
+      resolveWithSheetThenFirestore:({loadFromSheet,loadFromFirestore})=>fallback?loadFromFirestore():loadFromSheet(),
+    });
+    const rows=await list({listClassesFromPublishedSheet:async()=>[{classId:"A2 Hamburg Klasse",name:"A2 Hamburg Klasse"}]});
+    const failed=rows.find(row=>row.id==="class-failed");
+    const sent=rows.find(row=>row.id==="class-sent");
+    assert.equal(failed.classScheduleSheetAutoSyncStatus,"failed");
+    assert.equal(failed.classScheduleSheetAutoSyncLastError,"Temporary upstream error");
+    assert.equal(failed.classScheduleSheetAutoSyncCheckedAt,checkedAt);
+    assert.equal(failed.classScheduleSheetAutoSyncedAt,null);
+    assert.equal(sent.classScheduleSheetAutoSyncStatus,"sent");
+    assert.equal(sent.classScheduleSheetAutoSyncedAt,syncedAt);
+  }
+});
