@@ -1,5 +1,13 @@
 export const SWAHILI_MUSIC_TRACKS = [
   {
+    id: "swahili-a1-day-13",
+    level: "A1",
+    day: 13,
+    title: "Tunasoma Saa Pamoja",
+    objectKey: "swahili/music/A1/day-13/Tunasoma Saa Pamoja.mp3.mpeg",
+    audioUrl: "https://www.falowen.app/api/music?track=swahili-a1-day-13",
+  },
+  {
     "id": "swahili-b1-day-26",
     "level": "B1",
     "day": 26,
