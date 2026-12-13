@@ -190,7 +190,7 @@ async function syncStudentToOrientationSheet(docSnap, options = {}) {
 
   const eligibility = operationalOrientationEligibility(student);
   if (!eligibility.eligible) {
-    if (options.writeStatus !== false) {
+    if (options.writeStatus !== false && (student.orientationSheetAutoSyncStatus !== "skipped" || student.orientationSheetAutoSyncLastError !== eligibility.reason)) {
       await docSnap.ref.set({
         orientationSheetAutoSyncStatus: "skipped",
         orientationSheetAutoSyncLastError: eligibility.reason,
@@ -218,7 +218,7 @@ async function syncStudentToOrientationSheet(docSnap, options = {}) {
       !level ? "level" : "",
       !startDate ? "startDate" : "",
     ].filter(Boolean).join(", ")}`;
-    if (options.writeStatus !== false) {
+    if (options.writeStatus !== false && (student.orientationSheetAutoSyncStatus !== "skipped" || student.orientationSheetAutoSyncLastError !== reason)) {
       await docSnap.ref.set({
         orientationSheetAutoSyncStatus: "skipped",
         orientationSheetAutoSyncLastError: reason,
@@ -299,7 +299,7 @@ async function syncClassToScheduleSheet(docSnap, options = {}) {
       !time ? "time" : "",
       !meetingDays.length ? "meetingDays" : "",
     ].filter(Boolean).join(", ")}`;
-    if (options.writeStatus !== false) {
+    if (options.writeStatus !== false && (klass.classScheduleSheetAutoSyncStatus !== "skipped" || klass.classScheduleSheetAutoSyncLastError !== reason)) {
       await docSnap.ref.set({
         classScheduleSheetAutoSyncStatus: "skipped",
         classScheduleSheetAutoSyncLastError: reason,
@@ -476,6 +476,26 @@ exports.autoSyncNewLiveClassToScheduleSheet = onDocumentCreated({
   if (!event.data) return;
   const result = await syncClassToScheduleSheet(event.data);
   console.log("autoSyncNewLiveClassToScheduleSheet", event.params.classId, result);
+});
+
+// Targeted manual recovery: no collection scan, no extra scheduled worker.
+app.post("/student-maintenance/operational-sheet-sync", async (req, res) => {
+  try {
+    const user = await requireAuth(req);
+    const email = String(user?.email || "").trim().toLowerCase();
+    const role = String(user?.role || user?.user_role || "").trim().toLowerCase();
+    if (!(user?.admin === true || role === "admin" || email === "moxflex@gmail.com")) return res.status(403).json({ok:false,error:"Admin access required."});
+    const kind = String(req.body?.kind || "");
+    const id = String(req.body?.id || "").trim();
+    if (req.body?.confirm !== true || !["orientation","class"].includes(kind) || !id || id.includes("/") || id.length > 1500) return res.status(400).json({ok:false,error:"Valid record and explicit confirmation required."});
+    const snap = await db.collection(kind === "orientation" ? "students" : "classes").doc(id).get();
+    if (!snap.exists) return res.status(404).json({ok:false,error:"Record not found."});
+    const result = kind === "orientation" ? await syncStudentToOrientationSheet(snap) : await syncClassToScheduleSheet(snap);
+    return res.json({ok:result.status !== "failed",status:result.status,reason:result.reason||""});
+  } catch (error) {
+    console.error("manual_operational_sheet_sync_failed", {code:error?.code||"unknown"});
+    return res.status(500).json({ok:false,error:"Unable to sync record."});
+  }
 });
 
 exports.syncPendingOperationalSheets = onSchedule({
