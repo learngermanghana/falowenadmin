@@ -51,10 +51,10 @@ export const MUSIC_SONG_DRAFTS_B1_PART2 = Object.freeze([
   },
   {
     "assignmentKey": "B1-7.22",
-    "title": "Was mir wichtig ist",
-    "musicStyle": "Soft R&B, 82 BPM: silky soft R&B with mellow Rhodes chords, understated electronic beat, gentle sub-bass and a close, intimate melody. One lead singer, clear German phrases, quiet instrumental mix.",
-    "lyrics": "[Verse 1]\nMia erzählt von ihrer neuen Beziehung.\nSie sagt, dass beide wenig Zeit haben.\nIhr Freund arbeitet oft am Wochenende,\nund manchmal fühlt sie sich nicht gehört.\n\n[Chorus]\nLiebe braucht mehr als schöne Worte,\nsie braucht Vertrauen und offene Ohren.\nWir sagen ehrlich, was uns wichtig ist.\n\n[Verse 2]\nAm Abend spricht Mia ruhig mit ihm.\nSie erklärt, warum gemeinsame Zeit ihr fehlt.\nEr hört zu und schlägt einen festen Abend vor,\nan dem sie ihre Handys weglegen.\n\n[Chorus]\nLiebe braucht mehr als schöne Worte,\nsie braucht Vertrauen und offene Ohren.\nWir sagen ehrlich, was uns wichtig ist.\n\n[Outro]\nNicht jeder Tag wird leicht sein.\nDoch beide wollen einander verstehen.\nBei Falowen finde ich Worte für Vertrauen und Nähe.",
-    "genre": "Soft R&B"
+    "title": "Hand in Hand",
+    "musicStyle": "Warm West African palm-wine highlife and Afro-soul; clear German vocal, melodic bass and gentle organic percussion.",
+    "lyrics": "[Verse 1]\nIn einer Beziehung zählt für mich,\ndass du ehrlich bist, so wie ich.\nWir müssen uns blind vertrauen,\nund gemeinsam etwas aufbauen.\nIch will mit dir durch dick und dünn,\ndenn du gibst meinem Leben Sinn.\nAuch wenn wir nicht einer Meinung sind,\nbleibt unsere Liebe stark wie der Wind.\n\n[Chorus]\nHand in Hand gehen wir durchs Leben,\nwir nehmen nicht nur, wir können auch geben.\nIch kann auf dich in jeder Lage zählen,\nmit dir kann ich über alles reden.\n\n[Verse 2]\nWir müssen an einem Strang ziehen,\nstatt vor den Problemen zu fliehen.\nWenn etwas nicht nach Plan verläuft,\nund sich der ganze Ärger häuft,\ndann legen wir die Karten auf den Tisch,\ndenn Ehrlichkeit ist wichtig für mich.\nWir gehen aufeinander ein,\nund lassen uns niemals allein.\n\n[Final Chorus]\nHand in Hand gehen wir durchs Leben,\nwir nehmen nicht nur, wir können auch geben.\nIch kann auf dich in jeder Lage zählen,\nmit dir kann ich über alles reden.\n\nHand in Hand gehen wir durchs Leben,\nwir nehmen nicht nur, wir können auch geben.\nIch kann auf dich in jeder Lage zählen,\nmit dir kann ich über alles reden.\n\n[Outro]\nÜber alles reden …\nOh, über alles reden …",
+    "genre": "West African Highlife / Afro-Soul"
   },
   {
     "assignmentKey": "B1-7.23",

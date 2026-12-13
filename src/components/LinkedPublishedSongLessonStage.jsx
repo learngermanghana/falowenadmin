@@ -31,7 +31,7 @@ function LinkedRecordedSongLessonStage({ music }) {
   const [audioError,setAudioError] = useState('');
   const audio = useRef(null);
   const assignmentKey = music?.assignmentKey || (level === 'A1' && day === 22 ? 'A1-14.1' : level === 'B1'
-    ? ({24:'B1-8.24',25:'B1-8.25',26:'B1-9.26',27:'B1-10.27'}[day] || '')
+    ? ({22:'B1-7.22',24:'B1-8.24',25:'B1-8.25',26:'B1-9.26',27:'B1-10.27'}[day] || '')
     : day === 23 ? 'A2-9.23' : day === 1 ? 'A2-1.1' : day === 2 ? 'A2-1.2' : day === 21 ? 'A2-8.21' : 'A2-7.'+day);
 
   useEffect(()=>{
@@ -45,7 +45,7 @@ function LinkedRecordedSongLessonStage({ music }) {
         // R2 listing loop, private credentials, or generated audio.
         // A1 Day 22 and A2 Day 27 have pinned, approved published MP3s;
         // do not fetch the entire library to resolve their recording.
-        const pinnedRecording = (assignmentKey==='A2-10.27' || assignmentKey==='A1-14.1')
+        const pinnedRecording = (assignmentKey==='A2-10.27' || assignmentKey==='A1-14.1' || assignmentKey==='B1-7.22')
           ? getCuratedMusicByAssignment(assignmentKey) : null;
         let data=null;
         if (!pinnedRecording) {
@@ -117,7 +117,8 @@ function LinkedRecordedSongLessonStage({ music }) {
             (assignmentKey==='A1-4' && track.objectKey==='music/a1/day-08/Von Land zu Land.mp3') ||
             (level==='B1' && day===1 && track.objectKey==='music/b1/day-01/Ein Traum geht nicht verloren.mp3') ||
             (assignmentKey==='A2-10.27' && track.objectKey==='music/a2/day-27/Handy weg.mp3') ||
-            (assignmentKey==='A1-14.1' && track.objectKey==='music/a1/day-22/Ich brauche einen Termin.mp3'))) {
+            (assignmentKey==='A1-14.1' && track.objectKey==='music/a1/day-22/Ich brauche einen Termin.mp3') ||
+            (assignmentKey==='B1-7.22' && track.objectKey==='music/b1/day-22/Hand in Hand.mp3'))) {
           // B1 Day 1 has a fixed canonical fallback; other pinned recordings use their own assignment.
           const draft=level==='B1' && day===1
             ? getReusableSongDraft('B1-1.1')
