@@ -1,3 +1,4 @@
+import { resolveCheckinZone, checkinZoneLabel, checkinTimestamp } from "../utils/checkinClassTime.js";
 import { getLessonSong } from "../data/a1Day22Music.js";
 import { getCuratedMusicByAssignment, getCuratedMusicForSession } from "../data/curatedLessonMusic.js";
 import { prepareLessonSong } from "../services/lessonSongService.js";
@@ -50,7 +51,6 @@ const WAITING_ROOM_MUSIC_CATALOG_URL = "https://music.falowen.app/music/catalog.
 // Falowen Music discovery API. Only called after the teacher presses Start.
 const WAITING_ROOM_DISCOVERED_MUSIC_URL = "/api/attendance-music-library";
 const WAITING_ROOM_R2_PUBLIC_BASE_URL = import.meta.env.VITE_WAITING_ROOM_R2_PUBLIC_BASE_URL || "";
-const ATTENDANCE_TIME_ZONE_LABEL = "Ghana time (UTC+00:00)";
 const START_HANDSHAKE_RETRY_DELAYS_MS = Object.freeze([2000, 5000, 10000]);
 const START_HANDSHAKE_MAX_ATTEMPTS = START_HANDSHAKE_RETRY_DELAYS_MS.length + 1;
 const SMART_LOBBY_ROTATION_MS = 14000;
@@ -71,16 +71,15 @@ const WAITING_PIANO_CHORDS = [
   [98.0, 196.0, 246.94, 293.66],
 ];
 
-function formatDisplayTimeLabel(timeText, fallbackDateTimeMs) {
-  if (timeText) return timeText;
+function formatDisplayTimeLabel(timeText, fallbackDateTimeMs, timezone = ATTENDANCE_TIME_ZONE) {
   if (Number.isFinite(fallbackDateTimeMs)) {
     return new Date(fallbackDateTimeMs).toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",
-      timeZone: ATTENDANCE_TIME_ZONE,
+      timeZone: timezone,
     });
   }
-  return "soon";
+  return timeText || "soon";
 }
 
 function parseDateTime(dateValue, timeValue) {
@@ -100,7 +99,7 @@ function parseDateTime(dateValue, timeValue) {
   );
 }
 
-function formatLiveClockLabel(timestamp) {
+function formatLiveClockLabel(timestamp, timezone = ATTENDANCE_TIME_ZONE) {
   if (!Number.isFinite(timestamp)) return "--:--:--";
   const d = new Date(Number(timestamp));
   if (Number.isNaN(d.getTime())) return "--:--:--";
@@ -109,7 +108,7 @@ function formatLiveClockLabel(timestamp) {
     minute: "2-digit",
     second: "2-digit",
     hour12: false,
-    timeZone: ATTENDANCE_TIME_ZONE,
+    timeZone: timezone,
   });
 }
 
@@ -311,6 +310,10 @@ export default function CheckinDisplayPage() {
   const endTime = sp.get("endTime") || "";
   const expectedCount = sp.get("expectedCount") || "";
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [serverTiming, setServerTiming] = useState(null);
+  const currentTiming = serverTiming?.classId === classId && serverTiming?.sessionId === sessionId ? serverTiming : null;
+  const timezone = resolveCheckinZone(currentTiming?.timezone, sp.get("timezone"));
+  const zoneLabel = checkinZoneLabel(timezone);
   const serverClockAnchorRef = useRef(null);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [musicStarting, setMusicStarting] = useState(false);
@@ -379,6 +382,7 @@ export default function CheckinDisplayPage() {
   const hasDateFromUrl = Boolean(String(date || "").trim());
   const hasSessionLabelFromUrl = Boolean(String(sessionLabel || "").trim());
   const dateLabel = hasDateFromUrl ? String(date).trim() : (scheduleInfo?.dateLabel || "");
+  const scheduledStartAtMs = checkinTimestamp(currentTiming?.startsAt) || checkinTimestamp(sp.get("startsAt")) || (timezone === ATTENDANCE_TIME_ZONE ? parseDateTime(dateLabel, startTime) : null);
   const sessionDisplayLabel = hasSessionLabelFromUrl
     ? String(sessionLabel).trim()
     : (scheduleInfo?.sessionDisplayLabel || "");
@@ -447,6 +451,7 @@ export default function CheckinDisplayPage() {
           performanceMs: performance.now(),
         };
         setNowMs(authoritativeMs);
+        setServerTiming({ classId, sessionId, timezone: data?.timezone, startsAt: data?.startsAt });
         if (["completed", "complete", "done"].includes(String(data.sessionStatus || "").toLowerCase())) {
           setServerCompletion({ classId, sessionId, endedAt: Number(data.completedAt) || authoritativeMs });
         }
@@ -616,9 +621,11 @@ export default function CheckinDisplayPage() {
       startTime: String(startTime || ""),
       endTime: String(endTime || ""),
       expectedCount: String(expectedCount || ""),
+      timezone,
+      startsAt: String(scheduledStartAtMs || ""),
     }).toString();
     return `${base}/checkin?${qs}`;
-  }, [classId, sessionId, dateLabel, sessionDisplayLabel, effectiveAssignmentId, startTime, endTime, expectedCount]);
+  }, [classId, sessionId, dateLabel, sessionDisplayLabel, effectiveAssignmentId, startTime, endTime, expectedCount, timezone, scheduledStartAtMs]);
 
   const expectedTotal = useMemo(() => {
     const parsed = Number.parseInt(String(expectedCount || ""), 10);
@@ -660,7 +667,7 @@ export default function CheckinDisplayPage() {
       starting: { id: "starting", label: "Starting soon" },
     };
 
-    const scheduledStartAt = parseDateTime(dateLabel, startTime);
+    const scheduledStartAt = scheduledStartAtMs;
     const nearStart = Boolean(scheduledStartAt && (scheduledStartAt - nowMs) <= 2 * 60 * 1000);
     const attendanceRatio = expectedTotal > 0 ? checkedInCount / expectedTotal : null;
     const lowAttendance = attendanceRatio !== null && attendanceRatio < 0.6;
@@ -687,6 +694,7 @@ export default function CheckinDisplayPage() {
       .filter(Boolean);
   }, [
     checkedInCount,
+    scheduledStartAtMs,
     dateLabel,
     expectedTotal,
     nowMs,
@@ -730,10 +738,6 @@ export default function CheckinDisplayPage() {
     return checkinSessionDateKey(raw);
   }, [dateLabel]);
 
-  const scheduledStartAtMs = useMemo(
-    () => parseDateTime(dateLabel, startTime),
-    [dateLabel, startTime],
-  );
 
   const linkPresenterSessionKey = useMemo(
     () => presenterSessionKey({
@@ -1145,14 +1149,14 @@ export default function CheckinDisplayPage() {
   ]);
 
   const classTiming = useMemo(() => {
-    const scheduledStartAt = parseDateTime(dateLabel, startTime);
+    const scheduledStartAt = scheduledStartAtMs;
 
     if (actualStartedAt && actualEndedAt) {
       return {
         kind: "ended",
         eyebrow: "Class ended",
-        value: formatLiveClockLabel(actualEndedAt),
-        note: `Ended at ${ATTENDANCE_TIME_ZONE_LABEL} · Taught ${formatTeachingDuration(actualEndedAt - actualStartedAt)}`,
+        value: formatLiveClockLabel(actualEndedAt, timezone),
+        note: `Ended at ${zoneLabel} · Taught ${formatTeachingDuration(actualEndedAt - actualStartedAt)}`,
       };
     }
 
@@ -1168,7 +1172,7 @@ export default function CheckinDisplayPage() {
         kind: "active",
         eyebrow: clock.remainingSeconds > 0 ? "Class time remaining" : "Class time is up",
         value: formatClassCountdown(clock.remainingSeconds),
-        note: `Started at ${formatLiveClockLabel(clock.startedAtMs)} ${ATTENDANCE_TIME_ZONE_LABEL} · Taught ${formatTeachingDuration(clock.elapsedSeconds * 1000)}`,
+        note: `Started at ${formatLiveClockLabel(clock.startedAtMs, timezone)} ${zoneLabel} · Taught ${formatTeachingDuration(clock.elapsedSeconds * 1000)}`,
       };
     }
 
@@ -1177,7 +1181,7 @@ export default function CheckinDisplayPage() {
         kind: "before",
         eyebrow: "Scheduled start in",
         value: formatDuration(scheduledStartAt - nowMs),
-        note: `Scheduled for ${formatDisplayTimeLabel(startTime, scheduledStartAt)} ${ATTENDANCE_TIME_ZONE_LABEL}`,
+        note: `Scheduled for ${formatDisplayTimeLabel(startTime, scheduledStartAt, timezone)} ${zoneLabel}`,
       };
     }
 
@@ -1196,7 +1200,7 @@ export default function CheckinDisplayPage() {
       value: "Waiting for teacher",
       note: "The class begins only when the teacher presses Start class & slides.",
     };
-  }, [actualEndedAt, actualStartedAt, dateLabel, delayUntil, nowMs, startTime, endTime, effectiveAssignmentId, classId, presenterLiveState, linkPresenterSessionKey]);
+  }, [actualEndedAt, actualStartedAt, dateLabel, delayUntil, nowMs, startTime, endTime, effectiveAssignmentId, classId, presenterLiveState, linkPresenterSessionKey, scheduledStartAtMs, timezone, zoneLabel]);
 
   const completionConfirmed = serverCompleted || (attendanceCompletion.key === linkPresenterSessionKey && attendanceCompletion.state === "confirmed")
     || (presenterLiveState.sessionKey === linkPresenterSessionKey && presenterLiveState.attendanceCompletionConfirmed === true && Boolean(actualEndedAt));
@@ -1434,7 +1438,7 @@ export default function CheckinDisplayPage() {
   useEffect(() => {
     const context = audioContextRef.current;
     const masterGain = musicGainRef.current;
-    const scheduledStartAt = parseDateTime(dateLabel, startTime);
+    const scheduledStartAt = scheduledStartAtMs;
     if (!musicPlaying || !context || !masterGain || !scheduledStartAt || context.state === "closed") return;
     if (actualStartedAt) return;
 
@@ -1459,7 +1463,7 @@ export default function CheckinDisplayPage() {
       context.currentTime,
       0.35,
     );
-  }, [actualStartedAt, dateLabel, musicPlaying, musicVolume, nowMs, startTime]);
+  }, [actualStartedAt, dateLabel, musicPlaying, musicVolume, nowMs, startTime, scheduledStartAtMs]);
 
   const syncPresenterStart = useCallback(async (startedAt, { manual = false, recovery = false, handshakeAttempt = 1 } = {}) => {
     if (!classId || !Number.isFinite(Number(startedAt))) return;
@@ -1873,7 +1877,7 @@ export default function CheckinDisplayPage() {
 
   const delayClassStart = useCallback((minutes) => {
     if (actualStartedAt || actualEndedAt || serverCompleted) return;
-    const scheduledStartAt = parseDateTime(dateLabel, startTime) || nowMs;
+    const scheduledStartAt = scheduledStartAtMs || nowMs;
     const base = Math.max(nowMs, scheduledStartAt, Number(delayUntil || 0));
     const nextDelayUntil = base + (Number(minutes) * 60 * 1000);
     setDelayUntil(nextDelayUntil);
@@ -1882,7 +1886,7 @@ export default function CheckinDisplayPage() {
       actualEndedAt: null,
       delayUntil: nextDelayUntil,
     });
-  }, [actualStartedAt, actualEndedAt, serverCompleted, dateLabel, delayUntil, nowMs, startDecisionStorageKey, startTime]);
+  }, [actualStartedAt, actualEndedAt, serverCompleted, dateLabel, delayUntil, nowMs, startDecisionStorageKey, startTime, scheduledStartAtMs]);
 
   const handleStartClassNow = useCallback(() => {
     if (actualStartedAt || actualEndedAt || serverCompleted) return;
@@ -2256,9 +2260,9 @@ export default function CheckinDisplayPage() {
             <strong>Teacher class control</strong>
             <span>
               {actualEndedAt
-                ? `Class ended at ${formatLiveClockLabel(actualEndedAt)}. ${actualStartedAt ? formatTeachingDuration(actualEndedAt - actualStartedAt) + " taught. " : ""}${slideSyncStatus.message || ""}`
+                ? `Class ended at ${formatLiveClockLabel(actualEndedAt, timezone)}. ${actualStartedAt ? formatTeachingDuration(actualEndedAt - actualStartedAt) + " taught. " : ""}${slideSyncStatus.message || ""}`
                 : actualStartedAt
-                  ? `Class started at ${formatLiveClockLabel(actualStartedAt)}. ${slideSyncStatus.message || "Synchronizing slide timer…"}`
+                  ? `Class started at ${formatLiveClockLabel(actualStartedAt, timezone)}. ${slideSyncStatus.message || "Synchronizing slide timer…"}`
                 : delayUntil && nowMs < delayUntil
                   ? `Waiting another ${formatDuration(delayUntil - nowMs)} · ${checkedInCount}${expectedTotal ? ` / ${expectedTotal}` : ""} checked in.`
                   : `${checkedInCount}${expectedTotal ? ` / ${expectedTotal}` : ""} checked in. Start when you are ready.`}
@@ -2373,8 +2377,8 @@ export default function CheckinDisplayPage() {
           </div>
           <div className="checkin-display-clock">
             <span>Current time</span>
-            <strong>{formatLiveClockLabel(nowMs)}</strong>
-            <small>{ATTENDANCE_TIME_ZONE_LABEL}</small>
+            <strong>{formatLiveClockLabel(nowMs, timezone)}</strong>
+            <small>{zoneLabel}</small>
           </div>
         </header>
 
@@ -2628,7 +2632,7 @@ export default function CheckinDisplayPage() {
                       </div>
                       <div>
                         <span>Current time</span>
-                        <strong>{formatLiveClockLabel(nowMs)}</strong>
+                        <strong>{formatLiveClockLabel(nowMs, timezone)}</strong>
                       </div>
                       <div>
                         <span>Scheduled</span>
