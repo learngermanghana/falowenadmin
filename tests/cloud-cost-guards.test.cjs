@@ -35,7 +35,7 @@ test("background schedules use fractional CPU and exam marking keeps its own res
   assert.doesNotMatch(index, /exports\.(sendAttendanceConfirmationEmails|queueAttendanceConfirmationFrom\w+)\s*=/);
 });
 
-test("existing lightweight orientation workers use fractional CPU without modifying API or marking defaults", async () => {
+test("lightweight orientation workers retain fractional CPU and manual recovery deploys its API", async () => {
   const patch = read("scripts/patchAutomaticOrientationSync.mjs");
   const snippet = read("scripts/snippets/operationalSheetAutoSyncJobs.js.txt");
   const names = ["autoSyncPaidStudentOrientation","autoSyncApprovedStudentOrientation","autoSyncNewStudentToOrientationSheet","autoRemoveIneligibleStudentFromOrientationSheet","autoRemoveDeletedStudentFromOrientationSheet","syncPendingOperationalSheets"];
@@ -53,5 +53,7 @@ test("existing lightweight orientation workers use fractional CPU without modify
   const { selectFirebaseDeployTargets } = await import("../scripts/selectFirebaseDeployTargets.mjs");
   const plan = selectFirebaseDeployTargets({changedPaths:["scripts/patchAutomaticOrientationSync.mjs","scripts/snippets/operationalSheetAutoSyncJobs.js.txt","tests/cloud-cost-guards.test.cjs"],predeployPaths:["scripts/patchAutomaticOrientationSync.mjs"]});
   assert.equal(plan.mode,"targeted");
-  assert.deepEqual(plan.targets,[...names].sort());
+  assert.deepEqual(plan.targets,["api", ...names].sort());
+  assert.match(snippet, /app\.post\("\/student-maintenance\/operational-sheet-sync"/);
+  assert.match(snippet, /req\.body\?\.confirm !== true/);
 });
