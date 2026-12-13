@@ -11,8 +11,10 @@ const LIMITS = Object.freeze({ script: 20, speech: 72 });
 const ALLOWED_LEVELS = new Set(["A1", "A2", "B1", "B2", "C1", "C2"]);
 const ALLOWED_TYPES = new Set(["dialogue", "announcement", "telephone", "podcast", "radio", "interview", "discussion", "lecture"]);
 const crypto = require("node:crypto");
-const { extractLessonDraft, questionInstructions, validateQuestionSet } = require("./hoerenQuestions");
+const { OSD_KINDS, extractLessonDraft, questionInstructions, validateQuestionSet } = require("./hoerenQuestions");
 const { EXAM_PROFILES, getExamProfile, buildExamPrompt } = require("./hoerenExamProfiles");
+const { OSD_PROFILES, buildOsdPrompt } = require("./hoerenOsdProfiles");
+const getStudioExamProfile = (mode, level, part) => mode === "osd" ? OSD_PROFILES[String(level || "").toUpperCase()]?.[String(part || "")] || null : mode === "goethe" ? getExamProfile(level, part) : null;
 const { validateCourseLessonContext, courseLessonPrompt, COURSE_SCRIPT_WORD_RANGES } = require("./hoerenCurriculumContext");
 // SHA-256 identifier for the single verified Falowen owner UID. This is not an API secret.
 // Using a digest avoids publishing the Firebase account UID in public repository code.
@@ -104,12 +106,13 @@ function validateScriptRequest(body = {}) {
   const part = String(body.part || "").trim();
   const mode = String(body.mode || (part ? "goethe" : "course")).toLowerCase();
   const kind = String(body.kind || "richtig-falsch");
-  if (!["course", "goethe"].includes(mode)) throw Object.assign(new Error("Select Course Book or Goethe exam mode."), { status: 400 });
+  if (!["course", "goethe", "osd"].includes(mode)) throw Object.assign(new Error("Select Course Book, Goethe or ÖSD exam mode."), { status: 400 });
   if (!ALLOWED_LEVELS.has(level) || !ALLOWED_TYPES.has(type)) throw Object.assign(new Error("Unsupported exam level or recording type."), { status: 400 });
   if (topic.length < 4 || topic.length > 240) throw Object.assign(new Error("Enter a topic (4–240 characters)."), { status: 400 });
-  if (!["richtig-falsch", "multiple-choice"].includes(kind)) throw Object.assign(new Error("Unsupported question format."), { status: 400 });
-  const profile = mode === "goethe" ? getExamProfile(level, part) : null;
-  if (mode === "goethe" && !profile) throw Object.assign(new Error("Select a supported Hören Teil/Aufgabe for this level."), { status: 400 });
+  if (!["richtig-falsch", "multiple-choice", ...(mode === "osd" ? OSD_KINDS : [])].includes(kind)) throw Object.assign(new Error("Unsupported question format."), { status: 400 });
+  const profile = getStudioExamProfile(mode, level, part);
+  if (mode !== "course" && !profile) throw Object.assign(new Error("Select a supported Hören Teil/Aufgabe for this level."), { status: 400 });
+  if (mode === "osd" && body.kind && kind !== profile.kind) throw Object.assign(new Error("Question type does not match the selected ÖSD task."), { status: 400 });
   if (profile && type !== profile.type) throw Object.assign(new Error("Recording type does not match this exam Teil."), { status: 400 });
   const lessonContext = mode === "course" ? validateCourseLessonContext(body.lessonContext, level) : null;
   return { level, type, topic, part, profile, mode, kind: profile?.kind || kind, lessonContext };
@@ -312,7 +315,7 @@ function registerHoerenStudioRoutes({ app, db, requireAuth, geminiKey, runtimeCo
       return res.json({
         ok: true, ready: Boolean(String(geminiKey.value() || "").trim()),
         remaining: { script: Math.max(0, LIMITS.script - usage.script), speech: Math.max(0, LIMITS.speech - usage.speech) },
-        limits: LIMITS, models: MODELS, profiles: EXAM_PROFILES,
+        limits: LIMITS, models: MODELS, profiles: EXAM_PROFILES, osdProfiles: OSD_PROFILES,
       });
     } catch (error) { return handleError(res, error); }
   });
@@ -329,7 +332,7 @@ function registerHoerenStudioRoutes({ app, db, requireAuth, geminiKey, runtimeCo
         `https://generativelanguage.googleapis.com/v1beta/models/${SCRIPT_MODEL}:generateContent`,
         key,
         { contents: [{ role: "user", parts: [{ text:
-          profile ? buildExamPrompt(profile, topic, questionInstructions(profile.kind, profile.questionCount)) :
+          profile ? (profile.provider === "osd" ? buildOsdPrompt : buildExamPrompt)(profile, topic, questionInstructions(profile.kind, profile.questionCount)) :
           courseLessonPrompt({ level, type, topic, kind, lessonContext })
         }] }], generationConfig: { temperature: 0.4, responseMimeType: "application/json", maxOutputTokens: profile ? 6000 : 1750 } },
       );
@@ -340,20 +343,20 @@ function registerHoerenStudioRoutes({ app, db, requireAuth, geminiKey, runtimeCo
     } catch (error) { await refundFailedRequest(db, slot); return handleError(res, error); }
   });
 
-  // Optional separate generation; spends one of the same five daily script requests.
+  // Optional separate generation; spends one of the shared daily script requests.
   app.post("/ai-studio/questions", guard, async (req, res) => {
     let slot;
     try {
       const script = String(req.body?.script || "").trim();
       const kind = String(req.body?.kind || "richtig-falsch");
-      if (script.length < 35 || script.length > 7500 || !["richtig-falsch", "multiple-choice"].includes(kind)) {
+      const mode = String(req.body?.mode || (req.body?.part ? "goethe" : "course")).toLowerCase();
+      if (script.length < 35 || script.length > 7500 || !["richtig-falsch", "multiple-choice", ...(mode === "osd" ? OSD_KINDS : [])].includes(kind)) {
         return res.status(400).json({ ok: false, error: "Enter a complete script and a supported question type." });
       }
-      const mode = String(req.body?.mode || (req.body?.part ? "goethe" : "course")).toLowerCase();
-      if (!["goethe", "course"].includes(mode)) return res.status(400).json({ ok: false, error: "Choose a valid production mode." });
-      const profile = mode === "goethe" ? getExamProfile(req.body?.level, req.body?.part) : null;
+      if (!["goethe", "course", "osd"].includes(mode)) return res.status(400).json({ ok: false, error: "Choose a valid production mode." });
+      const profile = getStudioExamProfile(mode, req.body?.level, req.body?.part);
       const lessonContext = mode === "course" ? validateCourseLessonContext(req.body?.lessonContext, String(req.body?.level || "A1").toUpperCase()) : null;
-      if (mode === "goethe" && !profile) return res.status(400).json({ ok: false, error: "Choose a valid exam level and Teil." });
+      if (mode !== "course" && !profile) return res.status(400).json({ ok: false, error: "Choose a valid exam level and Teil." });
       if (profile && kind !== profile.kind) return res.status(400).json({ ok: false, error: "Question type must match the selected Teil." });
       const key = String(geminiKey.value() || "").trim();
       if (!key) return res.status(503).json({ ok: false, error: "Gemini API key is not configured." });
@@ -364,6 +367,7 @@ function registerHoerenStudioRoutes({ app, db, requireAuth, geminiKey, runtimeCo
         { contents: [{ role: "user", parts: [{ text:
           `Create ${profile?.questionCount || 5} accurate listening questions from this exact German transcript. The teacher transcript is immutable: NEVER rewrite, normalize, or include a revised transcript. Return questions for the original words. ` +
           questionInstructions(kind, profile?.questionCount || 5) + (profile ? "\nSelected format: " + profile.structure : "") +
+          (mode === "osd" ? "\nUse the original Falowen transcript only; do not reuse anything from an official ÖSD exam." : "") +
           (lessonContext ? "\nCourse lesson: " + lessonContext.assignmentKey + ", chapter " + lessonContext.chapter + ", German title: " + lessonContext.title + ". Keep questions aligned to this lesson. " : "") + "\nTranscript:\n" + script
         }] }], generationConfig: { temperature: 0.2, responseMimeType: "application/json", maxOutputTokens: profile ? 5500 : 1700 } },
       );

@@ -5,7 +5,7 @@
 // two actors. Otherwise the narrator occupies one of Google's two voice slots
 // and the actual two-person dialogue is split into separate clips.
 const EXAM_NARRATION = /^(?:hören\b|sie hören\b|beispiel\b|nummer\s+(?:\d+|eins|zwei|drei|vier|fünf|sechs)\b|ende (?:von )?hören\b)/iu;
-export function buildStudioSpeechPlan(lines, maxCharacters = 520) {
+export function buildStudioSpeechPlan(lines, maxCharacters = 520, { separateNarrator = false } = {}) {
   const plan = [];
   let turns = [];
   let characters = 0;
@@ -21,6 +21,7 @@ export function buildStudioSpeechPlan(lines, maxCharacters = 520) {
       continue;
     }
     if (line.type !== "speech") throw new Error("Unsupported transcript segment.");
+    if (separateNarrator && turns.length && (line.speaker === "A") !== (turns[0].speaker === "A")) flush();
     if (turns.length && line.speaker !== "A" &&
         turns.every(turn => turn.speaker === "A" && EXAM_NARRATION.test(turn.text))) flush();
     const speakers = new Set([...turns.map(turn => turn.speaker), line.speaker]);

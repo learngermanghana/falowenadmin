@@ -1,4 +1,6 @@
 import { parseStudioTranscript, sameSpokenTranscript } from "./hoerenAudio.js";
+import { splitOsdPlayback } from "./hoerenOsdPlayback.js";
+import { buildStudioSpeechPlan } from "./hoerenSpeechPlan.js";
 import { validateDraftQuestions, normalizeQuote } from "./hoerenQuestions.js";
 
 // Structural checks only: a matching quote cannot prove an answer is semantically true.
@@ -20,6 +22,14 @@ export function inspectHoerenDraft({ script, kind, questions = [], expectedCount
     errors.push(error.message);
   }
 
+  if (mode === "osd") {
+    if (!profile || kind !== profile.kind) errors.push("Choose a valid ÖSD task and question format.");
+    else if (spokenLines.length) {
+      try { splitOsdPlayback(buildStudioSpeechPlan(parseStudioTranscript(script), 520, { separateNarrator: true }), profile.repeatEachText); }
+      catch (error) { errors.push(error.message); }
+      if (wordCount < profile.wordTarget * 0.6) warnings.push("This ÖSD-style practice script is shorter than the suggested target.");
+    }
+  }
   if (mode === "goethe" && !profile) errors.push("Choose a valid Goethe level and Teil.");
   if (mode === "goethe" && profile) {
     if (kind !== profile.kind) errors.push("Question format does not match the selected exam template.");
@@ -65,7 +75,7 @@ export function inspectHoerenDraft({ script, kind, questions = [], expectedCount
       if (answers.size < 3) warnings.push("Verify that all three books are represented in the answer key.");
     }
   } else {
-    warnings.push(mode === "goethe" ? "Generate the preset questions before producing an exam recording." : "No questions yet. Audio export still works, but Course Book publishing needs five reviewed questions.");
+    warnings.push(mode !== "course" ? "Generate the preset questions before producing an exam recording." : "No questions yet. Audio export still works, but Course Book publishing needs five reviewed questions.");
   }
 
   if (spokenLines.some(line => line.text.length > 285)) warnings.push("Long passages have been divided into speech-safe clips without dropping text.");

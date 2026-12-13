@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - "functions/hoerenStudioApi.js"
+      - "functions/hoerenOsdProfiles.js"
+      - "src/utils/hoerenOsdPlayback.js"
+      - "src/utils/hoerenDraftQuality.js"
+      - "src/utils/hoerenSpeechPlan.js"
       - "functions/hoerenCurriculumContext.js"
       - "src/utils/hoerenCourseCatalog.js"
       - "src/data/courseDictionary.js"

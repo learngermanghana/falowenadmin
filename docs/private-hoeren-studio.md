@@ -44,3 +44,13 @@ A: Morgen früh, bitte.
 ```
 
 In Goethe Exam mode, A is the formal narrator; B, C and D are distinct task speakers. The speaker roles and recording environment are inferred automatically but can be edited manually. `[PAUSE N]` adds N seconds of *exact* digital silence. Line gap and repeat gap are added on the device, not spoken by the AI. Audio is generated turn by turn and cached only in the open browser session; losing the session before downloading means the WAV must be regenerated.
+
+## ÖSD listening practice (A1–C1)
+
+Choose **ÖSD Exam Audio** in the private studio, then a level and task. The new profiles follow the adult standard exam, not youth, healthcare or Deutsch Österreich variants. The complete official modules run for approximately [A1: 10 min / 3 tasks](https://osd.at/portfolio-item/osd-zertifikat-a1-za1/), [A2: 15 min / 3](https://osd.at/portfolio-item/osd-zertifikat-a2-za2/), [B1: 40 min / 4](https://osd.at/portfolio-item/osd-zertifikat-b1-zb1/), [B2: 30 min / 2](https://osd.at/portfolio-item/osd-zertifikat-b2-zb2/), and [C1: 40 min / 2](https://osd.at/portfolio-item/osd-zertifikat-c1-zc1/). Generated clips are individual, original practice tasks, not full timed official modules. B1 uses the standard joint ÖSD–Goethe certificate format.
+
+- A1 and A2 use one listen for tasks 1 and 3, and two for the note-taking task. B2 replays task 1 only; C1 replays both tasks. B1 Teil 1 replays each of its five texts before advancing; Teile 2 and 3 play once, and Teil 4 repeats.
+- Keep voice **A** for the one-time instruction, then use **B/C/D** for the actual content. In ÖSD B1 Teil 1, use exactly four standalone `[PAUSE 8]` markers between the five texts. The browser inserts the profile's preparation pause and reuses the existing clips for replay without extra synthesis.
+- Review the questions, literal evidence, names and numbers, and the final MP3 before use. The studio supports short reference answers, multiple selections and B1 paired item types. The A1 photo/raster tasks and B2 table task use labeled text-based adaptations, not replicas of the official worksheet or point conversion.
+- No official ÖSD recordings or exam questions are imported. The studio saves no new learner results and cannot publish an ÖSD task to the learner app. Export audio, transcript, and the answer key locally; the existing complete-level ZIP still refers to Goethe.
+- The new selector depends on `osdProfiles` from the existing authenticated Firebase AI Studio API. Release the Admin API and Admin frontend together; production credentials and request caps are unchanged.
