@@ -125,6 +125,8 @@ jobs:
       - name: Verify A1 Day 4 corrected number and speaking score
         run: node --test --test-name-pattern="A1 Day 4" tests/objective-marking.test.js
       - name: Verify bundled speaking release and objective regressions
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           node scripts/buildAutomaticMarking.mjs
           node --test functions/automaticMarkingPipeline.test.cjs functions/swahiliAutomaticMarking.test.cjs functions/swahiliResults.test.cjs functions/swahiliSubmissionFlow.test.cjs tests/swahili-marking-pending-queue.test.js

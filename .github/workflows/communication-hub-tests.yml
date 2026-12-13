@@ -9,6 +9,9 @@ on:
       - 'src/components/TargetedCommunicationPanel.jsx'
       - 'src/components/CommunicationHistoryPanel.jsx'
       - 'tests/communication-hub-simplification.test.js'
+      - 'tests/penalty-free-reassessment.test.js'
+      - 'src/services/penaltyFreeReassessmentService.js'
+      - 'src/utils/penaltyFreeReassessment.js'
       - 'tests/weekly-attendance-outbox.test.js'
       - 'tests/weekly-engagement-summary.test.js'
       - 'src/utils/weeklyAttendanceOutbox.js'
@@ -27,6 +30,9 @@ on:
       - 'src/components/TargetedCommunicationPanel.jsx'
       - 'src/components/CommunicationHistoryPanel.jsx'
       - 'tests/communication-hub-simplification.test.js'
+      - 'tests/penalty-free-reassessment.test.js'
+      - 'src/services/penaltyFreeReassessmentService.js'
+      - 'src/utils/penaltyFreeReassessment.js'
       - 'tests/weekly-attendance-outbox.test.js'
       - 'tests/weekly-engagement-summary.test.js'
       - 'src/utils/weeklyAttendanceOutbox.js'
@@ -49,6 +55,6 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Test simplified communication hub
-        run: node --test tests/communication-hub-simplification.test.js tests/weekly-attendance-outbox.test.js tests/weekly-engagement-summary.test.js
+        run: node --test tests/communication-hub-simplification.test.js tests/weekly-attendance-outbox.test.js tests/weekly-engagement-summary.test.js tests/penalty-free-reassessment.test.js
       - name: Build dashboard
         run: npm run build

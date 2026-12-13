@@ -86,8 +86,8 @@ export default function AutomaticMarkingReview() {
     if (!detail || !window.confirm("Void this unpublished attempt and reopen the assignment without a failure? The original work and AI evidence will be preserved.")) return;
     setBusy(true); setError(''); setMessage('');
     try {
-      await grantPenaltyFreeReassessment({ submissionPath: detail.row.submissionPath, reason: reassessmentReason, note: reassessmentNote });
-      setDetail(null); setMessage('Reassessment granted. The assignment is unlocked and the original attempt will not count.'); await load();
+      const result = await grantPenaltyFreeReassessment({ submissionPath: detail.row.submissionPath, reason: reassessmentReason, note: reassessmentNote });
+      setDetail(null); setMessage('Reassessment granted. The assignment is unlocked and the original attempt will not count.' + (result.emailAccepted ? ' The announcement email request was accepted.' : ' Email delivery could not be confirmed. Check Communication History / System events before retrying. Reference: ' + result.emailEventId)); await load();
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
   async function closeReview() {
@@ -187,8 +187,8 @@ export default function AutomaticMarkingReview() {
           <button type="button" disabled={busy} onClick={() => setReassessmentOpen(value => !value)}>{reassessmentOpen ? 'Cancel reassessment' : 'Grant penalty-free reassessment'}</button>
           {reassessmentOpen && <form onSubmit={grantReassessment} style={{display:'grid',gap:10,marginTop:12}}>
             <label>Reason<select value={reassessmentReason} onChange={event => setReassessmentReason(event.target.value)}>{Object.entries(REASSESSMENT_REASONS).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-            <label>Message to student<textarea required maxLength={1000} rows={4} value={reassessmentNote} onChange={event => setReassessmentNote(event.target.value)} placeholder="Explain why the assignment was reopened." /></label>
-            <p>The original attempt will be excluded from grading and the student can submit again. Already published grades and timed exams cannot be reopened here.</p>
+            <label>Email message to student<textarea required maxLength={1000} rows={4} value={reassessmentNote} onChange={event => setReassessmentNote(event.target.value)} placeholder="Explain why the assignment was reopened." /></label>
+            <p>The original attempt will be excluded from grading, the student can submit again, and the Announcements email service will notify the registered address. Already published grades and timed exams cannot be reopened here.</p>
             <button type="submit" disabled={busy || !reassessmentNote.trim()}>Reopen without penalty</button>
           </form>}
         </section>}
