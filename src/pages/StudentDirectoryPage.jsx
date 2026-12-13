@@ -23,6 +23,7 @@ import StudentLearningStatusPanel from "../components/StudentLearningStatusPanel
 import StudentEmergencyContact from "../components/StudentEmergencyContact.jsx";
 import { matchesStudentDirectorySearch } from "../utils/studentDirectorySearch.js";
 import { studentMaintenanceReasons, MAINTENANCE_LABELS } from "../utils/studentMaintenance.js";
+import OperationalSheetRecovery from "../components/OperationalSheetRecovery.jsx";
 import { emergencyContactEditorValues, emergencyContactEditedFields } from "../utils/studentEmergencyContact.js";
 import { calculatePaystackCharge, calculatePaystackGrossAmount, parseMoneyValue, PAYSTACK_CHARGE_RATE, STUDENT_PAYSTACK_CHARGE_SHARE } from "../utils/paystackCharges";
 import { studentPaymentDeadlineReminder } from "../utils/tuitionPaymentCountdown.js";
@@ -911,6 +912,7 @@ export default function StudentDirectoryPage() {
                 <button type="button" disabled={loading} onClick={async()=>{setLoading(true);setError("");try{setStudents(await listAllStudents());setMaintenanceNow(Date.now());}catch(err){setError(err?.message||"Unable to refresh");}finally{setLoading(false);}}}>Refresh candidates</button>
               </div>
               <small>Calculated from the loaded student directory. Reminder candidates may already have been contacted; the server checks delivery history before sending.</small>
+              <OperationalSheetRecovery students={students} classes={classes} />
             </section>}
             <label htmlFor="student-search" style={{ display: "block", fontWeight: 600, marginBottom: 6 }}>
               Search students
