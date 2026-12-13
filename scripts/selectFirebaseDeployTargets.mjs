@@ -27,6 +27,11 @@ export const WORKER_TARGETS = {
   // This change only adds owner/public lyric endpoints to the existing API.
   // Avoid redeploying unrelated Cloud Run workers for an editor feature.
   "functions/musicStudioLyrics.js": ["api"],
+  // ÖSD profiles and question validation are consumed by the private HTTP studio,
+  // not Cloud Scheduler or background marking workers.
+  "functions/hoerenStudioApi.js": ["api"],
+  "functions/hoerenOsdProfiles.js": ["api"],
+  "functions/hoerenQuestions.js": ["api"],
   "functions/automaticMarkingPipeline.cjs": ["api", "markCourseSubmissionAutomatically"],
   "functions/studentPaymentUpdateEmails.js": ["sendStudentPaymentUpdateEmail"],
   "functions/automaticCourseMarking.js": ["markCourseSubmissionAutomatically", "syncAutomaticCourseScore"],
