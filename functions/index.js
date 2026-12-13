@@ -1,6 +1,6 @@
 const { isAppAssessment } = require("./appAssessment.js");
 const { resolveChatModel, buildChatRequest } = require("./chatModelConfig.js");
-const { stripMarkingEmojis } = require("./markingFeedbackText.js");
+const { stripMarkingEmojis, stripMarkingWorkflowFeedback } = require("./markingFeedbackText.js");
 const admin = require("firebase-admin");
 const express = require("express");
 const cors = require("cors");
@@ -1857,9 +1857,9 @@ function stripBoldMarkdown(value = "") {
 function normalizeAiMarkingResult(result = {}, payload = {}) {
   const assignmentKey = String(result.assignmentKey || payload.assignmentKey || payload.referenceEntry?.assignmentKey || "").trim();
   const level = String(result.level || payload.level || payload.referenceEntry?.level || payload.submission?.level || "UNKNOWN").trim() || "UNKNOWN";
-  const feedback = limitWords(stripBoldMarkdown(result.feedback || "AI marking completed. Review the score, corrections, and suggested improvements before sending feedback to the student."));
+  const feedback = limitWords(stripMarkingWorkflowFeedback(stripBoldMarkdown(result.feedback || "")));
   const finalScore = Number.isFinite(Number(result.finalScore ?? result.score)) ? Math.max(0, Math.min(100, Math.round(Number(result.finalScore ?? result.score)))) : 0;
-  const status = ["marked", "needs_review"].includes(String(result.status || "").toLowerCase()) ? String(result.status).toLowerCase() : "needs_review";
+  const status = feedback && String(result.status || "").toLowerCase() === "marked" ? "marked" : "needs_review";
 
   return {
     score: finalScore,
@@ -1894,7 +1894,8 @@ function normalizeAiMarkingResult(result = {}, payload = {}) {
     finalScore,
     feedback,
     corrections: Array.isArray(result.corrections) ? result.corrections : [],
-    improvementSummary: stripBoldMarkdown(result.improvementSummary || feedback),
+    improvementSummary: stripMarkingWorkflowFeedback(stripBoldMarkdown(result.improvementSummary || "")) || feedback,
+    markingReason: result.markingReason || (!feedback ? "Student-specific feedback missing; tutor review required." : ""),
     confidence: Number.isFinite(Number(result.confidence)) ? Math.max(0, Math.min(1, Number(result.confidence))) : 0.5,
     status,
     shouldSendAutomatically: Boolean(result.shouldSendAutomatically) && status === "marked",
