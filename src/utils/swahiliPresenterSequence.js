@@ -11,7 +11,8 @@ export function swahiliStageSection(stage = {}) {
   if (/^music(?:-|$)/.test(id) || type === "music" || type === "swahili-song") return "music";
   if (/^(?:radio|listening|teacher-listening)(?:-|$)/.test(id) || ["listening", "teacher-listening", "classroom-listening", "radio-questions"].includes(type)) return "listening";
   if (id === "knowledge" && stage.listening) return "listening";
-  if (/^reading(?:-|$)/.test(id)) return "reading";
+  // Standalone reading warm-ups survive the guided-reading consolidation.
+  if (id === "ruth-asha-reading" || /^reading(?:-|$)/.test(id)) return "reading";
   if (/^(?:ai-video|vocabulary|action-map)(?:-|$)/.test(id) || type === "teacher-lecture") return "support";
   if (/^(?:grammar|mistakes|common-mistakes)(?:-|$)/.test(id) || type === "grammar") return "grammar";
   if (id === "workbook" || id === "summary" || type === "summary") return "workbook";
