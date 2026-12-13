@@ -2732,6 +2732,28 @@ app.post("/attendance-confirmation-emails/retry-failed", async (req, res) => {
 
 registerCompletionDocumentRoute({ app, db, runtimeConfig, requireAuth });
 
+// Manual maintenance uses the same stage calculation and idempotent send ledger.
+app.post("/student-maintenance/trial-reminder", async (req, res) => {
+  try {
+    const user = await requireAuth(req);
+    const email = String(user?.email || "").trim().toLowerCase();
+    const role = String(user?.role || user?.user_role || "").trim().toLowerCase();
+    if (!(user?.admin === true || role === "admin" || email === "moxflex@gmail.com")) return res.status(403).json({ok:false,error:"Admin access required."});
+    const id = String(req.body?.studentId || "").trim();
+    if (req.body?.confirm !== true || !id || id.includes("/") || id.length > 1500) return res.status(400).json({ok:false,error:"A valid student and explicit confirmation are required."});
+    const snap = await db.collection("students").doc(id).get();
+    if (!snap.exists) return res.status(404).json({ok:false,error:"Student not found."});
+    const student = snap.data() || {};
+    if (student.registrationSource === "university-invite" || student.accountType === "exam_only" || student.courseEnrollmentPreserved === true || student.effectiveEnrollmentId || student.secondaryProgram || student.upgradeStatus === "pending") return res.status(200).json({ok:true,sent:false,reason:"protected_account"});
+    const result = await require("./trialAccessEmails").processTrialAccessEmail({db,admin,runtimeConfig,student,studentId:id,now:new Date()});
+    return res.json({ok:result.reason!=="delivery_failed",sent:result.sent===true,reason:result.reason||"",stage:result.stage||"",...(result.reason==="delivery_failed"?{error:"Email delivery failed."}:{})});
+  } catch (error) {
+    const unauthorized = /Authorization|Not allowed|token/i.test(String(error?.message || ""));
+    console.error("manual_trial_reminder_failed", {code:error?.code || "unknown"});
+    return res.status(unauthorized?401:500).json({ok:false,error:"Unable to send trial reminder."});
+  }
+});
+
 app.post("/attendance-confirmation-emails/send-due", async (req, res) => {
   try {
     const user = await requireAuth(req);
