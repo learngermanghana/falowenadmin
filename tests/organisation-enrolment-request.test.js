@@ -61,3 +61,35 @@ test('partner API proxy preserves tokens for profile reads and owner activation'
   }
  } finally {global.fetch=saved;}
 });
+
+test("maintenance router forwards both POST actions with private cache policy, token and payload", async () => {
+  const saved = global.fetch;
+  try {
+    for (const [path, body] of [
+      ["student-maintenance/trial-reminder", {studentId:"student-1",confirm:true}],
+      ["student-maintenance/operational-sheet-sync", {kind:"class",id:"class-1",confirm:true}]
+    ]) {
+      let calls=0;
+      global.fetch=async(url, options)=>{
+        calls++;
+        assert.match(url,/cloudfunctions\.net\/api\//);
+        assert.ok(url.endsWith("/"+path));
+        assert.equal(options.method,"POST");
+        assert.equal(options.headers.authorization,"Bearer staff-token");
+        assert.deepEqual(JSON.parse(options.body),body);
+        return reply({ok:true,status:"sent"});
+      };
+      const headers={};
+      const res={...responseMock(),setHeader(key,value){headers[key]=value;}};
+      await handler({method:"POST",url:"/api/router?path="+encodeURIComponent(path),headers:{host:"admin.falowen.app",authorization:"Bearer staff-token"},body},res);
+      assert.equal(calls,1);
+      assert.equal(res.code,200);
+      assert.equal(res.data.ok,true);
+      assert.equal(headers["Cache-Control"],"private, no-store");
+      const denied=responseMock();
+      await handler({method:"GET",url:"/api/"+path,headers:{host:"admin.falowen.app"}},denied);
+      assert.equal(denied.code,405);
+      assert.equal(calls,1);
+    }
+  } finally {global.fetch=saved;}
+});
