@@ -268,7 +268,8 @@ function registerEnrollmentCheckout({app,db,admin,requirePaymentAdmin,initialize
    if(p.status==="paid"&&p.levelEnrollmentAllocation!==p.enrollmentId)throw Error("Paid payment has no confirmed level allocation");
    const ref=db.collection("students").doc(studentId).collection("levelEnrollments").doc(p.enrollmentId);
    const sync=await require("./levelEnrollmentSheetSync").syncEnrollmentRef({ref,db,admin,force:true});
-   results.push({reference:doc.id,status:"paid",sheetStatus:sync.status,...(sync.status!=="synced"?{error:sync.error||"Enrollment sheet synchronization "+sync.status}:{})});
+   const receipt=await require("./levelPaymentReceipts").safeLevelPaymentReceipt({db,admin,studentId,enrollmentId:p.enrollmentId,reference:doc.id});
+   results.push({reference:doc.id,status:"paid",sheetStatus:sync.status,receiptStatus:receipt.status,...(receipt.error?{receiptError:receipt.error}:{}),...(sync.status!=="synced"?{error:sync.error||"Enrollment sheet synchronization "+sync.status}:{})});
   }catch(e){results.push({reference:doc.id,status:"review",error:e.message});}
  }
  return res.json({ok:true,results});
@@ -312,7 +313,9 @@ async function applyEnrollmentCheckout({transaction:tx,paymentRef,payment,eventD
  tx.set(db.collection("auditLogs").doc(),{...record,type:"student.levelPaymentNeedsAllocation",reason:e.message,createdAt:stamp});
  return {duplicate:false,studentId,enrollmentId,reference,requiresAllocation:true,allocationError:e.message};
  }
- tx.set(unique,{...record,createdAt:stamp});tx.set(ref.collection("payments").doc(key),{...record,createdAt:stamp});
+ const before=enrollment.data();
+ const receiptTotals={totalPaid:patch.paid,balanceRemaining:patch.balanceDue,tuitionFee:before.tuitionFee,className:before.className||""};
+ tx.set(unique,{...record,receiptTotals,createdAt:stamp});tx.set(ref.collection("payments").doc(key),{...record,receiptTotals,createdAt:stamp});
  tx.update(ref,{...patch,lastPaystackReference:reference,updatedAt:stamp});tx.update(paymentRef,{status:"paid",paidAt:stamp,levelEnrollmentAllocation:enrollmentId,paystackTransactionId:eventData.id||null,processingSurcharge:record.processingSurcharge});
  tx.set(db.collection("auditLogs").doc(),{...record,type:"student.levelPaymentRecorded",after:patch,createdAt:stamp});
  return {duplicate:false,studentId,enrollmentId,reference,nextBalance:patch.balanceDue,paymentStatus:patch.paymentStatus};

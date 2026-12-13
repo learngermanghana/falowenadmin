@@ -24,3 +24,11 @@ The verified payment announcement source now supports a short payment-confirmati
 - Student: later verified credit GHS 1,000 -> separate PDF shows GHS 1,000 received, GHS 3,000 total paid, GHS 0 due (if supported by the ledger).
 - A balance-only edit, an unverified or replayed Paystack reference, or an impossible total should produce **no new receipt**.
 - Organisation: partial manual payment must reconcile with the sum of student allocations and must show remaining tuition separately. A Paystack organisation checkout keeps processing charges separate from tuition credits.
+
+## Verified level-enrollment receipts
+
+The Admin webhook and existing syncLevelEnrollmentSheet worker submit an individual payment_update receipt after the verified level allocation is committed. No new scheduler or trigger is required. The sender verifies the paid payment intent and both reference-keyed ledger copies. New allocations preserve the post-transaction tuition total and balance in receiptTotals, regardless of subsequent payments or programme switches. The receipt email explicitly separates tuition credit, processing surcharge and gross amount; the existing PDF renderer receives the same structured fields. Verify its deployed template displays the fee fields before declaring PDF fee rendering complete.
+
+The Admin Payments / Payment Links panel's **Verify Paystack / recover payment & receipt** action accepts an exact existing payment reference. An allocated payment only rechecks synchronization and receipt submission; it is never credited again. For historical transactions without receiptTotals only the latest recorded Paystack reference can use current reconciled enrollment totals. Older references need staff review. A per-reference levelPaymentReceiptStates record prevents duplicate submissions and checks the legacy sender's matching reference. An acknowledged webhook is recorded as submitted, not confirmed delivered. An ambiguous timeout is marked uncertain and requires checking Outbox/Sent before any reissue; no automatic historical batch resend occurs.
+
+Deploy Admin API and syncLevelEnrollmentSheet worker first, then Campus payment backend for immutable snapshots. Test a non-charging receipt payload against the existing announcement Apps Script and verify delivery and attached PDF before production recovery.

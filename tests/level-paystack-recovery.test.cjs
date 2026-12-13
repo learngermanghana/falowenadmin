@@ -25,7 +25,7 @@ test("confirmed checkout allocates tuition only and stores gross/surcharge under
  const level=writes.find(x=>x.path==="students/student-test/levelEnrollments/german-A2").data;
  assert.equal(level.paid,3000);assert.equal(level.sheetVersion,3);assert.equal(level.sheetSyncStatus,"pending");
  const record=writes.find(x=>x.path.startsWith("levelPaymentReferences/")).data;
- assert.equal(record.amount,1000);assert.equal(record.checkoutAmount,1010);assert.equal(record.processingSurcharge,10);
+ assert.equal(record.amount,1000);assert.equal(record.checkoutAmount,1010);assert.equal(record.processingSurcharge,10);assert.deepEqual(record.receiptTotals,{totalPaid:3000,balanceRemaining:0,tuitionFee:3000,className:""});
 });
 test("manual recovery rejects a reference belonging to another student before verification",async()=>{
  const routes=new Map();
