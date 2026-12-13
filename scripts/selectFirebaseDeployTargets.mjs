@@ -8,7 +8,7 @@ export const WORKER_TARGETS = {
   // Runtime-only configuration of existing orientation and recovery workers.
   // Avoid rolling out the API, marking workers or unrelated functions.
   "scripts/patchAutomaticOrientationSync.mjs": ["autoSyncPaidStudentOrientation","autoSyncApprovedStudentOrientation"],
-  "scripts/snippets/operationalSheetAutoSyncJobs.js.txt": ["autoSyncNewStudentToOrientationSheet","autoRemoveIneligibleStudentFromOrientationSheet","autoRemoveDeletedStudentFromOrientationSheet","syncPendingOperationalSheets"],
+  "scripts/snippets/operationalSheetAutoSyncJobs.js.txt": ["api","autoSyncNewStudentToOrientationSheet","autoRemoveIneligibleStudentFromOrientationSheet","autoRemoveDeletedStudentFromOrientationSheet","syncPendingOperationalSheets"],
   "functions/levelEnrollmentSheetSync.js": ["api","syncLevelEnrollmentSheet"],
   "functions/studentLevelEnrollments.js": ["api","syncLevelEnrollmentSheet"],
   "functions/effectiveEnrollmentProfile.js": ["api","reconcileStudentEnrollmentProfile"],
