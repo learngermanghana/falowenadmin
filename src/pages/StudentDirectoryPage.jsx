@@ -909,7 +909,7 @@ export default function StudentDirectoryPage() {
               <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
                 <button type="button" aria-pressed={!maintenanceFilter} onClick={()=>setMaintenanceFilter("")}>All candidates ({directoryCounts.maintenance})</button>
                 {Object.entries(MAINTENANCE_LABELS).map(([key,label])=><button key={key} type="button" aria-pressed={maintenanceFilter===key} onClick={()=>setMaintenanceFilter(key)}>{label} ({maintenanceCounts[key]})</button>)}
-                <button type="button" disabled={loading} onClick={async()=>{setLoading(true);setError("");try{setStudents(await listAllStudents());setMaintenanceNow(Date.now());}catch(err){setError(err?.message||"Unable to refresh");}finally{setLoading(false);}}}>Refresh candidates</button>
+                <button type="button" disabled={loading} onClick={async()=>{setLoading(true);setError("");try{const [records,classRows]=await Promise.all([listAllStudents(),listClassCohorts()]);setStudents(records);setClasses(classRows);setMaintenanceNow(Date.now());}catch(err){setError(err?.message||"Unable to refresh");}finally{setLoading(false);}}}>Refresh candidates</button>
               </div>
               <small>Calculated from the loaded student directory. Reminder candidates may already have been contacted; the server checks delivery history before sending.</small>
               <OperationalSheetRecovery students={students} classes={classes} />
