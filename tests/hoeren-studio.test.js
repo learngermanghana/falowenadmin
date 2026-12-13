@@ -426,7 +426,7 @@ test("studio auto-selects a single recording scene, not an incorrect scene for m
 });
 test("Goethe audio page exposes all CEFR levels, auto scene selection and distinct actor voices", () => {
   const page=readFileSync(new URL("../src/pages/HoerenStudioPage.jsx",import.meta.url),"utf8");
-  assert.match(page,/LEVELS\.map\(choice/);
+  assert.match(page,/isOsd \? LEVELS\.filter\(choice => examProfiles\?\.\[choice\]\) : LEVELS/);
   assert.match(page,/assignGoetheSpeakers\(formatted\)/);
   assert.match(page,/sceneOverride \?\? "auto"/);
   assert.match(page,/value="D">D/);
@@ -561,4 +561,67 @@ test("Swahili conversation generation and speech stay in the Kiswahili workflow"
   assert.match(payload.input[0].content[0].annotations[0].style, /Kiswahili/);
   assert.equal(payload.generation_config.speech_config.length, 2);
   assert.ok(payload.generation_config.speech_config.every(voice => !Object.hasOwn(voice, "language")));
+});
+
+const { OSD_PROFILES, buildOsdPrompt } = require("../functions/hoerenOsdProfiles.js");
+const { osdPlaybackPlan } = await import("../src/utils/hoerenOsdPlayback.js");
+
+test("standard adult ÖSD profiles remain separate from Goethe", () => {
+  const expected = {
+    A1: [10, [1, 2, 1]], A2: [15, [1, 2, 1]], B1: [40, [2, 1, 1, 2]],
+    B2: [30, [2, 1]], C1: [40, [2, 2]],
+  };
+  for (const [level, [minutes, repeats]] of Object.entries(expected)) {
+    assert.deepEqual(Object.values(OSD_PROFILES[level]).map(p => p.repeats), repeats);
+    for (const p of Object.values(OSD_PROFILES[level])) {
+      assert.equal(p.moduleMinutes, minutes);
+      assert.match(p.sourceUrl, /^https:\/\/osd\.at\/portfolio-item\//);
+      const request = validateScriptRequest({ mode: "osd", level, part: p.part, type: p.type, kind: p.kind, topic: p.topic });
+      assert.equal(request.profile, p);
+      assert.equal(request.lessonContext, null);
+      assert.match(buildOsdPrompt(p, p.topic, questionInstructions(p.kind, p.questionCount)), /Never copy.*official ÖSD/);
+    }
+  }
+  assert.equal(OSD_PROFILES.C2, undefined);
+  assert.equal(EXAM_PROFILES.C1["1"].repeats, 1);
+  assert.throws(() => validateScriptRequest({ mode: "osd", level: "B2", part: "3", topic: "Reisen" }), /supported Hören/);
+  assert.throws(() => validateScriptRequest({ mode: "course", level: "A1", topic: "Reisen", kind: "short-answer" }), /question format/);
+});
+
+test("ÖSD B1 plays instructions once and repeats each text before the next", async () => {
+  const script = "A: Hören Sie fünf kurze Texte.\n" + ["eins", "zwei", "drei", "vier", "fünf"].map(num => "B: Ich lese Text " + num + ".").join("\n[PAUSE 8]\n");
+  const plan = buildStudioSpeechPlan(parseStudioTranscript(script), 520, { separateNarrator: true });
+  const playback = osdPlaybackPlan(plan, OSD_PROFILES.B1["1"], 6);
+  const speech = playback.filter(x => x.type === "speech");
+  assert.deepEqual(speech.map(x => x.clipIndex), [0,1,1,2,2,3,3,4,4,5,5]);
+  assert.deepEqual(playback.filter(x => x.type === "pause").map(x => x.seconds), [6,8,6,8,6,8,6,8,6]);
+  const wav = assembleListeningExam(assemblyScenePlan(playback), speech.map(() => fakeWav()), { repeats: 1, lineGap: 0 });
+  assert.equal(wav.size, 44 + 11 * 4 + 62 * 48000);
+  assert.throws(() => osdPlaybackPlan(plan.slice(0,-2), OSD_PROFILES.B1["1"]), /four/);
+});
+
+test("ÖSD adds reading time once, before audio rather than inside replay", () => {
+  const lines = parseStudioTranscript("A: Lesen Sie die Notizen.\nB: Wir besprechen heute die Stadtbäume.");
+  const plan = buildStudioSpeechPlan(lines, 520, { separateNarrator: true });
+  const output = osdPlaybackPlan(plan, OSD_PROFILES.C1["2"], 5);
+  assert.deepEqual(output.filter(x => x.type === "pause").map(x => x.seconds), [20,20,20,20,10,5]);
+  assert.deepEqual(output.filter(x => x.type === "speech").map(x => x.clipIndex), [0,1,1]);
+  const incomplete = inspectHoerenDraft({ mode: "osd", profile: OSD_PROFILES.C1["2"], kind: "short-answer", script: "A: Nur eine Anleitung." });
+  assert.equal(incomplete.readyForVoice, false);
+});
+
+test("both validators cover ÖSD note blanks, selection lists and mixed B1 pairs", () => {
+  const script = "A: Lesen Sie die Aufgaben.\nB: Am Samstag fahren wir zusammen mit dem Bus.";
+  const evidence = "Am Samstag fahren wir zusammen mit dem Bus.";
+  const question = "Wann fahren wir zusammen?";
+  const note = { question, evidence, answer: "Samstag" };
+  const multi = { question, evidence, options: ["a","b","c","d","e","f","g","h"], correctIndices: [0,2,5,7] };
+  const pair = [{ ...note, answer: "Richtig" }, { question, evidence, options:["Freitag","Samstag","Sonntag"],correctIndex:1 }];
+  for (const validate of [validateQuestionSet, validateDraftQuestions]) {
+    assert.doesNotThrow(() => validate({kind:"short-answer",script,questions:[note],expectedCount:1}));
+    assert.doesNotThrow(() => validate({kind:"multi-select",script,questions:[multi],expectedCount:1}));
+    assert.throws(() => validate({kind:"multi-select",script,questions:[{...multi,correctIndices:[2,2,2,2]}],expectedCount:1}));
+    assert.doesNotThrow(() => validate({kind:"paired",script,questions:pair,expectedCount:2}));
+    assert.throws(() => validate({kind:"paired",script,questions:[...pair].reverse(),expectedCount:2}));
+  }
 });

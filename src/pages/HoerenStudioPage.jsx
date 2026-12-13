@@ -4,7 +4,7 @@ import GrammarAudioStudio from "../components/GrammarAudioStudio.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useToast } from "../context/ToastContext";
 import { getStudioStatus, makeListeningScript, makeSpeechClip, makeListeningQuestions, publishListeningLesson, getHoerenPublishCatalog } from "../services/hoerenStudioService";
-import { QUESTION_KINDS, validateDraftQuestions } from "../utils/hoerenQuestions";
+import { QUESTION_KINDS, OSD_QUESTION_KINDS, studioQuestionKindAt, validateDraftQuestions } from "../utils/hoerenQuestions";
 import { inspectHoerenDraft } from "../utils/hoerenDraftQuality.js";
 import { getStudioCourseCatalog, getStudioCourseContext, resolveStudioCourseModeLesson } from "../utils/hoerenCourseCatalog.js";
 import { assembleListeningExam, base64WavToBytes, parseStudioTranscript, formatStudioTranscript, sameSpokenTranscript , repairStudioTranscript, repairUnlabelledStudioLines } from "../utils/hoerenAudio";
@@ -12,6 +12,7 @@ import { SCENES, decodeLocalAtmosphere } from "../utils/hoerenSoundscape";
 import { assignGoetheSpeakers, suggestRecordingScene } from "../utils/hoerenProductionDefaults.js";
 import { encodeWavAsMp3 } from "../utils/hoerenMp3";
 import { buildStudioSpeechPlan, sceneVoiceKey, assemblyScenePlan, DEFAULT_SPEAKER_VOICES } from "../utils/hoerenSpeechPlan";
+import { osdPlaybackPlan } from "../utils/hoerenOsdPlayback";
 import { getSavedVoice, saveVoice } from "../utils/hoerenVoiceCache";
 import "./HoerenStudioPage.css";
 
@@ -33,8 +34,11 @@ function downloadFile(data, filename, mimeType) {
   anchor.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
-function safeFileName(level, topic, part) {
+const selectedExamPartLabel = (level, osd) => (osd ? level !== "B1" : level === "C2") ? "Aufgabe" : "Teil";
+
+function safeFileName(level, topic, part, mode) {
   const suffix = topic.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 44) || "listening";
+  if (mode === "osd") return `falowen-osd-${level.toLowerCase()}-hoeren-${level === "B1" ? "teil" : "aufgabe"}-${part}-${suffix}`;
   return `falowen-${level.toLowerCase()}-hoeren${part ? `-teil-${part}` : ""}-${suffix}`;
 }
 
@@ -122,12 +126,17 @@ export default function HoerenStudioPage() {
     catch (error) { return { lines: [], error: error.message }; }
   }, [script]);
   const spokenLines = transcript.lines.filter((line) => line.type === "speech");
-  const selectedProfile = mode === "goethe" ? (status?.profiles?.[level]?.[examPart] || null) : null;
+  const examMode = mode !== "course";
+  const isOsd = mode === "osd";
+  const examProfiles = isOsd ? status?.osdProfiles : status?.profiles;
+  const examBrand = isOsd ? "ÖSD" : "Goethe";
+  const examPartLabel = selectedExamPartLabel(level, isOsd);
+  const selectedProfile = examMode ? (examProfiles?.[level]?.[examPart] || null) : null;
   const suggestedScene = suggestRecordingScene({ script, topic, type: selectedProfile?.type || type, mode });
   const scene = sceneOverride ?? suggestedScene;
   const questionCount = selectedProfile?.questionCount || 5;
   const ready = Boolean(status?.ready);
-  const filename = safeFileName(level, topic, examPart);
+  const filename = safeFileName(level, topic, examPart, mode);
   const reviewedQuestions = useMemo(() => {
     try { return { data: validateDraftQuestions({ script, questions, kind: questionKind, expectedCount: questionCount }), error: "" }; }
     catch (error) { return { data: [], error: error.message }; }
@@ -137,7 +146,7 @@ export default function HoerenStudioPage() {
     script, kind: questionKind, questions, expectedCount: questionCount,
     profile: selectedProfile, mode, questionScript,
   }), [script, questionKind, questions, questionCount, selectedProfile, mode, questionScript]);
-  const audioPlan = useMemo(() => buildStudioSpeechPlan(transcript.lines), [transcript.lines]);
+  const audioPlan = useMemo(() => buildStudioSpeechPlan(transcript.lines, 520, { separateNarrator: isOsd }), [transcript.lines, isOsd]);
   const speechScenes = useMemo(() => audioPlan.filter(part => part.type === "speech"), [audioPlan]);
   const clipKey = scene => sceneVoiceKey(engine, scene, speakerVoices);
   const cachedVoiceCount = speechScenes.filter(scene => voiceClipCache.current.has(clipKey(scene))).length;
@@ -187,6 +196,10 @@ export default function HoerenStudioPage() {
   async function assembleCachedClips(clips) {
     const userAudio = scene !== "none" && useAtmosphere && atmosphereFile ? await decodeLocalAtmosphere(atmosphereFile) : null;
     const soundscape = { scene, ambience: useAtmosphere, bell: openingBell, ending: endingSound, volume: soundVolume / 100, userAudio };
+    if (isOsd) {
+      const playback = osdPlaybackPlan(audioPlan, selectedProfile, repeatGap);
+      return assembleListeningExam(assemblyScenePlan(playback), playback.filter(item => item.type === "speech").map(item => clips[item.clipIndex]), { repeats: 1, lineGap, soundscape });
+    }
     return assembleListeningExam(assemblyScenePlan(audioPlan), clips, { repeats, lineGap, repeatGap, soundscape });
   }
   function chooseCourseLesson(nextKey, nextLevel = level) {
@@ -204,10 +217,12 @@ export default function HoerenStudioPage() {
   function changeProductionMode(nextMode) {
     if (nextMode === mode) return;
     setMode(nextMode);
-    if (nextMode === "goethe") {
-      setLevelAndPart(level, "1");
+    if (nextMode !== "course") {
+      const nextLevel = nextMode === "osd" && !status?.osdProfiles?.[level] ? "A1" : level;
+      setLevelAndPart(nextLevel, "1", nextMode);
     } else {
       setExamPart("");
+      if (mode === "osd") { setSceneOverride(null); setUseAtmosphere(true); }
       setType("dialogue"); setQuestionKind("richtig-falsch"); setRepeats(2);
       const courseLesson = resolveStudioCourseModeLesson(level, assignmentKey, courseLessons);
       chooseCourseLesson(courseLesson?.assignmentKey);
@@ -228,13 +243,13 @@ export default function HoerenStudioPage() {
     setScript(changed); setTeacherApproved(false); setPublished(null); clearAudio();
     toast.success("Sentence updated. Unchanged voice clips remain cached.");
   }
-  function setLevelAndPart(nextLevel, nextPart) {
-    const profile = status?.profiles?.[nextLevel]?.[nextPart];
+  function setLevelAndPart(nextLevel, nextPart, nextMode = mode) {
+    const profile = (nextMode === "osd" ? status?.osdProfiles : status?.profiles)?.[nextLevel]?.[nextPart];
     setLevel(nextLevel); setExamPart(nextPart);
     if (profile) {
       setType(profile.type); setTopic(profile.topic); setScript(profile.preview);
       setQuestionKind(profile.kind); setRepeats(profile.repeats);
-      setSceneOverride(null); setUseAtmosphere(true); setOpeningBell(false); setEndingSound(false);
+      setSceneOverride(nextMode === "osd" ? "none" : null); setUseAtmosphere(nextMode !== "osd"); setOpeningBell(false); setEndingSound(false);
     } else if (nextLevel === "A1") {
       setType("dialogue"); setQuestionKind("richtig-falsch");
       setTopic("Eine Fahrkarte am Bahnhof kaufen"); setScript(TEMPLATES.dialogue);
@@ -270,7 +285,7 @@ export default function HoerenStudioPage() {
   async function generateScript() {
     setBusy("script"); setProgress(""); clearAudio();
     try {
-      const result = await makeListeningScript({ topic, type, level, part: mode === "goethe" ? examPart : "", mode, kind: questionKind,
+      const result = await makeListeningScript({ topic, type, level, part: examMode ? examPart : "", mode, kind: questionKind,
         lessonContext: mode === "course" ? getStudioCourseContext(selectedCourseEntry) : null });
       const formatted = repairUnlabelledStudioLines(result.script);
       const produced = mode === "goethe" ? assignGoetheSpeakers(formatted) : formatted;
@@ -309,7 +324,7 @@ export default function HoerenStudioPage() {
     if (script.trim().length < 35 || !ready) return;
     setBusy("questions"); setProgress("");
     try {
-      const result = await makeListeningQuestions({ script, kind: questionKind, level, part: mode === "goethe" ? examPart : "", mode,
+      const result = await makeListeningQuestions({ script, kind: questionKind, level, part: examMode ? examPart : "", mode,
         lessonContext: mode === "course" ? getStudioCourseContext(selectedCourseEntry) : null });
       setQuestions(result.questions);
       setQuestionScript(script);
@@ -431,6 +446,11 @@ export default function HoerenStudioPage() {
           <strong>Goethe Exam Audio</strong>
           <span>Pick a CEFR level and Teil. Questions, format and replay settings follow the exam template automatically.</span>
         </button>
+        <button type="button" className={`hoeren-mode-choice ${workspace === "single" && isOsd ? "is-active" : ""}`}
+          aria-pressed={workspace === "single" && isOsd} disabled={!!busy || packBusy || !status?.osdProfiles} onClick={() => { setWorkspace("single"); if (!isOsd) changeProductionMode("osd"); }}>
+          <strong>ÖSD Exam Audio</strong>
+          <span>Generate original A1–C1 listening tasks with ÖSD formats and playback. Preview and download; nothing publishes.</span>
+        </button>
         <button type="button" className={`hoeren-mode-choice ${workspace === "grammar" ? "is-active" : ""}`}
            aria-pressed={workspace === "grammar"} disabled={!!busy || packBusy} onClick={() => setWorkspace("grammar")}>
            <strong>Grammar Audio</strong>
@@ -439,7 +459,7 @@ export default function HoerenStudioPage() {
          <button type="button" className={`hoeren-mode-choice ${workspace === "pack" ? "is-active" : ""}`}
           aria-pressed={workspace === "pack"} disabled={!!busy || packBusy || !status?.profiles} onClick={() => setWorkspace("pack")}>
           <strong>Complete level ZIP</strong>
-          <span>Generate every Hören Teil for one level and mock. Review once, then download MP3s, transcripts, questions and answers together.</span>
+          <span>Generate every Goethe Hören Teil for one level and mock. Review once, then download MP3s, transcripts, questions and answers together.</span>
         </button>
         <button type="button" className={`hoeren-mode-choice ${workspace === "swahili" ? "is-active" : ""}`}
           aria-pressed={workspace === "swahili"} disabled={!!busy || packBusy} onClick={() => setWorkspace("swahili")}>
@@ -459,19 +479,19 @@ export default function HoerenStudioPage() {
       <div hidden={workspace !== "single"}>
       <div className="hoeren-columns">
         <section className="hoeren-panel">
-          <h2>1. {mode === "goethe" ? "Select the Goethe exam Teil" : "Prepare Course Book audio"}</h2>
+          <h2>1. {isOsd ? "Select an ÖSD listening task" : mode === "goethe" ? "Select the Goethe exam Teil" : "Prepare Course Book audio"}</h2>
           <div className="hoeren-input-grid">
             <label>German level<select value={level} disabled={!!busy} onChange={event => {
               const next = event.target.value;
-              if (mode === "goethe") setLevelAndPart(next, "1");
+              if (examMode) setLevelAndPart(next, "1");
               else {
                 const first = getStudioCourseCatalog(next, courseLessons).find(entry => entry.chapter !== "0");
                 chooseCourseLesson(first?.assignmentKey, next);
               }
-            }}>{LEVELS.map(choice => <option key={choice}>{choice}</option>)}</select></label>
-            {mode === "goethe" ? <label>Hören {level === "C2" ? "Aufgabe" : "Teil"}
-              <select value={examPart} disabled={!!busy || !status?.profiles?.[level]} onChange={event => setLevelAndPart(level, event.target.value)}>
-                {Object.entries(status?.profiles?.[level] || {}).map(([part, profile]) => <option key={part} value={part}>{profile.examLabel} {part} · {profile.label}</option>)}
+            }}>{(isOsd ? LEVELS.filter(choice => examProfiles?.[choice]) : LEVELS).map(choice => <option key={choice}>{choice}</option>)}</select></label>
+            {examMode ? <label>Hören {examPartLabel}
+              <select value={examPart} disabled={!!busy || !examProfiles?.[level]} onChange={event => setLevelAndPart(level, event.target.value)}>
+                {Object.entries(examProfiles?.[level] || {}).map(([part, profile]) => <option key={part} value={part}>{profile.examLabel} {part} · {profile.label}</option>)}
               </select>
             </label> : <label>Recording type<select value={type} disabled={!!busy} onChange={event => setTypeAndTemplate(event.target.value)}>
               {Object.entries(TYPE_LABELS).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
@@ -480,8 +500,9 @@ export default function HoerenStudioPage() {
           {selectedProfile ? <div className="hoeren-placeholder">
             <strong>{level} Hören · {selectedProfile.examLabel} {examPart} — {selectedProfile.label}</strong>
             <p>{selectedProfile.structure}</p>
-            <p>{questionCount} questions · {selectedProfile.repeats === 1 ? "Listen once" : "Listen twice"} · target ~{selectedProfile.wordTarget} spoken words. Original Falowen practice, not an official Goethe recording.</p>
-            {level === "C1" && examPart === "1" ? <p><strong>Book matching:</strong> 3 original books (Buch 1, Buch 2, Buch 3), 6 statements, one play. Exam reading time: 60 seconds.</p> : null}
+            <p>{questionCount} questions · {selectedProfile.repeats === 1 ? "Listen once" : "Listen twice"} · target ~{selectedProfile.wordTarget} spoken words. Original Falowen practice, not an official {examBrand} recording.</p>
+            {isOsd ? <p>Official module: about {selectedProfile.moduleMinutes} minutes. Falowen generates one practice task at a time.{selectedProfile.adaptation ? ` Worksheet adaptation: ${selectedProfile.adaptation}.` : ""} <a href={selectedProfile.sourceUrl} target="_blank" rel="noreferrer">Official ÖSD format</a></p> : null}
+            {!isOsd && level === "C1" && examPart === "1" ? <p><strong>Book matching:</strong> 3 original books (Buch 1, Buch 2, Buch 3), 6 statements, one play. Exam reading time: 60 seconds.</p> : null}
           </div> : null}
           {mode === "course" ? <div className="hoeren-course-destination">
             <h3>Choose a Course Book chapter by title</h3>
@@ -517,8 +538,9 @@ export default function HoerenStudioPage() {
             <label>Recording style<input value={selectedProfile?.type || type} readOnly /></label>
             <label>Recording limits<input value={`Long text auto-split · max 36 voice clips · ${status?.remaining.speech ?? "—"} calls left`} readOnly /></label>
           </div>
+          {isOsd ? <p className="hoeren-hint">Use A: for the opening and B:, C: or D: for the recording.{selectedProfile?.repeatEachText ? " Separate the five short texts with [PAUSE 8]." : ""}</p> : null}
           <label>{mode === "course" ? "Lesson-aligned audio topic (optional subtopic)" : "Topic for an original exam script"}<input value={topic} disabled={!!busy} maxLength={240} onChange={(event) => { setTopic(event.target.value); clearAudio(); }} placeholder="e.g. Shopping at a supermarket" /></label>
-          <button className="hoeren-button" type="button" disabled={!ready || !!busy || topic.trim().length < 4 || !status?.remaining.script || (mode === "goethe" && !selectedProfile) || (mode === "course" && !selectedCourseEntry)} onClick={generateScript}>{busy === "script" ? "Generating script…" : mode === "goethe" ? "Generate complete Goethe task" : "Generate Course Book script + questions"}</button>
+          <button className="hoeren-button" type="button" disabled={!ready || !!busy || topic.trim().length < 4 || !status?.remaining.script || (examMode && !selectedProfile) || (mode === "course" && !selectedCourseEntry)} onClick={generateScript}>{busy === "script" ? "Generating script…" : isOsd ? "Generate ÖSD practice task" : mode === "goethe" ? "Generate complete Goethe task" : "Generate Course Book script + questions"}</button>
           <p className="hoeren-hint">{mode === "course" ? "The selected dictionary chapter, assignment ID and German/English titles are passed to the AI so the recording and questions stay aligned with that course lesson." : "You can also write or paste your own script without spending a script-generation request."}</p>
           <label>Transcript — edit before creating audio
             <textarea rows={13} spellCheck lang="de" value={script} disabled={!!busy} onChange={(event) => { setScript(repairStudioTranscript(event.target.value)); setTeacherApproved(false); setPublished(null); clearAudio(); }} onBlur={() => { if (mode === "goethe") { const cast = assignGoetheSpeakers(repairUnlabelledStudioLines(script)); if (cast !== script) { setScript(cast); setTeacherApproved(false); clearAudio(); } } }} />
@@ -534,14 +556,14 @@ export default function HoerenStudioPage() {
           </details> : null}
           {transcript.error ? <p className="hoeren-validation" role="alert">{transcript.error}</p> : <p className="hoeren-hint">{spokenLines.length} spoken lines · {transcript.lines.filter((line) => line.type === "pause").length} custom pauses</p>}
           <fieldset className="hoeren-fieldset">
-            <legend>{mode === "goethe" ? "2. Review automatic Goethe questions" : "2. Generate & review Course Book questions"}</legend>
+            <legend>{examMode ? `2. Review ${examBrand} practice questions` : "2. Generate & review Course Book questions"}</legend>
             {mode === "course" ? <label>Question format
               <select value={questionKind} disabled={!!busy} onChange={(event) => {
                 setQuestionKind(event.target.value); setQuestions([]); setQuestionScript(""); setTeacherApproved(false); setPublished(null);
               }}>{Object.entries(QUESTION_KINDS).map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}</select>
             </label> : <div className="hoeren-exam-schema">
-              <strong>Preset · {questionCount} questions · {QUESTION_KINDS[questionKind]}</strong>
-              <p>The selected Goethe {level === "C2" ? "Aufgabe" : "Teil"} determines the question type and number automatically. No manual format selection.</p>
+              <strong>Preset · {questionCount} questions · {QUESTION_KINDS[questionKind] || OSD_QUESTION_KINDS[questionKind]}</strong>
+              <p>The selected {examBrand} {examPartLabel} determines the question type and number automatically. No manual format selection.</p>
             </div>}
             <p className="hoeren-hint">AI creates the script and questions together in one request. Regenerating questions from edited text uses one of Falowen's daily script requests. Review the answer key and evidence before using any activity.</p>
             <button type="button" className="hoeren-quiet" disabled={!ready || !!busy || !status?.remaining.script || script.trim().length < 35} onClick={generateQuestions}>
@@ -558,7 +580,24 @@ export default function HoerenStudioPage() {
                 <label>Statement / question
                   <textarea rows={2} value={q.question || ""} disabled={!!busy} onChange={e => updateQuestions(index, { question: e.target.value })} />
                 </label>
-                {questionKind === "richtig-falsch" ? <label>Correct answer
+                {questionKind === "short-answer" ? <label>Reference answer
+                  <input maxLength={140} value={q.answer || ""} disabled={!!busy} onChange={e => updateQuestions(index, { answer: e.target.value })} />
+                </label> : questionKind === "multi-select" ? <>
+                  {Array.from({ length: questionCount === 1 ? 8 : 5 }, (_, optionIndex) => <div key={optionIndex}>
+                    <label>Option {optionIndex + 1}<input maxLength={140} disabled={!!busy} value={q.options?.[optionIndex] || ""} onChange={e => {
+                      const value = e.target.value;
+                      if (questionCount === 1) updateQuestions(index, { options: Array.from({ length: 8 }, (_, n) => n === optionIndex ? value : (q.options?.[n] || "")) });
+                      else {
+                        setQuestions(existing => existing.map(item => ({ ...item, options: Array.from({ length: 5 }, (_, n) => n === optionIndex ? value : (item.options?.[n] || "")) })));
+                        setTeacherApproved(false);
+                      }
+                    }} /></label>
+                    <label className="hoeren-effect-option"><input type="checkbox" disabled={!!busy} checked={q.correctIndices?.includes(optionIndex) || false} onChange={e => {
+                      const selected = (q.correctIndices || []).filter(n => n !== optionIndex);
+                      updateQuestions(index, { correctIndices: e.target.checked ? [...selected, optionIndex] : selected });
+                    }} /> Correct option {optionIndex + 1}</label>
+                  </div>)}
+                </> : studioQuestionKindAt(questionKind, index) === "richtig-falsch" ? <label>Correct answer
                   <select value={q.answer || ""} disabled={!!busy} onChange={e => updateQuestions(index, { answer: e.target.value })}>
                     <option value="">Choose</option><option>Richtig</option><option>Falsch</option>
                   </select>
@@ -571,7 +610,7 @@ export default function HoerenStudioPage() {
                   </label>)}
                   <label>Correct option
                     <select value={Number.isInteger(q.correctIndex) ? q.correctIndex : ""} disabled={!!busy}
-                      onChange={e => updateQuestions(index, { correctIndex: Number(e.target.value) })}>
+                      onChange={e => updateQuestions(index, { correctIndex: e.target.value === "" ? null : Number(e.target.value) })}>
                       <option value="">Choose</option><option value="0">Option 1</option><option value="1">Option 2</option><option value="2">Option 3</option>
                     </select>
                   </label>
@@ -603,7 +642,7 @@ export default function HoerenStudioPage() {
           </fieldset>
           <div className="hoeren-input-grid">
             <label>Scene spacing (seconds)<input type="number" value={lineGap} step="0.1" min="0" max="5" disabled={!!busy} onChange={(event) => { setLineGap(Number(event.target.value)); clearAudio(true); }} /></label>
-            {mode === "course" ? <label>Play the full audio<select value={repeats} disabled={!!busy} onChange={(event) => { setRepeats(Number(event.target.value)); clearAudio(true); }}><option value={1}>Once</option><option value={2}>Twice</option></select></label> : <div className="hoeren-exam-schema"><strong>Exam playback: {repeats === 1 ? "Once" : "Twice"}</strong><p>Chosen automatically for this Goethe Teil.</p></div>}
+            {mode === "course" ? <label>Play the full audio<select value={repeats} disabled={!!busy} onChange={(event) => { setRepeats(Number(event.target.value)); clearAudio(true); }}><option value={1}>Once</option><option value={2}>Twice</option></select></label> : <div className="hoeren-exam-schema"><strong>Exam playback: {repeats === 1 ? "Once" : "Twice"}</strong><p>Chosen automatically for this {examBrand} {examPartLabel}.{isOsd && selectedProfile?.repeatEachText ? " Each short text repeats before the next one." : ""}{isOsd && selectedProfile?.prepSeconds ? ` ${selectedProfile.prepSeconds} seconds of preparation time follow the opening instructions.` : ""}</p></div>}
           </div>
           {repeats === 2 ? <label>Silence before second playback (seconds)<input type="number" min="0" max="30" step="1" value={repeatGap} disabled={!!busy} onChange={(event) => { setRepeatGap(Number(event.target.value)); clearAudio(true); }} /></label> : null}
           <p className="hoeren-hint">Repeats and pauses are added locally after synthesis. Playing the recording twice does not double the Google API charge. {selectedProfile ? `The selected exam format normally plays ${selectedProfile.repeats === 1 ? "once" : "twice"}.` : ""}</p>
@@ -631,7 +670,7 @@ export default function HoerenStudioPage() {
             </> : null}
           </fieldset>
           <div className="hoeren-quality" role="status">
-            <h3>{mode === "goethe" ? "Pre-audio exam quality check" : "Pre-audio checks"}</h3>
+            <h3>{examMode ? "Pre-audio exam quality check" : "Pre-audio checks"}</h3>
             <p>{draftAudit.wordCount} spoken words · {spokenLines.length} voice segments · {draftAudit.pauseCount} pauses</p>
             {draftAudit.errors.map((issue, i) => <p key={`error-${i}`} className="hoeren-validation">Fix: {issue}</p>)}
             {draftAudit.warnings.map((issue, i) => <p key={`warn-${i}`} className="hoeren-hint">Review: {issue}</p>)}
