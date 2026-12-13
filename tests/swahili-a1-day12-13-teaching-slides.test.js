@@ -80,7 +80,8 @@ test("Day 13 guided routine reading has translations, distributable paragraphs, 
  assert.ok(listening.comprehension.every(q=>q.choices.includes(q.answer)));
  assert.equal(stages.find(s=>s.id==="music").type,"music");
  assert.equal(stages.find(s=>s.id==="music").audio.id,"swahili-a1-day-13");
- assert.ok(stages.some(s=>s.id==="ruth-asha-reading"));
+ const warmupIndex = stages.findIndex(s=>s.id==="ruth-asha-reading");
+ assert.ok(warmupIndex >= 0 && warmupIndex < stages.findIndex(s=>s.id==="reading"));
  assert.equal(stages.find(s=>s.id==="scenario").situations.length,3);
  assert.equal(stages.find(s=>s.id==="presentation").type,"classroom-presentation");
 });
