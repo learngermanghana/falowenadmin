@@ -113,6 +113,10 @@
       "destination": "https://us-central1-falowen-examiner-trainer.cloudfunctions.net/api/student-leads/$1"
     },
     {
+      "source": "/api/admin/marking-health/recover-a1-day16",
+      "destination": "https://us-central1-falowen-examiner-trainer.cloudfunctions.net/api/admin/marking-health/recover-a1-day16"
+    },
+    {
       "source": "/api/admin/marking-health",
       "destination": "https://us-central1-falowen-examiner-trainer.cloudfunctions.net/api/admin/marking-health"
     },
