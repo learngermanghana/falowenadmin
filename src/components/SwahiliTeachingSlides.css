@@ -522,3 +522,10 @@
 .swahili-reading-translation-support button:disabled {opacity:.65;cursor:default}
 .swahili-reading-check-toggle {align-self:start;border:1px solid #26734a;border-radius:8px;background:white;color:#174c30;padding:8px 12px;font-weight:650;cursor:pointer}
 @media(max-width:650px){.swahili-classroom-passage.swahili-connected-reading{font-size:1.05rem;line-height:1.75;padding:12px}}
+
+/* A1 uses the same inline glossary as German, with optional full English support. */
+.swahili-full-english-control {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.swahili-full-english-control button {font-size:.95rem;font-weight:650;padding:8px 14px}
+.swahili-connected-reading .swahili-reading-paragraph-english {font-size:.86em;line-height:1.55;color:#405970;border-inline-start:3px solid #93c5fd;background:#f0f9ff;padding:8px 12px;margin:-.35em 0 1em;white-space:normal;overflow-wrap:anywhere}
+.swahili-connected-reading [data-reading-language="sw"] [data-reading-meaning] {max-width:min(260px,70vw)!important;overflow-wrap:anywhere}
+@media(max-width:650px){.swahili-connected-reading [data-reading-language="sw"] [data-reading-meaning] {position:static!important;transform:none!important;display:inline-block!important;vertical-align:baseline;width:auto!important;max-width:100%!important}}

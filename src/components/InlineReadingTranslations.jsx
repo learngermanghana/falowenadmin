@@ -8,23 +8,23 @@ import "./InlineReadingTranslations.css";
  * When an assignment ID is given, use its verified presenter-only vocabulary.
  * This component never translates answers or makes external requests.
  */
-export default function InlineReadingTranslations({ text = "", level = "", day = 0, assignmentId = "" }) {
-  const scope = String(level).toUpperCase() + ":" + String(day) + ":" + String(assignmentId) + ":" + String(text);
+export default function InlineReadingTranslations({ text = "", level = "", day = 0, assignmentId = "", phraseEntries, maxMatches, language = "de" }) {
+  const scope = String(level).toUpperCase() + ":" + String(day) + ":" + String(assignmentId) + ":" + language + ":" + String(text);
   const [selection, setSelection] = useState({ scope: "", index: -1 });
   const entries = useMemo(
-    () => assignmentId
+    () => phraseEntries ?? (assignmentId
       ? getPresenterReadingPhraseTranslations(assignmentId)
-      : getReadingPhraseTranslations(level, day),
-    [level, day, assignmentId],
+      : getReadingPhraseTranslations(level, day)),
+    [level, day, assignmentId, phraseEntries],
   );
   const segments = useMemo(
-    () => segmentReadingPhrases(text, entries, ["A1", "B2", "C1", "C2"].includes(String(level).toUpperCase()) ? (String(level).toUpperCase() === "A1" ? 2 : 1) : 9),
-    [text, entries],
+    () => segmentReadingPhrases(text, entries, maxMatches ?? (["A1", "B2", "C1", "C2"].includes(String(level).toUpperCase()) ? (String(level).toUpperCase() === "A1" ? 2 : 1) : 9)),
+    [text, entries, level, maxMatches],
   );
   const activeIndex = selection.scope === scope ? selection.index : -1;
 
   return (
-    <span data-reading-inline-translations={String(level).toUpperCase()} style={{ whiteSpace: "pre-line" }}>
+    <span data-reading-inline-translations={String(level).toUpperCase()} data-reading-language={language} style={{ whiteSpace: "pre-line" }}>
       {segments.map((segment, index) => {
         if (!segment.en) return <React.Fragment key={index}>{segment.text}</React.Fragment>;
         const open = activeIndex === index;
