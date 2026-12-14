@@ -746,7 +746,7 @@ export default function TimedAssignmentAttemptsPage() {
             </button>
           </div>
         </div>
-        <p style={{margin:0,color:"#475569",fontSize:13}}>Scores are available to staff only. A visitor can finish without saving their name or email, so their result appears without contact details. The suggested level is not an official certificate. “Draft follow-up” opens your email app; it does not send anything automatically.</p>
+        <p style={{margin:0,color:"#475569",fontSize:13}}>Scores are available to staff only. Contact preferences are recorded separately from the result email. Use Leads to review the latest permission before contacting a prospect. The suggested level is not an official certificate. “Draft follow-up” opens your email app; it does not send anything automatically.</p>
         <div className="monitor-status-filters" role="group" aria-label="Filter placement status">
           {[["all","All"],["in_progress","In progress"],["completed","Completed"],["expired","Expired"],["contacted","Contact saved"]].map(([value,label])=>
             <button key={value} className="monitor-status-button" type="button" aria-pressed={placementFilter===value} onClick={()=>setPlacementFilter(value)}>{label}</button>
@@ -815,8 +815,8 @@ export default function TimedAssignmentAttemptsPage() {
                 {attempt.conversionStage}
               </strong>
               <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-                {attempt.consent&&email&&<a href={"mailto:"+encodeURIComponent(email)+"?subject="+encodeURIComponent("Your Falowen "+languageName+" placement result — "+(score?.level||"recommendation"))+"&body="+encodeURIComponent(followup)} style={{color:"#1d4ed8",fontWeight:700}}>Draft follow-up</a>}
-                {attempt.consent&&phone&&<a target="_blank" rel="noopener noreferrer" href={"https://wa.me/"+phone+"?text="+encodeURIComponent(followup)} style={{color:"#166534",fontWeight:700}}>WhatsApp</a>}
+                {attempt.consent&&attempt.classEmails!==false&&attempt.phoneConsent===undefined&&email&&<a href={"mailto:"+encodeURIComponent(email)+"?subject="+encodeURIComponent("Your Falowen "+languageName+" placement result — "+(score?.level||"recommendation"))+"&body="+encodeURIComponent(followup)} style={{color:"#1d4ed8",fontWeight:700}}>Draft follow-up</a>}
+                {attempt.consent&&attempt.phoneConsent===undefined&&phone&&<a target="_blank" rel="noopener noreferrer" href={"https://wa.me/"+phone+"?text="+encodeURIComponent(followup)} style={{color:"#166534",fontWeight:700}}>WhatsApp</a>}
                 {attempt.consent&&!isStaff&&<a href="/leads" style={{color:"#1d4ed8",fontWeight:700}}>Open Leads</a>}
               </div>
             </div>
