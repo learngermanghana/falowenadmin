@@ -2207,6 +2207,11 @@ app.post("/marking/ai", async (req, res) => {
       return res.json({ ok: true, result });
     }
 
+    const learner = payload.submission || {};
+    const uid = String(learner.studentId || learner.uid || learner.userId || payload.studentId || "").trim();
+    if (!await require("./learnerAiConsent").allowed(db, uid)) {
+      return res.status(403).json({code:"AI_CONSENT_REQUIRED", message:"AI permission unavailable. Review manually."});
+    }
     const result = await callOpenAiForMarking({
       ...payload,
       assignmentKey: registryEntry?.assignmentKey || assignmentKey,
