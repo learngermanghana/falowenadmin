@@ -668,6 +668,10 @@ export default function CanonicalAttendancePageV3() {
             <button type="button" className="session-attendance__button" disabled={!hasReminderRecipients || !classIsActive || sessionLocked || sessionBusy || sendingReminder || Boolean(scheduleAction)} onClick={sendClassReminder}>
               {sendingReminder ? "Sending reminder…" : "Send class reminder"}
             </button>
+
+          </section>}
+        </div>}
+        {selected && !isStaff && !isAppAssessment(selected) && (selectedIsActiveCheckin || canEndClass || status === "cancelled" || status === "canceled") && (
             <AttendanceBccEmailPanel
               key={checkinKey}
               rows={reminderRoster}
@@ -684,8 +688,7 @@ export default function CanonicalAttendancePageV3() {
               canRemind={classIsActive && !sessionLocked && !sessionBusy && !sendingReminder && !scheduleAction}
               canInvite={classIsActive && sessionOpen && !sessionLocked && !sessionBusy && !sendingCheckinInvitation && !scheduleAction}
             />
-          </section>}
-        </div>}
+        )}
         {selected && !isAppAssessment(selected) && (slidesUrl || lessonLinks.length > 0) ? <div className="session-attendance__actions">
           {slidesUrl && <a href={slidesUrl} target="_blank" rel="noopener noreferrer">Open slides</a>}
           {lessonLinks.map(({ assignmentId: linkedAssignment, url, label }) => <a key={`${linkedAssignment}:${url}`} href={url} target="_blank" rel="noopener noreferrer">{label}</a>)}
