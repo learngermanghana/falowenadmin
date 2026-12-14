@@ -209,9 +209,12 @@ function createSwahiliAutomaticMarkingWorker({ db, examine, serverTimestamp, now
     let assessment;
     let retryError;
     try {
-      assessment = attempt > 2 ? { reason: "marking_service_error" } : await assessSwahiliWorkbook(work, examine);
+      assessment = attempt > 2 ? { reason: "marking_service_error" } : await assessSwahiliWorkbook(work, async input => {
+        await require("./learnerAiConsent").requireConsent(db, uid);
+        return examine(input);
+      });
     } catch (error) {
-      assessment = { reason: "marking_service_error" };
+      assessment = { reason: error.code === "AI_CONSENT_REQUIRED" ? "tutor_review_requested" : "marking_service_error" };
       if (attempt < 2 && isTransientMarkingError(error)) retryError = error;
     }
 
