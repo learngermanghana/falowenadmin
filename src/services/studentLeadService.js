@@ -395,3 +395,34 @@ export async function fetchStudentLeads(url = STUDENT_LEADS_PUBLISHED_URL) {
 
   return promise;
 }
+
+const CLASS_ENQUIRIES_URL="https://www.falowen.app/api/public/class-enquiries";
+export async function fetchPrivateClassEnquiries(user){
+  if(!user)throw Error("Sign in to load private class enquiries.");
+  const response=await fetch(CLASS_ENQUIRIES_URL,{headers:{Authorization:"Bearer "+await user.getIdToken(),Accept:"application/json"},cache:"no-store"});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||data.ok!==true||!Array.isArray(data.leads))throw Error(data.error||"Private class enquiries could not be loaded.");
+  return data.leads.map(row=>({...row,registrationDate:row.createdAt,privateEnquiry:true,source:"classes-brochure-"+row.language}));
+}
+function sameClass(a,b){
+  const aName=normalizeLeadName(a.className),bName=normalizeLeadName(b.className);
+  return Boolean((a.classSlug&&b.classSlug&&a.classSlug===b.classSlug)||(aName&&aName===bName));
+}
+function sameContact(a,b){
+  const email=normalizeLeadEmail(a.email),phone=normalizeLeadPhone(a.number);
+  return Boolean((email&&email===normalizeLeadEmail(b.email))||(phone&&phone===normalizeLeadPhone(b.number)));
+}
+// Private enquiries are grouped by class as well as contact. Match an existing
+// online record only for the same class, retaining its payment/registration status.
+export function mergePrivateClassEnquiries(existing=[],enquiries=[]){
+  const result=[...existing],fresh=[];
+  for(const row of [...enquiries].sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")))){
+    if(fresh.some(x=>x.language===row.language&&sameClass(x,row)&&sameContact(x,row)))continue;
+    fresh.push(row);
+    const index=result.findIndex(x=>!x.privateEnquiry&&sameClass(x,row)&&sameContact(x,row));
+    if(index<0){result.push(row);continue;}
+    const old=result[index];
+    result[index]={...old,name:row.name||old.name,email:row.email||old.email,number:row.number||old.number,language:row.language,privateEnquiry:true,source:row.source,privateEnquiryId:row.id};
+  }
+  return result.sort((a,b)=>String(b.registrationDate||"").localeCompare(String(a.registrationDate||"")));
+}

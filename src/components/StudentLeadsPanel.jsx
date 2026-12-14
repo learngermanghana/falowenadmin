@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   fetchStudentLeads,
+  fetchPrivateClassEnquiries,
+  mergePrivateClassEnquiries,
   normalizeLeadPhone,
-  STUDENT_LEADS_PUBLISHED_URL,
   STUDENT_LEADS_SHEET_NAME,
 } from "../services/studentLeadService.js";
 import { deleteStudentLead } from "../services/studentLeadDeletionService.js";
@@ -265,12 +266,13 @@ async function copyToClipboard(value) {
 }
 
 export default function StudentLeadsPanel() {
-  const { role } = useAuth();
+  const { role, user } = useAuth();
   const [leads, setLeads] = useState([]);
   const [duplicateCount, setDuplicateCount] = useState(0);
   const [totalRows, setTotalRows] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [privateError, setPrivateError] = useState("");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [levelFilter, setLevelFilter] = useState("all");
@@ -279,12 +281,18 @@ export default function StudentLeadsPanel() {
 
   async function loadLeads() {
     setLoading(true);
-    setError("");
+    setError("");setPrivateError("");setLeads([]);
     try {
-      const result = await fetchStudentLeads();
-      setLeads(result.leads || []);
-      setDuplicateCount(result.duplicateCount || 0);
-      setTotalRows(result.total || 0);
+      const [legacy,privateResult]=await Promise.allSettled([fetchStudentLeads(),fetchPrivateClassEnquiries(user)]);
+      const existing=legacy.status==="fulfilled"?legacy.value.leads||[]:[];
+      const enquiries=privateResult.status==="fulfilled"?privateResult.value:[];
+      if(legacy.status==="rejected")setPrivateError("Existing online lead sheet unavailable; payment matching may be incomplete.");
+      if(privateResult.status==="rejected")setPrivateError(current=>[current,"Private class enquiries unavailable: "+(privateResult.reason?.message||"Could not load.")].filter(Boolean).join(" "));
+      if(legacy.status==="rejected"&&privateResult.status==="rejected")throw Error("Neither online lead source could be loaded.");
+      const combined=mergePrivateClassEnquiries(existing,enquiries);
+      setLeads(combined);
+      setDuplicateCount((legacy.status==="fulfilled"?legacy.value.duplicateCount||0:0)+existing.length+enquiries.length-combined.length);
+      setTotalRows((legacy.status==="fulfilled"?legacy.value.total||0:0)+enquiries.length);
     } catch (err) {
       setError(err?.message || "Student leads could not be loaded.");
     } finally {
@@ -380,14 +388,14 @@ export default function StudentLeadsPanel() {
         <div>
           <h2 style={{ margin: "0 0 6px" }}>Student Leads</h2>
           <p style={{ margin: 0, opacity: 0.78 }}>
-            Showing contact, class, payment, registration and follow-up information from the published <strong>{STUDENT_LEADS_SHEET_NAME}</strong> sheet. Duplicate leads are hidden automatically.
+            Showing existing online leads and new, consented German and Kiswahili brochure enquiries. Duplicate enquiries for the same class are hidden automatically.
           </p>
         </div>
         <button type="button" onClick={loadLeads} disabled={loading}>{loading ? "Refreshing…" : "Refresh leads"}</button>
       </div>
 
       <div className="student-leads-source" style={{ padding: 12, border: "1px solid #bfdbfe", borderRadius: 10, background: "#eff6ff", color: "#1e3a8a" }}>
-        Source: <a href={STUDENT_LEADS_PUBLISHED_URL} target="_blank" rel="noreferrer">published Google Sheet</a> · Sheet tab: <strong>{STUDENT_LEADS_SHEET_NAME}</strong>
+        Sources: existing <strong>{STUDENT_LEADS_SHEET_NAME}</strong> sheet and private authenticated class enquiries. New enquiry contact details are not published.
       </div>
 
       <div className="student-leads-filters" style={{ display: "grid", gridTemplateColumns: "minmax(210px, 2.4fr) minmax(155px, 1fr) minmax(135px, 1fr)", gap: 10, alignItems: "end", maxWidth: 1000 }}>
@@ -421,6 +429,7 @@ export default function StudentLeadsPanel() {
         </div>
       ) : null}
 
+      {privateError ? <p role="status" style={{color:"#92400e"}}>{privateError}</p> : null}
       {loading ? <p>Loading student leads…</p> : null}
       {error ? <p style={{ color: "#a00000" }}>❌ {error}</p> : null}
 
@@ -459,7 +468,7 @@ export default function StudentLeadsPanel() {
                     const phoneLink = callUrl(lead.number);
                     const emailLink = mailUrl(lead.email, lead);
                     const whatsappLink = whatsappUrl(lead.number, lead);
-                    const canDelete = role === "admin" && isCompletedLead(lead);
+                    const canDelete = role === "admin" && !lead.privateEnquiry && isCompletedLead(lead);
 
                     return (
                       <tr key={`${lead.id}-${index}`} style={{ borderTop: "1px solid #e5e7eb" }}>
@@ -467,7 +476,7 @@ export default function StudentLeadsPanel() {
                         <td style={bodyCellStyle}>{lead.number || "—"}</td>
                         <td style={bodyCellStyle}>{lead.email || "—"}</td>
                         <td style={bodyCellStyle}>{lead.level || "—"}</td>
-                        <td style={bodyCellStyle}>{lead.className || "—"}</td>
+                        <td style={bodyCellStyle}>{lead.className || "—"}{lead.language && <small style={{display:"block"}}>{lead.language==="swahili"?"Kiswahili":"German"}</small>}</td>
                         <td style={bodyCellStyle}><StatusPill value={lead.status} /></td>
                         <td style={bodyCellStyle}><StatusPill value={lead.paymentStatus} /></td>
                         <td style={bodyCellStyle}>{formatMoney(lead.amountPaid)}</td>
