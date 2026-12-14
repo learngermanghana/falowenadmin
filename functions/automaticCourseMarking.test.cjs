@@ -598,6 +598,7 @@ test('prior tutor score on the SAME submission cannot be replaced automatically'
 for (const revision of ['a1-5.9-tutor-speaking-v1', undefined]) test(`Day 19 AI assesses transcript without publishing with revision ${revision}`, async () => {
   const attachments = [{ name: 'Teil 1 recording', url: 'https://example.test/recording.webm' }];
   const store = memoryDb({
+    'learnerAiConsent/uid': { allowed: true, version: 1 },
     'markingJobs/day19': { automatic: true, submissionPath: 'submissions/day19', level: 'A1', assignmentKey: 'A1-5.9', status: 'pending' },
     'submissions/day19': { status: 'submitted', studentId: 'uid', workbookRevision: revision, submissionText: 'TEIL 1\nIch wohne in Accra.', attachments },
     'students/uid': { studentCode: 'ST1' },
@@ -639,3 +640,19 @@ test('B1 Day 2 worker publishes the same version-specific answers as the objecti
     assert.equal(selected.totalAnswers, 12);
   }
 });
+
+for (const grant of [null, {allowed:false,version:1}, {allowed:true,version:0}]) {
+  test("Day 19 sends nothing to AI without current consent: " + JSON.stringify(grant), async () => {
+    const store = memoryDb({
+      ...(grant ? {'learnerAiConsent/uid':grant} : {}),
+      'markingJobs/private': {automatic:true, submissionPath:'submissions/private',level:'A1',assignmentKey:'A1-5.9',status:'pending'},
+      'submissions/private': {status:'submitted',studentId:'uid',submissionText:'TEIL 1\\nGuten Tag'},
+      'students/uid': {studentCode:'ST1'}
+    });
+    let calls = 0;
+    await createCourseMarkingWorker({db:store.db,callAi:async()=>{calls++}})({data:store.snapshot('markingJobs/private')});
+    assert.equal(calls,0);
+    assert.equal(store.rows.get('submissions/private').markingStatus,'needs_review');
+    assert.equal(store.rows.has('scores/ST1__A1-5.9'),false);
+  });
+}
