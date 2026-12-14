@@ -142,7 +142,18 @@ export function drawVocabularyProps(ctx, props, time, aspect, highlights = [], s
     } else if (prop === "clock") {
       ellipse(0,0,43,43,"#f8f4e6");ctx.strokeStyle="#49616a";ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,43,0,Math.PI*2);ctx.stroke();
       for(let i=0;i<12;i++){const a=i*Math.PI/6;ellipse(Math.sin(a)*34,Math.cos(a)*34,2.5,2.5,"#49616a");}
-      ctx.strokeStyle="#294651";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-2,-23);ctx.moveTo(0,0);ctx.lineTo(19,8);ctx.stroke();
+      ctx.strokeStyle="#294651";ctx.lineWidth=5;ctx.beginPath();
+      const match=/^(\d{1,2}):(\d{2})$/.exec(labels.clock || "");
+      if(match){
+        const minutes=Number(match[2]);
+        const hourAngle=(Number(match[1])+minutes/60)*Math.PI/6;
+        const minuteAngle=minutes*Math.PI/30;
+        ctx.moveTo(0,0);ctx.lineTo(19*Math.sin(hourAngle),-19*Math.cos(hourAngle));
+        ctx.moveTo(0,0);ctx.lineTo(29*Math.sin(minuteAngle),-29*Math.cos(minuteAngle));
+      }else{
+        ctx.moveTo(0,0);ctx.lineTo(-2,-23);ctx.moveTo(0,0);ctx.lineTo(19,8);
+      }
+      ctx.stroke();
     } else if (prop === "meal") {
       ellipse(0,10,51,39,"#dfe9e3");ellipse(0,8,38,27,"#fff9e9");ellipse(-14,1,12,12,"#cf5550");ellipse(12,5,15,10,"#e1ae52");ellipse(5,18,17,5,"#62976b");
     } else if (prop === "menu") {
