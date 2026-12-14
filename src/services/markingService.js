@@ -7,7 +7,8 @@ import { mergeObjectiveScore } from "../utils/markingReview.js";
 import { markingConsistencyWarnings, reconcileMarkingQuality, verifiedObjectiveZero } from "../utils/markingQuality.js";
 import { stripMarkingEmojis } from "../utils/markingFeedbackText.js";
 import { doc, setDoc } from "firebase/firestore";
-import { db } from "../firebase.js";
+import { auth, db } from "../firebase.js";
+import { requestAiMarking } from "./aiMarkingRequest.js";
 import {
   buildTutorCalibrationEvent,
   compareExaminerResults,
@@ -303,11 +304,7 @@ async function requestSecondExaminer(options = {}) {
     secondExaminerInstruction: "Act as an independent second German examiner. Re-mark from scratch using the same answer key and rubric; never copy the first examiner. Evaluate each requested writing point separately, then language quality. At A2, isolated noun-capitalization or punctuation errors are minor when meaning stays clear: do not deduct as though a required content point were missing. For A2 future-plan emails, distinguish content completion from language accuracy: credit clear study or career plans, personal wishes and questions to a friend even with understandable grammar mistakes. Apply deductions only to the relevant rubric dimension and explain substantive language deductions with quotations. A confirmed missing point merits a content deduction, not by itself an uncertainty flag. Report genuine missing points, confusing language, and the concrete reason for any tutor-review request. Return your own evidence-based result.",
   };
 
-  const response = await fetch("/api/marking/ai", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+  const response = await requestAiMarking(payload, auth);
   const body = await response.json().catch(() => ({}));
   if (!response.ok || body?.status === "error") {
     throw new Error(body?.message || "Second examiner request failed");

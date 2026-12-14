@@ -20,7 +20,7 @@ if (process.argv.includes('--legacy-source-patches') && !process.argv.includes('
       execFileSync(process.execPath, [command.slice(5)], { cwd: root, stdio: 'inherit' });
   }
 }
-execFileSync(process.execPath, ['--test', 'tests/course-marking-current-contract.test.js', 'functions/markingReliability.test.cjs'], { cwd: root, stdio: 'inherit' });
+execFileSync(process.execPath, ['--test', 'tests/course-marking-current-contract.test.js', 'functions/markingReliability.test.cjs', 'tests/ai-marking-transport.test.js'], { cwd: root, stdio: 'inherit' });
 await build({
   stdin: { contents: `export { markSubmissionWithAI } from './src/services/markingService.js';\nexport { canonicalCourseReference } from './src/utils/canonicalCourseReference.js';`, resolveDir: root },
   outfile: path.join(root, 'functions/automaticMarkingPipeline.cjs'),
@@ -29,6 +29,9 @@ await build({
   define: { 'import.meta.env': '{}' },
   plugins: [{ name: 'server-marking-adapters', setup(build) {
     build.onResolve({ filter: /firebase\/firestore$|\/firebase\.js$/ }, () => ({ path: path.join(root, 'scripts/automatic-marking/firebase.mjs') }));
+    // Only the Firebase bundle uses the worker-scoped transport; the browser
+    // must always obtain a real Firebase ID token before sending learner work.
+    build.onResolve({ filter: /^\.\/aiMarkingRequest\.js$/ }, () => ({ path: './automaticMarkingContext.js', external: true }));
     build.onLoad({ filter: /src\/services\/(markingService|markingServiceBase)\.js$/ }, async ({ path: file }) => ({
       contents: `import { markingTransport } from './automaticMarkingContext.js';\n` + fs.readFileSync(file, 'utf8').replace(/\bfetch\(/g, 'markingTransport('), loader: 'js', resolveDir: path.dirname(file),
     }));
