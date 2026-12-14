@@ -1,5 +1,9 @@
 import "./CanonicalAttendancePage.css";
 import AttendanceWeeklyEmailOutbox from "../components/AttendanceWeeklyEmailOutbox.jsx";
+import AttendanceBccEmailPanel from "../components/AttendanceBccEmailPanel.jsx";
+import { attendanceZoomDetails, uniqueAttendanceEmails } from "../utils/attendanceManualDrafts.js";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../firebase.js";
 import { attendanceRequest } from "../services/assignedTutorAttendanceService.js";
 import SessionDictionaryPicker from "../components/SessionDictionaryPicker.jsx";
 import { getCourseSessionDictionary, resolveCourseDictionaryLevel } from "../data/courseSessionGroups.js";
@@ -142,7 +146,9 @@ export default function CanonicalAttendancePageV3() {
   const [sessions, setSessions] = useState([]);
   const [attendance, setAttendance] = useState({});
   const [viewingHistory, setViewingHistory] = useState(false);
-  const [hasReminderRecipients, setHasReminderRecipients] = useState(false);
+  const [reminderRoster, setReminderRoster] = useState([]);
+  const hasReminderRecipients = uniqueAttendanceEmails(reminderRoster).length > 0;
+  const [zoomState, setZoomState] = useState({ key: "", profile: {}, error: false });
   const [sendingReminder, setSendingReminder] = useState(false);
   const [sendingCheckinInvitation, setSendingCheckinInvitation] = useState(false);
   const [checkinEmailDiagnostic, setCheckinEmailDiagnostic] = useState("");
@@ -152,6 +158,7 @@ export default function CanonicalAttendancePageV3() {
     (async () => {
       setLoading(true);
       setKlass(null);
+      setReminderRoster([]);
       try {
         const requestedClass = decodeURIComponent(classId);
         let dashboard, students, saved;
@@ -187,7 +194,7 @@ export default function CanonicalAttendancePageV3() {
         const visibleSessions = dashboard.sessions.filter(session => !session.superseded && session.status !== "superseded");
         setSavedCheckins(saved);
         setViewingHistory(false);
-        setHasReminderRecipients(students.some((student) => student.email?.trim()));
+        setReminderRoster(students);
         setKlass(dashboard.klass);
         setSessions(visibleSessions);
         setAttendance(map);
@@ -199,6 +206,38 @@ export default function CanonicalAttendancePageV3() {
     })();
     return () => { active = false; };
   }, [classId, error, isStaff, user]);
+
+  const zoomProfileId = String(klass?.zoomProfileId || "").trim();
+  const zoomKey = klass?.id && zoomProfileId ? `${klass.id}:${zoomProfileId}` : "";
+  const zoomLoading = Boolean(!isStaff && zoomKey && zoomState.key !== zoomKey);
+  const zoom = attendanceZoomDetails(klass || {}, zoomState.key === zoomKey ? zoomState.profile : {});
+  useEffect(() => {
+    if (isStaff || !zoomKey) return;
+    let active = true;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      controller.abort();
+      if (active) { active = false; setZoomState({ key: zoomKey, profile: {}, error: true }); }
+    }, 10000);
+    (async () => {
+      try {
+        let profile = {};
+        if (zoomProfileId.startsWith("private-class:")) {
+          if (zoomProfileId !== `private-class:${klass.id}`) throw new Error("Invalid private Zoom profile");
+          profile = (await attendanceRequest(user, "class-private-zoom", { classId: klass.id }, controller.signal)).zoom || {};
+        } else {
+          if (zoomProfileId.includes("/")) throw new Error("Invalid Zoom profile");
+          const snapshot = await getDoc(doc(db, "zoomProfiles", zoomProfileId));
+          if (!snapshot.exists()) throw new Error("Zoom profile not found");
+          profile = snapshot.data();
+        }
+        if (active) setZoomState({ key: zoomKey, profile, error: false });
+      } catch {
+        if (active) setZoomState({ key: zoomKey, profile: {}, error: true });
+      } finally { clearTimeout(timer); }
+    })();
+    return () => { active = false; clearTimeout(timer); controller.abort(); };
+  }, [isStaff, user, zoomKey, zoomProfileId, klass?.id]);
 
   const now = new Date();
   const timezone = klass?.timezone || TIMEZONE;
@@ -624,13 +663,35 @@ export default function CanonicalAttendancePageV3() {
           </section>
 
           {!isStaff && <section className="session-attendance__panel">
-            <h3>Backup class reminder</h3>
-            <p>{sessionLocked ? "Reminders are available for scheduled and live sessions." : hasReminderRecipients ? "Use this when the automatic reminder didn’t go out." : "There are no enrolled students with an email address."}</p>
-            <button type="button" className="session-attendance__button" disabled={!hasReminderRecipients || sessionLocked || sessionBusy || sendingReminder || Boolean(scheduleAction)} onClick={sendClassReminder}>
+            <h3>Automated class reminder</h3>
+            <p>{sessionLocked ? "Reminders are available for scheduled and live sessions." : hasReminderRecipients ? "Send through the existing email service, or open a manual BCC draft below." : "There are no enrolled students with an email address."}</p>
+            <button type="button" className="session-attendance__button" disabled={!hasReminderRecipients || !classIsActive || sessionLocked || sessionBusy || sendingReminder || Boolean(scheduleAction)} onClick={sendClassReminder}>
               {sendingReminder ? "Sending reminder…" : "Send class reminder"}
             </button>
+
           </section>}
         </div>}
+        {selected && !isStaff && !isAppAssessment(selected) && (selectedIsActiveCheckin || canEndClass || status === "cancelled" || status === "canceled") && (
+          <>
+            {(sendingReminder || sendingCheckinInvitation) && <p role="status">Automated delivery is still pending. Check whether students already received the email before manually sending a draft.</p>}
+            <AttendanceBccEmailPanel
+              key={checkinKey}
+              rows={reminderRoster}
+              klass={klass}
+              session={selected}
+              selectedDate={selectedDate}
+              startTime={startTime}
+              endTime={endTime}
+              sessionLabel={sessionLabel}
+              checkinUrl={checkinUrl}
+              zoom={zoom}
+              zoomLoading={zoomLoading}
+              zoomError={zoomState.key === zoomKey && zoomState.error}
+              canRemind={classIsActive && !sessionLocked && !sessionBusy && !scheduleAction}
+              canInvite={classIsActive && sessionOpen && !sessionLocked && !sessionBusy && !scheduleAction}
+            />
+          </>
+        )}
         {selected && !isAppAssessment(selected) && (slidesUrl || lessonLinks.length > 0) ? <div className="session-attendance__actions">
           {slidesUrl && <a href={slidesUrl} target="_blank" rel="noopener noreferrer">Open slides</a>}
           {lessonLinks.map(({ assignmentId: linkedAssignment, url, label }) => <a key={`${linkedAssignment}:${url}`} href={url} target="_blank" rel="noopener noreferrer">{label}</a>)}

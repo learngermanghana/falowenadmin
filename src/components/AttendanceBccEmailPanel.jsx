@@ -1,15 +1,8 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { attendanceBccMailto, buildAttendanceManualDrafts } from "../utils/attendanceManualDrafts.js";
 
 function text(value) {
   return String(value ?? "").trim();
-}
-
-function uniqueStudentEmails(rows = []) {
-  return [...new Set(
-    rows
-      .map((row) => text(row?.email).toLowerCase())
-      .filter((email) => email && email.includes("@")),
-  )];
 }
 
 function formatClassDate(value) {
@@ -24,11 +17,6 @@ function formatClassDate(value) {
     month: "long",
     year: "numeric",
   }).format(parsed);
-}
-
-function buildMailto(emails, subject, body) {
-  if (!emails.length) return "";
-  return `mailto:?bcc=${encodeURIComponent(emails.join(","))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 async function copyText(value) {
@@ -59,32 +47,23 @@ export default function AttendanceBccEmailPanel({
   startTime = "",
   endTime = "",
   sessionLabel = "",
+  checkinUrl = "",
+  zoom = {},
+  zoomLoading = false,
+  zoomError = false,
+  canRemind = false,
+  canInvite = false,
 }) {
   const [notice, setNotice] = useState("");
 
-  const emails = useMemo(() => uniqueStudentEmails(rows), [rows]);
   const className = text(klass?.name || klass?.className || "German class");
   const topic = text(sessionLabel || session?.topic || "Lesson details to be confirmed");
   const dateLabel = formatClassDate(selectedDate || session?.startsAt);
   const timeLabel = [text(startTime), text(endTime)].filter(Boolean).join("–") || "Time to be confirmed";
   const cancellationReason = text(session?.cancellationReason);
 
-  const startingSoonSubject = `Class starting soon: ${className}`;
-  const startingSoonBody = [
-    "Hello students,",
-    "",
-    "This is a reminder that your class is starting soon.",
-    "",
-    `Class: ${className}`,
-    `Date: ${dateLabel}`,
-    `Time: ${timeLabel}`,
-    `Topic: ${topic}`,
-    "",
-    "Please join using your usual class link and be ready a few minutes before the lesson begins.",
-    "",
-    "Regards,",
-    "Learn Language Education Academy / Falowen",
-  ].join("\n");
+  const { emails, reminder, invitation } = buildAttendanceManualDrafts({ rows, className, dateLabel, timeLabel, topic, checkinUrl, zoom });
+  const startingSoonBody = reminder.body;
 
   const cancelledSubject = `Class cancelled: ${className} — ${dateLabel}`;
   const cancelledBody = [
@@ -106,8 +85,9 @@ export default function AttendanceBccEmailPanel({
     "Learn Language Education Academy / Falowen",
   ].join("\n");
 
-  const startingSoonMailto = buildMailto(emails, startingSoonSubject, startingSoonBody);
-  const cancelledMailto = buildMailto(emails, cancelledSubject, cancelledBody);
+  const startingSoonMailto = canRemind && !zoomLoading ? reminder.href : "";
+  const invitationMailto = canInvite && !zoomLoading ? invitation.href : "";
+  const cancelledMailto = attendanceBccMailto(emails, cancelledSubject, cancelledBody);
 
   async function handleCopy(value, successMessage) {
     try {
@@ -124,7 +104,7 @@ export default function AttendanceBccEmailPanel({
       <div>
         <strong>BCC class email backup</strong>
         <p style={{ margin: "6px 0 0", color: "#475569" }}>
-          Use this when the Communication service reaches its daily limit. Student addresses are placed in BCC so recipients cannot see one another's email addresses.
+          Use these manual drafts when automated delivery fails. Student addresses are placed in BCC so recipients cannot see one another's email addresses. Nothing is sent until you press Send in your email app.
         </p>
       </div>
 
@@ -138,11 +118,17 @@ export default function AttendanceBccEmailPanel({
         </div>
       ) : null}
 
+      {(canRemind || canInvite) && (zoomLoading ? <p role="status">Loading the class Zoom details…</p> : !zoom.url ? <p role="alert">{zoomError ? "Could not load the Zoom profile." : "No Zoom join link is configured."} Add the correct Zoom link manually before sending.</p> : null)}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {startingSoonMailto ? (
-          <a href={startingSoonMailto} role="button">Open “class starting soon” BCC draft</a>
+        {invitationMailto ? (
+          <a href={invitationMailto} role="button">Open check-in invitation BCC draft</a>
         ) : (
-          <button type="button" disabled>Open “class starting soon” BCC draft</button>
+          <button type="button" disabled>Open check-in invitation BCC draft</button>
+        )}
+        {startingSoonMailto ? (
+          <a href={startingSoonMailto} role="button">Open class reminder BCC draft</a>
+        ) : (
+          <button type="button" disabled>Open class reminder BCC draft</button>
         )}
         {cancelledMailto ? (
           <a href={cancelledMailto} role="button">Open “class cancelled” BCC draft</a>
@@ -150,7 +136,8 @@ export default function AttendanceBccEmailPanel({
           <button type="button" disabled>Open “class cancelled” BCC draft</button>
         )}
         <button type="button" disabled={!emails.length} onClick={() => handleCopy(emails.join(", "), "BCC email list copied.")}>Copy BCC email list</button>
-        <button type="button" onClick={() => handleCopy(startingSoonBody, "Starting-soon message copied.")}>Copy starting-soon message</button>
+        <button type="button" disabled={!canRemind || zoomLoading || !checkinUrl} onClick={() => handleCopy(startingSoonBody, "Starting-soon message copied.")}>Copy starting-soon message</button>
+        <button type="button" disabled={!canInvite || zoomLoading || !checkinUrl} onClick={() => handleCopy(invitation.body, "Check-in invitation copied.")}>Copy check-in invitation message</button>
         <button type="button" onClick={() => handleCopy(cancelledBody, "Cancellation message copied.")}>Copy cancellation message</button>
       </div>
 

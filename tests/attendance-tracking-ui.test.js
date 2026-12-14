@@ -6,6 +6,8 @@ const overviewPath = new URL("../src/pages/AttendanceOverviewPage.jsx", import.m
 const trackerPath = new URL("../src/components/ClassAttendanceTracker.jsx", import.meta.url);
 const studentsPath = new URL("../src/components/LiveClassStudentsPanel.jsx", import.meta.url);
 const bccPanelPath = new URL("../src/components/AttendanceBccEmailPanel.jsx", import.meta.url);
+const pagePath = new URL("../src/pages/CanonicalAttendancePageV3.jsx", import.meta.url);
+const draftPath = new URL("../src/utils/attendanceManualDrafts.js", import.meta.url);
 const bccPatchPath = new URL("../scripts/patchAttendanceBccEmailTemplates.mjs", import.meta.url);
 const servicePath = new URL("../src/services/attendanceAnalyticsService.js", import.meta.url);
 const attendanceServicePath = new URL("../src/services/attendanceService.js", import.meta.url);
@@ -42,12 +44,22 @@ test("Attendance overview uses the authoritative communication health panel", as
 });
 
 test("attendance session provides BCC backup drafts for starting soon and cancellation", async () => {
-  const [panel, patch] = await Promise.all([
+  const [panel, patch, page, drafts] = await Promise.all([
     source(bccPanelPath),
     source(bccPatchPath),
+    source(pagePath),
+    source(draftPath),
   ]);
-  assert.match(panel, /mailto:\?bcc=/);
-  assert.match(panel, /Class starting soon:/);
+  assert.match(drafts, /mailto:\?bcc=/);
+  assert.match(drafts, /Class starting soon:/);
+  assert.match(drafts, /Check-in is open:/);
+  assert.match(panel, /href=\{invitationMailto\}/);
+  assert.match(panel, /href=\{startingSoonMailto\}/);
+  assert.match(page, /rows=\{reminderRoster\}/);
+  assert.match(page, /checkinUrl=\{checkinUrl\}/);
+  assert.match(page, /zoom=\{zoom\}/);
+  assert.match(page, /class-private-zoom/);
+  assert.match(page, /getDoc\(doc\(db, "zoomProfiles", zoomProfileId\)\)/);
   assert.match(panel, /Class cancelled:/);
   assert.match(panel, /Student addresses are placed in BCC/);
   assert.match(panel, /Copy BCC email list/);
