@@ -68,7 +68,10 @@ results, and exhausted service failures require a tutor decision. Manual
 submissions and the manual marking editor remain available. Pending work
 appears as a count for the loaded pages. Passed results use the existing
 Kiswahili result, Sheet upsert and email flow. Manual decisions take precedence;
-the worker checks the submission version again before writing a result.
+the worker checks for a protected saved result before calling the examiner
+and checks the saved result and submission version again before publishing.
+A newer, otherwise eligible attempt may still be marked after an older
+automatic failure.
 
 The bundled coverage is A1 Days 1–20 and the three published B1 workbooks.
 A1 Day 8 needs a revised objective key, so a mismatched submission goes to

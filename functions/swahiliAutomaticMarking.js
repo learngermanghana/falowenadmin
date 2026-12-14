@@ -152,6 +152,22 @@ async function assessSwahiliWorkbook(work, examine) {
   return { score, audit: { ...audit, score, objectiveScore, writingScore }, feedback: `Kusoma na kusikiliza: ${correct}/${evidence.objective.length}. Kuandika: ${writingScore}/100. ${conservative.result.feedback.trim()}` };
 }
 
+// Use the same saved-result policy before buying an assessment and before
+// publishing it: a tutor may save a result while the examiner is running.
+function existingReviewDisposition(prior, { uid, lessonId, submissionVersion }) {
+  if (!prior) return null;
+  const sameOwnerAndLesson = prior.studentId === uid && prior.lessonId === lessonId;
+  const alreadyReviewed = sameOwnerAndLesson && prior.submissionVersion === submissionVersion;
+  if (sameOwnerAndLesson && !alreadyReviewed && prior.markingMethod === "automatic" && !(prior.score >= PASS_MARK)) {
+    return null;
+  }
+  return {
+    markingStatus: alreadyReviewed ? "completed" : "needs_review",
+    markingReason: alreadyReviewed ? "" : "existing_result",
+    markingLeaseUntil: 0,
+  };
+}
+
 function createSwahiliAutomaticMarkingWorker({ db, examine, serverTimestamp, now = Date.now }) {
   return async ({ data, params = {} }) => {
     const snap = data?.after;
@@ -170,6 +186,7 @@ function createSwahiliAutomaticMarkingWorker({ db, examine, serverTimestamp, now
     const reviewRef = db.doc(`swahiliTeacherReviews/${lessonDoc === "day-1" ? uid : `${uid}_${lessonDoc}`}`);
     const auditId = createHash("sha256").update(`${snap.ref.path}:${submissionVersion}${retryRequested ? ":regrade-v2" : ""}`).digest("hex");
     const auditRef = db.doc(`aiMarkingAudit/swahili_${auditId}`);
+    const reviewScope = { uid, lessonId: work.lessonId, submissionVersion };
     const token = randomUUID();
     const attempt = await db.runTransaction(async tx => {
       const [latestSnapshot, priorSnapshot] = await Promise.all([tx.get(snap.ref), tx.get(reviewRef)]);
@@ -178,6 +195,11 @@ function createSwahiliAutomaticMarkingWorker({ db, examine, serverTimestamp, now
       if (versionOf(latest?.submittedAt) !== submissionVersion || versionOf(latest?.regradeForVersion) !== retryVersion ||
           !["pending", "processing"].includes(latest.markingStatus)) return 0;
       if (latest.markingLeaseUntil > now()) throw new Error("Automatic marking is already processing");
+      const disposition = existingReviewDisposition(priorSnapshot.data(), reviewScope);
+      if (disposition) {
+        tx.set(snap.ref, disposition, { merge: true });
+        return 0;
+      }
       const count = (latest.markingAttempts || 0) + 1;
       tx.set(snap.ref, { markingStatus: "processing", markingAttempts: count, markingToken: token,
         markingLeaseUntil: now() + 300000 }, { merge: true });
@@ -197,13 +219,9 @@ function createSwahiliAutomaticMarkingWorker({ db, examine, serverTimestamp, now
       const [latest, priorReview] = await Promise.all([tx.get(snap.ref), tx.get(reviewRef)]);
       const current = latest.data();
       if (versionOf(current?.submittedAt) !== submissionVersion || current.markingToken !== token) return false;
-      const prior = priorReview.data();
-      if (prior && (prior.studentId !== uid || prior.lessonId !== work.lessonId ||
-          prior.submissionVersion === submissionVersion || prior.markingMethod !== "automatic" || prior.score >= PASS_MARK)) {
-        const alreadyReviewed = prior.studentId === uid && prior.lessonId === work.lessonId &&
-          prior.submissionVersion === submissionVersion;
-        tx.set(snap.ref, { markingStatus: alreadyReviewed ? "completed" : "needs_review",
-          markingReason: alreadyReviewed ? "" : "existing_result", markingLeaseUntil: 0 }, { merge: true });
+      const disposition = existingReviewDisposition(priorReview.data(), reviewScope);
+      if (disposition) {
+        tx.set(snap.ref, disposition, { merge: true });
         return false;
       }
       if (retryError) {

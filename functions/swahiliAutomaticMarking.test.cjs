@@ -339,3 +339,54 @@ test("third examiner cannot override safety gates or contradict objective decisi
     assert.ok(result.audit.third);
   }
 });
+
+test("settled Kiswahili results never invoke the examiner before publication", async () => {
+  const work = workbook("day-11");
+  const scope = { studentId: "learner", lessonId: work.lessonId, markingMethod: "automatic" };
+  for (const [prior, status, reason] of [
+    [{ ...scope, submissionVersion: "20:0", score: 90 }, "completed", ""],
+    [{ ...scope, submissionVersion: "19:0", score: 60 }, "needs_review", "existing_result"],
+    [{ ...scope, submissionVersion: "19:0", score: 30, markingMethod: "tutor" }, "needs_review", "existing_result"],
+    [{ ...scope, submissionVersion: "20:0", score: 90, studentId: "other" }, "needs_review", "existing_result"],
+  ]) {
+    const { db, records, path, reviewPath, event } = store(work, prior);
+    let calls = 0;
+    const worker = createSwahiliAutomaticMarkingWorker({
+      db, examine: input => { calls++; return examiner(input); }, serverTimestamp: () => "timestamp",
+    });
+    await worker(event);
+    await worker(event);
+    assert.equal(calls, 0);
+    assert.equal(records.get(path).markingStatus, status);
+    assert.equal(records.get(path).markingReason, reason);
+    assert.equal(records.get(path).markingAttempts, work.markingAttempts);
+    assert.deepEqual(records.get(reviewPath), prior);
+    assert.equal([...records.keys()].some(key => key.startsWith("aiMarkingAudit/")), false);
+  }
+});
+
+test("a newer attempt can still be marked after an older automatic fail", async () => {
+  const work = workbook("day-11");
+  const prior = { studentId: "learner", lessonId: work.lessonId, markingMethod: "automatic", submissionVersion: "19:0", score: 50 };
+  const { db, records, path, reviewPath, event } = store(work, prior);
+  let calls = 0;
+  await createSwahiliAutomaticMarkingWorker({
+    db, examine: input => { calls++; return examiner(input); }, serverTimestamp: () => "timestamp",
+  })(event);
+  assert.equal(calls, 2);
+  assert.equal(records.get(path).markingStatus, "completed");
+  assert.equal(records.get(reviewPath).submissionVersion, "20:0");
+  assert.equal(records.get(reviewPath).score, 90);
+});
+
+test("a tutor result saved during AI marking still wins at publication", async () => {
+  const work = workbook("day-11");
+  const { db, records, path, reviewPath, event } = store(work);
+  const tutor = { studentId: "learner", lessonId: work.lessonId, markingMethod: "tutor", submissionVersion: "20:0", score: 72 };
+  await createSwahiliAutomaticMarkingWorker({
+    db, examine: input => { records.set(reviewPath, tutor); return examiner(input); }, serverTimestamp: () => "timestamp",
+  })(event);
+  assert.deepEqual(records.get(reviewPath), tutor);
+  assert.equal(records.get(path).markingStatus, "completed");
+  assert.equal([...records.keys()].some(key => key.startsWith("aiMarkingAudit/")), false);
+});
