@@ -50,3 +50,27 @@
 .slide-annotation-note textarea { border: 1px dashed #64748b; resize: vertical; }
 .slide-annotation-note-text { border: 1px solid #cbd5e1; max-height: 12rem; overflow: hidden; }
 @media print { .slide-annotation-layer, .slide-annotation-toolbar { display: none !important; } }
+
+/* Blank board uses independent coordinates and hides the current teaching
+   content without unmounting it or changing lesson/attendance state. */
+.presenter-content:has(> .slide-annotation-layer[data-whiteboard="true"]) > :not(.slide-annotation-layer) { visibility: hidden; }
+.presenter-content > .slide-annotation-layer[data-whiteboard="true"] {
+  background-color: #fff;
+  background-image: radial-gradient(#d8e0e8 1px, transparent 1px);
+  background-size: 22px 22px;
+  pointer-events: auto;
+}
+.slide-annotation-note { min-width: 0; min-height: 0; }
+.slide-annotation-note[data-editing="true"] {
+  display: flex; flex-direction: column; background: #fffef4;
+  border: 1px dashed #64748b; border-radius: 6px; overflow: hidden;
+}
+.slide-note-tools { display: flex; align-items: center; gap: 2px; background: #e8eef5; flex: 0 0 auto; }
+.slide-annotation-note .slide-note-tools button, .slide-annotation-note .slide-note-resize {
+  border: 0; background: #e8eef5; color: #172033; font: 700 13px/1.1 system-ui, sans-serif;
+  min-height: 26px; min-width: 26px; padding: 3px; margin: 0;
+}
+.slide-note-tools .slide-note-move { cursor: move; touch-action: none; }
+.slide-annotation-note .slide-note-resize { align-self: flex-end; cursor: nwse-resize; touch-action: none; }
+.slide-annotation-note textarea { flex: 1 1 0; min-height: 0; resize: none; border: 0; border-radius: 0; }
+.slide-annotation-note-text { height: 100%; max-height: none; overflow: auto; }

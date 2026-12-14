@@ -19,6 +19,7 @@ import {
   CAMPAIGN_FORMATS, campaignClassEligibility, accraToday,
   createClassCampaign, classCampaignCaption, classCampaignManifest, campaignLearningFormat, isSafeCampaignUrl, makeCampaignZip,
 } from "../utils/socialClassCampaign.js";
+import MarketingMediaLibrary from "../components/MarketingMediaLibrary.jsx";
 import "./SocialMediaPage.css";
 
 const FORMATS = [
@@ -842,8 +843,9 @@ function SocialMediaWorkspace({language, restricted}) {
         <button type="button" className="social-studio-tab" aria-pressed={activeTab === "ads"} onClick={() => setActiveTab("ads")}>Ads & Motivation</button>
         {!restricted && <button type="button" className="social-studio-tab" aria-pressed={activeTab === "reviews"} onClick={() => setActiveTab("reviews")}>Student Reviews</button>}
         </>}
+        {!restricted && <button type="button" className="social-studio-tab" aria-pressed={activeTab === "media"} onClick={() => setActiveTab("media")}>Marketing Media</button>}
       </nav>
-      {swahili && activeTab !== "posters" ? <SocialKiswahiliPosts key={activeTab} category={activeTab} /> : activeTab === "books" ? <SocialBookPromotions /> : activeTab === "challenges" ? <SocialGermanChallenges /> : activeTab === "ads" ? <SocialAdsDictionary /> : activeTab === "reviews" && !restricted ? <SocialStudentReviews /> : (
+      {!restricted && activeTab === "media" ? <MarketingMediaLibrary /> : swahili && activeTab !== "posters" ? <SocialKiswahiliPosts key={activeTab} category={activeTab} /> : activeTab === "books" ? <SocialBookPromotions /> : activeTab === "challenges" ? <SocialGermanChallenges /> : activeTab === "ads" ? <SocialAdsDictionary /> : activeTab === "reviews" && !restricted ? <SocialStudentReviews /> : (
         <div className="social-poster-workspace">
           <section className="social-poster-header">
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between" }}>

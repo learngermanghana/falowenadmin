@@ -1,0 +1,29 @@
+name: Marketing media checks
+on:
+  pull_request:
+    paths:
+      - 'scripts/marketingMedia.mjs'
+      - 'src/utils/marketingMediaCatalog.js'
+      - 'src/components/MarketingMediaLibrary.jsx'
+      - 'src/pages/SocialMediaPage.jsx'
+      - 'api/marketing-media.js'
+      - 'api/router.js'
+      - 'tests/marketing-media.test.js'
+      - 'docs/marketing-media-library.md'
+      - 'docs/ai/**'
+      - '.github/workflows/marketing-media-checks.yml'
+permissions:
+  contents: read
+jobs:
+  marketing-media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check scripts/marketingMedia.mjs
+      - run: node --check api/marketing-media.js
+      - run: node --test tests/marketing-media.test.js
+      - run: node scripts/checkAiDocumentation.mjs

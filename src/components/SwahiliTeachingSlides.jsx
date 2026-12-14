@@ -173,7 +173,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
   const [presenting, setPresenting] = useState(Boolean(slideId) && present);
   const [focusMode, setFocusMode] = useState(false);
   const stage = stages[index] ?? stages[0];
-  const annotations = useSlideAnnotations(JSON.stringify([slideId, index, stage?.id, grammarPage]));
+  const annotations = useSlideAnnotations(JSON.stringify([slideId, index, stage?.id, grammarPage]), slideId);
   const contentRef = useRef(null);
   useEffect(() => {
     if (contentRef.current) contentRef.current.scrollTop = 0;
@@ -205,7 +205,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
   };
 
   useEffect(() => {
-    if (!slideId || !presenting) return undefined;
+    if (!slideId || !presenting || annotations.whiteboard) return undefined;
     const onKeyDown = (event) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target;
@@ -224,7 +224,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [slideId, presenting, index, stages.length]);
+  }, [slideId, presenting, index, stages.length, annotations.whiteboard]);
 
   if (slideId && !lessonLevel) {
     return <section className="slides-index"><h1>Lesson not found</h1><Link to={courseRoot}>Back to Swahili</Link></section>;

@@ -133,3 +133,7 @@ The active `b1-day-2-freunde-fuers-leben` presenter (assignment `B1-1.2`) uses `
 ## B1 Day 2 graded workbook listening (11 December 2026)
 
 The learner's `B1-1.2` Teil 4 is a separate recording from the classroom summer-festival Hören. For the new graded Jonas/Leon/Sarah/Anna dialogue, the current answer order is B, A, B, A, B (A = Richtig; B = Falsch). The learner manifest and Admin dictionary/snapshot agree. The objective reference selector chooses the new key for the explicit `B1-1.2-HOEREN-V2` submission marker and the historical key for unversioned work, including prior-attempt reviews. The seven Lesen answers and 12-question objective total are unchanged. Do not use the old external answer sheet for the new recording. The active classroom listening source remains unchanged.
+
+### Marketing Media screenshot ownership
+
+Admin owns the [marketing media contract](../marketing-media-library.md), the local capture/approval script, public read-only catalog API and Social Media tab. Learner routes remain authoritative in the student platform navigation manifest; no learner authentication or billing contracts are changed. The only public images are individually reviewed screenshots stored in the dedicated marketing R2 bucket. Never upload drafts, private course media or real student records.

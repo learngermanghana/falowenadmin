@@ -38,7 +38,7 @@ export default function PresenterControls({ focus = false, compact = false, inde
   onPrevious, onNext, onRestore, onReport, nextLabel = 'Next slide →', nextTitle = '', nextLessonHref = '', nextLessonLabel = '', previewOnly = false, annotations = null }) {
   const Tag = focus ? 'nav' : 'footer';
   return <Tag className={focus ? 'presenter-focus-dock presenter-shared-controls' : `presenter-footer presenter-shared-controls${compact ? ' is-compact' : ''}`} aria-label="Lesson navigation">
-    <button type="button" onClick={onPrevious} disabled={atStart} aria-label="Previous slide">← Previous</button>
+    <button type="button" onClick={onPrevious} disabled={atStart || annotations?.whiteboard} aria-label="Previous slide">← Previous</button>
     {!compact && <div className="presenter-progress-wrap" aria-label={`Slide ${index + 1} of ${total}`}>
       <span>{index + 1} / {total}</span>
       {!focus && <div className="presenter-progress-track"><div className="presenter-progress-bar" style={{ width: `${total ? (index + 1) / total * 100 : 0}%` }} /></div>}
@@ -46,7 +46,7 @@ export default function PresenterControls({ focus = false, compact = false, inde
     {focus && <button type="button" className="presenter-restore-control" onClick={onRestore} aria-label="Restore presenter controls">Restore controls</button>}
     {annotations && <SlideAnnotationToolbar board={annotations} />}
     {!atEnd && !previewOnly && <button type="button" onClick={onReport}>Lesson report</button>}
-    <button type="button" onClick={atEnd ? onReport : onNext} title={nextTitle}>{atEnd ? (previewOnly ? 'Finish preview' : 'Finish lesson · report') : nextLabel}</button>
+    <button type="button" onClick={atEnd ? onReport : onNext} disabled={annotations?.whiteboard} title={nextTitle}>{atEnd ? (previewOnly ? 'Finish preview' : 'Finish lesson · report') : nextLabel}</button>
     {!focus && nextLessonHref && <a className="presenter-next-lesson" href={nextLessonHref}>Next lesson{nextLessonLabel ? ` · ${nextLessonLabel}` : ''} →</a>}
   </Tag>;
 }
@@ -59,7 +59,10 @@ const ANNOTATION_COLORS = [
 ];
 const EMPTY_BOARD = { items: [], history: [] };
 
-export function useSlideAnnotations(slideKey) {
+export function useSlideAnnotations(stageKey, lessonKey = stageKey) {
+  const [whiteboardLesson, setWhiteboardLesson] = useState(null);
+  const whiteboard = whiteboardLesson === lessonKey;
+  const slideKey = whiteboard ? JSON.stringify(['whiteboard', lessonKey]) : stageKey;
   const [boards, setBoards] = useState({});
   const [tool, setTool] = useState('pointer');
   const [open, setOpen] = useState(false);
@@ -77,12 +80,14 @@ export function useSlideAnnotations(slideKey) {
   }
   return {
     slideKey, items: current.items, canUndo: current.history.length > 0,
-    open, tool, color, setColor, setTool,
+    open, tool, color, setColor, setTool, whiteboard,
+    toggleWhiteboard() { setWhiteboardLesson(whiteboard ? null : lessonKey); setOpen(true); setTool(whiteboard ? 'pointer' : 'pen'); },
     toggle() { setOpen(!open); if (open) setTool('pointer'); },
     add(item) { const id = ++nextId.current; change(items => [...items, { ...item, id }]); return id; },
     remove(id) { change(items => items.filter(item => item.id !== id)); },
     edit(id, text) { change(items => items.map(item => item.id === id ? { ...item, text } : item), false); },
     rememberEdit() { change(items => items); },
+    updateNote(id, patch) { change(items => items.map(item => item.id === id && item.kind === 'text' ? { ...item, ...patch } : item)); },
     clear() { change(() => []); },
     undo() {
       setBoards(previous => {
@@ -99,6 +104,7 @@ export function SlideAnnotationToolbar({ board }) {
     <button type="button" aria-expanded={board.open} onClick={board.toggle}>
       {board.open ? 'Done annotating' : 'Annotate'}
     </button>
+    <button type="button" aria-pressed={board.whiteboard} onClick={board.toggleWhiteboard}>{board.whiteboard ? 'Back to slide' : 'Whiteboard'}</button>
     {board.open && <div className="slide-annotation-toolbar" role="group" aria-label="Slide annotation tools">
       {[
         ['pointer', 'Pointer'], ['pen', 'Pen'], ['highlight', 'Highlighter'],
@@ -109,7 +115,7 @@ export function SlideAnnotationToolbar({ board }) {
         {ANNOTATION_COLORS.map(([label, value]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
       <button type="button" disabled={!board.canUndo} onClick={board.undo}>Undo</button>
-      <button type="button" disabled={!board.items.length} onClick={board.clear}>Clear slide</button>
+      <button type="button" disabled={!board.items.length} onClick={board.clear}>{board.whiteboard ? 'Clear whiteboard' : 'Clear slide'}</button>
     </div>}
   </>;
 }
@@ -121,7 +127,7 @@ export function SlideAnnotationLayer({ board }) {
   const [newTextId, setNewTextId] = useState(null);
   const [viewport, setViewport] = useState({ x: 0, y: 0, w: 0, h: 0 });
   const active = board.tool !== 'pointer';
-  const visible = active || board.items.length > 0;
+  const visible = board.whiteboard || active || board.items.length > 0;
   useLayoutEffect(() => {
     const host = layerRef.current?.parentElement;
     if (!host) return;
@@ -142,11 +148,13 @@ export function SlideAnnotationLayer({ board }) {
   }, [visible]);
   if (!visible) return null;
 
+  const originX = board.whiteboard ? 0 : viewport.x;
+  const originY = board.whiteboard ? 0 : viewport.y;
   function position(event) {
     const rect = layerRef.current.getBoundingClientRect();
     return [
-      viewport.x + Math.max(0, Math.min(viewport.w, event.clientX - rect.left)),
-      viewport.y + Math.max(0, Math.min(viewport.h, event.clientY - rect.top)),
+      originX + Math.max(0, Math.min(viewport.w, event.clientX - rect.left)),
+      originY + Math.max(0, Math.min(viewport.h, event.clientY - rect.top)),
     ];
   }
   function start(event) {
@@ -156,7 +164,8 @@ export function SlideAnnotationLayer({ board }) {
     const [x, y] = position(event);
     if (board.tool === 'text') {
       const width = Math.min(300, Math.max(80, viewport.w - 12));
-      const id = board.add({ kind: 'text', x: Math.max(viewport.x, Math.min(x, viewport.x + viewport.w - width)), y: Math.max(viewport.y, Math.min(y, viewport.y + viewport.h - 76)), width, color: board.color, text: '' });
+      const height = Math.min(130, Math.max(72, viewport.h - 12));
+      const id = board.add({ kind: 'text', x: Math.max(originX, Math.min(x, originX + viewport.w - width)), y: Math.max(originY, Math.min(y, originY + viewport.h - height)), width, height, fontSize: 22, color: board.color, text: '' });
       setNewTextId(id);
       return;
     }
@@ -189,24 +198,92 @@ export function SlideAnnotationLayer({ board }) {
         onPointerDown={event => { event.stopPropagation(); board.remove(item.id); }} />}
     </g>;
   }
-  return <div ref={layerRef} className="slide-annotation-layer" data-active={active}
+  return <div ref={layerRef} className="slide-annotation-layer" data-active={active} data-whiteboard={board.whiteboard} aria-label={board.whiteboard ? "Blank teaching whiteboard" : "Slide annotations"}
     style={{ top: viewport.y, left: viewport.x, width: viewport.w, height: viewport.h }}>
     <svg className="slide-annotation-ink" aria-hidden="true" width="100%" height="100%"
-      viewBox={viewport.w && viewport.h ? [viewport.x, viewport.y, viewport.w, viewport.h].join(' ') : undefined}
+      viewBox={viewport.w && viewport.h ? [originX, originY, viewport.w, viewport.h].join(' ') : undefined}
       onPointerDown={start} onPointerMove={move} onPointerUp={event => end(event, true)}
       onPointerCancel={event => end(event, false)} onLostPointerCapture={event => end(event, false)}>
       {board.items.filter(item => item.kind === 'stroke').map(item => drawStroke(item, item.id))}
       {draft && drawStroke(draft, 'draft')}
     </svg>
-    {board.items.filter(item => item.kind === 'text').map(item => <div key={item.id} className="slide-annotation-note"
-      style={{ left: item.x - viewport.x, top: item.y - viewport.y, width: item.width, color: item.color,
-        pointerEvents: ['text', 'erase'].includes(board.tool) ? 'auto' : 'none' }}
-      onPointerDown={event => { event.stopPropagation(); if (board.tool === 'erase') board.remove(item.id); }}>
-      {board.tool === 'text' ? <textarea aria-label="Teaching text box" placeholder="Type here…" rows={3}
-        autoFocus={newTextId === item.id} value={item.text} maxLength={1000}
-        onFocus={() => { if (newTextId !== item.id) board.rememberEdit(); }}
-        onChange={event => board.edit(item.id, event.target.value)}
-        onKeyDown={event => event.stopPropagation()} /> : item.text ? <div className="slide-annotation-note-text">{item.text}</div> : null}
-    </div>)}
+    {board.items.filter(item => item.kind === 'text').map(item => <SlideTextNote key={item.id}
+      item={item} board={board} originX={originX} originY={originY} viewport={viewport}
+      autoFocus={newTextId === item.id} onEdited={() => setNewTextId(null)} />)}
+  </div>;
+}
+
+function bounded(value, minimum, maximum) {
+  return Math.min(Math.max(minimum, maximum), Math.max(minimum, value));
+}
+
+// Preview drag/resize locally; commit one undoable change on release.
+function SlideTextNote({ item, board, originX, originY, viewport, autoFocus, onEdited }) {
+  const [preview, setPreview] = useState(null);
+  const gesture = useRef(null);
+  const value = preview || item;
+  const height = value.height || 130;
+  const fontSize = value.fontSize || 22;
+  const editing = board.tool === 'text';
+  const clampPatch = (mode, start, dx, dy) => mode === 'move' ? {
+    x: bounded(start.x + dx, originX, originX + viewport.w - start.width),
+    y: bounded(start.y + dy, originY, originY + viewport.h - (start.height || 130)),
+  } : {
+    width: bounded(start.width + dx, 80, originX + viewport.w - start.x),
+    height: bounded((start.height || 130) + dy, 72, originY + viewport.h - start.y),
+  };
+  function begin(event, mode) {
+    if (event.button !== 0 || gesture.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+    gesture.current = { pointer: event.pointerId, mode, x: event.clientX, y: event.clientY, item };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+  function move(event) {
+    const g = gesture.current;
+    if (!g || g.pointer !== event.pointerId) return;
+    const patch = clampPatch(g.mode, g.item, event.clientX - g.x, event.clientY - g.y);
+    g.patch = patch;
+    setPreview({ ...g.item, ...patch });
+  }
+  function end(event, commit) {
+    const g = gesture.current;
+    if (!g || g.pointer !== event.pointerId) return;
+    gesture.current = null;
+    setPreview(null);
+    if (commit && g.patch) board.updateNote(item.id, g.patch);
+  }
+  function keyboard(event, mode) {
+    const directions = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] };
+    const delta = directions[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    event.stopPropagation();
+    board.updateNote(item.id, clampPatch(mode, item, ...delta));
+  }
+  function handle(mode, label, glyph) {
+    return <button type="button" className={'slide-note-' + mode} aria-label={label} title={label + ' (drag or arrow keys)'}
+      onPointerDown={event => begin(event, mode)} onPointerMove={move}
+      onPointerUp={event => end(event, true)} onPointerCancel={event => end(event, false)}
+      onLostPointerCapture={event => end(event, false)} onKeyDown={event => keyboard(event, mode)}>{glyph}</button>;
+  }
+  return <div className="slide-annotation-note" data-editing={editing}
+    style={{ left: value.x - originX, top: value.y - originY, width: value.width, height, fontSize, color: value.color,
+      pointerEvents: editing || board.tool === 'erase' ? 'auto' : 'none' }}
+    onPointerDown={event => { event.stopPropagation(); if (board.tool === 'erase') board.remove(item.id); }}>
+    {editing ? <>
+      <div className="slide-note-tools">
+        {handle('move', 'Move text box', '↕')}
+        <button type="button" aria-label="Decrease text size" onClick={() => board.updateNote(item.id, { fontSize: Math.max(12, fontSize - 2) })} disabled={fontSize <= 12}>A−</button>
+        <button type="button" aria-label="Increase text size" onClick={() => board.updateNote(item.id, { fontSize: Math.min(56, fontSize + 2) })} disabled={fontSize >= 56}>A+</button>
+        <button type="button" aria-label="Delete text box" onClick={() => board.remove(item.id)}>×</button>
+      </div>
+      <textarea aria-label="Teaching text box" placeholder="Type here…" autoFocus={autoFocus}
+        value={item.text} maxLength={1000}
+        onFocus={() => { if (!autoFocus) board.rememberEdit(); }}
+        onBlur={onEdited} onChange={event => board.edit(item.id, event.target.value)}
+        onKeyDown={event => event.stopPropagation()} />
+      {handle('resize', 'Resize text box', '↘')}
+    </> : item.text ? <div className="slide-annotation-note-text">{item.text}</div> : null}
   </div>;
 }

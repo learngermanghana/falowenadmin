@@ -20,7 +20,7 @@ test('annotation board keeps local per-slide notes, clears and undoes; editing i
   const { useSlideAnnotations, SlideAnnotationLayer, SlideAnnotationToolbar } = module.exports;
   let board;
   function Harness({ slide }) {
-    board = useSlideAnnotations(slide);
+    board = useSlideAnnotations(slide, 'lesson');
     return React.createElement(React.Fragment, null,
       React.createElement(SlideAnnotationToolbar, { board }),
       React.createElement('main', { className: 'presenter-content' }, React.createElement(SlideAnnotationLayer, { key: slide, board })));
@@ -39,6 +39,25 @@ test('annotation board keeps local per-slide notes, clears and undoes; editing i
     await click('Text box');
     assert.equal(document.querySelector('textarea').value, 'Verb am Ende');
     await React.act(() => board.edit(board.items[1].id, 'Neuer Satz'));
+    await React.act(() => board.updateNote(board.items[1].id, { x: 60, y: 70, width: 260, height: 150, fontSize: 30 }));
+    assert.equal(document.querySelector('.slide-annotation-note').style.fontSize, '30px');
+    assert.equal(document.querySelector('.slide-annotation-note').style.width, '260px');
+    await click('Undo');
+    assert.equal(board.items[1].width, 220);
+    await click('Whiteboard');
+    assert.equal(board.items.length, 0);
+    assert.equal(document.querySelector('.slide-annotation-layer').dataset.whiteboard, 'true');
+    await React.act(() => board.add({ kind: 'text', x: 5, y: 5, width: 200, text: 'Whiteboard example' }));
+    await click('Back to slide');
+    assert.equal(board.items.length, 2);
+    await render('lesson:two');
+    await click('Whiteboard');
+    assert.equal(board.items[0].text, 'Whiteboard example');
+    await click('Clear whiteboard');
+    await click('Undo');
+    assert.equal(board.items.length, 1);
+    await click('Back to slide');
+    await render('lesson:one');
     await click('Done annotating');
     assert.equal(board.tool, 'pointer');
     assert.equal(document.querySelector('.slide-annotation-note-text').textContent, 'Neuer Satz');
@@ -65,6 +84,6 @@ test('all three teacher presenters wire the shared layer and controls', () => {
     const source = fs.readFileSync('src/components/' + path, 'utf8');
     assert.match(source, /const annotations = useSlideAnnotations\(/);
     assert.match(source, /<SlideAnnotationLayer key=\{annotations.slideKey\} board=\{annotations\}/);
-    assert.match(source, /<PresenterControls annotations=\{annotations\}/);
+    assert.match(source, /<PresenterControls (?:focus )?annotations=\{annotations\}/);
   }
 });

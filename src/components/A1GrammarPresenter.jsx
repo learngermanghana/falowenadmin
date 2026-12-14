@@ -778,7 +778,7 @@ export default function A1GrammarPresenter({
     expired: false,
   });
   const stage = stages[stageIndex] || stages[0];
-  const annotations = useSlideAnnotations(JSON.stringify([slide.id, stageIndex, stage?.id, stage?.type === 'check' ? itemIndex : 0]));
+  const annotations = useSlideAnnotations(JSON.stringify([slide.id, stageIndex, stage?.id, stage?.type === 'check' ? itemIndex : 0]), slide.id);
   const classroomLayout = stages[0]?.classroomLayout === true;
   const isMusicStage = stage?.type === "published-music" || stage?.id === "a1-day16-negation-music-reading";
   const stagePhoto = getPresenterSlidePhoto(slide, stage);
@@ -1010,7 +1010,7 @@ export default function A1GrammarPresenter({
   }, [stage?.id, stage?.type, stage?.title, stage?.items, fitMode, focusMode]);
 
   usePresenterKeyboard({ previous, next, first: () => goTo(0), last: () => goTo(stages.length - 1),
-    blocked: reportOpen || day10ExportOpen, preventNext: participationCheckMode });
+    blocked: annotations.whiteboard || reportOpen || day10ExportOpen, preventNext: participationCheckMode });
 
   if (!stage) return null;
 
@@ -1051,7 +1051,7 @@ export default function A1GrammarPresenter({
           </div>
         ) : null}
         {focusMode ? (
-          <PresenterControls annotations={annotations} focus index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
+          <PresenterControls focus annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
             onPrevious={previous} onNext={next} onRestore={exitPresentationView} onReport={() => setReportOpen(true)} nextTitle={nextTitle} nextLabel={participationCheckMode ? "Continue lesson →" : manualCheckMode && itemIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"} />
         ) : null}
         <header className="presenter-topbar">

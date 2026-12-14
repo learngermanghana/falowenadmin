@@ -462,7 +462,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   const [readingPhase, setReadingPhase] = useState("idle");
   const [activeReadingAssignment, setActiveReadingAssignment] = useState(null);
   const stage = stages[stageIndex] || stages[0];
-  const annotations = useSlideAnnotations(JSON.stringify([slide.id, stageIndex, stage?.id, stage?.type === 'question-reveal' ? questionIndex : 0, contentPage, lecturePage]));
+  const annotations = useSlideAnnotations(JSON.stringify([slide.id, stageIndex, stage?.id, stage?.type === 'question-reveal' ? questionIndex : 0, contentPage, lecturePage]), slide.id);
   const readingTranslation=useReadingTranslation(slide.assignmentId,JSON.stringify([
     stage?.id,stage?.textDe,stage?.intro,stage?.example,stage?.tension,stage?.question,
     activeReadingAssignment?.chunk?.text || ""
@@ -969,7 +969,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   }, []);
 
   usePresenterKeyboard({ previous, next, first: () => goTo(0), last: () => goTo(stages.length - 1),
-    blocked: reportOpen, preventNext: false });
+    blocked: annotations.whiteboard || reportOpen, preventNext: false });
 
   if (!stage) return null;
 
@@ -1064,7 +1064,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
           </div>
         ) : null}
         {focusMode ? (
-          <PresenterControls annotations={annotations} focus index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
+          <PresenterControls focus annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
             onPrevious={previous} onNext={next} onRestore={exitPresentationView} onReport={() => setReportOpen(true)} nextLabel={stage.type === "c2-analysis" && c2AnalysisStep < 2 ? (c2AnalysisStep === 0 ? "Check →" : "Decide →") : stage.type === "question-reveal" && questionIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"} />
         ) : null}
         <header className={`presenter-topbar ${advancedDesign && !advancedToolsOpen ? "advanced-tools-collapsed" : ""}`}>
