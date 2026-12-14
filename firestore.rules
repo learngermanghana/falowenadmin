@@ -249,10 +249,19 @@ service cloud.firestore {
         'reassessmentVoided', 'reassessmentReason', 'reassessmentMessage', 'reassessmentGrantedAt', 'reassessmentGrantedBy'
       ]);
     }
+    // Current server-owned AI permission is required for final student submissions.
+    // Read at write time so revocation also invalidates previously issued grants.
+    function hasCurrentAiPermission() {
+      let ref = /databases/$(database)/documents/learnerAiConsent/$(request.auth.uid);
+      return signedIn() && exists(ref) && get(ref).data.get('version', 0) == 1 &&
+        get(ref).data.get('allowed', false) == true;
+    }
+    match /learnerAiConsent/{uid} { allow read, write: if false; }
+
     match /submissions/{submissionId} {
-      allow create: if (canWriteCourseWork(request.resource.data, false) && ownsStudentIncoming() && hasNoMarkingFields()) || isStaff();
+      allow create: if (canWriteCourseWork(request.resource.data, false) && hasCurrentAiPermission() && ownsStudentIncoming() && hasNoMarkingFields()) || isStaff();
       allow read: if ownsStudentResource() || isStaff();
-      allow update: if (canWriteCourseWork(request.resource.data, false) && ownsStudentResource() && ownsStudentIncoming() && ownershipFieldsUnchanged() && resource.data.get('reassessmentVoided', false) != true && markingFieldsUnchanged()) || isStaff();
+      allow update: if (canWriteCourseWork(request.resource.data, false) && hasCurrentAiPermission() && ownsStudentResource() && ownsStudentIncoming() && ownershipFieldsUnchanged() && resource.data.get('reassessmentVoided', false) != true && markingFieldsUnchanged()) || isStaff();
       allow delete: if isStaff();
     }
 
