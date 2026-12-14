@@ -248,7 +248,10 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
       else if (next && !(retailScenes.has(location) && contextualMarket)) location=next;
       const shopping = retailScenes.has(location) ? shoppingBeat(line) : "";
       const cue=scene.lineCues?.[i];
-      const selected=Object.hasOwn(STORY_ACTIONS,actions[index])?actions[index]:(rule?.[2] || storyAction(line));
+      const explicitAction=Object.hasOwn(STORY_ACTIONS,actions[index]);
+      let selected=explicitAction?actions[index]:(rule?.[2] || storyAction(line));
+      // The duet renderer owns the whole stage. Keep automatic dancing in the chosen location.
+      if(manual && location!=="stage" && !explicitAction && selected==="duet")selected="dance";
       const route=location==="directions"?directionRouteStep(line,routePosition):undefined;
       if(route)routePosition=route.to;
       const search=location==="homeSearch"?objectSearchStep(line,searchState):undefined;
@@ -270,7 +273,7 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
         labels.clock=time;
         if(!props.includes("clock"))props.unshift("clock");
       }
-      return {key:selected==="duet" && !(manual && choreography)?"stage":location,greeting,interview,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props,labels,shopping,route,search,weather,journey,dog};
+      return {key:selected==="duet"?"stage":location,greeting,interview,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props,labels,shopping,route,search,weather,journey,dog};
     });
     lastLocation=location;
     return {key:manual?override:automatic,start:scene.start,beats,objectKey};
