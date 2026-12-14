@@ -114,3 +114,16 @@ test("German and Kiswahili tests have direct links and distinct attempt filterin
   assert.deepEqual(filter("swahili").map(row=>row.id),["s"]);
   assert.deepEqual(filter("german").map(row=>row.id),["g","legacy"]);
 });
+
+test("placement lead mapping deduplicates retakes and respects latest contact permission",async()=>{
+ const {buildPlacementLeadRows}=await import("../src/services/placementAttemptService.js");
+ const first={id:"a",language:"german",email:"learner@example.com",phone:"+233201234567",consent:true,phoneConsent:true,startedAt:"2026-12-10",followup:{status:"contacted",at:"2026-12-10"}};
+ const retake={...first,id:"b",email:"LEARNER@example.com",startedAt:"2026-12-11",completedAt:"2026-12-11",score:{level:"A2",total:20},followup:undefined};
+ const rows=buildPlacementLeadRows([first,retake,{...retake,id:"c",language:"swahili"}],[]);
+ assert.equal(rows.length,2);
+ const german=rows.find(x=>x.language==="german");
+ assert.equal(german.id,"b");assert.equal(german.attemptCount,2);assert.equal(german.followup.status,"contacted");assert.equal(german.canCall,true);
+ assert.equal(buildPlacementLeadRows([first,{...retake,consent:false,phoneConsent:false,phone:""}],[]).length,0);
+ const emailOnly=buildPlacementLeadRows([{...retake,phoneConsent:false,phone:"",classEmails:true}],[])[0];
+ assert.equal(emailOnly.canCall,false);assert.equal(emailOnly.canEmail,true);
+});

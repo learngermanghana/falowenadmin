@@ -85,3 +85,42 @@ export async function fetchPlacementLeads(fetchLeads=fetchStudentLeads){
   }
   return result.leads;
 }
+
+const placementTime = row => String(row.startedAt || row.contactedAt || "");
+// Keep a separate prospect per language; the newest attempt controls contact permission.
+// Never revive an old opt-in after a newer result-only registration.
+export function buildPlacementLeadRows(attempts=[], onlineLeads=null) {
+  const groups=[];
+  for(const attempt of [...attempts].sort((a,b)=>placementTime(a).localeCompare(placementTime(b)))) {
+    const email=normalEmail(attempt.email),phone=normalPhone(attempt.phone),language=attempt.language||"german";
+    if(!email&&!phone)continue;
+    const matches=groups.filter(group=>group.language===language&&
+      ((email&&group.emails.has(email))||(phone&&group.phones.has(phone))));
+    const group=matches[0]||{language,emails:new Set(),phones:new Set(),attempts:[]};
+    if(!matches.length)groups.push(group);
+    for(const other of matches.slice(1)){
+      other.emails.forEach(x=>group.emails.add(x));other.phones.forEach(x=>group.phones.add(x));
+      group.attempts.push(...other.attempts);groups.splice(groups.indexOf(other),1);
+    }
+    if(email)group.emails.add(email);if(phone)group.phones.add(phone);
+    group.attempts.push(attempt);
+  }
+  return groups.map(group=>{
+    const ordered=group.attempts.sort((a,b)=>placementTime(b).localeCompare(placementTime(a)));
+    const latest=ordered[0];
+    const followup=ordered.map(x=>x.followup).filter(Boolean).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")))[0];
+    const lead=Array.isArray(onlineLeads)?leadForPlacement(latest,onlineLeads):null;
+    return {...latest,language:group.language,followup,lead,attemptCount:ordered.length,
+      conversionStage:Array.isArray(onlineLeads)?placementConversionStage(latest,lead):"Conversion unavailable",
+      canCall:latest.consent===true&&latest.phoneConsent===true&&/^\+[1-9]\d{7,14}$/.test(latest.phone||""),
+      canEmail:latest.consent===true&&(latest.classEmails===true||latest.classEmails===undefined)&&Boolean(latest.email)};
+  }).filter(row=>row.consent===true).sort((a,b)=>placementTime(b).localeCompare(placementTime(a)));
+}
+export async function savePlacementFollowup(auth,id,form){
+  const user=auth?.currentUser;
+  if(!user)throw Error("Administrator sign-in required.");
+  const response=await fetch(ENDPOINT,{method:"POST",headers:{Authorization:"Bearer "+await user.getIdToken(),"Content-Type":"application/json"},body:JSON.stringify({action:"followup",id,status:form.status,note:form.note,nextFollowUpAt:form.nextFollowUpAt}),cache:"no-store"});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.ok!==true)throw Error(result.error||"Could not save follow-up.");
+  return result;
+}
