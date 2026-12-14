@@ -16,3 +16,61 @@
 .presenter-lesson-report th, .presenter-lesson-report td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
 .presenter-lesson-report small { display: block; margin-top: 24px; color: #64748b; }
 @media (max-width: 600px) { .presenter-report-counts { grid-template-columns: repeat(2, 1fr); } .presenter-lesson-report { padding: 16px; } .presenter-lesson-report header { flex-wrap: wrap; } }
+
+/* Browser-only teaching board. Absolute overlay does not participate in
+   the existing stage grid, fit calculation, navigation or slide export. */
+.presenter-shared-controls { isolation: isolate; }
+.presenter-footer.presenter-shared-controls { position: relative; overflow: visible; z-index: 12; }
+.presenter-shared-controls .slide-annotation-toolbar {
+  position: absolute; right: 0; bottom: calc(100% + .4rem); z-index: 50;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .3rem;
+  box-sizing: border-box; width: max-content; max-width: min(90vw, 36rem);
+  padding: .55rem; border: 1px solid #94a3b8; border-radius: 12px;
+  background: #fff; color: #172033; box-shadow: 0 8px 28px #0f172a26;
+  font-size: .8rem;
+}
+.slide-annotation-toolbar button[aria-pressed="true"] { background: #dbeafe; color: #1e3a8a; border-color: #2563eb; }
+.slide-annotation-toolbar label { display: inline-flex; gap: .3rem; align-items: center; }
+.slide-annotation-toolbar select { font: inherit; max-width: 100px; }
+.presenter-content:has(> .slide-annotation-layer) { position: relative; }
+.presenter-content > .slide-annotation-layer {
+  position: absolute !important; z-index: 8 !important; margin: 0 !important;
+  padding: 0 !important; min-width: 0 !important; min-height: 0 !important;
+  max-width: none !important; max-height: none !important; display: block;
+  overflow: hidden; pointer-events: none; box-sizing: border-box;
+}
+.slide-annotation-ink { display: block; pointer-events: none; }
+.slide-annotation-layer[data-active="true"] .slide-annotation-ink { pointer-events: auto; touch-action: none; cursor: crosshair; }
+.slide-annotation-note { position: absolute; box-sizing: border-box; font: 700 clamp(1rem, 2vw, 1.5rem)/1.35 system-ui, sans-serif; text-align: left; }
+.slide-annotation-note textarea, .slide-annotation-note-text {
+  box-sizing: border-box; display: block; width: 100%; padding: .35rem;
+  color: inherit; font: inherit; background: #fffef4f2; border-radius: 6px;
+  white-space: pre-wrap; overflow-wrap: anywhere; text-align: left;
+}
+.slide-annotation-note textarea { border: 1px dashed #64748b; resize: vertical; }
+.slide-annotation-note-text { border: 1px solid #cbd5e1; max-height: 12rem; overflow: hidden; }
+@media print { .slide-annotation-layer, .slide-annotation-toolbar { display: none !important; } }
+
+/* Blank board uses independent coordinates and hides the current teaching
+   content without unmounting it or changing lesson/attendance state. */
+.presenter-content:has(> .slide-annotation-layer[data-whiteboard="true"]) > :not(.slide-annotation-layer) { visibility: hidden; }
+.presenter-content > .slide-annotation-layer[data-whiteboard="true"] {
+  background-color: #fff;
+  background-image: radial-gradient(#d8e0e8 1px, transparent 1px);
+  background-size: 22px 22px;
+  pointer-events: auto;
+}
+.slide-annotation-note { min-width: 0; min-height: 0; }
+.slide-annotation-note[data-editing="true"] {
+  display: flex; flex-direction: column; background: #fffef4;
+  border: 1px dashed #64748b; border-radius: 6px; overflow: hidden;
+}
+.slide-note-tools { display: flex; align-items: center; gap: 2px; background: #e8eef5; flex: 0 0 auto; }
+.slide-annotation-note .slide-note-tools button, .slide-annotation-note .slide-note-resize {
+  border: 0; background: #e8eef5; color: #172033; font: 700 13px/1.1 system-ui, sans-serif;
+  min-height: 26px; min-width: 26px; padding: 3px; margin: 0;
+}
+.slide-note-tools .slide-note-move { cursor: move; touch-action: none; }
+.slide-annotation-note .slide-note-resize { align-self: flex-end; cursor: nwse-resize; touch-action: none; }
+.slide-annotation-note textarea { flex: 1 1 0; min-height: 0; resize: none; border: 0; border-radius: 0; }
+.slide-annotation-note-text { height: 100%; max-height: none; overflow: auto; }

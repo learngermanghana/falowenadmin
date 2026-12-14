@@ -116,5 +116,7 @@ jobs:
         run: node --test tests/a1-day4-visual-presenter.test.js tests/a1-day4-foundation-song.test.js tests/a1-music-presenter-stage.test.js tests/curated-r2-song-slides.test.js tests/b1-day24-music-slides.test.js tests/b1-day25-music-intro.test.js
       - name: Verify classroom game finales
         run: node --test tests/classroom-game-finale.test.js
+      - name: Verify browser-only teaching annotations
+        run: node --test tests/slide-annotations.test.mjs
       - name: Build production bundle
         run: npm run build

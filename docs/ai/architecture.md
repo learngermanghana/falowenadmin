@@ -56,3 +56,7 @@ See the [per-game classroom animation coverage](../game-animation-audit.md) for 
 ### Marketing media library
 
 The owner-only Social Media Studio tab reads `/api/marketing-media`, a public read-only catalog of explicitly approved, content-addressed screenshots in a separate marketing R2 bucket. Capture is an interactive local Playwright command with a synthetic learner UID guard; human review and a separate explicit publish step are mandatory. The server reads only the configured public catalog, never lists private R2 storage or accesses learner records. No scheduler, automatic social publishing, or new student MCP permissions. See [Marketing Media Library](../marketing-media-library.md).
+
+### Teaching board (browser-only)
+
+All three admin presenters share the annotation toolbar. Teachers can select Pointer, Pen, Highlighter, Text box or Eraser, select ink, undo and clear. Text mode offers drag handles for moving and resizing notes (arrow keys also work), font sizing, and delete. Whiteboard opens a separate blank dotted canvas per lesson; Back to slide restores the annotated teaching content without unmounting its activities. Slide notes and whiteboard notes are independent, temporary React state; they are not saved on reload or exit, exported, shared via backend, or used for attendance/assessment. Existing screen sharing shows the visible board. Significant layout reflow may require repositioning marks. No additional server requests, database operations, storage or meeting service. Test real touch/mouse and full-screen layouts before release.

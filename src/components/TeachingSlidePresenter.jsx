@@ -11,7 +11,7 @@ import PresenterReadingTranslation from "./PresenterReadingTranslation.jsx";
 import InlineReadingTranslations from "./InlineReadingTranslations.jsx";
 import useReadingTranslation from "../hooks/useReadingTranslation.js";
 import LessonSongStage from "./LessonSongStage.jsx";
-import PresenterControls, { PresenterActions, PresenterStageJump, usePresenterKeyboard } from "./PresenterControls.jsx";
+import PresenterControls, { PresenterActions, PresenterStageJump, useSlideAnnotations, SlideAnnotationLayer, usePresenterKeyboard } from "./PresenterControls.jsx";
 import C2GrammarTeaching from "./C2GrammarTeaching.jsx";
 import { getB2CoreTeaching } from "../data/b2CoreTeaching.js";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -462,6 +462,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   const [readingPhase, setReadingPhase] = useState("idle");
   const [activeReadingAssignment, setActiveReadingAssignment] = useState(null);
   const stage = stages[stageIndex] || stages[0];
+  const annotations = useSlideAnnotations(JSON.stringify([slide.id, stageIndex, stage?.id, stage?.type === 'question-reveal' ? questionIndex : 0, contentPage, lecturePage]), slide.id);
   const readingTranslation=useReadingTranslation(slide.assignmentId,JSON.stringify([
     stage?.id,stage?.textDe,stage?.intro,stage?.example,stage?.tension,stage?.question,
     activeReadingAssignment?.chunk?.text || ""
@@ -968,7 +969,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   }, []);
 
   usePresenterKeyboard({ previous, next, first: () => goTo(0), last: () => goTo(stages.length - 1),
-    blocked: reportOpen, preventNext: false });
+    blocked: annotations.whiteboard || reportOpen, preventNext: false });
 
   if (!stage) return null;
 
@@ -1063,7 +1064,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
           </div>
         ) : null}
         {focusMode ? (
-          <PresenterControls focus index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
+          <PresenterControls focus annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
             onPrevious={previous} onNext={next} onRestore={exitPresentationView} onReport={() => setReportOpen(true)} nextLabel={stage.type === "c2-analysis" && c2AnalysisStep < 2 ? (c2AnalysisStep === 0 ? "Check →" : "Decide →") : stage.type === "question-reveal" && questionIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"} />
         ) : null}
         <header className={`presenter-topbar ${advancedDesign && !advancedToolsOpen ? "advanced-tools-collapsed" : ""}`}>
@@ -2514,9 +2515,10 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
               )}
             </>
           )}
+          <SlideAnnotationLayer key={annotations.slideKey} board={annotations} />
         </main>
 
-        <PresenterControls index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
+        <PresenterControls annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
             onPrevious={previous} onNext={next} onRestore={exitPresentationView} onReport={() => setReportOpen(true)} nextLabel={stage.type === "c2-analysis" && c2AnalysisStep < 2 ? (c2AnalysisStep === 0 ? "Check →" : "Decide →") : stage.type === "question-reveal" && questionIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"}
           nextLessonHref={nextLessonHref} nextLessonLabel={nextLessonLabel} />
       </div>
