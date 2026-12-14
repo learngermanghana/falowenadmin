@@ -15,6 +15,7 @@ Reviewed: 2026-11-01.
 | Music analytics and consent | [Music analytics](../music-analytics.md) |
 | Live classes | [Curriculum contract](../live-class-curriculum-contract.md) |
 | Event / webhook changes | [Integration event hub](../integration-event-hub.md) |
+| Marketing Media | [Capture, approve and retrieve screenshots](../marketing-media-library.md) |
 | Student platform | [Learner AGENTS.md](https://github.com/learngermanghana/falowenexamtrainer/blob/main/AGENTS.md) |
 
 Admin and learner apps are deployed independently, but some identifiers and payloads cross repository boundaries. Update their contracts and regression tests together. Never derive individual learner account state from public help.

@@ -52,3 +52,7 @@ The existing German classroom finale and Kiswahili immersive A1 presenter reuse 
 
 The classroom browser audit mounts the registered finale components with transient classroom storage. The Kiswahili markets use distinct product, negotiation, payment and exit stops. The shared advanced scenes keep longer decision prompts and their movement in view, and animated previews follow the current round. Browser fixtures exercise desktop clicks and emulated mobile taps without classroom authentication.
 See the [per-game classroom animation coverage](../game-animation-audit.md) for the registry, fixes and browser results.
+
+### Marketing media library
+
+The owner-only Social Media Studio tab reads `/api/marketing-media`, a public read-only catalog of explicitly approved, content-addressed screenshots in a separate marketing R2 bucket. Capture is an interactive local Playwright command with a synthetic learner UID guard; human review and a separate explicit publish step are mandatory. The server reads only the configured public catalog, never lists private R2 storage or accesses learner records. No scheduler, automatic social publishing, or new student MCP permissions. See [Marketing Media Library](../marketing-media-library.md).
