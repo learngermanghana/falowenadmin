@@ -62,8 +62,54 @@ function match(text){
   const key = Object.keys(terms).find(key => terms[key].test(value));
   return key === "produce" ? "market" : key || "";
 }
+function routineTime(line) {
+  const text=line.toLowerCase();
+  const hours={"kumi na mbili":6,"kumi na moja":5,kumi:4,moja:7,mbili:8,tatu:9,nne:10,saba:1,tisa:3};
+  const hour=text.match(/^saa (kumi na mbili|kumi na moja|kumi|moja|mbili|tatu|nne|saba|tisa)\b/)?.[1];
+  if(!hour) return text.startsWith("na dakika ishirini") ? "5:20" : "";
+  if(text.includes("kasorobo"))return (hours[hour]-1)+":45";
+  return hours[hour]+(text.includes("na nusu")?":30":text.includes("na robo")?":15":text.includes("dakika kumi")?":10":":00");
+}
+
+// Recording-specific cues shared by teaching playback and Studio exports.
+function lessonChoreography(title, objectKey) {
+  const name = String(title).trim().toLowerCase();
+  if (objectKey === "swahili/music/A1/day-13/Tunasoma Saa Pamoja.mp3.mpeg" || name === "tunasoma saa pamoja") {
+    return {opening:"school", clock:true, rules:[
+      [/habari gani/, "school", "greet"],
+      [/tunaimba|tunasoma saa|shughuli za kila siku/, "stage", "duet"],
+      [/saa ngapi|asubuhi mpaka|na robo.*nusu|dakika (kumi na tano|thelathini)|arobaini|ni saa mbili/, "school", "talk"],
+      [/kumi na mbili asubuhi|ninaamka|mazoezi|ninaanza siku/, "bedroom", "dance"],
+      [/ninanawa|ninaoga|ninavaa|kuswaki|ninaswaki/, "home", "idle"],
+      [/kiamsha|ninakula/, "home", "eat"],
+      [/kwenda shule|ninarudi/, "city", "walk"],
+      [/tunaandika|kuandika/, "school", "write"],
+      [/masomo|saa mbili asubuhi|tunajifunza/, "school", "work"],
+      [/tunapumzika|tunazungumza|tunafurahi|saba mchana/, "community", "talk"],
+      [/familia/, "family", "talk"],
+      [/ninacheza/, "nature", "dance"],
+      [/kitabu/, "home", "read"],
+      [/ninalala|usiku mwema|siku yangu imekwisha|saa tatu usiku/, "bedroom", "rest"],
+      [/ninapumzika/, "home", "rest"]
+    ]};
+  }
+  if (objectKey === "music/b1/day-03/Träume warten auf mich.mp3" || name === "wo ein wille ist") {
+    return {opening:"school", rules:[
+      [/großen traum|von vorne/, "school", "write"],
+      [/glaubten|kopf nicht hängen/, "school", "talk"],
+      [/wo ein wille|im wege|höhen|schatten|weg fand/, "nature", "walk"],
+      [/gebe nicht auf|träume warten/, "stage", "duet"],
+      [/schliefen/, "bedroom", "rest"],
+      [/zähne|zweifel|selbst in die hand/, "work", "work"],
+      [/zeiten zu warten/, "city", "wait"]
+    ]};
+  }
+}
+
 export function chooseStoryScene({line="",screen="",title="",topic="",override="auto",objectKey=""}={}){
   if(override!=="auto" && Object.hasOwn(STORY_SCENES,override))return override;
+  const choreography=lessonChoreography(title,objectKey);
+  if(choreography)return choreography.opening;
   const named=String(title||"").normalize("NFC").toLowerCase();
   if(/\bein abend zu zweit\b/u.test(named))return "restaurant";
   if(/\bdie karte funktioniert nicht\b/u.test(named))return "bank";
@@ -160,6 +206,7 @@ function explicitLocation(line,appointment,travelDream){
   return match(text);
 }
 export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={},objectKey=""}={}){
+  const choreography=lessonChoreography(title,objectKey);
   const repeated=new Map();
   let lastLocation="", interviewLocation="prepare";
   let greetingState, routePosition, searchState, weatherState, dogState, transportState="bike";
@@ -179,13 +226,15 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
     const override=overrides[index];
     const manual=override&&override!=="auto"&&Object.hasOwn(STORY_SCENES,override);
     const firstExplicit=scene.lines.map(line=>explicitLocation(line,appointment,travelDream)).find(Boolean);
-    const automatic=greetingSong?"greetings":interviewSong?"interview":friendGrammar?"friendGrammar":dogCases?"dogCases":radZug?"radZug":weatherAppointment?"weatherAppointment":objectSearch?"homeSearch":directions?"directions":repeated.get(signature)||firstExplicit||lastLocation||chooseStoryScene({screen,title,topic});
+    const automatic=choreography?.opening || (greetingSong?"greetings":interviewSong?"interview":friendGrammar?"friendGrammar":dogCases?"dogCases":radZug?"radZug":weatherAppointment?"weatherAppointment":objectSearch?"homeSearch":directions?"directions":repeated.get(signature)||firstExplicit||lastLocation||chooseStoryScene({screen,title,topic}));
     repeated.set(signature,automatic);
     let location=manual?override:(lastLocation||automatic);
     const beats=scene.lines.map((line,i)=>{
+      const rule=choreography?.rules.find(([pattern])=>pattern.test(line.toLowerCase()));
       const next=explicitLocation(line,appointment,travelDream);
       const contextualMarket = next === "market" && !/\b(?:wochen)?markt\b/iu.test(line);
       if (manual) location=override;
+      else if (choreography) location=rule?.[1] || location;
       else if (greetingSong) location="greetings";
       else if (interviewSong) location="interview";
       else if (friendGrammar) location="friendGrammar";
@@ -197,7 +246,7 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
       else if (next && !(retailScenes.has(location) && contextualMarket)) location=next;
       const shopping = retailScenes.has(location) ? shoppingBeat(line) : "";
       const cue=scene.lineCues?.[i];
-      const selected=Object.hasOwn(STORY_ACTIONS,actions[index])?actions[index]:storyAction(line);
+      const selected=Object.hasOwn(STORY_ACTIONS,actions[index])?actions[index]:(rule?.[2] || storyAction(line));
       const route=location==="directions"?directionRouteStep(line,routePosition):undefined;
       if(route)routePosition=route.to;
       const search=location==="homeSearch"?objectSearchStep(line,searchState):undefined;
@@ -212,7 +261,14 @@ export function buildStoryPlan(scenes,{title="",topic="",overrides={},actions={}
       if(journey)transportState=journey;
       const interview=location==="interview"?interviewStep(line,interviewLocation):undefined;
       if(interview)interviewLocation=interview.stage;
-      return {key:selected==="duet"?"stage":location,greeting,interview,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props:vocabularyProps(line),labels:vocabularyLabels(line),shopping,route,search,weather,journey,dog};
+      const labels=vocabularyLabels(line);
+      const props=vocabularyProps(line);
+      const time=choreography?.clock && routineTime(line);
+      if(time){
+        labels.clock=time;
+        if(!props.includes("clock"))props.unshift("clock");
+      }
+      return {key:selected==="duet" && !(manual && choreography)?"stage":location,greeting,interview,start:Number.isFinite(cue?.start)?cue.start:(i===0?scene.start:null),end:cue?.end??scene.lineCues?.[i+1]?.start,action:selected,mood:storyMood(line),props,labels,shopping,route,search,weather,journey,dog};
     });
     lastLocation=location;
     return {key:manual?override:automatic,start:scene.start,beats,objectKey};
