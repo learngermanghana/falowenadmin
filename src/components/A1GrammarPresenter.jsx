@@ -4,7 +4,7 @@ import { appendVideoExportStage } from "../utils/advancedLectureScenes.js";
 import A1ClassroomCards from "./A1ClassroomCards.jsx";
 import ClassroomGame from "./ClassroomGame.jsx";
 import { withClassroomGameFinale } from "../utils/classroomGameFinale.js";
-import PresenterControls, { PresenterActions, PresenterStageJump, usePresenterKeyboard } from "./PresenterControls.jsx";
+import PresenterControls, { PresenterActions, PresenterStageJump, useSlideAnnotations, SlideAnnotationLayer, usePresenterKeyboard } from "./PresenterControls.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildTeacherSlideSupport } from "../data/teacherSlideSupport.js";
 import { getA1GrammarChecks } from "../data/a1GrammarChecks.js";
@@ -778,6 +778,7 @@ export default function A1GrammarPresenter({
     expired: false,
   });
   const stage = stages[stageIndex] || stages[0];
+  const annotations = useSlideAnnotations(JSON.stringify([slide.id, stageIndex, stage?.id, stage?.type === 'check' ? itemIndex : 0]));
   const classroomLayout = stages[0]?.classroomLayout === true;
   const isMusicStage = stage?.type === "published-music" || stage?.id === "a1-day16-negation-music-reading";
   const stagePhoto = getPresenterSlidePhoto(slide, stage);
@@ -1050,7 +1051,7 @@ export default function A1GrammarPresenter({
           </div>
         ) : null}
         {focusMode ? (
-          <PresenterControls focus index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
+          <PresenterControls annotations={annotations} focus index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
             onPrevious={previous} onNext={next} onRestore={exitPresentationView} onReport={() => setReportOpen(true)} nextTitle={nextTitle} nextLabel={participationCheckMode ? "Continue lesson →" : manualCheckMode && itemIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"} />
         ) : null}
         <header className="presenter-topbar">
@@ -1485,9 +1486,10 @@ export default function A1GrammarPresenter({
               </ul>
             </>
           )}
+          <SlideAnnotationLayer key={annotations.slideKey} board={annotations} />
         </main>
 
-        <PresenterControls compact={!focusMode} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
+        <PresenterControls annotations={annotations} compact={!focusMode} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
             onPrevious={previous} onNext={next} onRestore={exitPresentationView} onReport={() => setReportOpen(true)} nextTitle={nextTitle} nextLabel={participationCheckMode ? "Continue lesson →" : manualCheckMode && itemIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"}
           nextLessonHref={nextLessonHref} nextLessonLabel={nextLessonLabel} />
       </div>

@@ -17,7 +17,7 @@ import { swahiliB1Day26 } from "../data/swahiliB1Day26.js";
 import { swahiliB1Day27 } from "../data/swahiliB1Day27.js";
 import { swahiliB1Day28 } from "../data/swahiliB1Day28.js";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import PresenterControls, { PresenterActions, PresenterStageJump } from "./PresenterControls.jsx";
+import PresenterControls, { PresenterActions, PresenterStageJump, useSlideAnnotations, SlideAnnotationLayer } from "./PresenterControls.jsx";
 import SwahiliA2LessonStage from "./SwahiliA2LessonStage.jsx";
 import PresenterSessionTimer from "./PresenterSessionTimer.jsx";
 import PresenterStudentPicker from "./PresenterStudentPicker.jsx";
@@ -173,6 +173,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
   const [presenting, setPresenting] = useState(Boolean(slideId) && present);
   const [focusMode, setFocusMode] = useState(false);
   const stage = stages[index] ?? stages[0];
+  const annotations = useSlideAnnotations(JSON.stringify([slideId, index, stage?.id, grammarPage]));
   const contentRef = useRef(null);
   useEffect(() => {
     if (contentRef.current) contentRef.current.scrollTop = 0;
@@ -350,9 +351,10 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
         )}
 
         {notesVisible && <aside className="swahili-a2-presenter__notes"><strong>Teacher notes</strong><p>{stage.notes}</p></aside>}
+          <SlideAnnotationLayer key={annotations.slideKey} board={annotations} />
       </div>
 
-      <PresenterControls
+      <PresenterControls annotations={annotations}
         focus={focusMode}
         index={index}
         total={stages.length}

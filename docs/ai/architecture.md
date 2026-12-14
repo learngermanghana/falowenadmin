@@ -52,3 +52,7 @@ The existing German classroom finale and Kiswahili immersive A1 presenter reuse 
 
 The classroom browser audit mounts the registered finale components with transient classroom storage. The Kiswahili markets use distinct product, negotiation, payment and exit stops. The shared advanced scenes keep longer decision prompts and their movement in view, and animated previews follow the current round. Browser fixtures exercise desktop clicks and emulated mobile taps without classroom authentication.
 See the [per-game classroom animation coverage](../game-animation-audit.md) for the registry, fixes and browser results.
+
+### Teaching slide annotations
+
+All three admin presenters share a browser-only annotation toolbar in PresenterControls. Teachers can select Pointer, Pen, Highlighter, Text box or Eraser, choose ink, undo or clear the current slide. Marks are keyed by the lesson and visible stage/page, held only in mounted React memory, and disappear on presenter exit or reload. Switch to Pointer or Done annotating to resume interacting with existing slide controls; ordinary screen sharing includes the visible marks. Annotations are not written to Firebase, transmitted through Vercel, included in slide exports or reflected in participation/attendance. The first version uses slide-content coordinates; after major layout reflow, clear and redraw if necessary. No meeting service or backend changes.
