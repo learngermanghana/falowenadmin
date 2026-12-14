@@ -19,3 +19,8 @@ test('B1 chorus alternates journey and duet, preserving overrides',()=>{
   assert.equal(resolveStoryBeat(p,3).action,'duet');
   assert.equal(plan('Wo ein Wille ist',lines,{overrides:{0:'city'},actions:{0:'talk'}}).beats[1].key,'city');
 });
+
+test('split phrases preserve the intended clock reading',()=>{
+  const p=plan('Tunasoma Saa Pamoja',['Saa tatu kasorobo—','Ni saa mbili na dakika','Arobaini na tano!','Saa kumi na moja','Na dakika ishirini,']);
+  assert.deepEqual(p.beats.map(b=>b.labels.clock),['8:45','8:45','8:45','5:20','5:20']);
+});
