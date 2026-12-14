@@ -64,6 +64,8 @@ function match(text){
 }
 function routineTime(line) {
   const text=line.toLowerCase();
+  if(text.startsWith("ni saa mbili na dakika") || text.startsWith("arobaini na tano"))return "8:45";
+  if(text.trim()==="saa kumi na moja")return "5:20";
   const hours={"kumi na mbili":6,"kumi na moja":5,kumi:4,moja:7,mbili:8,tatu:9,nne:10,saba:1,tisa:3};
   const hour=text.match(/^saa (kumi na mbili|kumi na moja|kumi|moja|mbili|tatu|nne|saba|tisa)\b/)?.[1];
   if(!hour) return text.startsWith("na dakika ishirini") ? "5:20" : "";
