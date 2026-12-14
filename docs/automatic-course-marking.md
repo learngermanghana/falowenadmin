@@ -48,6 +48,11 @@ Saved-work retrieval is optional and starts only when clicked. It uses the selec
 
 The bundled B1 Day 24 reference is aligned with learner PR #3407 (five approved questions; A, B, A, C, A). Release the learner questions before the Admin snapshot sync. Historical work from the previous optional-listening period needs individual review against the content available at submission time.
 
+Submission documents under `submissions/{level}/posts/{submissionId}`
+are handled only by the posts trigger. The general nested trigger skips that
+reserved segment so marking and assignment-based attendance do not do the same
+lookup twice. Regular check-ins and manual class completion are separate.
+
 ## Kiswahili workbooks
 
 New authenticated workbook submissions carry a server-owned contract marker and

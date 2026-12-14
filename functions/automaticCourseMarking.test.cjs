@@ -639,3 +639,44 @@ test('B1 Day 2 worker publishes the same version-specific answers as the objecti
     assert.equal(selected.totalAnswers, 12);
   }
 });
+
+test("each submission path reaches the marking and assignment attendance pipeline through one trigger", async () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const vm = require("node:vm");
+  const source = fs.readFileSync(path.join(__dirname, "index.js"), "utf8");
+  const triggerBlock = source.slice(source.indexOf("exports.createFlatSubmissionMarkingJob ="),
+    source.indexOf("// Staff-approved draft restorations"));
+  const calls = [];
+  const context = {
+    exports: {},
+    onDocumentCreated: ({ document }, handle) => ({ document, handle }),
+    createAutomaticMarkingJob: async (event, shape) => { calls.push([event.data.ref.path, shape]); },
+  };
+  vm.runInNewContext(triggerBlock, context);
+  const triggers = Object.values(context.exports);
+  assert.equal(triggers.length, 3);
+
+  for (const [submissionPath, expected] of [
+    ["submissions/s1", "flat"],
+    ["submissions/A2/learner-1/s2", "nested"],
+    ["submissions/A2/posts/s3", "posts"],
+  ]) {
+    const segments = submissionPath.split("/");
+    const handlers = triggers.flatMap(({ document, handle }) => {
+      const parts = document.split("/");
+      if (parts.length !== segments.length) return [];
+      const params = {};
+      for (const [i, part] of parts.entries()) {
+        const placeholder = /^\{(.+)\}$/.exec(part);
+        if (placeholder) params[placeholder[1]] = segments[i];
+        else if (part !== segments[i]) return [];
+      }
+      return [() => handle({ params, data: { ref: { path: submissionPath } } })];
+    });
+    assert.equal(handlers.length, expected === "posts" ? 2 : 1);
+    calls.length = 0;
+    await Promise.all(handlers.map(handle => handle()));
+    assert.deepEqual(calls, [[submissionPath, expected]]);
+  }
+});
