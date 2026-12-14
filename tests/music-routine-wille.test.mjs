@@ -24,3 +24,16 @@ test('split phrases preserve the intended clock reading',()=>{
   const p=plan('Tunasoma Saa Pamoja',['Saa tatu kasorobo—','Ni saa mbili na dakika','Arobaini na tano!','Saa kumi na moja','Na dakika ishirini,']);
   assert.deepEqual(p.beats.map(b=>b.labels.clock),['8:45','8:45','8:45','5:20','5:20']);
 });
+
+test('manual locations suppress automatic stage duets in both languages',()=>{
+  for(const [title,line] of [['Wo ein Wille ist','Ich gebe nicht auf, ich glaube an mich,'],['Tunasoma Saa Pamoja','Tunaimba, tunajifunza!']]){
+    const overrides={0:'city'};
+    const beat=resolveStoryBeat(plan(title,[line],{overrides}),0);
+    assert.equal(beat.key,'city');
+    assert.equal(beat.action,'dance');
+    assert.equal(resolveStoryBeat(plan(title,[line],{overrides:{0:'stage'}}),0).action,'duet');
+    const explicit=resolveStoryBeat(plan(title,[line],{overrides,actions:{0:'duet'}}),0);
+    assert.equal(explicit.key,'stage');
+    assert.equal(explicit.action,'duet');
+  }
+});
