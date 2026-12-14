@@ -672,6 +672,8 @@ export default function CanonicalAttendancePageV3() {
           </section>}
         </div>}
         {selected && !isStaff && !isAppAssessment(selected) && (selectedIsActiveCheckin || canEndClass || status === "cancelled" || status === "canceled") && (
+          <>
+            {(sendingReminder || sendingCheckinInvitation) && <p role="status">Automated delivery is still pending. Check whether students already received the email before manually sending a draft.</p>}
             <AttendanceBccEmailPanel
               key={checkinKey}
               rows={reminderRoster}
@@ -685,9 +687,10 @@ export default function CanonicalAttendancePageV3() {
               zoom={zoom}
               zoomLoading={zoomLoading}
               zoomError={zoomState.key === zoomKey && zoomState.error}
-              canRemind={classIsActive && !sessionLocked && !sessionBusy && !sendingReminder && !scheduleAction}
-              canInvite={classIsActive && sessionOpen && !sessionLocked && !sessionBusy && !sendingCheckinInvitation && !scheduleAction}
+              canRemind={classIsActive && !sessionLocked && !sessionBusy && !scheduleAction}
+              canInvite={classIsActive && sessionOpen && !sessionLocked && !sessionBusy && !scheduleAction}
             />
+          </>
         )}
         {selected && !isAppAssessment(selected) && (slidesUrl || lessonLinks.length > 0) ? <div className="session-attendance__actions">
           {slidesUrl && <a href={slidesUrl} target="_blank" rel="noopener noreferrer">Open slides</a>}
