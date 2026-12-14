@@ -515,10 +515,18 @@
 .swahili-reading-inline-sentence.is-assigned {background:#e9f5ff}
 .swahili-reading-inline-sentence.is-evidence {background:#e4f3e9}
 .swahili-reading-inline-sentence.is-selected {background:#edf1f8}
-.swahili-reading-inline-number {display:inline-block;vertical-align:baseline;background:transparent;border:0;padding:0 .18em;color:#286445;font:inherit;font-weight:800;cursor:pointer}
-.swahili-reading-inline-number[aria-pressed=true] {background:#d9e9dc;border-radius:4px}
-.swahili-reading-translation-support {display:grid;gap:6px;justify-items:start}
+.swahili-reading-inline-number {display:inline-block;vertical-align:baseline;background:#eef6f0;border:1px solid #8fb7a0;border-radius:6px;padding:0 .32em;min-width:1.6em;line-height:1.45;color:#20563a;font:inherit;font-weight:800;cursor:pointer;text-align:center}
+.swahili-reading-inline-number:hover {background:#dceee2;border-color:#26734a}
+.swahili-reading-inline-number[aria-pressed=true] {background:#21643f;border-color:#21643f;color:white}
+.swahili-reading-inline-number:focus-visible,.swahili-reading-translation:focus-visible {outline:3px solid #246baf;outline-offset:2px}
+.swahili-reading-translation-support {position:sticky;top:0;z-index:3;display:grid;gap:6px;align-self:start;min-width:0;padding:8px 12px;background:#fff;border:1px solid #b7cec1;border-radius:10px;box-shadow:0 2px 8px #162b2010}
+.swahili-reading-translation-actions {display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.swahili-reading-translation-actions small {color:#466353;font-size:.82rem;overflow-wrap:anywhere}
+.swahili-reading-translation-support .swahili-reading-translation {font-size:.9rem;font-weight:700;padding:7px 12px;min-height:36px;border-color:#26734a}
+.swahili-reading-translation-support .swahili-reading-english {display:grid;gap:3px;max-height:min(20vh,140px);overflow:auto;overscroll-behavior:contain;padding:7px 10px;border-radius:6px;background:#eef6f0;color:#173c2b;font-size:clamp(.9rem,1.5vw,1.15rem);margin:0!important;overflow-wrap:anywhere}
 .swahili-reading-translation-support p {margin:0}
 .swahili-reading-translation-support button:disabled {opacity:.65;cursor:default}
+.swahili-reading-inline-number {scroll-margin-block-start: min(30vh, 180px)}
+@media print {.swahili-reading-translation-support {position:static;box-shadow:none}}
 .swahili-reading-check-toggle {align-self:start;border:1px solid #26734a;border-radius:8px;background:white;color:#174c30;padding:8px 12px;font-weight:650;cursor:pointer}
 @media(max-width:650px){.swahili-classroom-passage.swahili-connected-reading{font-size:1.05rem;line-height:1.75;padding:12px}}
