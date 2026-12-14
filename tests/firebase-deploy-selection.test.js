@@ -170,3 +170,16 @@ test("ÖSD Studio changes target only the existing Firebase HTTP API", () => {
   assert.equal(selectFirebaseDeployTargets({ changedPaths }).mode, "targeted");
   assert.equal(selectFirebaseDeployTargets({ changedPaths: [...changedPaths, "functions/unknown.js"] }).mode, "full");
 });
+
+test("Kiswahili marking changes release only the automatic worker", () => {
+  const worker = "functions/swahiliAutomaticMarking.js";
+  const testFile = "functions/swahiliAutomaticMarking.test.cjs";
+  const plan = selectFirebaseDeployTargets({
+    changedPaths: [worker, testFile, "scripts/selectFirebaseDeployTargets.mjs", "tests/firebase-deploy-selection.test.js"],
+  });
+  assert.equal(plan.mode, "targeted");
+  assert.deepEqual(plan.targets, ["markSwahiliWorkbookAutomatically"]);
+  assert.equal(selectFirebaseDeployTargets({ changedPaths: [testFile] }).mode, "skip");
+  assert.match(fs.readFileSync(".github/workflows/deploy-firebase.yml", "utf8"),
+    /functions:falowenadmin:markSwahiliWorkbookAutomatically/);
+});

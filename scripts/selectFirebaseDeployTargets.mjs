@@ -39,6 +39,8 @@ export const WORKER_TARGETS = {
   "functions/automaticCourseMarking.test.cjs": [],
   "functions/scoreSheetUpsert.cjs": ["syncAutomaticCourseScore"],
   "functions/swahiliDeliveryStatus.js": ["publishSwahiliTutorResult", "syncAutomaticCourseScore"],
+  "functions/swahiliAutomaticMarking.js": ["markSwahiliWorkbookAutomatically"],
+  "functions/swahiliAutomaticMarking.test.cjs": [],
   "functions/swahiliResults.js": ["publishSwahiliTutorResult"],
   "functions/swahiliResults.test.cjs": [],
   // Test-only webhook stub refresh; no runtime function changed.
