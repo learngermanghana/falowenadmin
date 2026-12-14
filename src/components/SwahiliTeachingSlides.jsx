@@ -1,6 +1,7 @@
 import SwahiliClassroomGame from "./SwahiliClassroomGame.jsx";
 import {withSwahiliGameFinale,gameOnlyLessons} from "../utils/swahiliGameFinale.js";
 import LessonExportButton from "./LessonExportButton.jsx";
+import { SWAHILI_DAY_FIFTEEN_ADMIN_LESSON } from "../data/swahiliDayFifteenTeachingSlides.js";
 import { SWAHILI_DAY_TWELVE_ADMIN_LESSON, SWAHILI_DAY_THIRTEEN_ADMIN_LESSON } from "../data/swahiliDayTwelveThirteenTeachingSlides.js";
 import { SWAHILI_DAY_ELEVEN_ADMIN_LESSON } from "../data/swahiliDayElevenTeachingSlides.js";
 import { SWAHILI_MUSIC_TRACKS } from "../data/swahiliMusicTracks.js";
@@ -127,7 +128,7 @@ const dayElevenPresenterSlide = Object.freeze({
 });
 
 const calendarRoutinePresenters = Object.freeze(Object.fromEntries(
-  [SWAHILI_DAY_TWELVE_ADMIN_LESSON, SWAHILI_DAY_THIRTEEN_ADMIN_LESSON].map(lesson => [
+  [SWAHILI_DAY_TWELVE_ADMIN_LESSON, SWAHILI_DAY_THIRTEEN_ADMIN_LESSON, SWAHILI_DAY_FIFTEEN_ADMIN_LESSON].map(lesson => [
     lesson.id,
     Object.freeze({
       ...lesson,
