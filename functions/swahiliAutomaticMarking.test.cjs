@@ -59,7 +59,8 @@ function store(initial, previousReview) {
   const records = new Map([[path, initial], ...(previousReview ? [[reviewPath, previousReview]] : [])]);
   const ref = path => ({ path });
   const snapshot = (path, data) => ({ ref: ref(path), data: () => data });
-  const db = { doc: ref, runTransaction: fn => fn({
+  records.set("learnerAiConsent/learner", {allowed:true,version:1});
+  const db = { collection: name => ({doc: uid => ({get: async()=>({data:()=>records.get(name+"/"+uid)})})}), doc: ref, runTransaction: fn => fn({
     get: async target => snapshot(target.path, records.get(target.path)),
     set(target, value, options) {
       records.set(target.path, options?.merge ? { ...records.get(target.path), ...value } : value);
@@ -389,4 +390,18 @@ test("a tutor result saved during AI marking still wins at publication", async (
   assert.deepEqual(records.get(reviewPath), tutor);
   assert.equal(records.get(path).markingStatus, "completed");
   assert.equal([...records.keys()].some(key => key.startsWith("aiMarkingAudit/")), false);
+});
+
+test("Kiswahili withdrawal prevents both examiner calls and preserves manual review", async () => {
+  const { db, records, path, reviewPath, event } = store(workbook("day-11"));
+  records.set("learnerAiConsent/learner", {allowed:false,version:1});
+  let calls = 0;
+  const worker = createSwahiliAutomaticMarkingWorker({
+    db, examine: () => { calls++; }, serverTimestamp: () => "timestamp"
+  });
+  await worker(event);
+  assert.equal(calls,0);
+  assert.equal(records.get(path).markingStatus,"needs_review");
+  assert.equal(records.get(path).markingReason,"tutor_review_requested");
+  assert.equal(records.has(reviewPath),false);
 });

@@ -268,13 +268,17 @@ function createCourseMarkingWorker({ admin, db, loadReference, callAi, mark, now
         && (Boolean(referenceEntry.speakingParts?.length) || Object.values(referenceEntry.partGrading || {}).some(part => part.gradingMode === 'tutor_verified_speaking'));
       const serverSpeakingAssessment = speakingRequired
         ? await verifiedSpeakingAssessment(db, text, studentId, job.assignmentKey) : null;
+      const consentedCall = async payload => {
+        await require('./learnerAiConsent').requireConsent(db, studentId);
+        return callAi(payload);
+      };
       const markedResult = tutorSpeakingWorkbook
         ? emptySubmission
           ? { status: 'needs_review', score: null, finalScore: null,
               reviewReasons: ['No speaking transcript is available; review any saved recordings.'] }
-          : await assessDay19Transcript(callAi, text)
+          : await assessDay19Transcript(consentedCall, text)
         : emptySubmission ? emptySubmissionResult()
-        : await withMarkingTransport(callAi, () => mark({
+        : await withMarkingTransport(consentedCall, () => mark({
           submission: { ...submission, id: snap.id, path: snap.ref.path, text },
           submissionText: text, referenceEntry, serverSpeakingAssessment,
         }));
