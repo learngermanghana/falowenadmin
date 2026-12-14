@@ -2152,6 +2152,7 @@ app.post("/students/delete-account", async (req, res) => {
     await deleteMatchingCollectionGroupDocs("checkins", ["studentCode", "studentcode", "studentId", "uid", "email"], allValues, summary);
     await deleteKnownNestedSubmissionScopes(codeValues, summary);
     await removeStudentFromAttendanceMaps(allValues, summary);
+    await db.collection("learnerAiConsent").doc(student.uid || studentId).delete();
     summary.authUsersDeleted = await deleteAuthUserIfPresent({ uid: student.uid || studentId, email });
 
     const sheet = await deleteStudentRowsFromSheet({ studentId, studentCode, email, student });
@@ -2207,6 +2208,12 @@ app.post("/marking/ai", async (req, res) => {
       return res.json({ ok: true, result });
     }
 
+    const actor = await requireAuth(req).catch(() => null);
+    if (!actor || !(actor.admin === true || actor.staff === true ||
+        ["admin","staff","tutor"].includes(actor.role) ||
+        teacherAllowlist.includes(String(actor.email || "").toLowerCase()))) {
+      return res.status(403).json({message:"Authorized tutor required."});
+    }
     const learner = payload.submission || {};
     const uid = String(learner.studentId || learner.uid || learner.userId || payload.studentId || "").trim();
     if (!await require("./learnerAiConsent").allowed(db, uid)) {
