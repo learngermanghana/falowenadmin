@@ -2532,6 +2532,9 @@ exports.createFlatSubmissionMarkingJob = onDocumentCreated({ document: "submissi
 });
 
 exports.createNestedSubmissionMarkingJob = onDocumentCreated({ document: "submissions/{level}/{studentCode}/{submissionId}", retry: true }, async (event) => {
+  // The studentCode wildcard also matches the reserved "posts" segment.
+  // Its dedicated trigger owns both marking and assignment attendance credit.
+  if (event.params?.studentCode === "posts") return;
   await createAutomaticMarkingJob(event, "nested");
 });
 
