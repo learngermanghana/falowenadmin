@@ -77,3 +77,18 @@
 .slide-annotation-note .slide-note-resize { align-self: flex-end; cursor: nwse-resize; touch-action: none; }
 .slide-annotation-note textarea { flex: 1 1 0; min-height: 0; resize: none; border: 0; border-radius: 0; }
 .slide-annotation-note-text { height: 100%; max-height: none; overflow: auto; }
+
+/* Large, movable, collapsible teacher tools; no change to the slide grid. */
+.presenter-shared-controls .slide-annotation-toolbar {
+  max-width: min(calc(100vw - 16px), 42rem);
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  font-size: 14px;
+  gap: .35rem;
+}
+.slide-toolbar-header { flex: 1 0 100%; display: flex; gap: .35rem; flex-wrap: wrap; align-items: center; border-bottom: 1px solid #dbe2ea; padding-bottom: .3rem; }
+.slide-annotation-toolbar button { min-height: 38px; font-size: 13px; white-space: nowrap; }
+.slide-toolbar-grip { cursor: move; touch-action: none; }
+.slide-tool-symbol { display: inline-block; margin-right: .35em; font-size: 1.2em; }
+.slide-annotation-toolbar[data-collapsed="true"] .slide-toolbar-header { padding: 0; border: 0; }
+.slide-laser { filter: drop-shadow(0 0 5px #ef233c); }
