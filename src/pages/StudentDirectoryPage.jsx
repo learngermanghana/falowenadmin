@@ -22,6 +22,8 @@ import StudentCourseTypePanel, { resolveCourseType } from "../components/Student
 import StudentLearningStatusPanel from "../components/StudentLearningStatusPanel.jsx";
 import StudentEmergencyContact from "../components/StudentEmergencyContact.jsx";
 import { matchesStudentDirectorySearch } from "../utils/studentDirectorySearch.js";
+import { studentMaintenanceReasons, MAINTENANCE_LABELS } from "../utils/studentMaintenance.js";
+import OperationalSheetRecovery from "../components/OperationalSheetRecovery.jsx";
 import { emergencyContactEditorValues, emergencyContactEditedFields } from "../utils/studentEmergencyContact.js";
 import { calculatePaystackCharge, calculatePaystackGrossAmount, parseMoneyValue, PAYSTACK_CHARGE_RATE, STUDENT_PAYSTACK_CHARGE_SHARE } from "../utils/paystackCharges";
 import { studentPaymentDeadlineReminder } from "../utils/tuitionPaymentCountdown.js";
@@ -305,7 +307,7 @@ function getStudentLanguages({ program, secondaryProgram }) {
   return [...new Set([primary, secondary])].filter((language) => language === "german" || language === "swahili");
 }
 
-const DIRECTORY_VIEWS = new Set(["all", "trials", "attention", "archived", "university"]);
+const DIRECTORY_VIEWS = new Set(["all", "trials", "attention", "archived", "university", "maintenance"]);
 
 const HAMBURG_SIGNUP_LINK = "https://www.falowen.app/signup?invite=UH-KISWAHILI-A1";
 
@@ -332,6 +334,9 @@ export default function StudentDirectoryPage() {
   const [languageFilter, setLanguageFilter] = useState("");
   const [courseTypeFilter, setCourseTypeFilter] = useState("");
   const [signupDays, setSignupDays] = useState("");
+  const [maintenanceFilter,setMaintenanceFilter]=useState("");
+  const [maintenanceNow,setMaintenanceNow]=useState(()=>Date.now());
+  const [maintenanceSending,setMaintenanceSending]=useState("");
   const [selectedStudentId, setSelectedStudentId] = useState("");
   const [detailTab, setDetailTab] = useState("overview");
   const [mobileDetails, setMobileDetails] = useState(false);
@@ -367,13 +372,16 @@ export default function StudentDirectoryPage() {
     [attentionSummary.rows],
   );
 
+  const maintenanceRows = useMemo(()=>new Map(students.map(student=>[student.id,studentMaintenanceReasons(student,maintenanceNow)])),[students,maintenanceNow]);
+  const maintenanceCounts = useMemo(()=>Object.fromEntries(Object.keys(MAINTENANCE_LABELS).map(key=>[key,[...maintenanceRows.values()].filter(reasons=>reasons.includes(key)).length])),[maintenanceRows]);
   const viewStudents = useMemo(() => {
+    if(directoryView==="maintenance")return students.filter(student=>{const reasons=maintenanceRows.get(student.id)||[];return maintenanceFilter?reasons.includes(maintenanceFilter):reasons.length>0;});
     if (directoryView === "trials") return students.filter((student) => !isHamburgCohortStudent(student) && isTrialOrUnpaidStudent(student));
     if (directoryView === "university") return students.filter(isHamburgCohortStudent);
     if (directoryView === "attention") return sortStudentsByAttention(students).map(({ student }) => student);
     if (directoryView === "archived") return students.filter(isArchivedStudent);
     return students.filter((student) => !isArchivedStudent(student));
-  }, [directoryView, students]);
+  }, [directoryView, students, maintenanceRows, maintenanceFilter]);
 
   const directoryCounts = useMemo(() => ({
     all: students.filter((student) => !isArchivedStudent(student)).length,
@@ -381,7 +389,8 @@ export default function StudentDirectoryPage() {
     university: students.filter(isHamburgCohortStudent).length,
     attention: attentionSummary.total,
     archived: students.filter(isArchivedStudent).length,
-  }), [attentionSummary.total, students]);
+    maintenance: [...maintenanceRows.values()].filter(reasons=>reasons.length>0).length,
+  }), [attentionSummary.total, students, maintenanceRows]);
 
   const signupTimes = useMemo(
     () => new Map(students.map((student) => [student.id, getSignupTime(student)])),
@@ -844,6 +853,7 @@ export default function StudentDirectoryPage() {
               ["all", "All students"],
               ["trials", "Trials & unpaid"],
               ["attention", "Needs attention"],
+              ["maintenance", "Student maintenance"],
               ["archived", "Archived"],
               ["university", "University of Hamburg"],
             ].map(([view, label]) => (
@@ -893,6 +903,17 @@ export default function StudentDirectoryPage() {
 
         {activeTab === "directory" && (
           <>
+            {directoryView==="maintenance" && <section style={{display:"grid",gap:8,marginBottom:12}}>
+              <h3 style={{margin:0}}>Student maintenance</h3>
+              <p style={{margin:0}}>Review candidates using the existing student support tools. Verify payment and enrollment history before deleting. Expired paid contracts should be renewed or archived, not deleted.</p>
+              <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+                <button type="button" aria-pressed={!maintenanceFilter} onClick={()=>setMaintenanceFilter("")}>All candidates ({directoryCounts.maintenance})</button>
+                {Object.entries(MAINTENANCE_LABELS).map(([key,label])=><button key={key} type="button" aria-pressed={maintenanceFilter===key} onClick={()=>setMaintenanceFilter(key)}>{label} ({maintenanceCounts[key]})</button>)}
+                <button type="button" disabled={loading} onClick={async()=>{setLoading(true);setError("");try{const [records,classRows]=await Promise.all([listAllStudents(),listClassCohorts()]);setStudents(records);setClasses(classRows);setMaintenanceNow(Date.now());}catch(err){setError(err?.message||"Unable to refresh");}finally{setLoading(false);}}}>Refresh candidates</button>
+              </div>
+              <small>Calculated from the loaded student directory. Reminder candidates may already have been contacted; the server checks delivery history before sending.</small>
+              <OperationalSheetRecovery students={students} classes={classes} />
+            </section>}
             <label htmlFor="student-search" style={{ display: "block", fontWeight: 600, marginBottom: 6 }}>
               Search students
             </label>
@@ -957,6 +978,7 @@ export default function StudentDirectoryPage() {
               <>
                 <p style={{ marginTop: 0 }}>
                   Showing <strong>{filteredStudents.length}</strong> student record{filteredStudents.length === 1 ? "" : "s"} in <strong>{
+                    directoryView === "maintenance" ? "Student maintenance" :
                     directoryView === "attention" ? "Needs attention" :
                     directoryView === "trials" ? "Trials & unpaid" :
                     directoryView === "archived" ? "Archived" : "All students"
@@ -1017,6 +1039,7 @@ export default function StudentDirectoryPage() {
                                 {languages.length ? languages.map(languageName).join(" + ") : "Language unspecified"}
                                 {signupTime !== null && ` · Signed up ${signupDateFormatter.format(signupTime)}`}
                               </div>
+                              {directoryView==="maintenance" && <div style={{fontSize:12,color:"#92400e",marginTop:5}}>{(maintenanceRows.get(student.id)||[]).map(key=>MAINTENANCE_LABELS[key]).join(" · ")}</div>}
                               {learningStatus?.primaryReason ? (
                                 <div
                                   style={{
@@ -1205,6 +1228,18 @@ export default function StudentDirectoryPage() {
                               </div>
                             )}
                         <StudentAccountActivationPanel student={selectedStudent} draft={getDraft(selectedStudent)} onStudentUpdated={handleSupportStudentUpdated} pushToast={pushToast} />
+                        {directoryView==="maintenance" && (maintenanceRows.get(selectedStudent.id)||[]).includes("reminder") && <button type="button" disabled={Boolean(maintenanceSending)} onClick={async()=>{
+                          if(!window.confirm("Send the currently due trial message to this student?"))return;
+                          setMaintenanceSending(selectedStudent.id);
+                          try{
+                            const token=await auth.currentUser?.getIdToken();
+                            if(!token)throw new Error("Please sign in again.");
+                            const response=await fetch("/api/student-maintenance/trial-reminder",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({studentId:selectedStudent.id,confirm:true})});
+                            const data=await response.json();
+                            if(!response.ok||!data.ok)throw new Error(data.error||"Reminder failed");
+                            pushToast({type:data.sent?"success":"info",message:data.sent?"Trial reminder sent.":"No message sent: "+(data.reason||"not due")});
+                          }catch(err){pushToast({type:"error",message:err.message});}finally{setMaintenanceSending("");}
+                        }}>{maintenanceSending?"Sending…":"Send due trial reminder"}</button>}
                         <StudentSupportTools
                           student={selectedStudent}
                           draft={getDraft(selectedStudent)}
