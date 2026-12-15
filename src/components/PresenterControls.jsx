@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import './PresenterControls.css';
 
 export function usePresenterKeyboard({ previous, next, first, last, focus, exit, scope, blocked = false, preventNext = false }) {
@@ -46,7 +47,7 @@ export function PresenterStageJump({ stages, index, onChange }) {
 }
 
 export default function PresenterControls({ focus = false, compact = false, index, total, atStart, atEnd,
-  onPrevious, onNext, onRestore, onReport, nextLabel = 'Next slide →', nextTitle = '', nextLessonHref = '', nextLessonLabel = '', previewOnly = false, annotations = null, onFocus, peopleOpen, onTogglePeople }) {
+  onPrevious, onNext, onRestore, onReport, nextLabel = 'Next slide →', nextTitle = '', nextLessonHref = '', nextLessonLabel = '', previewOnly = false, annotations = null, dockAnnotations = false, onFocus, peopleOpen, onTogglePeople }) {
   const Tag = focus ? 'nav' : 'footer';
   return <Tag className={focus ? 'presenter-focus-dock presenter-shared-controls' : `presenter-footer presenter-shared-controls${compact ? ' is-compact' : ''}`} aria-label="Lesson navigation">
     <button type="button" onClick={onPrevious} disabled={atStart || annotations?.whiteboard} aria-label="Previous slide">← Previous</button>
@@ -57,7 +58,7 @@ export default function PresenterControls({ focus = false, compact = false, inde
     {focus && <button type="button" className="presenter-restore-control" onClick={onRestore} aria-label="Restore presenter controls">Restore controls</button>}
     {!focus && onFocus && <button type="button" onClick={onFocus} aria-keyshortcuts="F" title="F · Focus mode">Focus</button>}
     {focus && onTogglePeople && <button type="button" onClick={onTogglePeople} aria-pressed={peopleOpen}>{peopleOpen ? "Hide students" : "Students"}</button>}
-    {annotations && <SlideAnnotationToolbar board={annotations} />}
+    {annotations && <SlideAnnotationToolbar board={annotations} dockable={dockAnnotations} />}
     {!focus && !atEnd && !previewOnly && <button type="button" onClick={onReport}>Lesson report</button>}
     <button type="button" onClick={atEnd ? onReport : onNext} disabled={annotations?.whiteboard} title={nextTitle}>{atEnd ? (previewOnly ? 'Finish preview' : 'Finish lesson · report') : nextLabel}</button>
     {!focus && nextLessonHref && <a className="presenter-next-lesson" href={nextLessonHref}>Next lesson{nextLessonLabel ? ` · ${nextLessonLabel}` : ''} →</a>}
@@ -171,7 +172,87 @@ export function useSlideAnnotations(stageKey, lessonKey = stageKey) {
   };
 }
 
-export function SlideAnnotationToolbar({ board }) {
+export function SlideAnnotationToolbar({ board, dockable = false }) {
+  if (!dockable) return <FloatingAnnotationToolbar board={board} />;
+  return <>
+    <button type="button" aria-expanded={board.open} onClick={board.toggle}>
+      {board.open ? 'Done annotating' : 'Annotate'}
+    </button>
+    <button type="button" aria-pressed={board.whiteboard} onClick={board.toggleWhiteboard}>{board.whiteboard ? 'Back to slide' : 'Whiteboard'}</button>
+    {board.open && <DockedAnnotationTools board={board} />}
+  </>;
+}
+
+const QUICK_ANNOTATION_TOOLS = new Set(['pointer', 'vanish', 'text']);
+function DockedAnnotationTools({ board }) {
+  const anchor = useRef(null);
+  const moreButton = useRef(null);
+  const restoreFocus = useRef(false);
+  const [stage, setStage] = useState(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [dock, setDock] = useState(() => readAnnotationPrefs().annotationDock === 'left' ? 'left' : 'bottom');
+  useLayoutEffect(() => { setStage(anchor.current?.closest('.presenter-stage') || null); }, []);
+  useLayoutEffect(() => {
+    if (restoreFocus.current) {
+      restoreFocus.current = false;
+      moreButton.current?.focus();
+    }
+  }, [dock]);
+  const leftDock = dock === 'left' && Boolean(stage);
+  function changeDock() {
+    const next = leftDock ? 'bottom' : 'left';
+    saveAnnotationPrefs({ annotationDock: next });
+    restoreFocus.current = true;
+    setMoreOpen(false);
+    setDock(next);
+  }
+  const toolButton = ([value, label, key, symbol]) => (
+    <button key={value} type="button" aria-pressed={board.tool === value} aria-label={label}
+      title={label + ' (Alt+Shift+' + key + ')'} onClick={() => board.setTool(value)}>
+      <span aria-hidden="true" className="slide-dock-icon">{symbol}</span><span className="slide-dock-label">{label}</span>
+    </button>
+  );
+  const tools = <div className="slide-annotation-dock" data-dock={leftDock ? 'left' : 'bottom'} role="toolbar"
+    aria-label="Slide annotation tools" onKeyDown={event => {
+      if (event.key === 'Escape' && moreOpen) {
+        event.preventDefault();
+        setMoreOpen(false);
+        moreButton.current?.focus();
+        return;
+      }
+      const previous = leftDock ? 'ArrowUp' : 'ArrowLeft';
+      const next = leftDock ? 'ArrowDown' : 'ArrowRight';
+      if (![previous, next].includes(event.key) || event.target.parentElement !== event.currentTarget) return;
+      const buttons = [...event.currentTarget.querySelectorAll(':scope > button:not(:disabled)')];
+      const index = buttons.indexOf(event.target);
+      if (index < 0) return;
+      event.preventDefault();
+      buttons[(index + buttons.length + (event.key === next ? 1 : -1)) % buttons.length]?.focus();
+    }}>
+    {ANNOTATION_TOOLS.filter(([value]) => QUICK_ANNOTATION_TOOLS.has(value)).map(toolButton)}
+    <button type="button" aria-label="Undo" title="Undo" disabled={!board.canUndo} onClick={board.undo}>
+      <span aria-hidden="true" className="slide-dock-icon">↶</span><span className="slide-dock-label">Undo</span>
+    </button>
+    <button type="button" ref={moreButton} aria-expanded={moreOpen} title="More annotation tools"
+      onClick={() => setMoreOpen(value => !value)}>More</button>
+    {moreOpen && <div className="slide-dock-options" role="group" aria-label="More annotation tools">
+      <button type="button" onClick={changeDock}>{leftDock ? 'Dock at bottom' : 'Dock on left'}</button>
+      {ANNOTATION_TOOLS.filter(([value]) => !QUICK_ANNOTATION_TOOLS.has(value)).map(toolButton)}
+      <label>Ink <select aria-label="Annotation color" value={board.color} onChange={event => board.setColor(event.target.value)}>
+        {ANNOTATION_COLORS.map(([label, value]) => <option key={value} value={value}>{label}</option>)}
+      </select></label>
+      <label>Fade after <select aria-label="Vanishing pen duration" value={board.vanishMs} onChange={event => board.setVanishMs(Number(event.target.value))}>
+        {[3000, 5000, 10000].map(ms => <option key={ms} value={ms}>{ms / 1000} s</option>)}
+      </select></label>
+      <button type="button" disabled={!board.items.length && !board.temporaryItems.length} onClick={board.clear}>
+        {board.whiteboard ? 'Clear whiteboard' : 'Clear slide'}
+      </button>
+    </div>}
+  </div>;
+  return <><span hidden ref={anchor} />{leftDock ? createPortal(tools, stage) : tools}</>;
+}
+
+function FloatingAnnotationToolbar({ board }) {
   const toolbarRef = useRef(null);
   const drag = useRef(null);
   const [collapsed, setCollapsed] = useState(false);

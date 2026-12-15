@@ -1115,7 +1115,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
           </div>
         ) : null}
         {focusMode ? (
-          <PresenterControls focus peopleOpen={focusPeople ?? Boolean(readingModeActive || warmupPerStudent || interactiveOpening)} onTogglePeople={() => setFocusPeople(!(focusPeople ?? Boolean(readingModeActive || warmupPerStudent || interactiveOpening)))} annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
+          <PresenterControls focus peopleOpen={focusPeople ?? Boolean(readingModeActive || warmupPerStudent || interactiveOpening)} onTogglePeople={() => setFocusPeople(!(focusPeople ?? Boolean(readingModeActive || warmupPerStudent || interactiveOpening)))} dockAnnotations annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
             onPrevious={previous} onNext={next} onRestore={toggleFocus} onReport={() => setReportOpen(true)} nextLabel={stage.type === "c2-analysis" && c2AnalysisStep < 2 ? (c2AnalysisStep === 0 ? "Check →" : "Decide →") : stage.type === "question-reveal" && questionIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"} />
         ) : null}
         <header className={`presenter-topbar ${advancedDesign && !advancedToolsOpen ? "advanced-tools-collapsed" : ""}`}>
@@ -2569,7 +2569,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
           <SlideAnnotationLayer key={annotations.slideKey} board={annotations} />
         </main>
 
-        <PresenterControls onFocus={toggleFocus} annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
+        <PresenterControls onFocus={toggleFocus} dockAnnotations annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
             onPrevious={previous} onNext={next} onRestore={toggleFocus} onReport={() => setReportOpen(true)} nextLabel={stage.type === "c2-analysis" && c2AnalysisStep < 2 ? (c2AnalysisStep === 0 ? "Check →" : "Decide →") : stage.type === "question-reveal" && questionIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"}
           nextLessonHref={nextLessonHref} nextLessonLabel={nextLessonLabel} />
       </div>

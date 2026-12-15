@@ -344,7 +344,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
           <SlideAnnotationLayer key={annotations.slideKey} board={annotations} />
       </div>
 
-      <PresenterControls annotations={annotations}
+      <PresenterControls dockAnnotations annotations={annotations}
         focus={focusMode}
         index={index}
         total={stages.length}
