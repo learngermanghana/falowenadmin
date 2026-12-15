@@ -1331,7 +1331,7 @@ export default function A1GrammarPresenter({
                       <small>1. Imperativ oder Können Sie / Könnten Sie? 2. Bilde eine Bitte. 3. Reagiere auf die Bitte deines Partners.</small>
                     </div>
                   ) : <p className="presenter-question">{activeCheck?.questionDe}</p>}
-                  {stage.exitCheck || stage.examReadiness || stage.teil3ObjectCards ? (
+                  {participationCheckMode || stage.exitCheck || stage.examReadiness || stage.teil3ObjectCards ? (
                     <div className="presenter-question-actions">
                       <button type="button" data-presenter-reveal-next={showAnswer ? undefined : ""} onClick={() => setShowAnswer(value => !value)}>
                         {showAnswer ? "Antwort ausblenden" : "Antwort anzeigen"}
@@ -1376,7 +1376,7 @@ export default function A1GrammarPresenter({
                       ) : null}
                     </div>
                     );
-                    if (!(stage.exitCheck || stage.examReadiness || stage.teil3ObjectCards)) return <PresenterAnswerReveal
+                    if (!(participationCheckMode || stage.exitCheck || stage.examReadiness || stage.teil3ObjectCards)) return <PresenterAnswerReveal
                       key={JSON.stringify([stage.id, itemIndex, activeCheck?.id, activeCheck?.questionDe])}
                       hint={canShowHint ? activeCoaching.hintDe : activeCheck?.hintDe}
                       starter={activeCheck?.sentenceStarterDe} model={activeCheck?.answerDe} modelOpen={showAnswer} onModelOpenChange={setShowAnswer}>{fullModel}</PresenterAnswerReveal>;

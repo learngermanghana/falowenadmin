@@ -5,7 +5,7 @@ export function usePresenterKeyboard({ previous, next, first, last, focus, exit,
   useEffect(() => {
     function handleKey(event) {
       if (blocked || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
-        event.target?.closest?.('input, textarea, select, dialog, [contenteditable]:not([contenteditable="false"]), .sw-classroom-game, [role="application"]')) return;
+        event.target?.closest?.('input, textarea, select, dialog, [contenteditable]:not([contenteditable="false"]), .sw-classroom-game, [role="application"], [role="tablist"], [role="menu"], [role="toolbar"]')) return;
       const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
       if (key === ' ' && event.target?.closest?.('button, a, summary, [role="button"], [role="region"]')) return;
       if (['Home', 'End', 'PageUp', 'PageDown'].includes(key) && event.target?.closest?.('[role="region"]')) return;

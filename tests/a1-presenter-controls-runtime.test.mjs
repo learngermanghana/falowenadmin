@@ -152,9 +152,8 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
     const selectedQuestion = document.querySelector('.presenter-question').textContent.trim();
     const selectedCheck = checks.find(check => check.questionDe === selectedQuestion);
     assert.ok(selectedCheck, 'a distinct question must be assigned to the picked student');
-    await click(button('Hinweis'));
-    await click(button('Satzanfang'));
-    await click(button('Musterlösung'));
+    assert.equal(button('Hinweis'), undefined, 'scored turns must not offer hints before the response');
+    await click(button('Antwort anzeigen'));
     assert.ok(document.querySelector('.presenter-model-support')?.textContent.includes(selectedCheck.answerDe));
     assert.equal(document.querySelector('.presenter-question').textContent.trim(), selectedQuestion);
     assert.equal(loads, settledLoads, 'picking and revealing an answer must not restart roster restore');
