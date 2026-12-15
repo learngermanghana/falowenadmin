@@ -85,7 +85,7 @@ export async function retryAutomaticMarking(detail) {
   const [student, saved] = await Promise.all([getDoc(doc(db, detail.studentPath)), getDoc(doc(db, detail.row.submissionPath))]);
   if (!student.exists() || !saved.exists()) throw new Error('Student or submission is no longer available.');
   const work = saved.data();
-  if (work.reassessmentVoided || work.markingStatus === 'marked') throw new Error('This work is already marked or voided. Refresh the inbox.');
+  if (work.reassessmentVoided || work.feedbackSentToStudent === true) throw new Error('This work is already marked or voided. Refresh the inbox.');
   const studentId = student.data().uid || detail.row.studentId;
   const workUid = work.studentId || work.uid || work.userId;
   if (!studentId || (workUid && workUid !== studentId)) throw new Error('Student identity could not be verified.');
