@@ -3,7 +3,7 @@ import { grantPenaltyFreeReassessment } from '../services/penaltyFreeReassessmen
 import { REASSESSMENT_REASONS } from '../utils/penaltyFreeReassessment.js';
 import { filterMarkingInbox, markingInboxCategory } from '../utils/markingInbox.js';
 import './AutomaticMarkingReview.css';
-import { closeAutomaticMarkingReview, loadAutomaticMarkingPage, loadMarkingHealth, openAutomaticMarking, saveAutomaticMarkingReview } from '../services/automaticMarkingReviewService.js';
+import { closeAutomaticMarkingReview, loadAutomaticMarkingPage, loadMarkingHealth, openAutomaticMarking, retryAutomaticMarking, saveAutomaticMarkingReview } from '../services/automaticMarkingReviewService.js';
 import { assignmentTitle } from '../utils/assignmentTitle.js';
 import { markingReviewCopy } from '../utils/markingReviewCopy.js';
 import { auth } from '../firebase.js';
@@ -34,6 +34,8 @@ export default function AutomaticMarkingReview() {
   const [search, setSearch] = useState('');
   const [level, setLevel] = useState('');
   const [editing, setEditing] = useState(false);
+  const [retryResult, setRetryResult] = useState(null);
+  const [retryBusy, setRetryBusy] = useState(false);
   const [health, setHealth] = useState(null);
   const [healthBusy, setHealthBusy] = useState(false);
   const [healthError, setHealthError] = useState('');
@@ -52,7 +54,7 @@ export default function AutomaticMarkingReview() {
   }
   useEffect(() => { load(); }, []);
   async function open(row) {
-    setBusy(true); setError(''); setMessage(''); setCopyState(''); setDetail(null);
+    setBusy(true); setError(''); setMessage(''); setCopyState(''); setDetail(null); setRetryResult(null);
     try {
       const next = await openAutomaticMarking(row);
       setDetail(next); setEditing(false);
@@ -71,6 +73,26 @@ export default function AutomaticMarkingReview() {
       setDetail(null);
       setMessage('Result published to the student. Background synchronization is queued.');
       await load();
+    } catch (err) { setError(err.message); } finally { setBusy(false); }
+  }
+  async function markAgain() {
+    if (!detail || busy || retryBusy) return;
+    setBusy(true); setRetryBusy(true); setError(''); setMessage(''); setRetryResult(null);
+    try {
+      setRetryResult(await retryAutomaticMarking(detail));
+      setMessage('New marking completed. Review the proposed score and feedback before publishing.');
+    } catch (err) { setError(err.message); }
+    finally { setRetryBusy(false); setBusy(false); }
+  }
+  async function approveRetry() {
+    if (!detail || !retryResult || busy) return;
+    const proposed = retryResult.finalScore ?? retryResult.score;
+    if (detail.priorFailedAttempt && !window.confirm(`Replace the previous failed score with ${proposed}/100 for this new attempt? History will be preserved.`)) return;
+    setBusy(true); setError(''); setMessage('');
+    try {
+      await saveAutomaticMarkingReview(detail, { approve: true, retryResult });
+      setDetail(null); setRetryResult(null);
+      setMessage('New AI-assisted result approved and published to the student.'); await load();
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
   async function approveResult() {
@@ -168,11 +190,23 @@ export default function AutomaticMarkingReview() {
       {!isAutomaticResultPublished(detail.row) && <section aria-label="Review reasons"><h3>Why review is needed</h3>
         <ul>{automaticReviewReasons(detail).map(item => <li key={item}>{item}</li>)}</ul>
       </section>}
+      {!isAutomaticResultPublished(detail.row) && !detail.row.reassessmentVoided && detail.studentPath && <section aria-label="Re-mark assignment" style={{marginBottom:16}}>
+        <button type="button" disabled={busy || ['pending', 'marking'].includes(detail.job?.status)} onClick={markAgain}>{retryBusy ? 'Marking…' : retryResult ? 'Mark with AI again' : 'Mark with AI'}</button>
+        <p>Reassess the saved submission using the current marking system. Objective answers use the verified answer key; AI assessment requires student permission. Nothing is published until you approve.</p>
+        {retryResult && <div aria-label="New marking preview">
+          <h3>New marking preview</h3>
+          <p><strong>{retryResult.finalScore ?? retryResult.score}/100</strong> · Confidence: {retryResult.confidence ?? '—'}</p>
+          <p style={{whiteSpace:'pre-wrap'}}>{retryResult.feedback}</p>
+          {retryResult.reviewReasons?.length > 0 && <ul>{retryResult.reviewReasons.map((item, index) => <li key={index}>{typeof item === 'string' ? item : item.message || item.reason || item.code}</li>)}</ul>}
+          <button type="button" disabled={busy} onClick={approveRetry}>Approve new result &amp; publish</button>
+          <button type="button" disabled={busy} onClick={() => setRetryResult(null)}>Discard preview</button>
+        </div>}
+      </section>}
       <h3>Submitted work</h3>
       <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{detail.submission.submissionText || detail.submission.text || detail.submission.answer || detail.submission.workContent || 'No text available'}</pre>
       <h3>{original?.finalScore == null && original?.score == null ? 'No AI score · marking stopped' : 'Original AI result'}</h3>
       {original?.finalScore == null && original?.score == null
-        ? <p>Automatic marking did not produce a score. Review the reason above, then enter a tutor score and feedback if appropriate.</p>
+        ? <p>Automatic marking did not produce a score. Try Mark with AI above, or enter a tutor score and feedback if appropriate.</p>
         : <><p>Score: {original.finalScore ?? original.score}/100 · Confidence: {original.confidence ?? '—'}</p>
           <p style={{ whiteSpace: 'pre-wrap' }}>{original.feedback}</p></>}
       <details><summary>Marking evidence and answer key</summary><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON.stringify(detail.audit || original, null, 2)}</pre></details>
