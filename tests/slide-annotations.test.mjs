@@ -159,6 +159,6 @@ test('all three teacher presenters wire the shared layer and controls', () => {
     assert.match(source, /const annotations = useSlideAnnotations\(/);
     assert.match(source, /<SlideAnnotationLayer key=\{annotations.slideKey\} board=\{annotations\}/);
     assert.match(source, /<PresenterControls\b[^\n]*\bannotations=\{annotations\}/);
-    assert.equal(source.includes(' dockAnnotations annotations='), path !== 'SwahiliTeachingSlides.jsx');
+    assert.match(source, /<PresenterControls\b[^\n]*\bdockAnnotations\b/);
   }
 });

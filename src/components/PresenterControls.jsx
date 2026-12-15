@@ -190,7 +190,7 @@ function DockedAnnotationTools({ board }) {
   const restoreFocus = useRef(false);
   const [stage, setStage] = useState(null);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [dock, setDock] = useState(() => readAnnotationPrefs().germanDock === 'left' ? 'left' : 'bottom');
+  const [dock, setDock] = useState(() => readAnnotationPrefs().annotationDock === 'left' ? 'left' : 'bottom');
   useLayoutEffect(() => { setStage(anchor.current?.closest('.presenter-stage') || null); }, []);
   useLayoutEffect(() => {
     if (restoreFocus.current) {
@@ -201,7 +201,7 @@ function DockedAnnotationTools({ board }) {
   const leftDock = dock === 'left' && Boolean(stage);
   function changeDock() {
     const next = leftDock ? 'bottom' : 'left';
-    saveAnnotationPrefs({ germanDock: next });
+    saveAnnotationPrefs({ annotationDock: next });
     restoreFocus.current = true;
     setMoreOpen(false);
     setDock(next);
