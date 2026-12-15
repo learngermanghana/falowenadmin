@@ -125,7 +125,7 @@
 .a1day14-reveal { display: grid; justify-items: start; gap: 9px; }
 .a1day14-vocab-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
   gap: 13px;
 }
 .a1day14-vocab-card {
@@ -142,7 +142,10 @@
 }
 .a1day14-vocab-card strong {
   font-size: clamp(20px, 1.65vw, 28px);
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: auto;
+  max-width: 100%;
 }
 .a1day14-vocab-card button { font-size: clamp(13px, 1vw, 16px); padding: 9px 12px; }
 .a1day14-picture {
@@ -232,10 +235,18 @@
 .a1day14-workbook-link { display: inline-block; justify-self: start; text-decoration: none; }
 @media (max-width: 740px) {
   .a1day14-modal-grid, .a1day14-dialogue { grid-template-columns: 1fr; }
-  .a1day14-vocab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .a1day14-vocab-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); }
   .a1day14-panel { border-radius: 14px; }
   .a1day14-table th, .a1day14-table td { padding: 8px 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .a1day14 button { transition: none; }
 }
+
+.a1day14-vocab-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.a1day14-vocab-grid.is-expanded { grid-template-columns: minmax(0, 1fr); }
+.a1day14-vocab-grid.is-expanded .a1day14-vocab-card { padding: clamp(20px, 4vw, 48px); gap: 16px; }
+.a1day14-vocab-grid.is-expanded .a1day14-picture { font-size: clamp(65px, 9vw, 130px); }
+.a1day14-vocab-grid.is-expanded strong { font-size: clamp(27px, 4vw, 56px); }
+.a1day14-vocab-grid.is-expanded small { font-size: clamp(20px, 2.5vw, 32px); }
+.a1day14-vocab-grid.is-expanded .a1day14-example { font-size: clamp(20px, 2.5vw, 34px); box-sizing: border-box; }
