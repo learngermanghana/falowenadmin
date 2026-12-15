@@ -233,7 +233,8 @@ service cloud.firestore {
     match /learnerAiConsent/{uid} { allow read, write: if false; }
 
     match /submissions/{submissionId} {
-      allow create: if (canWriteCourseWork(request.resource.data, false) && hasCurrentAiPermission() && ownsStudentIncoming() && hasNoMarkingFields()) || isStaff();
+      // A1-8 is eligible for human tutor review without AI permission. Other assignments and updates retain the consent gate.
+      allow create: if (canWriteCourseWork(request.resource.data, false) && (hasCurrentAiPermission() || (request.resource.data.get('level', '') == 'A1' && request.resource.data.get('assignmentKey', '') == 'A1-8' && request.resource.data.get('status', '') == 'submitted')) && ownsStudentIncoming() && hasNoMarkingFields()) || isStaff();
       allow read: if ownsStudentResource() || isStaff();
       allow update: if (canWriteCourseWork(request.resource.data, false) && hasCurrentAiPermission() && ownsStudentResource() && ownsStudentIncoming() && ownershipFieldsUnchanged() && resource.data.get('reassessmentVoided', false) != true && markingFieldsUnchanged()) || isStaff();
       allow delete: if isStaff();
