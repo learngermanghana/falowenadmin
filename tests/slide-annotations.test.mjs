@@ -27,11 +27,33 @@ test('annotation board keeps local per-slide notes, clears and undoes; editing i
   }
   const root = createRoot(document.querySelector('#root'));
   const render = slide => React.act(() => root.render(React.createElement(Harness, { slide })));
-  const click = label => React.act(() => [...document.querySelectorAll('button')].find(b => b.textContent === label).click());
+  const click = label => React.act(() => [...document.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') || b.textContent) === label || b.textContent === label).click());
   try {
     await render('lesson:one');
     assert.equal(document.querySelector('.slide-annotation-layer'), null);
     await click('Annotate');
+    await click('Collapse tools');
+    assert.equal(document.querySelector('.slide-annotation-toolbar').dataset.collapsed, 'true');
+    await click('Show tools');
+    await React.act(() => document.querySelector('.slide-toolbar-grip').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true })));
+    assert.match(document.querySelector('.slide-annotation-toolbar').style.transform, /-24px/);
+    await click('Reset position');
+    await click('Spotlight');
+    await React.act(() => document.querySelector('.slide-annotation-ink').dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 10, clientY: 10 })));
+    assert.ok(document.querySelector('.slide-spotlight'));
+    await click('Laser pointer');
+    await React.act(() => document.querySelector('.slide-annotation-ink').dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 10, clientY: 10 })));
+    assert.ok(document.querySelector('.slide-laser'));
+    assert.equal(board.items.length, 0);
+    await click('Rectangle');
+    await React.act(() => {
+      const svg = document.querySelector('.slide-annotation-ink');
+      for (const type of ['pointerdown', 'pointermove', 'pointerup']) svg.dispatchEvent(new window.MouseEvent(type, { bubbles: true, button: 0, clientX: 10, clientY: 10 }));
+    });
+    assert.equal(board.items[0].points.length, 5);
+    await click('Undo');
+    await React.act(() => window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'v', altKey: true, shiftKey: true })));
+    assert.equal(board.tool, 'vanish');
     await click('Vanishing Pen');
     const duration = document.querySelector('[aria-label="Vanishing pen duration"]');
     assert.equal(duration.value, '3000');
