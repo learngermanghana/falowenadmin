@@ -145,3 +145,93 @@
 .slide-tool-symbol { display: inline-block; margin-right: .35em; font-size: 1.2em; }
 .slide-annotation-toolbar[data-collapsed="true"] .slide-toolbar-header { padding: 0; border: 0; }
 .slide-laser { filter: drop-shadow(0 0 5px #ef233c); }
+
+
+/* German presenters: four quick actions, with the rest behind one disclosure. */
+.slide-annotation-dock {
+  position: absolute;
+  z-index: 50;
+  display: flex;
+  align-items: stretch;
+  gap: .25rem;
+  width: max-content;
+  padding: .3rem;
+  border: 1px solid #536881;
+  border-radius: .65rem;
+  background: #101e32;
+  color: #fff;
+  box-shadow: 0 6px 18px #101e3240;
+}
+.slide-annotation-dock[data-dock="bottom"] {
+  inset: auto 0 calc(100% + .35rem) auto;
+  flex-wrap: nowrap;
+}
+.slide-annotation-dock[data-dock="left"] {
+  inset: 50% auto auto .35rem;
+  transform: translateY(-50%);
+  flex-direction: column;
+}
+.slide-annotation-dock button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 2.2rem;
+  min-height: 2.15rem;
+  gap: .28rem;
+  padding: .26rem .46rem;
+  border: 1px solid transparent;
+  border-radius: .35rem;
+  background: transparent;
+  color: inherit;
+  font-size: .78rem;
+  white-space: nowrap;
+}
+.slide-annotation-dock button:hover:not(:disabled) { background: #2b4059; }
+.slide-annotation-dock button[aria-pressed="true"],
+.slide-annotation-dock button[aria-expanded="true"] { background: #086448; color: #fff; }
+.slide-annotation-dock button:disabled { opacity: .5; }
+.slide-annotation-dock .slide-dock-icon, .slide-annotation-dock .slide-dock-label {
+  display: inline;
+  min-width: 0;
+  color: inherit;
+  font-size: inherit;
+}
+.slide-annotation-dock .slide-dock-icon { font-size: 1.05rem; }
+.slide-annotation-dock[data-dock="left"] > button > .slide-dock-label { display: none; }
+.presenter-stage:has(> .slide-annotation-dock[data-dock="left"]) { position: relative; }
+.presenter-stage.is-focus-mode:has(> .presenter-focus-dock .slide-annotation-dock[data-dock="bottom"]) > .presenter-content:not(.presenter-content-video-export) {
+  padding-block-end: max(var(--focus-safe-bottom, 0px), 7rem);
+}
+/* Keep the left rail clear of the lesson rather than dragging it over text. */
+.presenter-stage:has(> .slide-annotation-dock[data-dock="left"]) > .presenter-content:not(.presenter-content-video-export) {
+  padding-inline-start: max(4.2rem, 5vw);
+}
+.slide-dock-options {
+  position: absolute;
+  inset: auto 0 calc(100% + .25rem) auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  align-items: center;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(calc(100vw - 1rem), 26rem);
+  max-height: 38dvh;
+  overflow: auto;
+  padding: .4rem;
+  border: 1px solid #536881;
+  border-radius: .6rem;
+  background: #101e32;
+  box-shadow: 0 6px 18px #101e3240;
+}
+.slide-annotation-dock[data-dock="left"] .slide-dock-options {
+  inset: 50% auto auto calc(100% + .25rem);
+  transform: translateY(-50%);
+  max-width: min(calc(100vw - 4rem), 26rem);
+}
+.slide-dock-options label { display: flex; gap: .25rem; align-items: center; font-size: .8rem; }
+.slide-dock-options select { font: inherit; }
+@media (max-width: 540px) {
+  .slide-annotation-dock[data-dock="bottom"] > button > .slide-dock-label { display: none; }
+}
+@media print { .slide-annotation-dock { display: none !important; } }

@@ -1062,7 +1062,7 @@ export default function A1GrammarPresenter({
           </div>
         ) : null}
         {focusMode ? (
-          <PresenterControls focus peopleOpen={focusPeople ?? (participationCheckMode && !stage.exitCheck)} onTogglePeople={() => setFocusPeople(!(focusPeople ?? (participationCheckMode && !stage.exitCheck)))} annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
+          <PresenterControls focus peopleOpen={focusPeople ?? (participationCheckMode && !stage.exitCheck)} onTogglePeople={() => setFocusPeople(!(focusPeople ?? (participationCheckMode && !stage.exitCheck)))} dockAnnotations annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
             onPrevious={previous} onNext={next} onRestore={toggleFocus} onReport={() => setReportOpen(true)} nextTitle={nextTitle} nextLabel={participationCheckMode ? "Continue lesson →" : manualCheckMode && itemIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"} />
         ) : null}
         <header className="presenter-topbar">
@@ -1495,7 +1495,7 @@ export default function A1GrammarPresenter({
           <SlideAnnotationLayer key={annotations.slideKey} board={annotations} />
         </main>
 
-        <PresenterControls onFocus={toggleFocus} annotations={annotations} compact={!focusMode} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
+        <PresenterControls onFocus={toggleFocus} dockAnnotations annotations={annotations} compact={!focusMode} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
             onPrevious={previous} onNext={next} onRestore={toggleFocus} onReport={() => setReportOpen(true)} nextTitle={nextTitle} nextLabel={participationCheckMode ? "Continue lesson →" : manualCheckMode && itemIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"}
           nextLessonHref={nextLessonHref} nextLessonLabel={nextLessonLabel} />
       </div>

@@ -8,7 +8,7 @@ const React = require('react');
 const { JSDOM } = require('jsdom');
 
 test('annotation board keeps local per-slide notes, clears and undoes; editing is not navigation', async () => {
-  const dom = new JSDOM('<div id="root"></div>', { pretendToBeVisual: true });
+  const dom = new JSDOM('<div id="root"></div>', { pretendToBeVisual: true, url: "https://test.example" });
   globalThis.window = dom.window;
   globalThis.document = dom.window.document;
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -19,14 +19,14 @@ test('annotation board keeps local per-slide notes, clears and undoes; editing i
   new Function('require', 'module', 'exports', code)(name => name.endsWith('.css') ? {} : require(name), module, module.exports);
   const { useSlideAnnotations, SlideAnnotationLayer, SlideAnnotationToolbar } = module.exports;
   let board;
-  function Harness({ slide }) {
+  function Harness({ slide, dockable = false }) {
     board = useSlideAnnotations(slide, 'lesson');
-    return React.createElement(React.Fragment, null,
-      React.createElement(SlideAnnotationToolbar, { board }),
+    return React.createElement('div', { className: 'presenter-stage' },
+      React.createElement('footer', null, React.createElement(SlideAnnotationToolbar, { board, dockable })),
       React.createElement('main', { className: 'presenter-content' }, React.createElement(SlideAnnotationLayer, { key: slide, board })));
   }
   const root = createRoot(document.querySelector('#root'));
-  const render = slide => React.act(() => root.render(React.createElement(Harness, { slide })));
+  const render = (slide, dockable = false) => React.act(() => root.render(React.createElement(Harness, { slide, dockable })));
   const click = label => React.act(() => [...document.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') || b.textContent) === label || b.textContent === label).click());
   try {
     await render('lesson:one');
@@ -123,6 +123,27 @@ test('annotation board keeps local per-slide notes, clears and undoes; editing i
     assert.equal(board.items.length, 0);
     await click('Undo');
     assert.equal(board.items.length, 2);
+    await click('Done annotating');
+    await render('lesson:one', true);
+    await click('Annotate');
+    const dock = () => document.querySelector('.slide-annotation-dock');
+    assert.equal(dock().dataset.dock, 'bottom');
+    assert.equal(dock().parentElement.tagName, 'FOOTER');
+    assert.deepEqual([...dock().querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent),
+      ['Pointer', 'Vanishing Pen', 'Text box', 'Undo', 'More']);
+    await click('More');
+    assert.ok(dock().querySelector('[aria-label="Highlighter"]'));
+    await click('Dock on left');
+    assert.equal(dock().dataset.dock, 'left');
+    assert.equal(dock().parentElement.className, 'presenter-stage');
+    assert.equal(document.activeElement.textContent, 'More');
+    await click('Done annotating');
+    await click('Annotate');
+    assert.equal(dock().dataset.dock, 'left');
+    await click('More');
+    await click('Dock at bottom');
+    assert.equal(dock().dataset.dock, 'bottom');
+    assert.equal(document.activeElement.textContent, 'More');
   } finally {
     await React.act(() => root.unmount());
     dom.window.close();
@@ -138,5 +159,6 @@ test('all three teacher presenters wire the shared layer and controls', () => {
     assert.match(source, /const annotations = useSlideAnnotations\(/);
     assert.match(source, /<SlideAnnotationLayer key=\{annotations.slideKey\} board=\{annotations\}/);
     assert.match(source, /<PresenterControls\b[^\n]*\bannotations=\{annotations\}/);
+    assert.equal(source.includes(' dockAnnotations annotations='), path !== 'SwahiliTeachingSlides.jsx');
   }
 });
