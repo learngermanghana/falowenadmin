@@ -35,3 +35,20 @@ test("owner-only workspace mount, no capture in API",()=>{
  assert.match(ui,/!restricted && activeTab === "media"/);
  assert.match(router,/path === "marketing-media"/);
 });
+
+test("capture readiness rejects loading and navigation-only text",async()=>{
+ const { readyText } = await import("../scripts/marketingMedia.mjs");
+ const content = "Course Book\n" + "Read the lesson and practise these words. ".repeat(5);
+ assert.equal(readyText(content),true);
+ assert.equal(readyText("Home Games Course Book"),false);
+ for(const state of ["Checking access…","Loading course...","Please wait","Access denied"]) assert.equal(readyText(content+"\n"+state),false);
+});
+test("batch replacement preserves other slots; exact removal cannot delete newer image",async()=>{
+ const { mergeApproved, withoutAsset } = await import("../scripts/marketingMedia.mjs");
+ const other = {...item,feature:"games"};
+ const replacement = {...item,sha256:"b".repeat(64)};
+ const next = mergeApproved({schemaVersion:1,assets:[item,other]},[replacement]);
+ assert.deepEqual(next.assets.map(e=>e.sha256),[replacement.sha256,other.sha256]);
+ assert.equal(withoutAsset(next,item).assets.length,2);
+ assert.deepEqual(withoutAsset(next,replacement).assets.map(e=>e.feature),["games"]);
+});
