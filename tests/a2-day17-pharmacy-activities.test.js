@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { classroomRecordingPath } from "../src/utils/classroomRecordingPath.js";
 import { getSlidesByCourse } from "../src/data/teachingSlides.js";
 import { buildTeachingPresenterStages } from "../src/utils/teachingPresenter.js";
 import { A2_DAY16_WOHLBEFINDEN_AUDIO_KEY } from "../src/data/a2Day16WohlbefindenListening.js";
@@ -270,4 +272,42 @@ test("interactive fullscreen reserves top toolbar space and avoids redundant tim
   assert.match(css, /presenter-student-current span \{\s*display: none/);
   assert.match(css, /presenter-has-interactive-opening \.presenter-student-toolbar/);
   assert.match(component, /pharm-challenge-kicker/);
+});
+
+test("Apotheken-Detektiv uses the staff signer first in both Day 17 presenters", async () => {
+  for (const component of ["InteractiveLessonOpening", "A2Day17Activities"]) {
+    const source = readFileSync(new URL(`../src/components/${component}.jsx`, import.meta.url), "utf8");
+    const start = source.indexOf("  async function prepareAudio() {");
+    const end = source.indexOf("\n\n  return <section", start);
+    assert.ok(start >= 0 && end > start, component);
+    for (const allowed of [true, false]) {
+      const requests = [];
+      let audioUrl = "";
+      let error = "";
+      await runInNewContext(`(async () => { ${source.slice(start, end)}; await prepareAudio(); })()`, {
+        listening: true, swahili: false, tr: message => message,
+        A2_DAY17_AUDIO_KEY, classroomRecordingPath,
+        lesson: getInteractiveLessonOpening("A2-6.17"),
+        stage: { audioKey: A2_DAY17_AUDIO_KEY },
+        requestCounter: { current: 0 },
+        auth: { currentUser: { getIdToken: async () => "staff-token" } },
+        AUDIO_API: "https://learner-signer.example",
+        URLSearchParams,
+        setAudioBusy: () => {},
+        setAudioError: value => { error = value; },
+        setAudioUrl: value => { audioUrl = value; },
+        fetch: async (url, options) => {
+          requests.push(url);
+          assert.equal(options.headers.Authorization, "Bearer staff-token");
+          assert.equal(options.cache, "no-store");
+          return allowed
+            ? { ok: true, status: 200, json: async () => ({ url: "https://signed.example/recording.mp3" }) }
+            : { ok: false, status: 403, json: async () => ({ error: "Staff access required" }) };
+        },
+      });
+      assert.deepEqual(requests, ["https://www.falowen.app/api/course-media/classroom/a2/17/audio-url"], component);
+      assert.equal(audioUrl, allowed ? "https://signed.example/recording.mp3" : "", component);
+      assert.equal(error, allowed ? "" : "Staff access required", component);
+    }
+  }
 });
