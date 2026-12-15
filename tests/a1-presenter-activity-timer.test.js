@@ -72,7 +72,8 @@ test("A1 lesson presenter has active activity controls in toolbar and full-scree
   assert.match(source, /function toggleActivityTimer\(/);
   assert.match(source, /function resetActivityTimer\(/);
   assert.match(source, /setActivityDeadlineMs\(0\)/);
-  assert.match(source, /\[stage\?\.id, slide\?\.assignmentId\]/);
+  assert.match(source, /\[slide\?\.id, slide\?\.assignmentId\]/);
+  assert.match(source, /function addActivityTime\(/);
   assert.match(source, /window\.setInterval\(update, 250\)/);
   assert.match(source, /a1ActivitySecondsLeft\(activityDeadlineMs\)/);
   assert.match(source, /aria-pressed=\{activityTimerMinutes === minutes\}/);

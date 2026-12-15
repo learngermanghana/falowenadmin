@@ -84,6 +84,6 @@ test('all three teacher presenters wire the shared layer and controls', () => {
     const source = fs.readFileSync('src/components/' + path, 'utf8');
     assert.match(source, /const annotations = useSlideAnnotations\(/);
     assert.match(source, /<SlideAnnotationLayer key=\{annotations.slideKey\} board=\{annotations\}/);
-    assert.match(source, /<PresenterControls (?:focus )?annotations=\{annotations\}/);
+    assert.match(source, /<PresenterControls\b[^\n]*\bannotations=\{annotations\}/);
   }
 });

@@ -41,19 +41,8 @@ if (!pickerSource.includes(insightsMarker)) {
   pickerSource = pickerSource.replace(metricsAnchor, metricsReplacement);
 }
 
-const fairPickMarker = "const fairCandidates = availableStudents.filter";
-if (!pickerSource.includes(fairPickMarker)) {
-  const pickAnchor = "    const picked = randomItem(availableStudents);";
-  const pickReplacement = [
-    "    const minimumTurns = Math.min(...availableStudents.map((entry) => Number(stats[entry.key]?.turns || 0)));",
-    "    const fairCandidates = availableStudents.filter((entry) => Number(stats[entry.key]?.turns || 0) === minimumTurns);",
-    "    const picked = randomItem(fairCandidates);",
-  ].join("\n");
-  if (!pickerSource.includes(pickAnchor)) {
-    throw new Error("Presenter fair-pick anchor missing.");
-  }
-  pickerSource = pickerSource.replace(pickAnchor, pickReplacement);
-}
+const fairPickMarker = "randomItem(participationPriority(availableStudents, stats))";
+if (!pickerSource.includes(fairPickMarker)) throw new Error("Presenter fair-pick anchor missing.");
 
 const summaryMarker = 'className="presenter-end-summary"';
 if (!pickerSource.includes(summaryMarker)) {

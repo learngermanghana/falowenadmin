@@ -1,3 +1,5 @@
+import PresenterAnswerReveal from "./PresenterAnswerReveal.jsx";
+import { countdownSeconds } from "../utils/presenterClassroomTools.js";
 import orientationPublicTeam from "../data/orientationPublicTeam.json";
 import TeachingVideoExport from "./TeachingVideoExport.jsx";
 import { lectureLayout } from "../utils/lectureVisualLayout.js";
@@ -432,6 +434,11 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   const [contentPage, setContentPage] = useState(0);
   const [contentPageSize, setContentPageSize] = useState(0);
   const [focusMode, setFocusMode] = useState(false);
+  const [focusPeople, setFocusPeople] = useState(null);
+  const timerDeadline = useRef(0);
+  const stageTimers = useRef(new Map());
+  const timerLesson = useRef(slide.assignmentId);
+  const timerTouched = useRef(false);
   const [advancedToolsOpen, setAdvancedToolsOpen] = useState(false);
   const [lecturePage, setLecturePage] = useState(null);
   const [classTimeState, setClassTimeState] = useState({
@@ -588,6 +595,12 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   }
 
   function goTo(index) {
+    setShowQuestionSupport(false);
+    if (index !== stageIndex && stage?.id && timerTouched.current) {
+      stageTimers.current.set(stage.id, { stageId: stage.id, duration: activityTimerMinutes * 60,
+        remaining: timerRunning ? countdownSeconds(timerDeadline.current) : timerRemaining,
+        running: timerRunning, endsAt: timerDeadline.current, mode: timerMode });
+    }
     setLecturePage(null);
     setShowSpeakingHint(false);
     setShowSpeakingFeedback(false);
@@ -598,6 +611,20 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     setShowC2TeacherInfo(false);
     const targetIndex = clampPresenterIndex(index, stages.length);
     setStageIndex(targetIndex);
+  }
+
+  function toggleFocus() {
+    setFocusPeople(null);
+    if (focusMode) void exitPresentationView();
+    else setFocusMode(true);
+  }
+
+  function addPresenterTime() {
+    const seconds = timerRunning ? countdownSeconds(timerDeadline.current) : timerRemaining;
+    if (timerRunning) timerDeadline.current = Math.max(Date.now(), timerDeadline.current) + 30000;
+    timerTouched.current = true;
+    setTimerRemaining(seconds + 30);
+    setTimerControlVersion(version => version + 1);
   }
 
   async function exitPresentationView() {
@@ -647,6 +674,8 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   function setTimerMinutes(minutes, mode = "activity") {
     const safeMinutes = Math.max(0, Number(minutes || 0));
     const seconds = safeMinutes * 60;
+    timerDeadline.current = 0;
+    timerTouched.current = true;
     if (a2B1ActivityTimer && safeMinutes) {
       activityTimerMinutesRef.current = safeMinutes;
       setActivityTimerMinutes(safeMinutes);
@@ -699,7 +728,14 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
 
   function togglePresenterTimer() {
     if (timerRemaining <= 0) return;
-    if (!timerRunning) ensureWarmupAudioContext();
+    timerTouched.current = true;
+    if (!timerRunning) {
+      ensureWarmupAudioContext();
+      timerDeadline.current = Date.now() + timerRemaining * 1000;
+    } else {
+      setTimerRemaining(countdownSeconds(timerDeadline.current));
+      timerDeadline.current = 0;
+    }
     setTimerRunning((current) => !current);
     setTimerControlVersion(version => version + 1);
   }
@@ -737,6 +773,8 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   }
 
   function resetPresenterTimer() {
+    timerDeadline.current = 0;
+    timerTouched.current = true;
     setTimerMode("activity");
     setTimerRemaining(activityTimerMinutes * 60);
     setTimerRunning(false);
@@ -818,6 +856,12 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
 
   useEffect(() => {
     setQuestionIndex(0);
+    if (timerLesson.current !== slide.assignmentId) {
+      stageTimers.current.clear();
+      timerLesson.current = slide.assignmentId;
+    }
+    timerTouched.current = false;
+    timerDeadline.current = 0;
     setShowQuestionSupport(false);
     setShowSpeakingHint(false);
     setShowSpeakingFeedback(false);
@@ -841,16 +885,23 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     if (stage?.id === "warmup" && stage?.timingMode === "per-student") {
       setWarmupQuestionCount(4);
     }
+    const previous = stageTimers.current.get(stage?.id) || recovery.current;
+    recovery.current = null;
+    if (previous?.stageId === stage?.id && Number.isFinite(previous.duration) && previous.duration > 0 &&
+      Number.isFinite(previous.remaining) && previous.remaining >= 0) {
+      const remaining = previous.running && Number.isFinite(previous.endsAt)
+        ? countdownSeconds(previous.endsAt) : previous.remaining;
+      timerTouched.current = true;
+      timerDeadline.current = previous.running && remaining > 0 ? previous.endsAt : 0;
+      setTimerMode(previous.mode || "activity");
+      activityTimerMinutesRef.current = previous.duration / 60;
+      setActivityTimerMinutes(previous.duration / 60);
+      setTimerRemaining(remaining);
+      setTimerRunning(Boolean(timerDeadline.current));
+      return;
+    }
     if (a2B1ActivityTimer) {
       setTimerMode("activity");
-      const previous=recovery.current;
-      recovery.current=null;
-      if(previous?.stageId===stage?.id&&Number.isFinite(previous.duration)&&previous.duration>0&&previous.duration<=600&&Number.isFinite(previous.remaining)&&previous.remaining>=0&&previous.remaining<=previous.duration){
-        const remaining=previous.running&&Number.isFinite(previous.endsAt)?Math.max(0,Math.min(previous.duration,Math.ceil((previous.endsAt-Date.now())/1000))):previous.remaining;
-        activityTimerMinutesRef.current=previous.duration/60;
-        setActivityTimerMinutes(previous.duration/60);setTimerRemaining(remaining);setTimerRunning(Boolean(previous.running&&remaining>0));
-        return;
-      }
       if (stage?.variant === "interactive-warmup" || stage?.variant === "interactive-listening" || stage?.variant === "interactive-music") {
         const minutes = stage?.variant === "interactive-warmup" ? 10 : Number(stage?.suggestedMinutes || 6);
         activityTimerMinutesRef.current = minutes;
@@ -934,16 +985,15 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     // Skip the initial render before the stage initialization has restored its timer.
     if(!recoveryInitialized.current){recoveryInitialized.current=true;return;}
     if(timerControlVersion===0)return;
-    try{window.sessionStorage.setItem(recoveryKey,JSON.stringify({stageId:stage.id,duration:activityTimerMinutes*60,remaining:timerRemaining,running:timerRunning,endsAt:timerRunning?Date.now()+timerRemaining*1000:null}));}catch{}
-  },[recoveryKey,stage?.id,timerRemaining,timerRunning,activityTimerMinutes,timerControlVersion]);
+    try{window.sessionStorage.setItem(recoveryKey,JSON.stringify({stageId:stage.id,duration:activityTimerMinutes*60,remaining:timerRemaining,running:timerRunning,endsAt:timerRunning?timerDeadline.current:null,mode:timerMode}));}catch{}
+  },[recoveryKey,stage?.id,timerRemaining,timerRunning,activityTimerMinutes,timerControlVersion,timerMode]);
 
   useEffect(() => {
-    if (!timerRunning || timerRemaining <= 0) return undefined;
-    const timer = window.setInterval(() => {
-      setTimerRemaining((current) => current <= 1 ? 0 : current - 1);
-    }, 1000);
+    if (!timerRunning) return undefined;
+    const tick = () => setTimerRemaining(countdownSeconds(timerDeadline.current));
+    const timer = window.setInterval(tick, 250);
     return () => window.clearInterval(timer);
-  }, [timerRunning, timerRemaining]);
+  }, [timerRunning, timerControlVersion]);
 
   useEffect(() => {
     if (!showPresenterTimer || !timerRunning || timerRemaining !== 0) return undefined;
@@ -968,7 +1018,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
     }
   }, []);
 
-  usePresenterKeyboard({ previous, next, first: () => goTo(0), last: () => goTo(stages.length - 1),
+  usePresenterKeyboard({ scope: presenterShellRef, focus: toggleFocus, previous, next, first: () => goTo(0), last: () => goTo(stages.length - 1),
     blocked: annotations.whiteboard || reportOpen, preventNext: false });
 
   if (!stage) return null;
@@ -1018,7 +1068,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
 
   return (
     <div ref={presenterShellRef} className={`presenter-shell ${focusMode ? "is-presentation-mode" : ""} ${advancedDesign ? "advanced-classroom-shell" : ""}`} role="dialog" aria-modal="true" aria-label="Teaching slide presenter">
-      <div className={`presenter-stage ${focusMode ? "is-focus-mode" : ""} ${focusMode && showPresenterTimer ? "presenter-has-focus-stage-timer" : ""} ${interactiveOpening ? "presenter-has-interactive-opening" : ""} ${isMusicVideoStage ? "presenter-has-music-video" : ""} ${isDay25ScenarioStage ? "presenter-has-day25-scenario" : ""} ${stage?.examMode ? "is-c2-exam-mode" : ""} ${String(stage.title || "").length > 58 ? "presenter-title-long" : String(stage.title || "").length > 38 ? "presenter-title-medium" : ""}`}>
+      <div data-focus-people={reportOpen || (focusPeople ?? Boolean(readingModeActive || warmupPerStudent || interactiveOpening))} className={`presenter-stage ${focusMode ? "is-focus-mode" : ""} ${focusMode && showPresenterTimer ? "presenter-has-focus-stage-timer" : ""} ${interactiveOpening ? "presenter-has-interactive-opening" : ""} ${isMusicVideoStage ? "presenter-has-music-video" : ""} ${isDay25ScenarioStage ? "presenter-has-day25-scenario" : ""} ${stage?.examMode ? "is-c2-exam-mode" : ""} ${String(stage.title || "").length > 58 ? "presenter-title-long" : String(stage.title || "").length > 38 ? "presenter-title-medium" : ""}`}>
         {focusMode && showPresenterTimer ? (
           <div
             className={`presenter-focus-stage-timer ${timerExpired ? "is-expired" : ""}`}
@@ -1039,9 +1089,10 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                 </button>
               )) : null}
               <button type="button" onClick={togglePresenterTimer} disabled={timerRemaining <= 0}>
-                {timerRunning ? "Pause" : "Start"}
+                {timerRunning ? "Pause" : timerTouched.current && timerRemaining !== activityTimerMinutes * 60 ? "Resume" : "Start"}
               </button>
-              <button type="button" onClick={resetPresenterTimer}>Reset</button>
+              <button type="button" onClick={addPresenterTime}>+30s</button>
+                <button type="button" onClick={resetPresenterTimer}>Reset</button>
             </div>
           </div>
         ) : null}
@@ -1064,8 +1115,8 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
           </div>
         ) : null}
         {focusMode ? (
-          <PresenterControls focus annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
-            onPrevious={previous} onNext={next} onRestore={exitPresentationView} onReport={() => setReportOpen(true)} nextLabel={stage.type === "c2-analysis" && c2AnalysisStep < 2 ? (c2AnalysisStep === 0 ? "Check →" : "Decide →") : stage.type === "question-reveal" && questionIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"} />
+          <PresenterControls focus peopleOpen={focusPeople ?? Boolean(readingModeActive || warmupPerStudent || interactiveOpening)} onTogglePeople={() => setFocusPeople(!(focusPeople ?? Boolean(readingModeActive || warmupPerStudent || interactiveOpening)))} annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
+            onPrevious={previous} onNext={next} onRestore={toggleFocus} onReport={() => setReportOpen(true)} nextLabel={stage.type === "c2-analysis" && c2AnalysisStep < 2 ? (c2AnalysisStep === 0 ? "Check →" : "Decide →") : stage.type === "question-reveal" && questionIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"} />
         ) : null}
         <header className={`presenter-topbar ${advancedDesign && !advancedToolsOpen ? "advanced-tools-collapsed" : ""}`}>
           <div>
@@ -1101,8 +1152,9 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                   ))}
                 </div>
                 <button type="button" onClick={togglePresenterTimer} disabled={timerRemaining <= 0}>
-                  {timerRunning ? "Pause" : "Start"}
+                  {timerRunning ? "Pause" : timerTouched.current && timerRemaining !== activityTimerMinutes * 60 ? "Resume" : "Start"}
                 </button>
+                <button type="button" onClick={addPresenterTime}>+30s</button>
                 <button type="button" onClick={resetPresenterTimer}>Reset</button>
               </div>}
           </div>
@@ -1465,7 +1517,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                 <p><strong>{b2CoreTeaching.grammar}</strong> – {b2CoreTeaching.explanation}</p>
                 <p><strong>Beispiel:</strong> {b2CoreTeaching.example}</p>
                 <p><strong>Satztraining:</strong> {b2CoreTeaching.exercise}</p>
-                <details><summary>Musterlösung</summary><p>{b2CoreTeaching.solution}</p></details>
+                <PresenterAnswerReveal key={stage.id} hint={b2CoreTeaching.grammar} model={b2CoreTeaching.solution} />
                 <details><summary>Wortschatz, Sprechen und Schreiben</summary>
                   <ul>{b2CoreTeaching.vocabulary.map(term => <li key={term}>{term}</li>)}</ul>
                   <p><strong>{b2CoreTeaching.question}</strong></p>
@@ -1950,11 +2002,6 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                     </button>
                   </>
                 ) : null}
-                <button type="button" onClick={() => setShowQuestionSupport((current) => !current)}>
-                  {showQuestionSupport
-                    ? (advancedClassroom ? "Modell ausblenden" : directAnswerMode ? "Hide model answer" : "Hide model support")
-                    : (advancedClassroom ? "Modell anzeigen" : directAnswerMode ? "Reveal model answer" : "Reveal model support")}
-                </button>
                 <button type="button" onClick={randomQuestion}>{advancedClassroom ? "Zufallsfrage" : "Random question"}</button>
               </div>
               {showSpeakingHint && activeCoaching ? (
@@ -1983,7 +2030,11 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                   <small>Die Modellbeispiele sind keine Pflichtformulierungen. Erst die echte mündliche Antwort anhören, dann passende Kriterien auswählen. Keine automatische Bewertung.</small>
                 </aside>
               ) : null}
-              {showQuestionSupport && directAnswerMode ? (
+              {(directAnswerMode ? Boolean(activeModel?.modelAnswerDe) : Boolean(stage.supportItems?.length)) &&
+                <PresenterAnswerReveal key={JSON.stringify([stage.id, questionIndex])}
+                  hint={activeCoaching?.hintDe} starter={activeModel?.sentenceStarterDe} modelOpen={showQuestionSupport} onModelOpenChange={setShowQuestionSupport}
+                  model={directAnswerMode ? activeModel?.modelAnswerDe : stage.supportItems?.[0]}>
+                {directAnswerMode ? (
                 <div className="presenter-model-support">
                   <strong>Possible model answer</strong>
                   <p>{activeModel?.modelAnswerDe || "A model answer has not been added for this question yet."}</p>
@@ -2001,12 +2052,12 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
                       : "Example only — adapt the details to your own experience."}</small>
                   ) : null}
                 </div>
-              ) : showQuestionSupport && stage.supportItems?.length ? (
+              ) : (
                 <div className="presenter-model-support">
                   <strong>{advancedClassroom ? "Modellsprache" : "Model language"}</strong>
                   <ul>{stage.supportItems.slice(0, 4).map((item) => <li key={item}>{item}</li>)}</ul>
                 </div>
-              ) : null}
+                )}</PresenterAnswerReveal>}
             </section>
           ) : stage.type === "correction-list" ? (
             <section className="presenter-corrections">
@@ -2518,8 +2569,8 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
           <SlideAnnotationLayer key={annotations.slideKey} board={annotations} />
         </main>
 
-        <PresenterControls annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
-            onPrevious={previous} onNext={next} onRestore={exitPresentationView} onReport={() => setReportOpen(true)} nextLabel={stage.type === "c2-analysis" && c2AnalysisStep < 2 ? (c2AnalysisStep === 0 ? "Check →" : "Decide →") : stage.type === "question-reveal" && questionIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"}
+        <PresenterControls onFocus={toggleFocus} annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
+            onPrevious={previous} onNext={next} onRestore={toggleFocus} onReport={() => setReportOpen(true)} nextLabel={stage.type === "c2-analysis" && c2AnalysisStep < 2 ? (c2AnalysisStep === 0 ? "Check →" : "Decide →") : stage.type === "question-reveal" && questionIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"}
           nextLessonHref={nextLessonHref} nextLessonLabel={nextLessonLabel} />
       </div>
     </div>

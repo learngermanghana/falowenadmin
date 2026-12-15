@@ -11,17 +11,15 @@ test("lesson route updates presenter state even when React Router preserves the 
 });
 
 test("keyboard navigation works from focused buttons without overriding native Space", () => {
-  assert.ok(source.includes("ArrowRight:"));
-  assert.ok(source.includes("PageDown:"));
-  assert.ok(source.includes("ArrowLeft:"));
-  assert.ok(source.includes("PageUp:"));
-  assert.ok(source.includes('event.key === " "'));
-  assert.ok(source.includes('closest(\'button, a, [role="button"]\')'));
-  assert.ok(!source.includes('input, textarea, select, button'));
+  const controls = readFileSync(new URL("../src/components/PresenterControls.jsx", import.meta.url), "utf8");
+  assert.match(source, /usePresenterKeyboard\(\{ scope: classroomShellRef/);
+  for (const key of ["ArrowRight", "PageDown", "ArrowLeft", "PageUp"]) assert.ok(controls.includes(key + ":"));
+  assert.match(controls, /key === ' ' && event.target/);
+  assert.match(controls, /data-presenter-reveal-next/);
 });
 
 test("Swahili reuses the A2 shared stage navigation instead of copying it", () => {
-  assert.ok(source.includes('PresenterControls, { PresenterActions, PresenterStageJump }'));
+  assert.ok(source.includes('PresenterControls, { PresenterActions, PresenterStageJump, usePresenterKeyboard'));
   assert.ok(source.includes('<PresenterControls'));
   assert.ok(source.includes('<PresenterStageJump'));
   assert.ok(source.includes('"./TeachingSlidePresenter.css"'));

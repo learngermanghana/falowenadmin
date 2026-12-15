@@ -1,5 +1,8 @@
 import PresenterLessonReport from "./PresenterLessonReport.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { listSessionCheckins } from "../services/attendanceService.js";
+import { balancedGroups, checkedInRoster, participationPriority } from "../utils/presenterClassroomTools.js";
+import PresenterAnswerReveal from "./PresenterAnswerReveal.jsx";
 import { listClasses } from "../services/classesService.js";
 import { listStudentsByClass } from "../services/studentsService.js";
 import { readPresenterClassContext, requestedPresenterClass } from "../utils/presenterClassContext.js";
@@ -259,6 +262,9 @@ export default function PresenterStudentPicker({
   const [roundQuestionIds, setRoundQuestionIds] = useState(() => new Set());
   const [currentQuestionId, setCurrentQuestionId] = useState("");
   const [showQuestionAnswer, setShowQuestionAnswer] = useState(false);
+  const [groupSize, setGroupSize] = useState(2);
+  const [groupResult, setGroupResult] = useState(null);
+  const groupRequest = useRef(0);
   const [absentKeys, setAbsentKeys] = useState(() => new Set());
   const [stats, setStats] = useState({});
   const [lastMarked, setLastMarked] = useState("");
@@ -320,6 +326,17 @@ export default function PresenterStudentPicker({
     } : null);
   }, [onOrientationClassChange, selectedClass, selectedClassId, loadingStudents, hydratedIdentity, assignmentId, sessionDate, error, roster]);
   const sessionIdentity = `${selectedClassId}|${assignmentId}|${sessionDate}`;
+  const exactAttendanceClass = [selectedClass?.id, selectedClass?.classRecordId, selectedClassId]
+    .some(value => normalize(value) && normalize(value) === classContext.classRecordId)
+    ? classContext.classRecordId : "";
+  const groupContext = JSON.stringify([sessionIdentity, exactAttendanceClass, classContext.sessionId]);
+  useEffect(() => {
+    setGroupResult(null);
+    groupRequest.current += 1;
+    return () => { groupRequest.current += 1; };
+  }, [groupContext]);
+  const groupView = groupResult?.context === groupContext ? groupResult : null;
+
   const hasQuestionMode = Array.isArray(questions) && questions.length > 0;
   const questionSignature = useMemo(
     () => (Array.isArray(questions) ? questions : []).map((question) => `${normalize(question?.questionDe || question?.question)}|${normalize(question?.answerDe || question?.answer)}`).join("||"),
@@ -706,7 +723,7 @@ export default function PresenterStudentPicker({
       availableStudents = eligible;
     }
 
-    const picked = randomItem(availableStudents);
+    const picked = randomItem(participationPriority(availableStudents, stats));
     if (!picked) return;
     nextRoundPicked.add(picked.key);
 
@@ -841,6 +858,20 @@ export default function PresenterStudentPicker({
     publishQuestion(null);
   }
 
+  async function generateGroups() {
+    if (!exactAttendanceClass || !classContext.sessionId || interactionLocked) return;
+    const request = ++groupRequest.current;
+    setGroupResult({ context: groupContext, loading: true });
+    try {
+      const checkins = await listSessionCheckins({ classId: exactAttendanceClass, sessionId: classContext.sessionId });
+      if (request !== groupRequest.current) return;
+      const checkedIn = checkedInRoster(eligible, checkins);
+      setGroupResult({ context: groupContext, groups: balancedGroups(checkedIn, groupSize), count: checkedIn.length });
+    } catch {
+      if (request === groupRequest.current) setGroupResult({ context: groupContext, error: true });
+    }
+  }
+
   const saveLabel = syncState === "restoring"
     ? "Restoring from cloud…"
     : saveState === "saving" || saveState === "pending"
@@ -931,6 +962,25 @@ export default function PresenterStudentPicker({
                 ))}
               </div>
             ) : null}
+            <section className="falowen-groups" aria-label="Checked-in pairs and groups">
+              <strong>Checked-in pairs &amp; groups</strong>
+              {exactAttendanceClass && classContext.sessionId ? <>
+                <label>Group size <select value={groupSize} disabled={groupView?.loading}
+                  onChange={event => { setGroupSize(Number(event.target.value)); setGroupResult(null); }}>
+                  <option value={2}>Pairs</option><option value={3}>Groups of 3</option><option value={4}>Groups of 4</option>
+                </select></label>
+                <button type="button" onClick={generateGroups} disabled={interactionLocked || groupView?.loading}>
+                  {groupView?.loading ? "Reading check-ins…" : groupView?.groups?.length ? "Shuffle groups" : "Generate groups"}
+                </button>
+                <div aria-live="polite">
+                  {groupView?.error && <p>Could not read check-ins for this session. Try again.</p>}
+                  {groupView?.count < 2 && <p>At least two checked-in students are needed.</p>}
+                  {groupView?.groups?.length > 0 && <ol>{groupView.groups.map(group =>
+                    <li key={group.map(entry => entry.key).join("|")}>{group.map(entry => entry.name).join(" · ")}</li>
+                  )}</ol>}
+                </div>
+              </> : <p>Open Teaching Slides from the attendance session to use its check-ins.</p>}
+            </section>
             <button type="button" onClick={refreshFromCloud} disabled={interactionLocked || dirtyVersion !== savedVersion}>Refresh from cloud</button>
             <button type="button" onClick={resetLessonParticipation} disabled={interactionLocked || !students.length}>Reset participation</button>
           </div>
@@ -991,12 +1041,8 @@ export default function PresenterStudentPicker({
             <span>Unique A1 concept question</span>
             <strong>{currentQuestion?.questionDe || "Pick a student to assign a question."}</strong>
           </div>
-          {currentQuestion ? (
-            <button type="button" onClick={() => setShowQuestionAnswer((currentValue) => !currentValue)}>
-              {showQuestionAnswer ? "Hide answer" : "Reveal answer"}
-            </button>
-          ) : null}
-          {showQuestionAnswer && currentQuestion ? <p>{currentQuestion.answerDe}</p> : null}
+          {currentQuestion && <PresenterAnswerReveal key={currentQuestion.id}
+            hint={currentQuestion.hintDe} starter={currentQuestion.sentenceStarterDe} model={currentQuestion.answerDe} modelOpen={showQuestionAnswer} onModelOpenChange={setShowQuestionAnswer} />}
         </div>
       ) : null}
 
