@@ -107,3 +107,15 @@ test("Published Day 14 workbook remains unchanged; extra classroom practice is u
   assert.match(component, /Vorhandenes Day-14-Workbook öffnen/);
   assert.match(component, /Erst selbst sprechen/);
 });
+
+test("Day 14 vocabulary has a separate enlarged view without changing lesson stages", () => {
+  const component = readFileSync(new URL("../src/components/A1Day14ClassroomStage.jsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/components/A1Day14ClassroomStage.css", import.meta.url), "utf8");
+  assert.match(component, /Vergrößern/);
+  assert.match(component, /Alle Wörter/);
+  assert.match(component, /Nächstes Wort/);
+  assert.match(component, /open.includes\(i\)/);
+  assert.match(css, /min\(100%, 235px\)/);
+  assert.match(css, /is-expanded/);
+  assert.match(css, /word-break: normal/);
+});
