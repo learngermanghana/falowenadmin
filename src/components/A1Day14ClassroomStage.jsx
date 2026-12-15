@@ -73,17 +73,26 @@ function Practice({ exercises, instruction }) {
 
 function Vocabulary({ entries, headline }) {
   const [open, setOpen] = useState([]);
+  const [expanded, setExpanded] = useState(null);
+  const toggleExample = i => setOpen(old => old.includes(i) ? old.filter(n => n !== i) : [...old, i]);
   return <>
     <h1>{headline}</h1>
     <p className="a1day14-lead">Sieh das Bildzeichen. Sage zuerst ein Verb oder einen eigenen Satz. Dann Beispiel öffnen.</p>
-    <div className="a1day14-vocab-grid">
-      {entries.map((entry, i) => <div key={entry.word} className="a1day14-vocab-card">
+    {expanded !== null && <div className="a1day14-actions">
+      <button type="button" className="a1day14-light" onClick={() => setExpanded(null)}>← Alle Wörter</button>
+      <button type="button" className="a1day14-light" disabled={expanded === 0} onClick={() => setExpanded(i => i - 1)}>← Vorheriges Wort</button>
+      <button type="button" className="a1day14-light" disabled={expanded === entries.length - 1} onClick={() => setExpanded(i => i + 1)}>Nächstes Wort →</button>
+    </div>}
+    <div className={expanded === null ? "a1day14-vocab-grid" : "a1day14-vocab-grid is-expanded"}>
+      {entries.map((entry, i) => expanded !== null && expanded !== i ? null : <div key={entry.word} className="a1day14-vocab-card">
         <span className="a1day14-picture" role="img" aria-label={entry.en}>{entry.icon}</span>
         <strong>{entry.word}</strong><small>{entry.en}</small>
-        <button type="button" aria-expanded={open.includes(i)}
-          onClick={() => setOpen(old => old.includes(i) ? old.filter(n => n !== i) : [...old, i])}>
-          {open.includes(i) ? "Beispiel verbergen" : "Beispiel zeigen"}
-        </button>
+        <div className="a1day14-vocab-actions">
+          <button type="button" aria-expanded={open.includes(i)} onClick={() => toggleExample(i)}>
+            {open.includes(i) ? "Beispiel verbergen" : "Beispiel zeigen"}
+          </button>
+          {expanded === null && <button type="button" className="a1day14-light" aria-label={entry.word + " vergrößern"} onClick={() => setExpanded(i)}>Vergrößern ↗</button>}
+        </div>
         {open.includes(i) ? <p lang="de" className="a1day14-example">{entry.model}</p> : null}
       </div>)}
     </div>

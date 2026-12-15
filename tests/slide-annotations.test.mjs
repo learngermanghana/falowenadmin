@@ -27,12 +27,65 @@ test('annotation board keeps local per-slide notes, clears and undoes; editing i
   }
   const root = createRoot(document.querySelector('#root'));
   const render = slide => React.act(() => root.render(React.createElement(Harness, { slide })));
-  const click = label => React.act(() => [...document.querySelectorAll('button')].find(b => b.textContent === label).click());
+  const click = label => React.act(() => [...document.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') || b.textContent) === label || b.textContent === label).click());
   try {
     await render('lesson:one');
     assert.equal(document.querySelector('.slide-annotation-layer'), null);
     await click('Annotate');
+    await click('Collapse tools');
+    assert.equal(document.querySelector('.slide-annotation-toolbar').dataset.collapsed, 'true');
+    await click('Show tools');
+    await React.act(() => document.querySelector('.slide-toolbar-grip').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true })));
+    assert.match(document.querySelector('.slide-annotation-toolbar').style.transform, /-24px/);
+    await click('Reset position');
+    await click('Spotlight');
+    await React.act(() => document.querySelector('.slide-annotation-ink').dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 10, clientY: 10 })));
+    assert.ok(document.querySelector('.slide-spotlight'));
+    await click('Laser pointer');
+    await React.act(() => document.querySelector('.slide-annotation-ink').dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 10, clientY: 10 })));
+    assert.ok(document.querySelector('.slide-laser'));
+    assert.equal(board.items.length, 0);
+    await click('Rectangle');
+    await React.act(() => {
+      const svg = document.querySelector('.slide-annotation-ink');
+      for (const type of ['pointerdown', 'pointermove', 'pointerup']) svg.dispatchEvent(new window.MouseEvent(type, { bubbles: true, button: 0, clientX: 10, clientY: 10 }));
+    });
+    assert.equal(board.items[0].points.length, 5);
+    await click('Undo');
+    await React.act(() => window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'v', altKey: true, shiftKey: true })));
+    assert.equal(board.tool, 'vanish');
+    await click('Vanishing Pen');
+    const duration = document.querySelector('[aria-label="Vanishing pen duration"]');
+    assert.equal(duration.value, '3000');
+    assert.deepEqual([...duration.options].map(option => option.value), ['3000', '5000', '10000']);
+    await React.act(() => { duration.value = '5000'; duration.dispatchEvent(new window.Event('change', { bubbles: true })); });
+    assert.equal(board.vanishMs, 5000);
+    await React.act(() => { duration.value = '3000'; duration.dispatchEvent(new window.Event('change', { bubbles: true })); });
+    const ink = document.querySelector('.slide-annotation-ink');
+    await React.act(() => {
+      for (const type of ['pointerdown', 'pointermove', 'pointerup']) {
+        ink.dispatchEvent(new window.MouseEvent(type, { bubbles: true, button: 0, clientX: 10, clientY: 10 }));
+      }
+    });
+    assert.equal(board.temporaryItems.length, 1);
+    assert.equal(board.temporaryItems[0].vanishMs, 3000);
+    assert.equal(board.items.length, 0);
+    assert.equal(board.canUndo, false);
+    assert.equal(document.querySelector('.slide-vanishing-stroke').style.animationDuration, '3000ms');
     await click('Pen');
+    await React.act(() => new Promise(resolve => setTimeout(resolve, 3100)));
+    assert.equal(board.temporaryItems.length, 0);
+    assert.equal(document.querySelector('.slide-vanishing-stroke'), null);
+    const temporaryStroke = { kind: 'stroke', points: [[10, 12], [20, 22]], width: 5, color: '#c81e1e', opacity: 1, vanishMs: 10000 };
+    await React.act(() => board.add(temporaryStroke));
+    await click('Clear slide');
+    assert.equal(board.temporaryItems.length, 0);
+    assert.equal(board.canUndo, false);
+    await React.act(() => board.add(temporaryStroke));
+    await render('lesson:two');
+    assert.equal(board.temporaryItems.length, 0);
+    await render('lesson:one');
+    assert.equal(board.temporaryItems.length, 0);
     await React.act(() => board.add({ kind: 'stroke', points: [[10, 12], [20, 22]], width: 3, color: '#c81e1e', opacity: 1 }));
     await React.act(() => board.add({ kind: 'text', x: 10, y: 30, width: 220, color: '#172033', text: 'Verb am Ende' }));
     assert.equal(document.querySelector('.slide-annotation-note-text').textContent, 'Verb am Ende');

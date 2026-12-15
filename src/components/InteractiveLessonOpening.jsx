@@ -106,8 +106,10 @@ export default function InteractiveLessonOpening({ stage, slide }) {
         const data = await response.json().catch(() => ({}));
         return { response, data };
       };
-      // Use the fixed server-owned paths for Kiswahili and newly registered A2 recordings.
-      const useStablePath = Boolean(stablePath && (swahili || (lesson.listening.level === "A2" && [13, 14, 15, 16].includes(lesson.listening.day))));
+      // Use the staff-only signer for approved classroom recordings. The legacy
+      // Day 17 learner signer checks student enrolment and can deny staff access.
+      const isA2Day17Classroom = lesson.listening.level === "A2" && lesson.listening.day === 17;
+      const useStablePath = Boolean(stablePath && (swahili || isA2Day17Classroom || (lesson.listening.level === "A2" && [13, 14, 15, 16].includes(lesson.listening.day))));
       let { response, data } = await requestSignedAudio(useStablePath ? stablePath : audioEndpoint, useStablePath);
       if (!useStablePath && !swahili && stablePath && [400,404].includes(response.status)) {
         const fixed = await requestSignedAudio(stablePath, true);

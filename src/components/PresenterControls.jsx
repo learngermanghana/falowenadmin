@@ -71,6 +71,18 @@ const ANNOTATION_COLORS = [
   ['Black', '#172033'], ['Yellow', '#f5c518'],
 ];
 const EMPTY_BOARD = { items: [], history: [] };
+const ANNOTATION_PREFS = 'falowen.teacher.annotation.v1';
+function readAnnotationPrefs() {
+  try { return JSON.parse(window.localStorage.getItem(ANNOTATION_PREFS)) || {}; } catch { return {}; }
+}
+function saveAnnotationPrefs(patch) {
+  try { window.localStorage.setItem(ANNOTATION_PREFS, JSON.stringify({ ...readAnnotationPrefs(), ...patch })); } catch { /* storage is optional */ }
+}
+const ANNOTATION_TOOLS = [
+  ['pointer', 'Pointer', 'P', '↖'], ['pen', 'Pen', 'D', '✎'], ['vanish', 'Vanishing Pen', 'V', '✦'],
+  ['highlight', 'Highlighter', 'H', '▰'], ['spotlight', 'Spotlight', 'S', '◉'], ['laser', 'Laser pointer', 'L', '•'],
+  ['rectangle', 'Rectangle', 'R', '□'], ['ellipse', 'Circle', 'C', '○'], ['text', 'Text box', 'T', 'T'], ['erase', 'Eraser', 'E', '⌫'],
+];
 
 export function useSlideAnnotations(stageKey, lessonKey = stageKey) {
   const [whiteboardLesson, setWhiteboardLesson] = useState(null);
@@ -79,8 +91,40 @@ export function useSlideAnnotations(stageKey, lessonKey = stageKey) {
   const [boards, setBoards] = useState({});
   const [tool, setTool] = useState('pointer');
   const [open, setOpen] = useState(false);
-  const [color, setColor] = useState('#c81e1e');
+  const [color, setColor] = useState(() => {
+    const saved = readAnnotationPrefs().color;
+    return ANNOTATION_COLORS.some(([, value]) => value === saved) ? saved : '#c81e1e';
+  });
+  const [vanishMs, setVanishMs] = useState(() => {
+    const saved = readAnnotationPrefs().vanishMs;
+    return [3000, 5000, 10000].includes(saved) ? saved : 3000;
+  });
+  useEffect(() => { saveAnnotationPrefs({ color, vanishMs }); }, [color, vanishMs]);
+  useEffect(() => {
+    if (!open) return;
+    function shortcut(event) {
+      if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || event.defaultPrevented ||
+        event.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      const next = ANNOTATION_TOOLS.find(([, , key]) => key === event.key.toUpperCase());
+      if (next) { event.preventDefault(); setTool(next[0]); }
+    }
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, [open]);
+  const [temporary, setTemporary] = useState([]);
+  const expiryTimers = useRef(new Map());
   const nextId = useRef(0);
+  useEffect(() => {
+    setTemporary(previous => previous.length ? [] : previous);
+    const timers = expiryTimers.current;
+    return () => { timers.forEach(timer => clearTimeout(timer)); timers.clear(); };
+  }, [slideKey]);
+  const temporaryItems = temporary.filter(item => item.slideKey === slideKey);
+  function removeTemporary(id) {
+    clearTimeout(expiryTimers.current.get(id));
+    expiryTimers.current.delete(id);
+    setTemporary(previous => previous.filter(item => item.id !== id));
+  }
   const current = boards[slideKey] || EMPTY_BOARD;
   function change(transform, remember = true) {
     setBoards(previous => {
@@ -93,15 +137,30 @@ export function useSlideAnnotations(stageKey, lessonKey = stageKey) {
   }
   return {
     slideKey, items: current.items, canUndo: current.history.length > 0,
-    open, tool, color, setColor, setTool, whiteboard,
+    open, tool, color, setColor, setTool, whiteboard, vanishMs, setVanishMs, temporaryItems,
     toggleWhiteboard() { setWhiteboardLesson(whiteboard ? null : lessonKey); setOpen(true); setTool(whiteboard ? 'pointer' : 'pen'); },
     toggle() { setOpen(!open); if (open) setTool('pointer'); },
-    add(item) { const id = ++nextId.current; change(items => [...items, { ...item, id }]); return id; },
-    remove(id) { change(items => items.filter(item => item.id !== id)); },
+    add(item) {
+      const id = ++nextId.current;
+      if (item.kind === 'stroke' && [3000, 5000, 10000].includes(item.vanishMs)) {
+        setTemporary(previous => [...previous, { ...item, id, slideKey }]);
+        expiryTimers.current.set(id, setTimeout(() => removeTemporary(id), item.vanishMs));
+      } else {
+        change(items => [...items, { ...item, id }]);
+      }
+      return id;
+    },
+    remove(id) {
+      if (temporaryItems.some(item => item.id === id)) removeTemporary(id);
+      else change(items => items.filter(item => item.id !== id));
+    },
     edit(id, text) { change(items => items.map(item => item.id === id ? { ...item, text } : item), false); },
     rememberEdit() { change(items => items); },
     updateNote(id, patch) { change(items => items.map(item => item.id === id && item.kind === 'text' ? { ...item, ...patch } : item)); },
-    clear() { change(() => []); },
+    clear() {
+      temporaryItems.forEach(item => removeTemporary(item.id));
+      if (current.items.length) change(() => []);
+    },
     undo() {
       setBoards(previous => {
         const old = previous[slideKey] || EMPTY_BOARD;
@@ -113,22 +172,85 @@ export function useSlideAnnotations(stageKey, lessonKey = stageKey) {
 }
 
 export function SlideAnnotationToolbar({ board }) {
+  const toolbarRef = useRef(null);
+  const drag = useRef(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [offset, setOffset] = useState(() => {
+    const saved = readAnnotationPrefs().offset;
+    return Number.isFinite(saved?.x) && Number.isFinite(saved?.y) ? saved : { x: 0, y: 0 };
+  });
+  const offsetRef = useRef(offset);
+  function moveTo(next) {
+    const node = toolbarRef.current;
+    const rect = node?.getBoundingClientRect();
+    if (rect?.width && rect?.height) {
+      const scaleX = rect.width / (node.offsetWidth || rect.width);
+      const scaleY = rect.height / (node.offsetHeight || rect.height);
+      const rendered = node.style.transform.match(/translate\(([-.\d]+)px, ([-.\d]+)px\)/);
+      const baseX = rect.left - Number(rendered?.[1] || 0) * scaleX;
+      const baseY = rect.top - Number(rendered?.[2] || 0) * scaleY;
+      next = {
+        x: Math.max((8 - baseX) / scaleX, Math.min(next.x, (window.innerWidth - 8 - baseX - rect.width) / scaleX)),
+        y: Math.max((8 - baseY) / scaleY, Math.min(next.y, (window.innerHeight - 8 - baseY - rect.height) / scaleY)),
+      };
+    }
+    offsetRef.current = next;
+    setOffset(next);
+    saveAnnotationPrefs({ offset: next });
+  }
+  useLayoutEffect(() => {
+    if (!board.open) return;
+    function fit() { moveTo(offsetRef.current); }
+    fit();
+    window.addEventListener('resize', fit);
+    document.addEventListener('fullscreenchange', fit);
+    return () => { window.removeEventListener('resize', fit); document.removeEventListener('fullscreenchange', fit); };
+  }, [board.open, collapsed, board.tool]);
+  function dragStart(event) {
+    if (event.button !== 0) return;
+    const node = toolbarRef.current;
+    const rect = node.getBoundingClientRect();
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, offset: offsetRef.current,
+      sx: rect.width / (node.offsetWidth || rect.width) || 1, sy: rect.height / (node.offsetHeight || rect.height) || 1 };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+  function dragMove(event) {
+    const start = drag.current;
+    if (!start || start.id !== event.pointerId) return;
+    moveTo({ x: start.offset.x + (event.clientX - start.x) / start.sx, y: start.offset.y + (event.clientY - start.y) / start.sy });
+  }
+  function dragEnd() { drag.current = null; }
+  function moveWithKeys(event) {
+    const delta = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    moveTo({ x: offsetRef.current.x + delta[0], y: offsetRef.current.y + delta[1] });
+  }
   return <>
     <button type="button" aria-expanded={board.open} onClick={board.toggle}>
       {board.open ? 'Done annotating' : 'Annotate'}
     </button>
     <button type="button" aria-pressed={board.whiteboard} onClick={board.toggleWhiteboard}>{board.whiteboard ? 'Back to slide' : 'Whiteboard'}</button>
-    {board.open && <div className="slide-annotation-toolbar" role="group" aria-label="Slide annotation tools">
-      {[
-        ['pointer', 'Pointer'], ['pen', 'Pen'], ['highlight', 'Highlighter'],
-        ['text', 'Text box'], ['erase', 'Eraser'],
-      ].map(([value, label]) => <button key={value} type="button" aria-pressed={board.tool === value}
-        onClick={() => board.setTool(value)}>{label}</button>)}
+    {board.open && <div ref={toolbarRef} className="slide-annotation-toolbar" role="group" aria-label="Slide annotation tools" data-collapsed={collapsed}
+      style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}>
+      <div className="slide-toolbar-header">
+        <button type="button" className="slide-toolbar-grip" aria-label="Move annotation toolbar" title="Drag or use arrow keys to move"
+          onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd} onLostPointerCapture={dragEnd} onKeyDown={moveWithKeys}>⠿ Move</button>
+        <button type="button" onClick={() => moveTo({ x: 0, y: 0 })}>Reset position</button>
+        <button type="button" aria-expanded={!collapsed} onClick={() => setCollapsed(value => !value)}>{collapsed ? 'Show tools' : 'Collapse tools'}</button>
+      </div>
+      {!collapsed && <>
+      {ANNOTATION_TOOLS.map(([value, label, key, symbol]) => <button key={value} type="button" aria-pressed={board.tool === value}
+        aria-label={label} title={`${label} (Alt+Shift+${key})`} onClick={() => board.setTool(value)}><span aria-hidden="true" className="slide-tool-symbol">{symbol}</span>{label}</button>)}
       <label>Ink <select aria-label="Annotation color" value={board.color} onChange={event => board.setColor(event.target.value)}>
         {ANNOTATION_COLORS.map(([label, value]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
+      {board.tool === 'vanish' && <label>Disappear after <select aria-label="Vanishing pen duration" value={board.vanishMs} onChange={event => board.setVanishMs(Number(event.target.value))}>
+        {[3000, 5000, 10000].map(ms => <option key={ms} value={ms}>{ms / 1000} s</option>)}
+      </select></label>}
       <button type="button" disabled={!board.canUndo} onClick={board.undo}>Undo</button>
-      <button type="button" disabled={!board.items.length} onClick={board.clear}>{board.whiteboard ? 'Clear whiteboard' : 'Clear slide'}</button>
+      <button type="button" disabled={!board.items.length && !board.temporaryItems.length} onClick={board.clear}>{board.whiteboard ? 'Clear whiteboard' : 'Clear slide'}</button>
+      </>}
     </div>}
   </>;
 }
@@ -137,10 +259,13 @@ export function SlideAnnotationLayer({ board }) {
   const layerRef = useRef(null);
   const gesture = useRef(null);
   const [draft, setDraft] = useState(null);
+  const [focusPoint, setFocusPoint] = useState(null);
+  const focusTool = board.tool === 'spotlight' || board.tool === 'laser';
+  useEffect(() => { setFocusPoint(null); }, [board.tool]);
   const [newTextId, setNewTextId] = useState(null);
   const [viewport, setViewport] = useState({ x: 0, y: 0, w: 0, h: 0 });
   const active = board.tool !== 'pointer';
-  const visible = board.whiteboard || active || board.items.length > 0;
+  const visible = board.whiteboard || active || board.items.length > 0 || board.temporaryItems.length > 0;
   useLayoutEffect(() => {
     const host = layerRef.current?.parentElement;
     if (!host) return;
@@ -172,7 +297,7 @@ export function SlideAnnotationLayer({ board }) {
   }
   function start(event) {
     if (!active || event.button !== 0 || gesture.current) return;
-    if (board.tool === 'erase') return;
+    if (board.tool === 'erase' || focusTool) return;
     event.preventDefault();
     const [x, y] = position(event);
     if (board.tool === 'text') {
@@ -183,15 +308,27 @@ export function SlideAnnotationLayer({ board }) {
       return;
     }
     const item = { kind: 'stroke', color: board.tool === 'highlight' && board.color === '#c81e1e' ? '#f5c518' : board.color,
-      width: board.tool === 'highlight' ? 16 : 3, opacity: board.tool === 'highlight' ? 0.36 : 1, points: [[x, y]] };
-    gesture.current = { pointerId: event.pointerId, item };
+      width: board.tool === 'highlight' ? 16 : board.tool === 'vanish' ? 5 : 3, opacity: board.tool === 'highlight' ? 0.36 : 1, points: [[x, y]],
+      ...(board.tool === 'vanish' ? { vanishMs: board.vanishMs } : {}) };
+    gesture.current = { pointerId: event.pointerId, item, anchor: [x, y], shape: board.tool };
     event.currentTarget.setPointerCapture?.(event.pointerId);
     setDraft(item);
   }
+  function shapePoints(current, point) {
+    const [x, y] = current.anchor;
+    const [ex, ey] = point;
+    if (current.shape === 'rectangle') return [[x, y], [ex, y], [ex, ey], [x, ey], [x, y]];
+    if (current.shape === 'ellipse') return Array.from({ length: 49 }, (_, i) => {
+      const angle = i * Math.PI / 24;
+      return [(x + ex) / 2 + (ex - x) / 2 * Math.cos(angle), (y + ey) / 2 + (ey - y) / 2 * Math.sin(angle)];
+    });
+    return [...current.item.points, point];
+  }
   function move(event) {
+    if (focusTool) { setFocusPoint(position(event)); return; }
     const current = gesture.current;
     if (!current || current.pointerId !== event.pointerId || current.item.points.length >= 2000) return;
-    current.item = { ...current.item, points: [...current.item.points, position(event)] };
+    current.item = { ...current.item, points: shapePoints(current, position(event)) };
     setDraft(current.item);
   }
   function end(event, commit) {
@@ -199,11 +336,13 @@ export function SlideAnnotationLayer({ board }) {
     if (!current || current.pointerId !== event.pointerId) return;
     gesture.current = null;
     setDraft(null);
-    if (commit) board.add(current.item);
+    if (commit) board.add(['rectangle', 'ellipse'].includes(current.shape) ? { ...current.item, points: shapePoints(current, position(event)) } : current.item);
   }
   function drawStroke(item, key) {
     const points = item.points.length === 1 ? [...item.points, item.points[0]] : item.points;
-    return <g key={key}>
+    const fading = Boolean(item.id && item.vanishMs);
+    return <g key={key} className={fading ? 'slide-vanishing-stroke' : undefined}
+      style={fading ? { animationDuration: `${item.vanishMs}ms` } : undefined}>
       <polyline points={points.map(p => p.join(',')).join(' ')} stroke={item.color} strokeWidth={item.width}
         strokeOpacity={item.opacity} strokeLinecap="round" strokeLinejoin="round" fill="none" pointerEvents="none" />
       {board.tool === 'erase' && item.id && <polyline points={points.map(p => p.join(',')).join(' ')}
@@ -216,9 +355,12 @@ export function SlideAnnotationLayer({ board }) {
     <svg className="slide-annotation-ink" aria-hidden="true" width="100%" height="100%"
       viewBox={viewport.w && viewport.h ? [originX, originY, viewport.w, viewport.h].join(' ') : undefined}
       onPointerDown={start} onPointerMove={move} onPointerUp={event => end(event, true)}
-      onPointerCancel={event => end(event, false)} onLostPointerCapture={event => end(event, false)}>
+      onPointerLeave={() => setFocusPoint(null)} onPointerCancel={event => { setFocusPoint(null); end(event, false); }} onLostPointerCapture={event => end(event, false)}>
       {board.items.filter(item => item.kind === 'stroke').map(item => drawStroke(item, item.id))}
+      {board.temporaryItems.map(item => drawStroke(item, item.id))}
       {draft && drawStroke(draft, 'draft')}
+      {focusTool && focusPoint && board.tool === 'spotlight' && <path className="slide-spotlight" pointerEvents="none" fill="rgba(15,23,42,.65)" fillRule="evenodd" d={`M${originX},${originY}h${viewport.w}v${viewport.h}h${-viewport.w}Z M${focusPoint[0]-85},${focusPoint[1]}a85,85 0 1,0 170,0a85,85 0 1,0 -170,0Z`} />}
+      {focusTool && focusPoint && board.tool === 'laser' && <circle className="slide-laser" pointerEvents="none" cx={focusPoint[0]} cy={focusPoint[1]} r="7" fill="#ef233c" stroke="white" strokeWidth="2" />}
     </svg>
     {board.items.filter(item => item.kind === 'text').map(item => <SlideTextNote key={item.id}
       item={item} board={board} originX={originX} originY={originY} viewport={viewport}

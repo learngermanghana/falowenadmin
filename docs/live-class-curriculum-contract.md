@@ -308,3 +308,8 @@ The existing A2/B1 ungraded workbook and QR speaking preparation now submits `no
 
 ### December 2026 — A1 teaching and B1 orientation
 A1 live scheduling ends at Day 22 (A1-14.1 Health and Body Parts): 23 slots including orientation. A1-5.10 remains in the course dictionary for self-study and exam routing but is excluded from the live session dictionary. Generated duplicate B1 orientation rows are suppressed in the timetable; completed and manually changed meetings remain intact. No attendance history is deleted.
+
+
+### German A2 Day 17 classroom listening
+
+The Admin **Apotheken-Detektiv** activity requests the private recording through the existing staff-authenticated `/api/course-media/classroom/a2/17/audio-url` route. The server owns the exact `a2/day-17/apotheken-detektiv.mp3` mapping. Do not send classroom playback through the learner A2 signer, which requires student access. The learner workbook audio, access rules, transcript and answer key are unchanged.

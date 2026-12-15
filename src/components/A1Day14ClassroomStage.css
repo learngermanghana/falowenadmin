@@ -304,3 +304,11 @@
     padding-block-end: 15rem;
   }
 }
+
+.a1day14-vocab-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.a1day14-vocab-grid.is-expanded { grid-template-columns: minmax(0, 1fr); }
+.a1day14-vocab-grid.is-expanded .a1day14-vocab-card { padding: clamp(20px, 4vw, 48px); gap: 16px; }
+.a1day14-vocab-grid.is-expanded .a1day14-picture { font-size: clamp(65px, 9vw, 130px); }
+.a1day14-vocab-grid.is-expanded strong { font-size: clamp(27px, 4vw, 56px); }
+.a1day14-vocab-grid.is-expanded small { font-size: clamp(20px, 2.5vw, 32px); }
+.a1day14-vocab-grid.is-expanded .a1day14-example { font-size: clamp(20px, 2.5vw, 34px); box-sizing: border-box; }

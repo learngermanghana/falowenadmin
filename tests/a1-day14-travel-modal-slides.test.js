@@ -119,3 +119,14 @@ test("hotel and train vocabulary uses wider responsive cards and scroll-safe ful
   assert.match(css, /\.presenter-content\.presenter-content-a1-day14:has\(\.a1day14-vocab-grid\)\s*\{[^}]*display: block;[^}]*overflow-y: auto/);
   assert.match(css, /:has\(\.slide-annotation-toolbar\)[^{]*:has\(\.a1day14-vocab-grid\)\s*\{[^}]*padding-block-end:/);
 });
+
+test("Day 14 vocabulary has a separate enlarged view without changing lesson stages", () => {
+  const component = readFileSync(new URL("../src/components/A1Day14ClassroomStage.jsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/components/A1Day14ClassroomStage.css", import.meta.url), "utf8");
+  assert.match(component, /Vergrößern/);
+  assert.match(component, /Alle Wörter/);
+  assert.match(component, /Nächstes Wort/);
+  assert.match(component, /open.includes\(i\)/);
+  assert.match(css, /is-expanded/);
+  assert.match(css, /word-break: normal/);
+});

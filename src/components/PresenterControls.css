@@ -40,6 +40,9 @@
   overflow: hidden; pointer-events: none; box-sizing: border-box;
 }
 .slide-annotation-ink { display: block; pointer-events: none; }
+.slide-vanishing-stroke { animation: slide-vanishing-ink linear both; }
+@keyframes slide-vanishing-ink { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .slide-vanishing-stroke { animation-timing-function: steps(1, end); } }
 .slide-annotation-layer[data-active="true"] .slide-annotation-ink { pointer-events: auto; touch-action: none; cursor: crosshair; }
 .slide-annotation-note { position: absolute; box-sizing: border-box; font: 700 clamp(1rem, 2vw, 1.5rem)/1.35 system-ui, sans-serif; text-align: left; }
 .slide-annotation-note textarea, .slide-annotation-note-text {
@@ -127,3 +130,18 @@
 @media print {
   .falowen-focus-activity, .falowen-answer-reveal .presenter-question-actions, .falowen-groups { display: none !important; }
 }
+
+/* Large, movable, collapsible teacher tools; no change to the slide grid. */
+.presenter-shared-controls .slide-annotation-toolbar {
+  max-width: min(calc(100vw - 16px), 42rem);
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  font-size: 14px;
+  gap: .35rem;
+}
+.slide-toolbar-header { flex: 1 0 100%; display: flex; gap: .35rem; flex-wrap: wrap; align-items: center; border-bottom: 1px solid #dbe2ea; padding-bottom: .3rem; }
+.slide-annotation-toolbar button { min-height: 38px; font-size: 13px; white-space: nowrap; }
+.slide-toolbar-grip { cursor: move; touch-action: none; }
+.slide-tool-symbol { display: inline-block; margin-right: .35em; font-size: 1.2em; }
+.slide-annotation-toolbar[data-collapsed="true"] .slide-toolbar-header { padding: 0; border: 0; }
+.slide-laser { filter: drop-shadow(0 0 5px #ef233c); }
