@@ -40,6 +40,9 @@
   overflow: hidden; pointer-events: none; box-sizing: border-box;
 }
 .slide-annotation-ink { display: block; pointer-events: none; }
+.slide-vanishing-stroke { animation: slide-vanishing-ink linear both; }
+@keyframes slide-vanishing-ink { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .slide-vanishing-stroke { animation-timing-function: steps(1, end); } }
 .slide-annotation-layer[data-active="true"] .slide-annotation-ink { pointer-events: auto; touch-action: none; cursor: crosshair; }
 .slide-annotation-note { position: absolute; box-sizing: border-box; font: 700 clamp(1rem, 2vw, 1.5rem)/1.35 system-ui, sans-serif; text-align: left; }
 .slide-annotation-note textarea, .slide-annotation-note-text {
