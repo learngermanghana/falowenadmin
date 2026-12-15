@@ -187,3 +187,47 @@ test('changing prior failed result in another tab is rejected before tutor publi
   await assert.rejects(f.save(f.detail, { score: 90, feedback: 'New', reason: 'Retake' }), /changed/);
   assert.equal(f.rows.get('scores/real__A1-1.1').score, 40);
 });
+
+test('fresh AI review publishes new evidence without replacing the original assessment', async () => {
+  const f = fixture(); f.rows.delete('scores/real__A1-1.1'); f.detail.score = null;
+  f.rows.get('markingResults/work').sentToStudent = false;
+  await f.save(f.detail, { approve: true, retryResult: {
+    finalScore: 72, feedback: 'New assessment', objectiveCorrect: 6, objectiveTotal: 8,
+    writingMinimumMet: false, passed: false, reviewReasons: ['Check writing'],
+  }});
+  const saved = f.rows.get('scores/real__A1-1.1');
+  assert.equal(saved.score, 72);
+  assert.equal(saved.passed, false);
+  assert.equal(saved.objectiveCorrect, 6);
+  const marking = f.rows.get('markingResults/work');
+  assert.equal(marking.result.feedback, 'Original AI');
+  assert.equal(marking.tutorReview.aiRetry, true);
+  assert.equal(marking.tutorReview.aiRetryEvidence.feedback, 'New assessment');
+  assert.equal(marking.tutorReview.aiRetryEvidence.reviewReasons[0], 'Check writing');
+});
+test('fresh AI result cannot replace a published assessment through the retry action', async () => {
+  const f = fixture();
+  await assert.rejects(f.save(f.detail, { approve: true, retryResult: { score: 90, feedback: 'New' } }), /unpublished/);
+  assert.equal(f.rows.get('scores/real__A1-1.1').score, 80);
+});
+test('retry uses saved work, registered student identity and existing marking service without replacing the audit', async () => {
+  const row = { assignmentId: 'A1-8', studentId: 'uid', submissionPath: 'submissions/work', sentToStudent: false };
+  const detail = { row, studentPath: 'students/uid', job: { status: 'needs_review' } };
+  const doc = (_db, path) => ({path});
+  const getDoc = async ref => ({exists:()=>true, data:()=>ref.path === 'students/uid'
+    ? {uid:'uid'} : {studentId:'uid', submissionText:'1. Richtig'}});
+  let calls = 0;
+  const api = new Function('doc','getDoc','auth','db','isAutomaticResultPublished','canonicalCourseReference','loadAnswerKey','markSubmissionWithAI',
+    `${source}; return retryAutomaticMarking;`)(doc,getDoc,{currentUser:{uid:'tutor'}},{},isAutomaticResultPublished,
+    key=>({assignmentKey:key}),async()=>null,async options=>{
+      calls++;
+      assert.equal(options.submission.studentId,'uid');
+      assert.equal(options.submissionText,'1. Richtig');
+      assert.equal(options.skipDraftAudit,true);
+      return {finalScore:100,feedback:'Correct'};
+    });
+  assert.equal((await api(detail)).finalScore,100);
+  await assert.rejects(api({...detail,job:{status:'marking'}}), /still running/);
+  await assert.rejects(api({...detail,row:{...row,sentToStudent:true}}), /unpublished/);
+  assert.equal(calls,1);
+});

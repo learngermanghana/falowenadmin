@@ -752,7 +752,7 @@ async function saveAIAudit({ submission = {}, result = {}, receipt = {}, reason 
   }), { merge: true });
 }
 
-export async function markSubmissionWithAI({ submission = {}, referenceEntry = null, submissionText = "", feedbackWordTarget = 40 } = {}) {
+export async function markSubmissionWithAI({ submission = {}, referenceEntry = null, submissionText = "", feedbackWordTarget = 40, skipDraftAudit = false } = {}) {
   const effectiveReferenceEntry = selectVersionedObjectiveReferenceEntry(
     referenceEntry || {},
     submissionText,
@@ -803,7 +803,7 @@ export async function markSubmissionWithAI({ submission = {}, referenceEntry = n
 
   const reviewReason = "AI marking saved as draft only. Tutor must click Save Final Score before anything is written to the final score sheet.";
   const receipt = skippedScoreReceipt(row, reviewReason);
-  const auditWarning = await tryStoreMarkingDraft(() => saveAIAudit({ submission, result, receipt, reason: reviewReason }), "aiMarkingAudit");
+  const auditWarning = skipDraftAudit ? null : await tryStoreMarkingDraft(() => saveAIAudit({ submission, result, receipt, reason: reviewReason }), "aiMarkingAudit");
   return { ...result, scoreSaveReceipt: receipt, storageWarnings: auditWarning ? [auditWarning] : [] };
 }
 

@@ -3,6 +3,8 @@ import { auth, db } from '../firebase.js';
 import { buildManualScoreCorrection } from '../utils/manualScoreCorrection.js';
 import { assignmentTitle } from '../utils/assignmentTitle.js';
 import { isAutomaticResultPublished } from '../utils/automaticReviewStatus.js';
+import { loadAnswerKey, markSubmissionWithAI } from './markingService.js';
+import { canonicalCourseReference } from '../utils/canonicalCourseReference.js';
 
 const PAGE_SIZE = 25;
 // Retakes of previously failed assessments may replace that result only after
@@ -71,7 +73,37 @@ export async function openAutomaticMarking(row) {
     audit: audits.docs[0]?.data() || null, reviews: reviews.docs.map(entry => ({ ...entry.data(), id: entry.id })) };
 }
 
-export async function saveAutomaticMarkingReview(detail, { score, feedback, reason, approve = false }) {
+// Reuse the normal examiner and verified answer-key flow; never grant AI consent here.
+export async function retryAutomaticMarking(detail) {
+  if (!auth.currentUser || !detail?.studentPath || isAutomaticResultPublished(detail.row) || detail.row.reassessmentVoided)
+    throw new Error('Only an unpublished, registered student submission can be marked again.');
+  if (['pending', 'marking'].includes(detail.job?.status))
+    throw new Error('Automatic marking is still running. Refresh before retrying.');
+  const assignmentKey = detail.row.assignmentId || detail.row.result?.assignmentKey;
+  if (!/^(A1|A2|B1)-[0-9]+(?:[._][0-9]+)*$/.test(assignmentKey || ''))
+    throw new Error('This assignment is not supported by this marking inbox.');
+  const [student, saved] = await Promise.all([getDoc(doc(db, detail.studentPath)), getDoc(doc(db, detail.row.submissionPath))]);
+  if (!student.exists() || !saved.exists()) throw new Error('Student or submission is no longer available.');
+  const work = saved.data();
+  if (work.reassessmentVoided || work.feedbackSentToStudent === true) throw new Error('This work is already marked or voided. Refresh the inbox.');
+  const studentId = student.data().uid || detail.row.studentId;
+  const workUid = work.studentId || work.uid || work.userId;
+  if (!studentId || (workUid && workUid !== studentId)) throw new Error('Student identity could not be verified.');
+  const submissionText = work.submissionText || work.text || work.answer || work.workContent || '';
+  if (typeof submissionText !== 'string' || !submissionText.trim()) throw new Error('No submitted text is available to mark.');
+  const referenceEntry = canonicalCourseReference(assignmentKey) || await loadAnswerKey(assignmentKey);
+  if (!referenceEntry) throw new Error('No verified answer key is available for this assignment.');
+  const result = await markSubmissionWithAI({
+    referenceEntry, submissionText, skipDraftAudit: true,
+    submission: { studentId, assignmentId: assignmentKey, assignmentKey, level: assignmentKey.split('-')[0] },
+  });
+  const value = result?.finalScore ?? result?.score;
+  if (value == null || value === '' || !Number.isFinite(Number(value)) || Number(value) < 0 || Number(value) > 100 || !String(result?.feedback || '').trim())
+    throw new Error('Marking did not return a complete score and feedback. Nothing was published.');
+  return result;
+}
+
+export async function saveAutomaticMarkingReview(detail, { score, feedback, reason, approve = false, retryResult = null }) {
   if (!auth.currentUser || !detail.studentPath) throw new Error('A registered student and signed-in tutor are required.');
   if (!approve && (score === '' || !Number.isFinite(Number(score)) || Number(score) < 0 || Number(score) > 100)) throw new Error('Enter a score from 0 to 100.');
   if (!approve && (!feedback.trim() || !reason.trim())) throw new Error('Enter feedback and a reason for the correction.');
@@ -117,8 +149,10 @@ export async function saveAutomaticMarkingReview(detail, { score, feedback, reas
       if (Number.isFinite(oldTime) && Number.isFinite(newTime) && newTime <= oldTime)
         throw new Error('This submission is not newer than the saved attempt. No score was changed.');
     }
-    const ai = marking.data().result || {};
-    if (approve) { score = ai.finalScore ?? ai.score; feedback = ai.feedback; reason = 'Tutor verified AI assessment'; }
+    if (retryResult && (!approve || isAutomaticResultPublished(marking.data())))
+      throw new Error('Only unpublished results can be approved from a new marking attempt.');
+    const ai = retryResult || marking.data().result || {};
+    if (approve) { score = ai.finalScore ?? ai.score; feedback = ai.feedback; reason = retryResult ? 'Tutor verified AI re-marking' : 'Tutor verified AI assessment'; }
     if (score === null || score === undefined || score === '' || !Number.isFinite(Number(score)) || Number(score) < 0 || Number(score) > 100 || !String(feedback || '').trim()) throw new Error('A valid AI score and feedback are required to publish.');
     const correction = buildManualScoreCorrection(score, timestamp);
     if (approve && (typeof ai.passed === 'boolean' || ai.writingMinimumMet === false)) {
@@ -138,7 +172,7 @@ export async function saveAutomaticMarkingReview(detail, { score, feedback, reas
     });
     // A retake cannot inherit the original attempt's grade breakdown.
     const base = { ...current };
-    if (replaceFailed) for (const key of [
+    if (replaceFailed || retryResult) for (const key of [
       'objectiveScore', 'objectiveCorrect', 'objectiveTotal', 'objectiveDetails', 'wrongAnswers',
       'writingScore', 'writingScorePercent', 'maxWritingScore', 'writingMinimumMet',
       'markingRubricVersion', 'scoreBreakdown', 'taskPointEvidence', 'writingDimensions',
@@ -165,7 +199,11 @@ export async function saveAutomaticMarkingReview(detail, { score, feedback, reas
     updated.assignment = assignmentTitle(current.assignment, detail.row.assignmentTitle, assignmentId);
     if (!updated.studentId) throw new Error('Registered student UID is missing.');
     const review = { score: correction.score, feedback: feedback.trim(), reason: reason.trim(),
-      action: approve ? 'approve' : 'edit', tutorUid: auth.currentUser.uid, createdAt: timestamp };
+      action: approve ? 'approve' : 'edit', tutorUid: auth.currentUser.uid, createdAt: timestamp,
+      ...(retryResult ? { aiRetry: true, aiRetryEvidence: JSON.parse(JSON.stringify({
+        ...evidence, finalScore: score, feedback, passed: ai.passed ?? null,
+        reviewReasons: ai.reviewReasons || [], status: ai.status || '',
+      })) } : {}) };
     tx.set(reviewRef, { ...review, previousScore: current.score ?? null, previousFeedback: current.comments || current.feedback || '',
       previousSubmissionPath: current.submissionPath || '' });
     const reference = marking.data().answerReference;
