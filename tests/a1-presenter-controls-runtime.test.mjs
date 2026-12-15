@@ -9,7 +9,7 @@ const { JSDOM } = require('jsdom');
 
 test('A1–C2 controls retain questions, reports use live marks and switching class clears results', async () => {
   const dom = new JSDOM('<div id="root"></div>', {
-    url: 'https://admin.falowen.app/teaching-slides/course/A1/a1-3-6?present=1&classRecordId=LnvBRAxp5IjmQZzfM6eY&classId=LnvBRAxp5IjmQZzfM6eY&sessionDate=2026-10-12',
+    url: 'https://admin.falowen.app/teaching-slides/course/A1/a1-3-6?present=1&classRecordId=LnvBRAxp5IjmQZzfM6eY&classId=LnvBRAxp5IjmQZzfM6eY&sessionId=test-session&sessionDate=2026-10-12',
     pretendToBeVisual: true,
   });
   globalThis.window = dom.window;
@@ -24,6 +24,7 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
   new Function('module', 'exports', context.code)(contextModule, contextModule.exports);
   const checks = [{ questionDe: 'Welche Antwort ist richtig?', answerDe: 'Die richtige Antwort.' }, { questionDe: 'Frage zwei', answerDe: 'Antwort zwei' }, { questionDe: 'Exit', answerDe: 'Exit-Antwort' }];
   let loads = 0;
+  const attendanceReads = [];
   const loadedClasses = [];
   const liveSession = { liveState: {}, hasSnapshot: false, isToday: true, isRemoteState: false, classRecordId: '', deviceId: 'test-device', publish: async () => {} };
   const mocks = {
@@ -32,6 +33,11 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
     '../utils/presenterClassContext.js': contextModule.exports,
     '../utils/presenterConceptLabels.js': { presenterConceptLabel: (_question, options = {}) => options.fallback || 'Lesson concept' },
     '../utils/presenterSlidePhotos.js': { getPresenterSlidePhoto: () => null },
+    '../services/attendanceService.js': { listSessionCheckins: async args => {
+      attendanceReads.push(args);
+      return [{ studentCode: 'ama', status: 'present' }];
+    } },
+    '../utils/presenterClassroomTools.js': await import('../src/utils/presenterClassroomTools.js'),
     '../services/classesService.js': { listClasses: async () => [
       { id: 'other', classId: 'A1 Hamburg Klasse', name: 'A1 Hamburg Klasse', level: 'A1' },
       { id: 'LnvBRAxp5IjmQZzfM6eY', classId: 'A1 Berlin Klasse', name: 'A1 Berlin Klasse', level: 'A1' },
@@ -100,6 +106,7 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
   mocks['../utils/presenterLessonReport.js'] = await compile('src/utils/presenterLessonReport.js');
   mocks['./PresenterLessonReport.jsx'] = await compile('src/components/PresenterLessonReport.jsx');
   mocks['./PresenterControls.jsx'] = await compile('src/components/PresenterControls.jsx');
+  mocks['./PresenterAnswerReveal.jsx'] = await compile('src/components/PresenterAnswerReveal.jsx');
   mocks['./PresenterStudentPicker.jsx'] = await compile('src/components/PresenterStudentPicker.jsx');
   mocks['./PilotMission.jsx'] = await compile('src/components/PilotMission.jsx');
   // Keep the real classroom wrapper and navigation; isolate the unrelated game engine.
@@ -127,11 +134,17 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
       assert.equal(document.querySelector('main h1').textContent, title);
     }
     await click(document.querySelector('.presenter-footer button:last-of-type'));
-    await click(button('A1-Lernhilfe · vor der Antwort'));
-    assert.ok(document.querySelector('.presenter-a1-check-hint')?.textContent.includes('Denke an die Regel.'));
-    await click(button('Antwort anzeigen'));
-    assert.ok(document.querySelector('.presenter-model-support')?.textContent.includes('Die richtige Antwort.'));
-    assert.equal(document.querySelector('.presenter-a1-check-hint'), null);
+    await click(button('Hinweis'));
+    assert.match(document.querySelector('.falowen-answer-reveal').textContent, /Denke an die Regel/);
+    assert.doesNotMatch(document.querySelector('.falowen-answer-reveal').textContent, /Die richtige Antwort/);
+    await click(button('Satzanfang'));
+    assert.doesNotMatch(document.querySelector('.falowen-answer-reveal').textContent, /Die richtige Antwort/);
+    await click(button('Musterlösung'));
+    assert.match(document.querySelector('.presenter-model-support').textContent, /Die richtige Antwort/);
+    document.querySelector('.presenter-student-more').open = true;
+    await click(button('Generate groups'));
+    assert.deepEqual(attendanceReads, [{classId: 'LnvBRAxp5IjmQZzfM6eY', sessionId: 'test-session'}]);
+    assert.match(document.querySelector('.falowen-groups').textContent, /At least two checked-in students/);
     assert.equal(loads, settledLoads, 'revealing support must not reload the roster');
     await click(document.querySelector('.presenter-footer button:last-of-type'));
     await click(button('Pick student'));
@@ -139,7 +152,9 @@ test('A1–C2 controls retain questions, reports use live marks and switching cl
     const selectedQuestion = document.querySelector('.presenter-question').textContent.trim();
     const selectedCheck = checks.find(check => check.questionDe === selectedQuestion);
     assert.ok(selectedCheck, 'a distinct question must be assigned to the picked student');
-    await click(button('Antwort anzeigen'));
+    await click(button('Hinweis'));
+    await click(button('Satzanfang'));
+    await click(button('Musterlösung'));
     assert.ok(document.querySelector('.presenter-model-support')?.textContent.includes(selectedCheck.answerDe));
     assert.equal(document.querySelector('.presenter-question').textContent.trim(), selectedQuestion);
     assert.equal(loads, settledLoads, 'picking and revealing an answer must not restart roster restore');

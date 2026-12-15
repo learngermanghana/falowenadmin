@@ -12,41 +12,43 @@ export function formatActivityTime(totalSeconds = 0) {
 export function usePresenterActivityTimer(initialMinutes = 7) {
   const [minutes, setMinutes] = useState(initialMinutes);
   const [remaining, setRemaining] = useState(Math.round(initialMinutes * 60));
-  const [running, setRunning] = useState(false);
-
+  const [deadline, setDeadline] = useState(0);
+  const running = deadline > 0;
   useEffect(() => {
-    if (!running || remaining <= 0) return undefined;
-    const started = Date.now();
-    const startRemaining = remaining;
+    if (!deadline) return undefined;
     const tick = () => {
-      const next = Math.max(0, startRemaining - Math.floor((Date.now() - started) / 1000));
+      const next = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
       setRemaining(next);
-      if (!next) setRunning(false);
+      if (!next) setDeadline(0);
     };
     const interval = window.setInterval(tick, 250);
+    tick();
     return () => window.clearInterval(interval);
-  }, [running, remaining === 0]);
-
+  }, [deadline]);
   const chooseDuration = (value) => {
     setMinutes(value);
     setRemaining(Math.round(value * 60));
-    setRunning(false);
+    setDeadline(0);
   };
-  const reset = () => {
-    setRemaining(Math.round(minutes * 60));
-    setRunning(false);
-  };
+  const reset = () => chooseDuration(minutes);
   const toggle = () => {
-    if (remaining > 0) setRunning(value => !value);
+    if (running) {
+      setRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+      setDeadline(0);
+    } else if (remaining > 0) setDeadline(Date.now() + remaining * 1000);
   };
-  return { minutes, remaining, running, chooseDuration, reset, toggle };
+  const addTime = () => {
+    if (running) setDeadline(value => Math.max(Date.now(), value) + 30000);
+    else setRemaining(value => value + 30);
+  };
+  return { minutes, remaining, running, chooseDuration, reset, toggle, addTime };
 }
 
 // Uses the same CSS classes as the A2/B1 TeachingSlidePresenter controls.
 // The optional callbacks keep the existing German timer behavior unchanged.
 export default function PresenterActivityTimer({
   remaining, running, minutes, presets = ACTIVITY_TIMER_PRESETS,
-  onDurationChange, onToggle, onReset, expired = false, highlightSelection = true,
+  onDurationChange, onToggle, onReset, onAddTime, expired = false, highlightSelection = true,
 }) {
   return (
     <div className={`presenter-timer ${expired ? "presenter-timer-expired" : ""}`}>
@@ -62,7 +64,8 @@ export default function PresenterActivityTimer({
           </button>
         ))}
       </div>
-      <button type="button" disabled={remaining <= 0} onClick={onToggle}>{running ? "Pause" : "Start"}</button>
+      <button type="button" disabled={remaining <= 0} onClick={onToggle}>{running ? "Pause" : remaining !== Math.round(minutes * 60) ? "Resume" : "Start"}</button>
+      {onAddTime && <button type="button" onClick={onAddTime}>+30s</button>}
       <button type="button" onClick={onReset}>Reset</button>
     </div>
   );

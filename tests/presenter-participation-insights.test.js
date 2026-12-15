@@ -8,9 +8,7 @@ function read(path) {
 
 test("presenter fair-pick prioritizes learners with the fewest recorded turns", () => {
   const source = read("src/components/PresenterStudentPicker.jsx");
-  assert.match(source, /const minimumTurns = Math\.min/);
-  assert.match(source, /const fairCandidates = availableStudents\.filter/);
-  assert.match(source, /randomItem\(fairCandidates\)/);
+  assert.match(source, /randomItem\(participationPriority\(availableStudents, stats\)\)/);
   assert.match(source, /Fair pick on · least turns first/);
 });
 
