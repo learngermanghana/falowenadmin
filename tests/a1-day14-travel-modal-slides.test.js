@@ -108,6 +108,18 @@ test("Published Day 14 workbook remains unchanged; extra classroom practice is u
   assert.match(component, /Erst selbst sprechen/);
 });
 
+test("hotel and train vocabulary uses wider responsive cards and scroll-safe fullscreen spacing", () => {
+  const css = readFileSync(new URL("../src/components/A1Day14ClassroomStage.css", import.meta.url), "utf8");
+  const grid = css.match(/\.a1day14-vocab-grid\s*\{([^}]+)\}/)[1];
+  const word = css.match(/\.a1day14-vocab-card strong\s*\{([^}]+)\}/)[1];
+  assert.match(grid, /repeat\(auto-fit, minmax\(min\(100%, max\(210px, calc\(\(100% - 36px\) \/ 4\)\)\), 1fr\)\)/);
+  assert.match(word, /overflow-wrap: normal/);
+  assert.match(word, /word-break: normal/);
+  assert.match(css, /\.a1day14-vocab-card \.a1day14-picture\s*\{[^}]*white-space: nowrap/);
+  assert.match(css, /\.presenter-content\.presenter-content-a1-day14:has\(\.a1day14-vocab-grid\)\s*\{[^}]*display: block;[^}]*overflow-y: auto/);
+  assert.match(css, /:has\(\.slide-annotation-toolbar\)[^{]*:has\(\.a1day14-vocab-grid\)\s*\{[^}]*padding-block-end:/);
+});
+
 test("Day 14 vocabulary has a separate enlarged view without changing lesson stages", () => {
   const component = readFileSync(new URL("../src/components/A1Day14ClassroomStage.jsx", import.meta.url), "utf8");
   const css = readFileSync(new URL("../src/components/A1Day14ClassroomStage.css", import.meta.url), "utf8");
@@ -115,7 +127,6 @@ test("Day 14 vocabulary has a separate enlarged view without changing lesson sta
   assert.match(component, /Alle Wörter/);
   assert.match(component, /Nächstes Wort/);
   assert.match(component, /open.includes\(i\)/);
-  assert.match(css, /min\(100%, 235px\)/);
   assert.match(css, /is-expanded/);
   assert.match(css, /word-break: normal/);
 });

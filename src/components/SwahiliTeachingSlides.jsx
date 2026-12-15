@@ -1,3 +1,4 @@
+import PresenterAnswerReveal from "./PresenterAnswerReveal.jsx";
 import SwahiliClassroomGame from "./SwahiliClassroomGame.jsx";
 import {withSwahiliGameFinale,gameOnlyLessons} from "../utils/swahiliGameFinale.js";
 import LessonExportButton from "./LessonExportButton.jsx";
@@ -17,7 +18,7 @@ import { swahiliB1Day26 } from "../data/swahiliB1Day26.js";
 import { swahiliB1Day27 } from "../data/swahiliB1Day27.js";
 import { swahiliB1Day28 } from "../data/swahiliB1Day28.js";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import PresenterControls, { PresenterActions, PresenterStageJump, useSlideAnnotations, SlideAnnotationLayer } from "./PresenterControls.jsx";
+import PresenterControls, { PresenterActions, PresenterStageJump, usePresenterKeyboard, useSlideAnnotations, SlideAnnotationLayer } from "./PresenterControls.jsx";
 import SwahiliA2LessonStage from "./SwahiliA2LessonStage.jsx";
 import PresenterSessionTimer from "./PresenterSessionTimer.jsx";
 import PresenterStudentPicker from "./PresenterStudentPicker.jsx";
@@ -168,10 +169,11 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
   const [reportOpen, setReportOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const [notesVisible, setNotesVisible] = useState(false);
-  const [answerVisible, setAnswerVisible] = useState(false);
   const [grammarPage, setGrammarPage] = useState(0);
   const [presenting, setPresenting] = useState(Boolean(slideId) && present);
   const [focusMode, setFocusMode] = useState(false);
+  const [focusPeople, setFocusPeople] = useState(null);
+  const classroomShellRef = useRef(null);
   const stage = stages[index] ?? stages[0];
   const annotations = useSlideAnnotations(JSON.stringify([slideId, index, stage?.id, grammarPage]), slideId);
   const contentRef = useRef(null);
@@ -187,7 +189,6 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
     setPresenting(Boolean(slideId) && present);
     setIndex(0);
     setNotesVisible(false);
-    setAnswerVisible(false);
     setGrammarPage(0);
     setFocusMode(false);
     setReportOpen(false);
@@ -200,31 +201,19 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
     setReadingPhase("idle");
     setReadingAssignment(null);
     setNotesVisible(false);
-    setAnswerVisible(false);
     setGrammarPage(0);
   };
 
-  useEffect(() => {
-    if (!slideId || !presenting || annotations.whiteboard) return undefined;
-    const onKeyDown = (event) => {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-      const target = event.target;
-      if (target instanceof HTMLElement && target.closest(".sw-classroom-game")) return;
-      if (target instanceof HTMLElement && target.closest('input, textarea, select, summary, [contenteditable="true"]')) return;
-      if (event.key === " " && target instanceof HTMLElement && target.closest('button, a, [role="button"]')) return;
-      // Page Up/Down, Home, End and Space scroll a focused lesson region.
-      if (target instanceof HTMLElement && target.closest(".swahili-a2-presenter__content") && ["PageUp", "PageDown", "Home", "End", " "].includes(event.key)) return;
-      const actions = {
-        ArrowRight: () => goTo(index + 1), PageDown: () => goTo(index + 1), " ": () => goTo(index + 1),
-        ArrowLeft: () => goTo(index - 1), PageUp: () => goTo(index - 1),
-        Home: () => goTo(0), End: () => goTo(stages.length - 1),
-        Escape: () => { setFocusMode(false); setPresenting(false); },
-      };
-      if (actions[event.key]) { event.preventDefault(); actions[event.key](); }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [slideId, presenting, index, stages.length, annotations.whiteboard]);
+  function toggleFocus() {
+    setFocusPeople(null);
+    setNotesVisible(false);
+    if (!focusMode) setPresenting(true);
+    setFocusMode(value => !value);
+  }
+  usePresenterKeyboard({ scope: classroomShellRef, previous: () => goTo(index - 1),
+    next: () => goTo(index + 1), first: () => goTo(0), last: () => goTo(stages.length - 1),
+    focus: toggleFocus, exit: () => { setFocusMode(false); setPresenting(false); }, blocked: !slideId || !presenting || annotations.whiteboard || reportOpen });
+
 
   if (slideId && !lessonLevel) {
     return <section className="slides-index"><h1>Lesson not found</h1><Link to={courseRoot}>Back to Swahili</Link></section>;
@@ -262,8 +251,8 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
   const stageAnswer = grammar?.answer || stage.answer;
   const stageEnglish = grammar?.english || stage.english;
   return (
-    <div className={presenting ? `presenter-shell swahili-a2-shell ${focusMode ? "is-presentation-mode" : ""}` : "swahili-a2-inline-shell"}>
-    <main className={`presenter-stage swahili-a2-presenter is-a2-classroom-style ${presenting ? "is-presenting" : ""} ${focusMode ? "is-focus-mode" : ""}`} lang="sw">
+    <div ref={classroomShellRef} className={presenting ? `falowen-presenter presenter-shell swahili-a2-shell ${focusMode ? "is-presentation-mode" : ""}` : "falowen-presenter swahili-a2-inline-shell"}>
+    <main data-focus-people={reportOpen || (focusPeople ?? readingPhase === "share")} className={`presenter-stage swahili-a2-presenter is-a2-classroom-style ${presenting ? "is-presenting" : ""} ${focusMode ? "is-focus-mode" : ""}`} lang="sw">
       {!focusMode && (
         <header className="presenter-topbar swahili-a2-presenter__topbar no-print">
           <div className="swahili-a2-presenter__identity">
@@ -291,6 +280,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
               onDurationChange={activityTimer.chooseDuration}
               onToggle={activityTimer.toggle}
               onReset={activityTimer.reset}
+              onAddTime={activityTimer.addTime}
               expired={activityTimer.remaining === 0}
             />
             <div className="swahili-a2-presenter__actions">
@@ -302,6 +292,11 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
         </header>
       )}
 
+      {focusMode && !lesson.gameOnly && !lesson.previewOnly && <div className="falowen-focus-activity no-print">
+        <PresenterActivityTimer remaining={activityTimer.remaining} running={activityTimer.running} minutes={activityTimer.minutes}
+          presets={[]} onToggle={activityTimer.toggle} onAddTime={activityTimer.addTime} onReset={activityTimer.reset}
+          expired={activityTimer.remaining === 0} />
+      </div>}
       {!lesson.gameOnly && !lesson.previewOnly && <PresenterStudentPicker
         slide={selectedPresenterSlide}
         reportOpen={reportOpen}
@@ -339,18 +334,13 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
           <section className="swahili-a2-presenter__question" aria-label="Classroom question">
             <span>Classroom question</span>
             <h2>{stageQuestion}</h2>
-            {stageAnswer && (
-              <>
-                <button type="button" onClick={() => setAnswerVisible(v => !v)} aria-expanded={answerVisible}>
-                  {answerVisible ? "Hide answer" : "Show answer"}
-                </button>
-                {answerVisible && <p className="swahili-a2-presenter__answer">{stageAnswer}</p>}
-              </>
-            )}
+            {stageAnswer && <PresenterAnswerReveal key={JSON.stringify([lesson.id, stage.id, grammarPage])}
+              language="sw" hint={grammar?.hint || stage.hint} starter={grammar?.sentenceStarter || stage.sentenceStarter}
+              model={stageAnswer} />}
           </section>
         )}
 
-        {notesVisible && <aside className="swahili-a2-presenter__notes"><strong>Teacher notes</strong><p>{stage.notes}</p></aside>}
+        {notesVisible && !focusMode && <aside className="swahili-a2-presenter__notes"><strong>Teacher notes</strong><p>{stage.notes}</p></aside>}
           <SlideAnnotationLayer key={annotations.slideKey} board={annotations} />
       </div>
 
@@ -362,7 +352,9 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
         atEnd={atEnd}
         onPrevious={() => goTo(index - 1)}
         onNext={() => goTo(index + 1)}
-        onRestore={() => setFocusMode(false)}
+        onRestore={toggleFocus}
+        peopleOpen={focusPeople ?? readingPhase === "share"}
+        onTogglePeople={lesson.gameOnly || lesson.previewOnly ? undefined : () => setFocusPeople(!(focusPeople ?? readingPhase === "share"))}
         onReport={lesson.previewOnly ? () => navigate(backToPack) : () => setReportOpen(true)}
         nextLabel="Next stage →"
         previewOnly={lesson.previewOnly}

@@ -65,13 +65,13 @@ test("A1 exam-readiness and scored class checks stay independent from optional h
   assert.match(presenter, /buildA1CheckCoaching\(activeCheck, slide\)/);
   assert.match(presenter, /stage\?\.examReadiness \|\| stage\?\.teil3ObjectCards \? null/);
   assert.match(presenter, /!participationCheckMode && !stage\?\.exitCheck/);
-  assert.match(presenter, /showHint && canShowHint && !showAnswer/);
-  assert.match(presenter, /showAnswer \? \(/);
+  assert.match(presenter, /if \(!\(participationCheckMode \|\| stage\.exitCheck \|\| stage\.examReadiness \|\| stage\.teil3ObjectCards\)\) return <PresenterAnswerReveal/);
+  assert.match(presenter, /return showAnswer \? fullModel/);
   assert.match(presenter, /Lehrerfeedback · nach der Antwort/);
   assert.match(presenter, /Keine automatische Bewertung/);
   assert.match(presenter, /onQuestionChange=\{handleParticipationQuestionChange\}/);
   assert.match(presenter, /const handleParticipationQuestionChange = useCallback\(/);
-  assert.match(presenter, /setParticipationQuestion\(question\);\s*setShowAnswer\(false\);\s*setShowHint\(false\)/);
+  assert.match(presenter, /setParticipationQuestion\(question\);\s*setShowAnswer\(false\)/);
   assert.match(presenter, /<PresenterStudentPicker/);
   assert.match(presenter, /id: "grammar-check"/);
   assert.match(presenter, /id: "exit-check"/);

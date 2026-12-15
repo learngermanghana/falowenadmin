@@ -78,6 +78,59 @@
 .slide-annotation-note textarea { flex: 1 1 0; min-height: 0; resize: none; border: 0; border-radius: 0; }
 .slide-annotation-note-text { height: 100%; max-height: none; overflow: auto; }
 
+/* Falowen classroom chrome. Keep export artwork and speaker/learner pages independent. */
+:is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) {
+  --falowen-midnight: #101e32;
+  --falowen-emerald: #086448;
+  --falowen-paper: #faf7f0;
+  --falowen-line: #d7d6ca;
+}
+:is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .presenter-stage > .presenter-content { background-color: var(--falowen-paper); }
+:is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .presenter-stage > .presenter-topbar {
+  background: var(--falowen-midnight);
+  color: #fff;
+  gap: .35rem .65rem;
+  padding: .5rem clamp(.55rem, 1.35vw, 1.15rem);
+}
+:is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .presenter-topbar :is(.presenter-kicker,.presenter-lesson-label,.presenter-stage-jump > span,.swahili-a2-presenter__identity > span) { color: #dceee5; }
+:is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .presenter-topbar .swahili-a2-presenter__identity a { color: #dceee5; }
+:is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) :is(.presenter-pick-student,.presenter-restore-control,[data-presenter-reveal-next],.presenter-footer button:last-of-type) {
+  background: var(--falowen-emerald);
+  border-color: var(--falowen-emerald);
+  color: #fff;
+}
+:is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .presenter-shared-controls { background-color: var(--falowen-paper); border-color: var(--falowen-line); }
+:is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) :is(button,select,a,summary):focus-visible { outline: 3px solid #c98222; outline-offset: 2px; }
+:is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .presenter-v2-tools { gap: .4rem .65rem; }
+:is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .presenter-timer-presets { flex-wrap: wrap; }
+:is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .presenter-stage:not(.is-focus-mode) > .presenter-content {
+  min-width: 0;
+  padding-inline: clamp(.65rem, 2.4vw, 2.1rem);
+}
+:is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .presenter-stage.is-focus-mode[data-focus-people="false"] > :is(.presenter-student-picker,.presenter-participation-dock) {
+  display: none;
+}
+:is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .presenter-stage.is-focus-mode[data-focus-people="false"] > .presenter-content:not(.presenter-content-music-video) {
+  padding-inline: clamp(.65rem, 3.5vw, 3rem);
+  padding-top: clamp(3.9rem, 8vh, 5.2rem);
+  padding-bottom: clamp(4.75rem, 11vh, 6rem);
+}
+:is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .falowen-focus-activity { position: absolute; inset: .45rem auto auto .6rem; z-index: 24; }
+:is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .falowen-answer-reveal { color: var(--falowen-midnight); margin-block: .35rem; }
+.falowen-answer-reveal > div[aria-live] > p { margin: .35rem 0; overflow-wrap: anywhere; }
+.falowen-groups { padding-block: .45rem; border-block: 1px solid var(--falowen-line); }
+.falowen-groups label { display: inline-flex; align-items: center; gap: .4rem; margin: .35rem; }
+.falowen-groups ol { margin: .4rem 0; padding-inline-start: 1.4rem; max-height: 12rem; overflow: auto; }
+@media (max-width: 650px) {
+  :is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .presenter-topbar .presenter-v2-tools { flex-basis: 100%; }
+  :is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .presenter-stage-jump select { max-width: min(50vw, 220px); }
+  :is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .presenter-focus-dock.presenter-shared-controls { max-width: calc(100% - 1rem); border-radius: 14px; }
+  :is(.falowen-presenter,.presenter-shell[aria-label="A1 teaching presenter"],.presenter-shell[aria-label="Teaching slide presenter"]) .presenter-shared-controls button { min-height: 38px; }
+}
+@media print {
+  .falowen-focus-activity, .falowen-answer-reveal .presenter-question-actions, .falowen-groups { display: none !important; }
+}
+
 /* Large, movable, collapsible teacher tools; no change to the slide grid. */
 .presenter-shared-controls .slide-annotation-toolbar {
   max-width: min(calc(100vw - 16px), 42rem);

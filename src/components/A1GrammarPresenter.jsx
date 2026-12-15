@@ -1,3 +1,4 @@
+import PresenterAnswerReveal from "./PresenterAnswerReveal.jsx";
 import TeachingVideoExport from "./TeachingVideoExport.jsx";
 import { buildA1Day10Stages, DAY10_VOCABULARY, DAY10_DETERMINER_EXAMPLES } from "../data/a1Day10ApprovedStages.js";
 import { appendVideoExportStage } from "../utils/advancedLectureScenes.js";
@@ -751,19 +752,18 @@ export default function A1GrammarPresenter({
   const [stageIndex, setStageIndex] = useState(0);
   const [itemIndex, setItemIndex] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
-  const [showHint, setShowHint] = useState(false);
   const [participationQuestion, setParticipationQuestion] = useState(null);
   // The picker uses this callback in its restore/reset effects. Keep it stable
   // when answer/hint/timer state changes so those effects do not restart.
   const handleParticipationQuestionChange = useCallback((question) => {
     setParticipationQuestion(question);
     setShowAnswer(false);
-    setShowHint(false);
   }, []);
   const contentRef = useRef(null);
   const lastContentSizeRef = useRef({ width: 0, height: 0 });
   const [fitMode, setFitMode] = useState("normal");
   const [focusMode, setFocusMode] = useState(false);
+  const [focusPeople, setFocusPeople] = useState(null);
   const [activityTimerMinutes, setActivityTimerMinutes] = useState(DEFAULT_A1_ACTIVITY_MINUTES);
   const [activityRemainingSeconds, setActivityRemainingSeconds] = useState(DEFAULT_A1_ACTIVITY_MINUTES * 60);
   const [activityDeadlineMs, setActivityDeadlineMs] = useState(0);
@@ -804,7 +804,6 @@ export default function A1GrammarPresenter({
   function resetQuestionState() {
     setItemIndex(0);
     setShowAnswer(false);
-    setShowHint(false);
     setParticipationQuestion(null);
   }
 
@@ -818,8 +817,7 @@ export default function A1GrammarPresenter({
     if (manualCheckMode && itemIndex < stage.items.length - 1) {
       setItemIndex((current) => current + 1);
       setShowAnswer(false);
-      setShowHint(false);
-      return;
+        return;
     }
     if (stageIndex === stages.length - 1) { setReportOpen(true); return; }
     goTo(stageIndex + 1);
@@ -829,8 +827,7 @@ export default function A1GrammarPresenter({
     if (manualCheckMode && itemIndex > 0) {
       setItemIndex((current) => current - 1);
       setShowAnswer(false);
-      setShowHint(false);
-      return;
+        return;
     }
     goTo(stageIndex - 1);
   }
@@ -906,11 +903,11 @@ export default function A1GrammarPresenter({
   }
 
   useEffect(() => {
-    // The next activity begins ready to start, never already counting down.
+    // A different lesson starts a new timer; navigation within it keeps the countdown.
     setActivityDeadlineMs(0);
     setActivityRemainingSeconds(activityTimerMinutes * 60);
     activityAlarmPlayedRef.current = false;
-  }, [stage?.id, slide?.assignmentId]);
+  }, [slide?.id, slide?.assignmentId]);
 
   useEffect(() => {
     if (!activityDeadlineMs) return undefined;
@@ -937,6 +934,19 @@ export default function A1GrammarPresenter({
       // Browsers may not expose an AudioContext close method.
     }
   }, []);
+
+  function toggleFocus() {
+    setFocusPeople(null);
+    if (focusMode) void exitPresentationView();
+    else setFocusMode(true);
+  }
+
+  function addActivityTime() {
+    if (activityDeadlineMs) {
+      setActivityDeadlineMs(Math.max(Date.now(), activityDeadlineMs) + 30000);
+    } else setActivityRemainingSeconds(seconds => seconds + 30);
+    activityAlarmPlayedRef.current = false;
+  }
 
   async function presentFullscreen() {
     setFitMode("normal");
@@ -1009,7 +1019,7 @@ export default function A1GrammarPresenter({
     };
   }, [stage?.id, stage?.type, stage?.title, stage?.items, fitMode, focusMode]);
 
-  usePresenterKeyboard({ previous, next, first: () => goTo(0), last: () => goTo(stages.length - 1),
+  usePresenterKeyboard({ scope: presenterShellRef, focus: toggleFocus, previous, next, first: () => goTo(0), last: () => goTo(stages.length - 1),
     blocked: annotations.whiteboard || reportOpen || day10ExportOpen, preventNext: participationCheckMode });
 
   if (!stage) return null;
@@ -1025,7 +1035,7 @@ export default function A1GrammarPresenter({
 
   return (
     <div ref={presenterShellRef} className={`presenter-shell ${focusMode ? "is-presentation-mode" : ""}`} role="dialog" aria-modal="true" aria-label="A1 teaching presenter">
-      <div className={`presenter-stage ${focusMode ? "is-focus-mode" : ""} ${focusMode ? "presenter-has-focus-stage-timer presenter-a1-stacked-controls" : ""} ${String(stage.title || "").length > 58 ? "presenter-title-long" : String(stage.title || "").length > 38 ? "presenter-title-medium" : ""}`}>
+      <div data-focus-people={reportOpen || (focusPeople ?? (participationCheckMode && !stage.exitCheck))} className={`presenter-stage ${focusMode ? "is-focus-mode" : ""} ${focusMode ? "presenter-has-focus-stage-timer presenter-a1-stacked-controls" : ""} ${String(stage.title || "").length > 58 ? "presenter-title-long" : String(stage.title || "").length > 38 ? "presenter-title-medium" : ""}`}>
         {focusMode && !isMusicStage ? (
           <div className={`presenter-focus-stage-timer ${activityTimerExpired ? "is-expired" : ""}`} aria-label="A1 activity timer">
             <span>Activity timer</span>
@@ -1038,8 +1048,9 @@ export default function A1GrammarPresenter({
                 </button>
               ))}
               <button type="button" onClick={toggleActivityTimer} disabled={activityRemainingSeconds <= 0}>
-                {activityTimerRunning ? "Pause" : "Start"}
+                {activityTimerRunning ? "Pause" : activityRemainingSeconds !== activityTimerMinutes * 60 ? "Resume" : "Start"}
               </button>
+              <button type="button" onClick={addActivityTime}>+30s</button>
               <button type="button" onClick={resetActivityTimer}>Reset</button>
             </div>
           </div>
@@ -1051,8 +1062,8 @@ export default function A1GrammarPresenter({
           </div>
         ) : null}
         {focusMode ? (
-          <PresenterControls focus annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
-            onPrevious={previous} onNext={next} onRestore={exitPresentationView} onReport={() => setReportOpen(true)} nextTitle={nextTitle} nextLabel={participationCheckMode ? "Continue lesson →" : manualCheckMode && itemIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"} />
+          <PresenterControls focus peopleOpen={focusPeople ?? (participationCheckMode && !stage.exitCheck)} onTogglePeople={() => setFocusPeople(!(focusPeople ?? (participationCheckMode && !stage.exitCheck)))} annotations={annotations} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
+            onPrevious={previous} onNext={next} onRestore={toggleFocus} onReport={() => setReportOpen(true)} nextTitle={nextTitle} nextLabel={participationCheckMode ? "Continue lesson →" : manualCheckMode && itemIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"} />
         ) : null}
         <header className="presenter-topbar">
           <div>
@@ -1087,8 +1098,9 @@ export default function A1GrammarPresenter({
                 ))}
               </div>
               <button type="button" onClick={toggleActivityTimer} disabled={activityRemainingSeconds <= 0}>
-                {activityTimerRunning ? "Pause" : "Start"}
+                {activityTimerRunning ? "Pause" : activityRemainingSeconds !== activityTimerMinutes * 60 ? "Resume" : "Start"}
               </button>
+              <button type="button" onClick={addActivityTime}>+30s</button>
               <button type="button" onClick={resetActivityTimer}>Reset</button>
               </div>
             </details> : null}
@@ -1319,27 +1331,15 @@ export default function A1GrammarPresenter({
                       <small>1. Imperativ oder Können Sie / Könnten Sie? 2. Bilde eine Bitte. 3. Reagiere auf die Bitte deines Partners.</small>
                     </div>
                   ) : <p className="presenter-question">{activeCheck?.questionDe}</p>}
-                  <div className="presenter-question-actions">
-                    {canShowHint && !showAnswer ? (
-                      <button type="button" aria-expanded={showHint} onClick={() => setShowHint((current) => !current)}>
-                        {showHint ? "A1-Lernhilfe ausblenden" : "A1-Lernhilfe · vor der Antwort"}
+                  {participationCheckMode || stage.exitCheck || stage.examReadiness || stage.teil3ObjectCards ? (
+                    <div className="presenter-question-actions">
+                      <button type="button" data-presenter-reveal-next={showAnswer ? undefined : ""} onClick={() => setShowAnswer(value => !value)}>
+                        {showAnswer ? "Antwort ausblenden" : "Antwort anzeigen"}
                       </button>
-                    ) : null}
-                    <button type="button" onClick={() => {
-                      setShowAnswer((current) => !current);
-                      setShowHint(false);
-                    }} disabled={!activeCheck}>
-                      {showAnswer ? "Antwort ausblenden" : "Antwort anzeigen"}
-                    </button>
-                  </div>
-                  {showHint && canShowHint && !showAnswer ? (
-                    <aside className="presenter-a1-check-hint">
-                      <strong>Lernhilfe · ein kleiner Schritt</strong>
-                      <p>{activeCoaching.hintDe}</p>
-                      <small>Keine fertige Antwort. Antworte selbst in einfachem Deutsch.</small>
-                    </aside>
+                    </div>
                   ) : null}
-                  {showAnswer ? (
+                  {(() => {
+                    const fullModel = (
                     <div className="presenter-model-support">
                       <strong>{stage.teil3ObjectCards ? "Mögliche Antwort · Teil 3" : activeCoaching?.flexibleAnswer ? "Mögliche Antwort / teacher guide" : "Richtige Antwort / teacher guide"}</strong>
                       <p>{activeCheck?.answerDe}</p>
@@ -1375,7 +1375,12 @@ export default function A1GrammarPresenter({
                         </aside>
                       ) : null}
                     </div>
-                  ) : (
+                    );
+                    if (!(participationCheckMode || stage.exitCheck || stage.examReadiness || stage.teil3ObjectCards)) return <PresenterAnswerReveal
+                      key={JSON.stringify([stage.id, itemIndex, activeCheck?.id, activeCheck?.questionDe])}
+                      hint={canShowHint ? activeCoaching.hintDe : activeCheck?.hintDe}
+                      starter={activeCheck?.sentenceStarterDe} model={activeCheck?.answerDe} modelOpen={showAnswer} onModelOpenChange={setShowAnswer}>{fullModel}</PresenterAnswerReveal>;
+                    return showAnswer ? fullModel : (
                     <div className="presenter-model-support presenter-teacher-instruction" style={{ opacity: 0.8 }}>
                       <strong>{stage.exitCheck ? "Exit rule" : "Teacher instruction"}</strong>
                       <p>{stage.exitCheck
@@ -1392,7 +1397,8 @@ export default function A1GrammarPresenter({
                             ? "Show this object without saying the action verb. Listen for a full polite request and appropriate reaction, then record Correct or Needs review. Reveal the model only after the attempt."
                             : "Let the selected student answer first. Record Correct or Needs review above, then click Next student → to check another learner.")}</p>
                     </div>
-                  )}
+                    );
+                  })()}
                 </>
               )}
             </section>
@@ -1489,8 +1495,8 @@ export default function A1GrammarPresenter({
           <SlideAnnotationLayer key={annotations.slideKey} board={annotations} />
         </main>
 
-        <PresenterControls annotations={annotations} compact={!focusMode} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
-            onPrevious={previous} onNext={next} onRestore={exitPresentationView} onReport={() => setReportOpen(true)} nextTitle={nextTitle} nextLabel={participationCheckMode ? "Continue lesson →" : manualCheckMode && itemIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"}
+        <PresenterControls onFocus={toggleFocus} annotations={annotations} compact={!focusMode} index={stageIndex} total={stages.length} atStart={atStart} atEnd={atEnd}
+            onPrevious={previous} onNext={next} onRestore={toggleFocus} onReport={() => setReportOpen(true)} nextTitle={nextTitle} nextLabel={participationCheckMode ? "Continue lesson →" : manualCheckMode && itemIndex < stage.items.length - 1 ? "Next question →" : "Next slide →"}
           nextLessonHref={nextLessonHref} nextLessonLabel={nextLessonLabel} />
       </div>
     </div>

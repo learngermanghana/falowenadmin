@@ -7,6 +7,7 @@ export function readPresenterClassContext(search = "") {
   return {
     classRecordId: text(params.get("classRecordId")),
     classId: text(params.get("classId")),
+    sessionId: text(params.get("sessionId")),
     sessionDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "",
   };
 }

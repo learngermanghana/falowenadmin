@@ -7,6 +7,9 @@ on:
       - 'src/utils/presenterClassContext.js'
       - 'tests/a1-presenter-controls-runtime.test.mjs'
       - 'tests/presenter-class-context.test.js'
+      - 'tests/presenter-classroom-tools.test.js'
+      - 'src/utils/presenterClassroomTools.js'
+      - 'src/components/PresenterAnswerReveal.jsx'
       - '.github/workflows/a1-presenter-controls-tests.yml'
   workflow_dispatch:
 jobs:
@@ -24,4 +27,4 @@ jobs:
       - name: Test real presenter and picker controls
         env:
           NODE_PATH: ${{ runner.temp }}/falowen-dom-tests/node_modules
-        run: node --test tests/a1-presenter-controls-runtime.test.mjs tests/presenter-class-context.test.js
+        run: node --test tests/a1-presenter-controls-runtime.test.mjs tests/presenter-class-context.test.js tests/presenter-classroom-tools.test.js

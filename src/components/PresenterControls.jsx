@@ -1,13 +1,24 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './PresenterControls.css';
 
-export function usePresenterKeyboard({ previous, next, first, last, blocked = false, preventNext = false }) {
+export function usePresenterKeyboard({ previous, next, first, last, focus, exit, scope, blocked = false, preventNext = false }) {
   useEffect(() => {
     function handleKey(event) {
-      if (blocked || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-        event.target?.closest?.('input, textarea, select, button, a, summary, dialog, [contenteditable="true"]')) return;
-      const actions = { ArrowRight: next, PageDown: next, ' ': next, ArrowLeft: previous, PageUp: previous, Home: first, End: last };
-      const action = actions[event.key];
+      if (blocked || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
+        event.target?.closest?.('input, textarea, select, dialog, [contenteditable]:not([contenteditable="false"]), .sw-classroom-game, [role="application"], [role="tablist"], [role="menu"], [role="toolbar"]')) return;
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      if (key === ' ' && event.target?.closest?.('button, a, summary, [role="button"], [role="region"]')) return;
+      if (['Home', 'End', 'PageUp', 'PageDown'].includes(key) && event.target?.closest?.('[role="region"]')) return;
+      if (key === 'r' && !event.repeat) {
+        const stage = scope?.current?.querySelector('.presenter-stage');
+        const reveal = [...(stage?.querySelectorAll('[data-presenter-reveal-next]') || [])]
+          .find(button => !button.disabled && button.getClientRects().length && getComputedStyle(button).visibility === 'visible');
+        if (reveal) { event.preventDefault(); reveal.click(); }
+        return;
+      }
+      if (event.repeat && key === 'f') return;
+      const actions = { ArrowRight: next, PageDown: next, ' ': next, ArrowLeft: previous, PageUp: previous, Home: first, End: last, f: focus, Escape: exit };
+      const action = actions[key];
       if (!action) return;
       event.preventDefault();
       if (preventNext && ['ArrowRight', 'PageDown', ' '].includes(event.key)) return;
@@ -15,7 +26,7 @@ export function usePresenterKeyboard({ previous, next, first, last, blocked = fa
     }
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [previous, next, first, last, blocked, preventNext]);
+  }, [previous, next, first, last, focus, exit, scope, blocked, preventNext]);
 }
 
 export function PresenterActions({ onPresent, onExit, onReport }) {
@@ -35,7 +46,7 @@ export function PresenterStageJump({ stages, index, onChange }) {
 }
 
 export default function PresenterControls({ focus = false, compact = false, index, total, atStart, atEnd,
-  onPrevious, onNext, onRestore, onReport, nextLabel = 'Next slide →', nextTitle = '', nextLessonHref = '', nextLessonLabel = '', previewOnly = false, annotations = null }) {
+  onPrevious, onNext, onRestore, onReport, nextLabel = 'Next slide →', nextTitle = '', nextLessonHref = '', nextLessonLabel = '', previewOnly = false, annotations = null, onFocus, peopleOpen, onTogglePeople }) {
   const Tag = focus ? 'nav' : 'footer';
   return <Tag className={focus ? 'presenter-focus-dock presenter-shared-controls' : `presenter-footer presenter-shared-controls${compact ? ' is-compact' : ''}`} aria-label="Lesson navigation">
     <button type="button" onClick={onPrevious} disabled={atStart || annotations?.whiteboard} aria-label="Previous slide">← Previous</button>
@@ -44,8 +55,10 @@ export default function PresenterControls({ focus = false, compact = false, inde
       {!focus && <div className="presenter-progress-track"><div className="presenter-progress-bar" style={{ width: `${total ? (index + 1) / total * 100 : 0}%` }} /></div>}
     </div>}
     {focus && <button type="button" className="presenter-restore-control" onClick={onRestore} aria-label="Restore presenter controls">Restore controls</button>}
+    {!focus && onFocus && <button type="button" onClick={onFocus} aria-keyshortcuts="F" title="F · Focus mode">Focus</button>}
+    {focus && onTogglePeople && <button type="button" onClick={onTogglePeople} aria-pressed={peopleOpen}>{peopleOpen ? "Hide students" : "Students"}</button>}
     {annotations && <SlideAnnotationToolbar board={annotations} />}
-    {!atEnd && !previewOnly && <button type="button" onClick={onReport}>Lesson report</button>}
+    {!focus && !atEnd && !previewOnly && <button type="button" onClick={onReport}>Lesson report</button>}
     <button type="button" onClick={atEnd ? onReport : onNext} disabled={annotations?.whiteboard} title={nextTitle}>{atEnd ? (previewOnly ? 'Finish preview' : 'Finish lesson · report') : nextLabel}</button>
     {!focus && nextLessonHref && <a className="presenter-next-lesson" href={nextLessonHref}>Next lesson{nextLessonLabel ? ` · ${nextLessonLabel}` : ''} →</a>}
   </Tag>;

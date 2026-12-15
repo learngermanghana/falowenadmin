@@ -1,28 +1,10 @@
 import fs from "node:fs";
 
 const pickerPath = new URL("../src/components/PresenterStudentPicker.jsx", import.meta.url);
-let pickerSource = fs.readFileSync(pickerPath, "utf8");
-
-const leastTurnsBlock = [
-  "    const minimumTurns = Math.min(...availableStudents.map((entry) => Number(stats[entry.key]?.turns || 0)));",
-  "    const fairCandidates = availableStudents.filter((entry) => Number(stats[entry.key]?.turns || 0) === minimumTurns);",
-  "    const picked = randomItem(fairCandidates);",
-].join("\n");
-const randomBlock = "    const picked = randomItem(availableStudents);";
-
-if (pickerSource.includes(leastTurnsBlock)) {
-  pickerSource = pickerSource.replace(leastTurnsBlock, randomBlock);
+const pickerSource = fs.readFileSync(pickerPath, "utf8");
+if (!pickerSource.includes("randomItem(participationPriority(availableStudents, stats))")) {
+  throw new Error("Presenter fair-pick anchor missing.");
 }
-if (!pickerSource.includes(randomBlock)) {
-  throw new Error("Presenter random-pick anchor missing.");
-}
-
-pickerSource = pickerSource.replace(
-  "Fair pick on · least turns first",
-  "Random pick · no repeats until everyone has been picked",
-);
-
-fs.writeFileSync(pickerPath, pickerSource, "utf8");
 
 const panelPath = new URL("../src/components/AttendanceConfirmationAutomationPanel.jsx", import.meta.url);
 let panelSource = fs.readFileSync(panelPath, "utf8");
@@ -58,6 +40,6 @@ if (panelSource.includes(oldDiagnostics)) {
 
 fs.writeFileSync(panelPath, panelSource, "utf8");
 
-console.log("Presenter picking is truly random per round and attendance diagnostics show real recipient/session counts.");
+console.log("Presenter picking prioritises fewer turns and attendance diagnostics show real recipient/session counts.");
 
 await import("./patchA1Day2ContactChallenge.mjs");
