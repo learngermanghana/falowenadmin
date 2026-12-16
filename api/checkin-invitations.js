@@ -113,6 +113,12 @@ export default async function handler(req, res) {
     const starts = new Date(timeMs(session.startsAt || attendance.startsAt));
     const ends = new Date(timeMs(session.endsAt || attendance.endsAt));
     if (Number.isNaN(starts.getTime()) || Number.isNaN(ends.getTime())) err("Session timing is missing.", 409);
+    const assignmentId = String(session.assignmentIds?.[0] || attendance.assignmentIds?.[0] || session.assignmentId || "").trim();
+    const expectedDate = String(req.body?.sessionDate || "").trim();
+    const expectedAssignment = String(req.body?.assignmentId || "").trim();
+    if ((expectedDate && expectedDate !== localDate(starts)) || (expectedAssignment && expectedAssignment.toUpperCase() !== assignmentId.toUpperCase())) {
+      err("This display does not match the scheduled date or lesson. Reopen the current session from Attendance.", 409);
+    }
     stage = "recipient-lookup";
     const allStudents = await listStudents(token);
     const recipients = [...new Map(allStudents
@@ -122,7 +128,6 @@ export default async function handler(req, res) {
       .map(s => [s.email, s])).values()];
     if (!recipients.length) err("No eligible recipients with email addresses were found.", 409);
     const url = new URL("https://admin.falowen.app/checkin");
-    const assignmentId = String(session.assignmentIds?.[0] || attendance.assignmentIds?.[0] || session.assignmentId || "").trim();
     const label = String(session.topic || attendance.sessionLabel || klass.name || "Live class").trim();
     Object.entries({ classId, sessionId, date: localDate(starts), sessionLabel: label, assignmentId, startTime: friendlyTime(starts), endTime: friendlyTime(ends), expectedCount: recipients.length }).forEach(([k,v]) => url.searchParams.set(k,String(v)));
     stage = "apps-script-config";

@@ -13,7 +13,7 @@ test("the exact new A2 Day 11 recording is pinned to its assignment",()=>{
  assert.ok(isRadZugTrack(track));
  assert.ok(!isRadZugTrack({title:"Mein Zug kommt zu spät"}));
  const source=readFileSync(new URL("../src/pages/CheckinDisplayPage.jsx",import.meta.url),"utf8");
- assert.match(source,/effectiveAssignmentId.toUpperCase\(\)==="A2-4.11" \? getCuratedMusicByAssignment/);
+ assert.match(source,/getCuratedMusicByAssignment\(effectiveAssignmentId\) \|\| getCuratedMusicForSession/);
  assert.match(source,/nativePlayback: true/);
  assert.match(source,/WaitingRoomTransportAnimation/);
  assert.match(source,/lobbyTransportAvailable/);

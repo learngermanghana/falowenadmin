@@ -1,3 +1,4 @@
+import { requestCheckinInvitations } from "../services/checkinInvitationService.js";
 import "./CanonicalAttendancePage.css";
 import AttendanceWeeklyEmailOutbox from "../components/AttendanceWeeklyEmailOutbox.jsx";
 import { attendanceRequest } from "../services/assignedTutorAttendanceService.js";
@@ -455,22 +456,8 @@ export default function CanonicalAttendancePageV3() {
     setSendingCheckinInvitation(true);
     setCheckinEmailDiagnostic("");
     try {
-      const token = await user.getIdToken();
-      const response = await fetch("/api/checkin-invitations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ classId: klass.id, sessionId: selected.id }),
-      });
-      const raw = await response.text();
-      let result = {};
-      try { result = JSON.parse(raw); } catch { /* A non-JSON server error is explained below. */ }
-      if (!response.ok || result.ok !== true) {
-        const safeResponse = !/^\s*</.test(raw) ? raw.slice(0, 400) : "";
-        const details = result.error || result.message || safeResponse || "The server returned an empty or HTML response.";
-        const requestId = result.requestId ? ` · Reference: ${result.requestId}` : "";
-        throw new Error(`HTTP ${response.status}: ${details}${requestId}`);
-      }
-      setCheckinEmailDiagnostic(`Success (HTTP ${response.status}): sent ${result.sent}, skipped ${result.skipped}, eligible ${result.recipients}.`);
+      const result = await requestCheckinInvitations(user, { classId: klass.id, sessionId: selected.id });
+      setCheckinEmailDiagnostic(`Success (HTTP ${result.httpStatus}): sent ${result.sent}, skipped ${result.skipped}, eligible ${result.recipients}.`);
       success(`Check-in invitations sent: ${result.sent}. Already sent: ${result.skipped}.`);
     } catch (cause) {
       const message = cause?.message || "Could not deliver check-in invitations.";

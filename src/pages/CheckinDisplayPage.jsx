@@ -1,3 +1,5 @@
+import { useAuth } from "../context/AuthContext.jsx";
+import { requestCheckinInvitations } from "../services/checkinInvitationService.js";
 import { getLessonSong } from "../data/a1Day22Music.js";
 import { getCuratedMusicByAssignment, getCuratedMusicForSession } from "../data/curatedLessonMusic.js";
 import { prepareLessonSong } from "../services/lessonSongService.js";
@@ -20,7 +22,7 @@ import { pianoPlaylist as bundledWaitingPlaylist } from "../data/pianoPlaylist.j
 import { orientationWelcomeTrack } from "../utils/orientationWelcomeMusic.js";
 
 const pianoPlaylist = bundledWaitingPlaylist.filter(track => track.src !== "/Welcome%20to%20Falowen.mp3");
-import { waitingRoomMusicPlaylistForSession, waitingRoomPublishedCatalogTrack, waitingRoomDiscoveredMusicTrack } from "../utils/waitingRoomDayMusic.js";
+import { waitingRoomApprovedAssignmentTrack, waitingRoomMusicPlaylistForSession, waitingRoomPublishedCatalogTrack, waitingRoomDiscoveredMusicTrack } from "../utils/waitingRoomDayMusic.js";
 import { skipWaitingMusicPlaylist, startWaitingMusicPlaylist, stopWaitingMusicPlaylist } from "../utils/pianoAudio.js";
 import { checkinSessionDateKey, parseCheckinSessionDate } from "../utils/checkinSessionDate.js";
 import { presenterSessionKey } from "../utils/presenterSessionIdentity.js";
@@ -302,6 +304,16 @@ function writeClassStartDecision(storageKey, value) {
 
 export default function CheckinDisplayPage() {
   const [sp] = useSearchParams();
+  const { user, role } = useAuth();
+  const [displayFullscreen, setDisplayFullscreen] = useState(false);
+  const [invitationStatus, setInvitationStatus] = useState(null);
+  const invitationBusy = useRef(false);
+  useEffect(() => {
+    const syncFullscreen = () => setDisplayFullscreen(Boolean(document.fullscreenElement));
+    syncFullscreen();
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
   const classId = sp.get("classId") || sp.get("className") || "";
   const sessionId = sp.get("sessionId") || sp.get("session") || "";
   const date = sp.get("date") || "";
@@ -762,7 +774,7 @@ export default function CheckinDisplayPage() {
   const orientationTrack = orientationWelcomeTrack(effectiveAssignmentId);
   const lessonSong = orientationTrack ? null : getLessonSong({ level: waitingClassLevel, day: presenterCurriculumDay });
   // The explicit Day 11 assignment in a check-in link takes precedence over an inferred schedule day.
-  const curatedDayMusic = orientationTrack ? null : (effectiveAssignmentId.toUpperCase()==="A2-4.11" ? getCuratedMusicByAssignment(effectiveAssignmentId) : null) || getCuratedMusicForSession({
+  const curatedDayMusic = orientationTrack ? null : waitingRoomApprovedAssignmentTrack(effectiveAssignmentId) || getCuratedMusicByAssignment(effectiveAssignmentId) || getCuratedMusicForSession({
     level: waitingClassLevel, day: presenterCurriculumDay, assignmentKey: effectiveAssignmentId,
   });
   const [publishedDayMusic, setPublishedDayMusic] = useState(null);
@@ -2222,6 +2234,25 @@ export default function CheckinDisplayPage() {
   }, []);
 
   const hasRequiredParams = Boolean(classId && String(sessionId || "").trim());
+  const canSendInvitation = role === "admin" && Boolean(user && hasRequiredParams && linkSessionDate
+    && effectiveAssignmentId && !displayFullscreen && !actualEndedAt && !serverCompleted);
+  const invitationKey = JSON.stringify([classId, sessionId, linkSessionDate, effectiveAssignmentId]);
+  const currentInvitation = invitationStatus?.key === invitationKey ? invitationStatus : null;
+  async function sendLobbyInvitation() {
+    if (!canSendInvitation || invitationBusy.current) return;
+    if (!window.confirm(`Send check-in invitation emails for ${displayClassName} on ${linkSessionDate}?`)) return;
+    invitationBusy.current = true;
+    setInvitationStatus({ key: invitationKey, sending: true });
+    try {
+      const result = await requestCheckinInvitations(user, { classId, sessionId, sessionDate: linkSessionDate, assignmentId: effectiveAssignmentId });
+      setInvitationStatus({ key: invitationKey, message: `Invitations sent: ${result.sent}. Already sent: ${result.skipped}.` });
+    } catch (error) {
+      setInvitationStatus({ key: invitationKey, message: error?.message || "Could not deliver check-in invitations." });
+    } finally {
+      invitationBusy.current = false;
+    }
+  }
+  const waitingSongTitle = orientationTrack?.title || curatedDayMusic?.title || lessonSong?.title || publishedDayMusic?.track?.title;
 
   return (
     <div className="checkin-display-page">
@@ -2232,7 +2263,8 @@ export default function CheckinDisplayPage() {
             <small>Learning powered by Falowen</small>
           </div>
           <div className="checkin-display-toolbar-actions">
-            <span className="checkin-display-music-status" aria-live="polite">♫ {musicPlaying ? `Now playing: ${currentMusicTrack}` : "Music ready"}</span>
+            <span className="checkin-display-music-status" aria-live="polite">♫ {musicPlaying ? `Now playing: ${currentMusicTrack}` : waitingSongTitle || "Music ready"}</span>
+            {!teacherPanelOpen && !actualEndedAt ? <button type="button" disabled={musicStarting} onClick={musicPlaying ? stopWaitingMusic : startWaitingMusic}>{musicPlaying ? "Stop music" : musicStarting ? "Starting music…" : "Start waiting music"}</button> : null}
             <button type="button" onClick={toggleFullscreen}>Full screen</button>
             <button type="button" className="checkin-display-teacher-toggle" aria-expanded={teacherPanelOpen} aria-controls="checkin-display-teacher-panel" onClick={() => setTeacherPanelOpen((open) => !open)}>
               {teacherPanelOpen ? "Hide teacher controls" : "Teacher controls"}
@@ -2247,6 +2279,8 @@ export default function CheckinDisplayPage() {
               <a href={falowenLessonUrl} target="_blank" rel="noopener noreferrer">Open lesson</a>
             )}
             <button type="button" onClick={copyCheckinLink}>{copiedLink ? "Link copied" : "Copy check-in link"}</button>
+            {canSendInvitation ? <button type="button" disabled={currentInvitation?.sending} onClick={sendLobbyInvitation}>{currentInvitation?.sending ? "Sending invitations…" : "Send check-in invitation emails"}</button> : null}
+            {canSendInvitation && currentInvitation?.message ? <small role="status">{currentInvitation.message}</small> : null}
             <button type="button" onClick={() => setShowNames((value) => !value)}>
               {showNames ? "Hide names" : "Show names"}
             </button>
@@ -2365,6 +2399,7 @@ export default function CheckinDisplayPage() {
           </section>
         ) : null}
 
+        {!teacherPanelOpen && musicError ? <div className="checkin-display-music-error" role="alert">{musicError}</div> : null}
         <header className="checkin-display-hero">
           <div>
             <div className="checkin-display-class-label">{waitingClassLevel || "Deutsch"} · Classroom lobby</div>
