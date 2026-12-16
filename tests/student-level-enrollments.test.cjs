@@ -117,3 +117,49 @@ test("unpaid trial conversion preserves course identity and never invents paymen
  const [unknown]=legacyCourseCandidates({program:"swahili",level:"A1",status:"pending",paymentStatus:"Pending"});
  assert.equal(unknown.canConvertTrial,false);
 });
+
+test("staff extension keeps paid totals and approval separate from billing",()=>{
+ const {paidExtensionPatch}=require("../functions/studentLevelEnrollments");
+ const record={...base,status:"completed",paid:3000,balanceDue:0,terminationReason:"paid_contract_expired",sheetSyncStatus:"synced",
+  contractStart:"2026-06-15",contractEnd:"2026-12-15",paymentDeadline:"",className:"Test A2"};
+ const today="2026-12-16",input={approved:true,contractEnd:"2027-02-01"};
+ const patch=paidExtensionPatch(record,input,today);
+ assert.equal(patch.contractStart,record.contractStart);
+ assert.equal(patch.contractEnd,input.contractEnd);
+ assert.equal(patch.status,"active");
+ assert.equal(patch.terminationReason,"");
+ assert.equal(patch.className,record.className);
+ assert.equal(patch.sheetVersion,2);
+ for(const key of ["paid","tuitionFee","balanceDue","paymentStatus","studentCode","score"])assert.ok(!(key in patch));
+ assert.throws(()=>paidExtensionPatch(record,{...input,approved:false},today),/Confirm/);
+ assert.throws(()=>paidExtensionPatch(record,{...input,contractEnd:today},today),/after today/);
+ assert.throws(()=>paidExtensionPatch(record,{...input,contractEnd:"2027-02-30"},today),/Invalid date/);
+ assert.throws(()=>paidExtensionPatch({...record,sheetSyncStatus:"pending"},input,today),/archive/);
+ assert.throws(()=>paidExtensionPatch({...record,balanceDue:50},input,today),/fully paid/);
+ assert.throws(()=>paidExtensionPatch({...record,terminationReason:"partial_tuition_recovery_expired"},input,today),/fully paid/);
+});
+
+test("extension endpoint requires editor and does not write from a deletion-pending account",async()=>{
+ const {registerStudentLevelEnrollments}=require("../functions/studentLevelEnrollments");
+ const handlers=new Map(),writes=[];
+ const enrollments={doc:id=>({id,path:"enrollments/"+id})};
+ const profile={id:"learner",collection:()=>enrollments},deletion={id:"learner-auth"};
+ const db={
+  collection:name=>({doc:()=>name==="students"?profile:deletion}),
+  runTransaction:async work=>work({
+   get:async ref=>ref===profile?{exists:true,data:()=>({uid:"learner-auth",status:"paid"})}
+      :ref===enrollments?{docs:[]}:{data:()=>({status:"pending"})},
+   update:(...args)=>writes.push(args),set:(...args)=>writes.push(args),
+  }),
+ };
+ registerStudentLevelEnrollments({app:{post:(route,cb)=>handlers.set(route,cb),get:()=>{}},
+   db,admin:{},requireAuth:async req=>req.user,isEditor:user=>user.role==="staff"});
+ const extend=handlers.get("/students/:studentId/level-enrollments/:enrollmentId/extend-paid");
+ for(const [role,expected] of [["student",403],["staff",409]]){
+  const res={status(code){this.code=code;return this;},json(data){this.data=data;return this;}};
+  await extend({user:{role},params:{studentId:"learner",enrollmentId:"german-A2"},body:{approved:true,contractEnd:"2099-01-01"}},res);
+  assert.equal(res.code,expected);
+  assert.equal(res.data.ok,false);
+ }
+ assert.deepEqual(writes,[]);
+});

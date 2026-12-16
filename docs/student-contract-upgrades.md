@@ -62,3 +62,7 @@ The student document may contain:
 - `upgradeRestoredBy`
 
 Do not delete completed or expired upgrade fields merely to clean the student record; they provide useful operational history. Payment history remains authoritative in the `payments` collection.
+
+## Extend a completed paid course
+
+Use **Admin → Student → Level enrollments → Extend access** after confirming the arrangement and syncing the completed enrollment to the archive. This staff action extends the same language and level on the same account, records the previous and new dates, and does not collect or record a payment. It does not reactivate a suspended, archived or deletion-pending account. The ordinary enrollment sync mirrors the renewed status; do not move Students or Scores rows or change certificate triggers.

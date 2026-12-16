@@ -75,6 +75,18 @@ function contractPatch(record,input){
  return {contractStart:data.contractStart,contractEnd:data.contractEnd,paymentDeadline:data.paymentDeadline,className:data.className,accessType:data.accessType,status,sheetVersion:Number(record.sheetVersion||1)+1,sheetSyncStatus:"pending"};
 }
 
+function paidExtensionPatch(record,input,today=new Date().toISOString().slice(0,10)){
+ const dates=require("./partialTuitionLifecycle").paidContractDates(record);
+ if(!dates||record.status!=="completed"||record.terminationReason!=="paid_contract_expired"||dates.lastAccess>=today){
+  fail("Only a closed, fully paid course can be extended here.",409);
+ }
+ if(record.sheetSyncStatus!=="synced")fail("Sync the completed enrollment to the archive before extending.",409);
+ const end=input.contractEnd;
+ if(input.approved!==true)fail("Confirm that the extension has been approved.");
+ if(typeof end!=="string"||end<=today)fail("Choose an end date after today.");
+ return {...contractPatch(record,{contractEnd:end,status:"active"}),terminationReason:""};
+}
+
 const legacyLanguage=v=>String(v||"").trim().toLowerCase().replace(/^kiswahili$/,"swahili");
 function legacyMoney(v){
  if(v===undefined||v===null||String(v).trim()==="")return null;
@@ -207,6 +219,39 @@ function registerStudentLevelEnrollments({app,db,admin,requireAuth,isEditor}){
  tx.set(db.collection("auditLogs").doc(),{type:changed?"student.levelTotalsAdjusted":"student.levelContractUpdated",studentId,enrollmentId:ref.id,actorId:user.uid,before:{tuitionFee:record.tuitionFee,paid:record.paid,balanceDue:record.balanceDue},after:patch,createdAt:stamp});return {id:ref.id,...record,...patch};});
  return res.json({ok:true,enrollment:result});
  }catch(e){return error(res,e);}});
+ // Staff approval only: this does not allocate money or create a new
+ // enrollment. Use the existing projection so another program keeps its access.
+ app.post(route+"/:enrollmentId/extend-paid",async(req,res)=>{try{
+  const user=await authorize(req),{studentId,student,collection}=refs(req),ref=enrollmentRef(req,collection);
+  const result=await db.runTransaction(async tx=>{
+   const [parent,ledger]=await Promise.all([tx.get(student),tx.get(collection)]);
+   if(!parent.exists)fail("Student not found",404);
+   const profile=parent.data(),uid=String(profile.uid||"");
+   if(!uid||uid.includes("/")||profile.accountType==="exam_only"||
+    !["active","paid","enrolled","registered","ongoing","current","pending"].includes(String(profile.status||"").trim().toLowerCase())||
+    ["admin","staff","teacher","tutor"].includes(String(profile.role||"").trim().toLowerCase())||
+    profile.isTutor||profile.partialTuitionTermination?.state==="pending_purge"||profile.institutionVerification==="pending"){
+    fail("This account needs manual review before its access can be extended.",409);
+   }
+   const deletion=await tx.get(db.collection("accountDeletionRequests").doc(uid));
+   if(["pending","processing","completed"].includes(deletion.data()?.status))fail("Account deletion prevents renewal.",409);
+   const rows=ledger.docs.map(doc=>({...doc.data(),id:doc.id})),record=rows.find(row=>row.id===ref.id);
+   if(!record)fail("Enrollment not found",404);
+   const today=new Date().toISOString().slice(0,10),patch=paidExtensionPatch(record,req.body||{},today);
+   const next={...record,...patch};
+   const projection=require("./effectiveEnrollmentProfile").effectiveEnrollmentPatch(profile,rows.map(row=>row.id===ref.id?next:row),today);
+   const stamp=admin.firestore.FieldValue.serverTimestamp();
+   tx.update(ref,{...patch,updatedAt:stamp});
+   if(Object.keys(projection).length){
+    if(projection.trialStatus==="converted"&&!profile.trialConvertedAt)projection.trialConvertedAt=stamp;
+    tx.update(student,projection);
+   }
+   tx.set(db.collection("auditLogs").doc(),{type:"student.paidCourseExtended",studentId,enrollmentId:ref.id,actorId:user.uid,
+    previousEnd:record.contractEnd,newEnd:patch.contractEnd,createdAt:stamp});
+   return next;
+  });
+  return res.json({ok:true,enrollment:result});
+ }catch(e){return error(res,e);}});
  const paymentRoute=route+"/:enrollmentId/payments";
  const enrollmentRef=(req,collection)=>{const id=String(req.params.enrollmentId||"");if(!/^(german|swahili)-(A1|A2|B1|B2|C1|C2)$/.test(id))fail("Invalid enrollment");return collection.doc(id);};
  app.get(paymentRoute,async(req,res)=>{try{await authorize(req);const {collection}=refs(req);const ref=enrollmentRef(req,collection);if(!(await ref.get()).exists)fail("Enrollment not found",404);const snap=await ref.collection("payments").get();return res.json({ok:true,payments:snap.docs.map(d=>({id:d.id,...d.data()}))});}catch(e){return error(res,e);}});
@@ -241,7 +286,7 @@ function registerStudentLevelEnrollments({app,db,admin,requireAuth,isEditor}){
  }catch(e){return error(res,e);}});
 
 }
-module.exports={legacyCourseCandidates,legacyCourseRecord,normalizeEnrollment,manualTotals,enrollmentStatus,paymentPatch,paymentDate,legacyOpeningEnrollment,legacyUpgradeEnrollment,contractPatch,registerStudentLevelEnrollments};
+module.exports={legacyCourseCandidates,legacyCourseRecord,normalizeEnrollment,manualTotals,enrollmentStatus,paymentPatch,paymentDate,legacyOpeningEnrollment,legacyUpgradeEnrollment,contractPatch,paidExtensionPatch,registerStudentLevelEnrollments};
 
 function registerEnrollmentCheckout({app,db,admin,requirePaymentAdmin,initializePaystackPayment,calculateStudentCheckoutAmount,createPaymentReference,verifyPaystackTransaction,applySuccessfulPaystackPayment}){
  // On-demand recovery uses the stored intent, never an administrator-entered amount.
