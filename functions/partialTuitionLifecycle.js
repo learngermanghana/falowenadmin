@@ -45,6 +45,7 @@ function rootCandidate(student,today){
  const state=phase(root,today),dates=closureDates(root);
  if(!student.effectiveEnrollmentId){const legacy=legacyRow(student);return !!legacy&&["recovery","terminate"].includes(phase(legacy,today));}
  if(student.partialTuitionClosedEnrollmentId===student.effectiveEnrollmentId)return false;
+ if(state==="terminate"&&student.paidContractClosure?.enrollmentId===student.effectiveEnrollmentId&&student.paidContractClosure?.contractEnd===root.contractEnd)return false;
  // Do not repeatedly occupy the daily batch for already-suspended students.
  return state==="terminate"||(state==="recovery"&&student.partialTuitionRecoveryEnd!==dates.recoveryEnd);
 }
@@ -81,7 +82,16 @@ async function advancePartialTuition({db,admin,ref,today,enrollmentId}){
   const [parent,ledger]=await Promise.all([tx.get(ref),tx.get(ref.collection("levelEnrollments"))]);
   if(!parent.exists)return {skipped:"missing"};
   const student=parent.data(),rows=ledger.docs.map(d=>({id:d.id,...d.data()}));
-  if(student.partialTuitionTermination?.state==="pending_purge")return {purge:true};
+  const pending=student.partialTuitionTermination;
+  if(pending?.state==="pending_purge"){
+   const queued=rows.find(r=>r.id===pending.enrollmentId);
+   if(queued?.terminationReason==="paid_contract_expired"){
+    // Preserve old queued accounts without changing login or access flags.
+    tx.update(ref,{partialTuitionTermination:{...pending,state:"retained_paid_expiry"},updatedAt:stamp()});
+    return {retained:true,enrollmentId:queued.id};
+   }
+   return {purge:true};
+  }
   const separateEnrollment = enrollmentId && enrollmentId !== student.effectiveEnrollmentId;
   if(separateEnrollment){
    if(["admin","staff","teacher","tutor"].includes(norm(student.role))||
@@ -110,10 +120,8 @@ async function advancePartialTuition({db,admin,ref,today,enrollmentId}){
   if(await paymentRisk(db,ref.id,student,tx))return {skipped:"unresolved_payment"};
   // Preserve the original financial record; cancellation is not a refund or a zero-paid reset.
   const rowRef=ref.collection("levelEnrollments").doc(target.id);
-  const protectedAccount=separateEnrollment||otherCourseRisk(student,rows,target,today)||await hasExamLedgerProtection(ref,student);
   const paidExpiry=fullyPaid(target);
-  // A completed fully paid account with another entitlement can be reconsidered on the next monthly run.
-  if(paidExpiry&&protectedAccount)return {skipped:"other_entitlement"};
+  const protectedAccount=paidExpiry||separateEnrollment||otherCourseRisk(student,rows,target,today)||await hasExamLedgerProtection(ref,student);
   const reason=paidExpiry?"paid_contract_expired":"partial_tuition_recovery_expired";
   const archivedRows=protectedAccount?[target]:rows;
   const archives=await Promise.all(archivedRows.map(async r=>{const a=db.collection("terminatedLevelEnrollments").doc(ref.id+"_"+r.id);const [snapshot,financial]=await Promise.all([tx.get(a),tx.get(ref.collection("levelEnrollments").doc(r.id).collection("payments"))]);return {r,a,snapshot,financial};}));
@@ -124,6 +132,7 @@ async function advancePartialTuition({db,admin,ref,today,enrollmentId}){
   }
   tx.update(rowRef,{status:paidExpiry?"completed":"cancelled",paymentStatus:paidExpiry?"Paid":"Forfeited",terminationReason:reason,terminatedAt:stamp(),forfeitedAmount:paidExpiry?0:target.paid,transferableCredit:0,partialTuitionRecoveryEnd:dates.recoveryEnd,sheetVersion:Number(target.sheetVersion||1)+1,sheetSyncStatus:"pending",updatedAt:stamp()});
   if(!protectedAccount)tx.update(ref,{status:"archived",accessType:"pending",partialTuitionTermination:{state:"pending_purge",enrollmentId:target.id,recoveryEnd:dates.recoveryEnd,terminateOn:dates.terminateOn},updatedAt:stamp()});
+  else if(!separateEnrollment&&paidExpiry)tx.update(ref,{paidContractClosure:{enrollmentId:target.id,contractEnd:target.contractEnd},updatedAt:stamp()});
   else if(!separateEnrollment)tx.update(ref,{partialTuitionClosedEnrollmentId:target.id,updatedAt:stamp()});
   return {terminated:true,purge:!protectedAccount,protectedAccount,enrollmentId:target.id};
  });
@@ -133,7 +142,7 @@ async function readTerminatedCandidate(ref,db,today){
  const student=snap.data(),mark=student.partialTuitionTermination;
  if(mark?.state!=="pending_purge"||mark.terminateOn>today||norm(student.status)!=="archived"||["admin","staff","teacher","tutor"].includes(norm(student.role)))return null;
  const ledger=await ref.collection("levelEnrollments").get(),rows=ledger.docs.map(d=>({id:d.id,...d.data()})),target=rows.find(r=>r.id===mark.enrollmentId);
- if(!target||!((target.status==="cancelled"&&target.terminationReason==="partial_tuition_recovery_expired")||(target.status==="completed"&&target.terminationReason==="paid_contract_expired"&&fullyPaid(target)))||!matchesRoot(student,target)||otherCourseRisk(student,rows,target,today)||await hasExamLedgerProtection(ref,student)||await paymentRisk(db,ref.id,student))return null;
+ if(!target||!(target.status==="cancelled"&&target.terminationReason==="partial_tuition_recovery_expired")||!matchesRoot(student,target)||otherCourseRisk(student,rows,target,today)||await hasExamLedgerProtection(ref,student)||await paymentRisk(db,ref.id,student))return null;
  const archive=await db.collection("terminatedLevelEnrollments").doc(ref.id+"_"+target.id).get();
  if(!archive.exists)return null;
  // Acknowledged level sheet sync is mandatory before deleting its source.

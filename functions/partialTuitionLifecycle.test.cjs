@@ -92,3 +92,51 @@ test("Contract Reminder copy shows the same payment window without the cleanup d
  assert.match(body,/Pay the full balance by 2027-01-01/);
  assert.doesNotMatch(body,/2027-05-24|cleanup|2027-02-01/);
 });
+
+function paidExpiryFixture(student, records) {
+ const operations=[];
+ const nested=key=>({doc:id=>({path:key+"/"+id,collection:nested}),where(){return this;},get:async()=>({docs:key==="levelEnrollments"?docs:[]})});
+ const docs=records.map(record=>({id:record.id,data:()=>record}));
+ const profile={exists:true,data:()=>student};
+ const ref={id:"test-student",path:"students/test-student",collection:nested,get:async()=>profile};
+ const tx={
+  get:async key=>key===ref?profile:key.doc&&key.doc("x").path==="levelEnrollments/x"?{docs}:{docs:[],exists:false},
+  create:(target,value)=>operations.push(["create",target.path,value]),
+  update:(target,value)=>operations.push(["update",target.path,value]),
+ };
+ const db={collection:nested,runTransaction:work=>work(tx)};
+ const admin={firestore:{FieldValue:{serverTimestamp:()=>0}}};
+ return {ref,db,admin,operations,today:"2027-02-01"};
+}
+
+test("paid expiry closes only the matching enrollment without starting any account purge",async()=>{
+ const {advancePartialTuition}=require("./partialTuitionLifecycle");
+ const paid={...row,paid:3000,balanceDue:0};
+ const other={...paid,id:"swahili-A1",program:"swahili",contractEnd:"2027-05-05"};
+ for(const records of [[paid],[paid,other]]){
+  const student={...paid,effectiveEnrollmentId:paid.id};
+  const args=paidExpiryFixture(student,records);
+  const result=await advancePartialTuition(args);
+  assert.equal(result.purge,false);
+  assert.equal(result.terminated,true);
+  const updates=args.operations.filter(([op])=>op==="update");
+  assert.deepEqual(updates.map(([,path])=>path),["levelEnrollments/german-A1",args.ref.path]);
+  assert.equal(updates[0][2].status,"completed");
+  assert.equal(updates[0][2].paymentStatus,"Paid");
+  assert.deepEqual(updates[1][2],{paidContractClosure:{enrollmentId:paid.id,contractEnd:paid.contractEnd},updatedAt:0});
+  assert.equal(rootCandidate({...student,...updates[1][2]},args.today),false);
+  assert.equal(rootCandidate({...student,...updates[1][2],contractEnd:"2027-01-05"},args.today),true);
+ }
+});
+
+test("previously queued paid expiry cannot reach deletion and does not reactivate access",async()=>{
+ const {advancePartialTuition,readTerminatedCandidate}=require("./partialTuitionLifecycle");
+ const paid={...row,status:"completed",paid:3000,balanceDue:0,terminationReason:"paid_contract_expired",sheetSyncStatus:"synced"};
+ const pending={state:"pending_purge",enrollmentId:paid.id,terminateOn:"2026-12-06"};
+ const args=paidExpiryFixture({...paid,status:"archived",accessType:"pending",effectiveEnrollmentId:paid.id,partialTuitionTermination:pending},[paid]);
+ assert.equal(await readTerminatedCandidate(args.ref,args.db,args.today),null);
+ // Also test the exact writes of the existing monthly worker transaction.
+ const result=await advancePartialTuition(args);
+ assert.deepEqual(result,{retained:true,enrollmentId:paid.id});
+ assert.deepEqual(args.operations,[["update",args.ref.path,{partialTuitionTermination:{...pending,state:"retained_paid_expiry"},updatedAt:0}]]);
+});
