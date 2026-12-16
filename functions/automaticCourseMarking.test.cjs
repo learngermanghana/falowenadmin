@@ -657,20 +657,22 @@ for (const grant of [null, {allowed:false,version:1}, {allowed:true,version:0}])
   });
 }
 
-for (const grant of [null, {allowed:false,version:1}, {allowed:true,version:0}]) {
-  test("A1-8 routes to tutor review without current consent: " + JSON.stringify(grant), async () => {
-    const store = memoryDb({
-      ...(grant ? {'learnerAiConsent/uid':grant} : {}),
-      'markingJobs/private': {automatic:true, submissionPath:'submissions/private',level:'A1',assignmentKey:'A1-8',status:'pending'},
-      'submissions/private': {status:'submitted',studentId:'uid',submissionText:'TEIL 1\\n1. Richtig\\nTEIL 2\\n1. Falsch'},
-      'students/uid': {studentCode:'ST1'}
+for (const assignmentKey of ['A1-7', 'A1-8']) {
+  for (const grant of [null, {allowed:false,version:1}, {allowed:true,version:0}]) {
+    test(assignmentKey + " routes to tutor review without current consent: " + JSON.stringify(grant), async () => {
+      const store = memoryDb({
+        ...(grant ? {'learnerAiConsent/uid':grant} : {}),
+        'markingJobs/private': {automatic:true, submissionPath:'submissions/private',level:'A1',assignmentKey,status:'pending'},
+        'submissions/private': {status:'submitted',studentId:'uid',submissionText:'TEIL 1\\n1. Richtig\\nTEIL 2\\n1. Falsch'},
+        'students/uid': {studentCode:'ST1'}
+      });
+      let calls = 0;
+      const unexpected = async () => { calls++; throw new Error('Must not enter marking'); };
+      await createCourseMarkingWorker({db:store.db,loadReference:unexpected,mark:unexpected,callAi:unexpected})({data:store.snapshot('markingJobs/private')});
+      assert.equal(calls,0);
+      assert.equal(store.rows.get('submissions/private').markingStatus,'needs_review');
+      assert.equal(store.rows.get('markingResults/private').status,'needs_review');
+      assert.equal(store.rows.has('scores/ST1__' + assignmentKey),false);
     });
-    let calls = 0;
-    const unexpected = async () => { calls++; throw new Error('Must not enter marking'); };
-    await createCourseMarkingWorker({db:store.db,loadReference:unexpected,mark:unexpected,callAi:unexpected})({data:store.snapshot('markingJobs/private')});
-    assert.equal(calls,0);
-    assert.equal(store.rows.get('submissions/private').markingStatus,'needs_review');
-    assert.equal(store.rows.get('markingResults/private').status,'needs_review');
-    assert.equal(store.rows.has('scores/ST1__A1-8'),false);
-  });
+  }
 }

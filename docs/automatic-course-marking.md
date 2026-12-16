@@ -14,6 +14,9 @@ Temporary AI/network failures are classified separately from missing keys and st
 
 A separate Firebase outbox worker uses the existing upsertScoreRows Apps Script contract (studentcode + assignment_id), with the same stable event ID on retries. It reads the latest score before sending and retries at most five times. The existing Sheet email process remains the email sender. A Sheet failure does not erase a saved result or call the AI again. Verify the deployed Apps Script's event/row deduplication and email trigger in the staging smoke test.
 
+
+German A1 Day 11 (A1-7) and Day 12 (A1-8) accept final work without current AI assessment permission for human tutor review. The worker checks the server-owned permission before loading keys or invoking automatic marking. Without current permission it enters the existing tutor review queue and posts no score. Release the worker before publishing the shared student Firestore rules.
+
 ## Deployment
 
 Deploy the Admin Firebase workers and the learner frontend/rules together. The Firebase workflow includes both new workers, installs the shared bundle dependencies and rebuilds the pipeline after Admin marking patches.
