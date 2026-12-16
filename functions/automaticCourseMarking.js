@@ -248,9 +248,9 @@ function createCourseMarkingWorker({ admin, db, loadReference, callAi, mark, now
       if (!registeredCode || !studentId || (requestedUid && studentId !== requestedUid)) {
         throw new Error('Registered student identity unavailable; tutor review required');
       }
-      // A1-8 accepts unconsented submissions for tutor review, never AI marking.
+      // A1-7 and A1-8 accept submissions without current AI permission for human tutor review.
       // Fail into the existing staff review queue before loading keys or marking.
-      if (job.assignmentKey === 'A1-8') {
+      if (['A1-7', 'A1-8'].includes(job.assignmentKey)) {
         await require('./learnerAiConsent').requireConsent(db, studentId);
       }
       const text = String(submission.submissionText || submission.text || submission.answer || submission.workContent || '').trim();
