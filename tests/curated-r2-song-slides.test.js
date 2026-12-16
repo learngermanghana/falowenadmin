@@ -48,8 +48,9 @@ test('A1 presenter adds exactly a selected-day music stage and A2 uses approved 
  const music=readFileSync(new URL('../src/components/PublishedSongLessonStage.jsx',import.meta.url),'utf8');
  assert.match(a1,/getCuratedMusicByAssignment\(slide\.assignmentId\)/);
  assert.match(a1,/stage\.type === "published-music"/);
- assert.match(a2,/getReusableSongDraft\(assignmentKey\)/);
- assert.match(a2,/getReusableMusicQuestions\(assignmentKey\)/);
+ assert.match(a2,/A2_DAY_18_MUSIC_RECORDING/);
+ assert.doesNotMatch(a2,/getReusableSongDraft|getReusableMusicQuestions/);
+ assert.match(music,/publishedLyricsOnly[^\n]*lyrics:/);
  assert.doesNotMatch(a2,/youtubeId:\s*"/);
  assert.match(music,/Hören · Liedtext verstehen · Sprechen/);
  assert.match(music,/view==='lyrics'/);

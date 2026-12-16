@@ -54,7 +54,11 @@ export default function PublishedSongLessonStage({ assignmentKey, courseDay, onE
   const audio = useRef(null);
   const [time, setTime] = useState(0);
   const [follow, setFollow] = useState(true);
-  const timedSong = song && recording ? {...song, id:recording.trackId, objectKey:recording.objectKey} : null;
+  const timedSong = song && recording ? {
+    ...song, id:recording.trackId, objectKey:recording.objectKey,
+    // A replacement recording must never display the previous song's draft lyrics.
+    ...(recording.publishedLyricsOnly ? {title:recording.title, lyrics:''} : {}),
+  } : null;
   const [cues, saveCues, recordedLyrics, recordingMetadata, loadingLyrics] = useSongTiming(timedSong, {
     alignedTiming: assignmentKey === 'A2-9.25' ? day25AlignedTiming : classroomSongTiming[assignmentKey],
   });
@@ -109,7 +113,7 @@ export default function PublishedSongLessonStage({ assignmentKey, courseDay, onE
       <div className="published-song-lesson__player">
         <div><strong>♫ Lied anhören</strong><small>Das Lernlied aus Cloudflare R2 · Keine Goethe-Hörprüfung</small></div>
         {recording.audioUrl
-          ? <audio key={recording.objectKey} ref={audio} onTimeUpdate={e=>setTime(e.currentTarget.currentTime)} onSeeked={e=>setTime(e.currentTarget.currentTime)} onEnded={()=>setTime(-1)} controls={view !== "questions"} preload="none" src={recording.audioUrl} onError={() => setAudioError('Diese Aufnahme konnte nicht geladen werden. Bitte die R2-Datei und den Falowen-Musiklink prüfen.')} aria-label={song.title}/>
+          ? <audio key={recording.objectKey} ref={audio} onTimeUpdate={e=>setTime(e.currentTarget.currentTime)} onSeeked={e=>setTime(e.currentTarget.currentTime)} onEnded={()=>setTime(-1)} controls={view !== "questions"} preload="none" src={recording.audioUrl} onError={() => setAudioError('Diese Aufnahme konnte nicht geladen werden. Bitte die R2-Datei und den Falowen-Musiklink prüfen.')} aria-label={recording.title}/>
           : <p role="status">{discoveryError || `Die ${recording.level}-Day-${recording.day}-Aufnahme wird in Falowen Music gesucht…`}</p>}
         <a href={musicLink} target="_blank" rel="noopener noreferrer">In Falowen Music öffnen</a>
         {audioError && <p className="published-song-lesson__error" role="alert">{audioError}</p>}
@@ -137,7 +141,8 @@ export default function PublishedSongLessonStage({ assignmentKey, courseDay, onE
       </div>}
       {view==='lyrics' && <div className="published-song-lesson__section">
         {recordedLyrics === song.lyrics && !recordingMetadata && <p role="status">KURSENTWURF · Dieser Text und seine Übungsfragen sind noch nicht gegen die ausgewählte Aufnahme geprüft.</p>}
-        <h3>Liedtext · {song.title}</h3>
+        <h3>Liedtext · {displaySong.title}</h3>
+        {recording.publishedLyricsOnly && !recordedLyrics && <p role="status">{loadingLyrics ? "Liedtext wird geladen…" : "Für diese Aufnahme ist noch kein Liedtext verfügbar."}</p>}
         <p>Lies mit und achte auf die wichtigen Ausdrücke aus Kapitel {song.assignmentKey}.</p>
         <label className="published-song-lesson__follow"><input type="checkbox" disabled={!synchronized} checked={synchronized && follow} onChange={e=>setFollow(e.target.checked)}/> Mitlesen folgen</label>
         {!synchronized && recordingMetadata?.timingStatus !== 'estimated' && <p role="status">Zeitmarken fehlen für diese Aufnahme. Mitlesen wird nach der Veröffentlichung der passenden Zeitmarken verfügbar.</p>}

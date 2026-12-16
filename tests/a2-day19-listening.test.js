@@ -34,7 +34,7 @@ test('Day 19 keeps separate music and Hören alongside Lesen, correction and spe
   assert.equal(stages[1].musicVideo.youtubeId, undefined);
   assert.equal(stages[1].musicVideo.audioUrl, undefined);
   assert.equal(stages.length, 13, 'Keep the classroom stages and add the optional writing practice');
-  assert.equal(getCuratedMusicByAssignment('A2-7.18').objectKey, 'music/a2/day-18/die-karte-funktioniert-nicht.mp3');
+  assert.equal(getCuratedMusicByAssignment('A2-7.18').objectKey, 'music/a2/day-18/Ein neues Leben.mp3');
 });
 
 

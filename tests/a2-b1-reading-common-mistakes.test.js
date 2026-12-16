@@ -50,7 +50,7 @@ test('bank music, conversation, mistakes and original Ama reading remain separat
   const slide = getSlidesByCourse('A2').find(s => s.assignmentId === 'A2-7.18');
   const stages = buildTeachingPresenterStages(slide, slide.topic);
   assert.deepEqual(stages.slice(0, 7).map(s => s.id), ['intro', 'warmup', 'knowledge', 'workbook-grammar', 'common-mistakes', 'reading', 'grammar-check']);
-  assert.equal(stages[1].musicVideo.trackId, 'a2-day-18-bank');
+  assert.equal(stages[1].musicVideo.trackId, 'r2-a2-day-18-b64_RWluIG5ldWVzIExlYmVuLm1wMw');
   assert.equal(stages[2].audioKey, 'a2/day-18/bank-telefonat.mp3');
   assert.match(stages[5].textDe, /Ama.*Bankkarte/);
   assert.equal(stages[5].listeningItems, undefined);

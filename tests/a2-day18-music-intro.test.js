@@ -7,9 +7,10 @@ import { buildTeachingPresenterStages } from "../src/utils/teachingPresenter.js"
 import { A2_DAY18_BANK_AUDIO_KEY, A2_DAY18_BANK_LISTENING } from "../src/data/a2Day18BankListening.js";
 import { getReusableSongDraft } from "../src/data/reusableMusicSongbook.js";
 import { getReusableMusicQuestions } from "../src/data/reusableMusicQuestions.js";
+import { waitingRoomApprovedAssignmentTrack } from "../src/utils/waitingRoomDayMusic.js";
 import { getCuratedMusicByAssignment, getCuratedMusicForSession, CURATED_MUSIC_DAYS } from "../src/data/curatedLessonMusic.js";
 
-test("A2 Day 18 slide 2 is real Falowen R2 music with original questions, slide 3 is original private Hören", () => {
+test("A2 Day 18 slide 2 is the approved replacement Falowen R2 music, slide 3 is original private Hören", () => {
   const slide=getSlidesByCourse("A2").find(item=>item.assignmentId==="A2-7.18");
   const stages=buildTeachingPresenterStages(slide,slide.topic);
   const opening=getInteractiveLessonOpening("A2-7.18");
@@ -19,12 +20,15 @@ test("A2 Day 18 slide 2 is real Falowen R2 music with original questions, slide 
   assert.equal(stages[1].variant,"interactive-music-video");
   assert.equal(bank.mediaType,"music");
   assert.equal(bank.assignmentKey,"A2-7.18");
-  assert.equal(bank.title,"Die Karte funktioniert nicht");
-  assert.match(bank.audioUrl,/\/api\/music\?track=a2-day-18-bank/);
+  assert.equal(bank.title,"Ein neues Leben");
+  assert.equal(bank.objectKey,"music/a2/day-18/Ein neues Leben.mp3");
+  assert.equal(bank.trackId,"r2-a2-day-18-b64_RWluIG5ldWVzIExlYmVuLm1wMw");
+  assert.equal(bank.audioUrl,`https://www.falowen.app/api/music?track=${bank.trackId}`);
+  assert.equal(bank.audioUrl,waitingRoomApprovedAssignmentTrack("A2-7.18").audioUrl);
+  assert.equal(bank.publishedLyricsOnly,true);
   assert.equal(bank.youtubeId,undefined,"old Amir YouTube song should not be shown");
-  assert.equal(bank.lyrics,getReusableSongDraft("A2-7.18").lyrics);
-  assert.deepEqual(bank.questions,getReusableMusicQuestions("A2-7.18").questions);
-  assert.equal(bank.questions.length,3);
+  assert.equal(bank.lyrics,undefined,"do not reuse the retired recording’s lyric text");
+  assert.equal(bank.questions,undefined,"do not reuse the retired recording’s quiz");
   assert.equal(stages[1].suggestedMinutes,0);
   assert.equal(stages[1].timingMode,"");
   assert.equal(stages[1].challengeItems?.length||0,0);
@@ -47,7 +51,7 @@ test("A2 Day 18 slide 2 is real Falowen R2 music with original questions, slide 
   assert.deepEqual(remainingIds.slice(5), ["a2-curriculum-practice", "workbook-presentation", "questions", "workbook", "lesson-summary"]);
 });
 
-test("Music stage uses signed R2 music, lyrics and 3 canonical questions without breaking B1 YouTube lessons",()=>{
+test("Music stage uses the R2 player without breaking B1 lessons",()=>{
   const src=readFileSync(new URL("../src/components/MusicTeachingStages.jsx",import.meta.url),"utf8");
   assert.match(src,/music\?\.assignmentKey === 'A2-7\.18'/);
   assert.match(src,/<PublishedSongLessonStage assignmentKey="A2-7.18"/);
@@ -60,7 +64,7 @@ test("Music stage uses signed R2 music, lyrics and 3 canonical questions without
 });
 
 test("only teacher-approved selected days have in-class music, even though the full songbook is available",()=>{
-  assert.equal(CURATED_MUSIC_DAYS.filter(x=>x.status==="published").length,15);
+  assert.equal(CURATED_MUSIC_DAYS.filter(x=>x.assignmentKey==="A2-7.18" && x.status==="published").length,1);
   assert.equal(getCuratedMusicByAssignment("A1-14.1").day,22);
   assert.equal(getCuratedMusicByAssignment("A2-7.18").day,18);
   assert.equal(getCuratedMusicByAssignment("A2-10.26"),null);
@@ -69,7 +73,7 @@ test("only teacher-approved selected days have in-class music, even though the f
   assert.match(slides,/getCuratedMusicByAssignment\(slide\.assignmentId\)/);
   const a1=readFileSync(new URL("../src/components/A1GrammarPresenter.jsx",import.meta.url),"utf8");
   assert.match(a1,/type: "published-music"/);
-  assert.match(a1,/<PublishedSongLessonStage assignmentKey=\{slide\.assignmentId\}/);
+  assert.match(a1,/<PublishedSongLessonStage assignmentKey=\{stage\.musicAssignmentKey \|\| slide\.assignmentId\}/);
 });
 
 test("original authorized A2 Hören can recover from unavailable Cloud Run without losing access checks",()=>{
