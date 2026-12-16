@@ -1,3 +1,4 @@
+import { waitingRoomApprovedAssignmentTrack } from "../src/utils/waitingRoomDayMusic.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -36,4 +37,11 @@ test("invitation client uses the existing authenticated endpoint and passes the 
     classId: "test-class", sessionId: "test-session", sessionDate: "2026-12-16", assignmentId: "A2-7.18",
   });
   assert.equal(result.sent, 1);
+});
+
+
+test("A2 Day 18 waiting room uses the approved replacement only for the matching assignment", () => {
+  assert.equal(waitingRoomApprovedAssignmentTrack(" a2-7.18 ").title, "Ein neues Leben");
+  assert.match(waitingRoomApprovedAssignmentTrack("A2-7.18").audioUrl, /track=r2-a2-day-18-b64_/);
+  assert.equal(waitingRoomApprovedAssignmentTrack("A2-7.19"), null);
 });

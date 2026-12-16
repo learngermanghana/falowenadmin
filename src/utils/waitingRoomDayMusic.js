@@ -118,3 +118,19 @@ export function waitingRoomDiscoveredMusicTrack(feed, { level, day, assignmentKe
   return { id: track.id, title: track.title.slice(0, 120), src: track.audioUrl,
     repeat: true, objectKey: track.objectKey, nativePlayback: true };
 }
+
+
+// A2 Day 18’s old bank recording is retired and explicitly disabled for attendance
+// in the public Music catalog. Use its approved same-assignment replacement.
+const DAY_18_ATTENDANCE_TRACK = Object.freeze({
+  assignmentKey: "A2-7.18",
+  title: "Ein neues Leben",
+  trackId: "r2-a2-day-18-b64_RWluIG5ldWVzIExlYmVuLm1wMw",
+  audioUrl: "https://www.falowen.app/api/music?track=r2-a2-day-18-b64_RWluIG5ldWVzIExlYmVuLm1wMw",
+  objectKey: "music/a2/day-18/Ein neues Leben.mp3",
+});
+
+export function waitingRoomApprovedAssignmentTrack(assignmentId) {
+  return String(assignmentId || "").trim().toUpperCase() === DAY_18_ATTENDANCE_TRACK.assignmentKey
+    ? DAY_18_ATTENDANCE_TRACK : null;
+}

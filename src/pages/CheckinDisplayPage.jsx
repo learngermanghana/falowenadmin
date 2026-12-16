@@ -22,7 +22,7 @@ import { pianoPlaylist as bundledWaitingPlaylist } from "../data/pianoPlaylist.j
 import { orientationWelcomeTrack } from "../utils/orientationWelcomeMusic.js";
 
 const pianoPlaylist = bundledWaitingPlaylist.filter(track => track.src !== "/Welcome%20to%20Falowen.mp3");
-import { waitingRoomMusicPlaylistForSession, waitingRoomPublishedCatalogTrack, waitingRoomDiscoveredMusicTrack } from "../utils/waitingRoomDayMusic.js";
+import { waitingRoomApprovedAssignmentTrack, waitingRoomMusicPlaylistForSession, waitingRoomPublishedCatalogTrack, waitingRoomDiscoveredMusicTrack } from "../utils/waitingRoomDayMusic.js";
 import { skipWaitingMusicPlaylist, startWaitingMusicPlaylist, stopWaitingMusicPlaylist } from "../utils/pianoAudio.js";
 import { checkinSessionDateKey, parseCheckinSessionDate } from "../utils/checkinSessionDate.js";
 import { presenterSessionKey } from "../utils/presenterSessionIdentity.js";
@@ -774,7 +774,7 @@ export default function CheckinDisplayPage() {
   const orientationTrack = orientationWelcomeTrack(effectiveAssignmentId);
   const lessonSong = orientationTrack ? null : getLessonSong({ level: waitingClassLevel, day: presenterCurriculumDay });
   // The explicit Day 11 assignment in a check-in link takes precedence over an inferred schedule day.
-  const curatedDayMusic = orientationTrack ? null : getCuratedMusicByAssignment(effectiveAssignmentId) || getCuratedMusicForSession({
+  const curatedDayMusic = orientationTrack ? null : waitingRoomApprovedAssignmentTrack(effectiveAssignmentId) || getCuratedMusicByAssignment(effectiveAssignmentId) || getCuratedMusicForSession({
     level: waitingClassLevel, day: presenterCurriculumDay, assignmentKey: effectiveAssignmentId,
   });
   const [publishedDayMusic, setPublishedDayMusic] = useState(null);
