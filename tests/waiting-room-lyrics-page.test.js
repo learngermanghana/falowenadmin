@@ -9,6 +9,7 @@ import {createRoot} from 'react-dom/client';
 import {MemoryRouter} from 'react-router-dom';
 
 const mocks={
+ 'AuthContext.jsx':'export const useAuth=()=>({user:null,role:null});',
  'attendanceService.js':'export const subscribeSessionCheckins=({onChange})=>{onChange([{name:"Student one"},{name:"Student two"}]);return ()=>{};};',
  'classesService.js':'export const listClasses=async()=>[];',
  'lessonSongService.js':'export const prepareLessonSong=async()=>"";',
@@ -25,7 +26,7 @@ const mocks={
  'qrcode.react':`import React from 'react';export const QRCodeCanvas=()=>React.createElement('div',{'aria-label':'Attendance QR graphic'});`,
 };
 const bundle=await build({entryPoints:['src/pages/CheckinDisplayPage.jsx'],bundle:true,platform:'node',format:'cjs',packages:'external',jsx:'automatic',loader:{'.css':'empty'},define:{'import.meta.env':'{}'},write:false,plugins:[{name:'mock-external-lobby-services',setup(b){
- b.onResolve({filter:/services\/.*\.js$|pianoAudio\.js$|^qrcode\.react$/},args=>{
+ b.onResolve({filter:/services\/.*\.js$|pianoAudio\.js$|AuthContext\.jsx$|^qrcode\.react$/},args=>{
   const name=args.path.split('/').at(-1);return mocks[name]?{path:name,namespace:'lobby-mock'}:undefined;
  });
  b.onLoad({filter:/.*/,namespace:'lobby-mock'},args=>({contents:mocks[args.path],loader:'js',resolveDir:process.cwd()}));
