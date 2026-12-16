@@ -1,3 +1,5 @@
+import { A2_DAY_18_MUSIC_RECORDING } from "../data/curatedLessonMusic.js";
+
 // Deterministic, read-only waiting-room music mapping. No Firestore reads,
 // Cloudflare listing requests, storage secrets or background checks.
 const LEVELS = new Set(["A1", "A2", "B1", "B2", "C1", "C2"]);
@@ -120,17 +122,7 @@ export function waitingRoomDiscoveredMusicTrack(feed, { level, day, assignmentKe
 }
 
 
-// A2 Day 18’s old bank recording is retired and explicitly disabled for attendance
-// in the public Music catalog. Use its approved same-assignment replacement.
-const DAY_18_ATTENDANCE_TRACK = Object.freeze({
-  assignmentKey: "A2-7.18",
-  title: "Ein neues Leben",
-  trackId: "r2-a2-day-18-b64_RWluIG5ldWVzIExlYmVuLm1wMw",
-  audioUrl: "https://www.falowen.app/api/music?track=r2-a2-day-18-b64_RWluIG5ldWVzIExlYmVuLm1wMw",
-  objectKey: "music/a2/day-18/Ein neues Leben.mp3",
-});
-
 export function waitingRoomApprovedAssignmentTrack(assignmentId) {
-  return String(assignmentId || "").trim().toUpperCase() === DAY_18_ATTENDANCE_TRACK.assignmentKey
-    ? DAY_18_ATTENDANCE_TRACK : null;
+  return String(assignmentId || "").trim().toUpperCase() === A2_DAY_18_MUSIC_RECORDING.assignmentKey
+    ? A2_DAY_18_MUSIC_RECORDING : null;
 }

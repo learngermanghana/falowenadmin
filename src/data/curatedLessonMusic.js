@@ -1,6 +1,19 @@
 // Deliberately selected classroom music days. Music is NOT a default for
 // every course day. Public playback is restricted to teacher-approved keys.
 // Future days are planned only: never show an unuploaded MP3 as playable.
+export const A2_DAY_18_MUSIC_RECORDING = Object.freeze({
+  assignmentKey: "A2-7.18",
+  level: "A2",
+  day: 18,
+  status: "published",
+  publishedLyricsOnly: true,
+  introQuestion: "Warum ist die Person nach Deutschland gekommen, und wofür braucht sie ein Bankkonto?",
+  title: "Ein neues Leben",
+  trackId: "r2-a2-day-18-b64_RWluIG5ldWVzIExlYmVuLm1wMw",
+  audioUrl: "https://www.falowen.app/api/music?track=r2-a2-day-18-b64_RWluIG5ldWVzIExlYmVuLm1wMw",
+  objectKey: "music/a2/day-18/Ein neues Leben.mp3",
+});
+
 export const CURATED_MUSIC_DAYS = Object.freeze([
   {"assignmentKey":"B1-7.22","level":"B1","day":22,"title":"Hand in Hand","introQuestion":"Welche Redewendungen zeigen, was den beiden in einer Beziehung wichtig ist?","status":"published","trackId":"r2-b1-day-22-b64_SGFuZCBpbiBIYW5kLm1wMw","audioUrl":"https://www.falowen.app/api/music?track=r2-b1-day-22-b64_SGFuZCBpbiBIYW5kLm1wMw","objectKey":"music/b1/day-22/Hand in Hand.mp3"},
   {"assignmentKey":"B1-1.3","level":"B1","day":3,"title":"Wo ein Wille ist","introQuestion":"Welche Redewendungen zeigen, dass die Person nicht aufgibt?","status":"published","trackId":"r2-b1-day-03-b64_VHLDpHVtZSB3YXJ0ZW4gYXVmIG1pY2gubXAz","audioUrl":"https://www.falowen.app/api/music?track=r2-b1-day-03-b64_VHLDpHVtZSB3YXJ0ZW4gYXVmIG1pY2gubXAz","objectKey":"music/b1/day-03/Träume warten auf mich.mp3"},
@@ -35,7 +48,7 @@ export const CURATED_MUSIC_DAYS = Object.freeze([
   { assignmentKey:'A2-9.24', level:'A2', day:24, title:'Endlich Urlaub', introQuestion:'Wohin fährt die Person, und um wie viel Uhr fährt der Zug ab?', status:'published', trackId:'r2-a2-day-24-b64_RW5kbGljaCBVcmxhdWIubXAz', audioUrl:'https://www.falowen.app/api/music?track=r2-a2-day-24-b64_RW5kbGljaCBVcmxhdWIubXAz', objectKey:'music/a2/day-24/Endlich Urlaub.mp3' },
   { assignmentKey:'A2-10.27', level:'A2', day:27, title:'Handy weg', introQuestion:'Was zeigt die Person auf TikTok?', status:'published', trackId:'r2-a2-day-27-b64_SGFuZHkgd2VnLm1wMw', audioUrl:'https://www.falowen.app/api/music?track=r2-a2-day-27-b64_SGFuZHkgd2VnLm1wMw', objectKey:'music/a2/day-27/Handy weg.mp3' },
   { assignmentKey:'A2-9.25', level:'A2', day:25, title:'Endlich Urlaub', introQuestion:'Wohin reist die Person und wann fährt der Zug ab?', status:'published', trackId:'r2-a2-day-25-b64_RW5kbGljaCBVcmxhdWIubXAz', audioUrl:'https://www.falowen.app/api/music?track=r2-a2-day-25-b64_RW5kbGljaCBVcmxhdWIubXAz', objectKey:'music/a2/day-25/Endlich Urlaub.mp3' },
-  { assignmentKey:'A2-7.18', level:'A2', day:18, title:'Die Karte funktioniert nicht', status:'published', trackId:'a2-day-18-bank', audioUrl:'https://www.falowen.app/api/music?track=a2-day-18-bank', objectKey:'music/a2/day-18/die-karte-funktioniert-nicht.mp3' },
+  A2_DAY_18_MUSIC_RECORDING,
   { assignmentKey:'A1-2.3', level:'A1', day:6, title:'Sonntag mit meiner Familie', status:'planned' },
   
   { assignmentKey:'A2-6.17', level:'A2', day:17, title:'Was hilft gegen Husten?', status:'planned' },
