@@ -62,7 +62,7 @@ test("a longer A2 contract does not extend the payment window, including managed
  }
 });
 
-test("overdue A2 closes without changing the profile after it falls back to A1",async()=>{
+test("overdue A2 is retained for review without changing the profile after it falls back to A1",async()=>{
  const {advancePartialTuition}=require("./partialTuitionLifecycle");
  const a1={...row,paid:3000,balanceDue:0,contractEnd:"2027-04-01",paymentDeadline:""};
  const a2={...row,id:"german-A2",level:"A2",status:"expired",paymentDeadline:"2026-12-02",contractStart:"2026-11-02",contractEnd:"2027-05-24"};
@@ -80,7 +80,10 @@ test("overdue A2 closes without changing the profile after it falls back to A1",
  const result=await advancePartialTuition({db,admin,ref,today:"2027-02-01",enrollmentId:a2.id});
  assert.equal(result.purge,false);
  assert.equal(result.terminated,true);
- assert.deepEqual(operations.filter(([operation])=>operation==="update").map(([,path,data])=>[path,data.status]),[["levelEnrollments/german-A2","cancelled"]]);
+ assert.deepEqual(operations,[["update","levelEnrollments/german-A2",{
+  status:"expired",partialTuitionRecoveryEnd:"2027-01-01",partialTuitionRecoveryReviewRequired:true,
+  sheetVersion:2,sheetSyncStatus:"pending",updatedAt:0,
+ }]]);
 });
 
 test("Contract Reminder copy shows the same payment window without the cleanup date",()=>{
@@ -129,14 +132,31 @@ test("paid expiry closes only the matching enrollment without starting any accou
  }
 });
 
-test("previously queued paid expiry cannot reach deletion and does not reactivate access",async()=>{
- const {advancePartialTuition,readTerminatedCandidate}=require("./partialTuitionLifecycle");
- const paid={...row,status:"completed",paid:3000,balanceDue:0,terminationReason:"paid_contract_expired",sheetSyncStatus:"synced"};
- const pending={state:"pending_purge",enrollmentId:paid.id,terminateOn:"2026-12-06"};
- const args=paidExpiryFixture({...paid,status:"archived",accessType:"pending",effectiveEnrollmentId:paid.id,partialTuitionTermination:pending},[paid]);
- assert.equal(await readTerminatedCandidate(args.ref,args.db,args.today),null);
- // Also test the exact writes of the existing monthly worker transaction.
+test("old paid or partial purge markers are disarmed without changing eligibility or money",async()=>{
+ const {advancePartialTuition}=require("./partialTuitionLifecycle");
+ for(const old of [
+  {...row,status:"completed",paid:3000,balanceDue:0,terminationReason:"paid_contract_expired"},
+  {...row,status:"cancelled",terminationReason:"partial_tuition_recovery_expired",paymentStatus:"Forfeited"},
+ ]){
+  const pending={state:"pending_purge",enrollmentId:old.id,terminateOn:"2026-12-06"};
+  const args=paidExpiryFixture({...old,status:"archived",accessType:"pending",effectiveEnrollmentId:old.id,partialTuitionTermination:pending},[old]);
+  assert.deepEqual(await advancePartialTuition(args),{retained:true,enrollmentId:old.id});
+  assert.deepEqual(args.operations,[["update",args.ref.path,{partialTuitionTermination:{...pending,state:"retained_for_review"},updatedAt:0}]]);
+ }
+});
+
+test("closing installment recovery retains the balance and an on-time confirmation may still settle it",async()=>{
+ const {advancePartialTuition}=require("./partialTuitionLifecycle");
+ const args=paidExpiryFixture(root,[row]);
  const result=await advancePartialTuition(args);
- assert.deepEqual(result,{retained:true,enrollmentId:paid.id});
- assert.deepEqual(args.operations,[["update",args.ref.path,{partialTuitionTermination:{...pending,state:"retained_paid_expiry"},updatedAt:0}]]);
+ assert.equal(result.purge,false);
+ assert.equal(result.retained,true);
+ const [,path,patch]=args.operations[0];
+ assert.equal(path,"levelEnrollments/german-A1");
+ assert.equal(patch.status,"expired");
+ assert.equal(patch.partialTuitionRecoveryEnd,"2027-01-04");
+ for(const key of ["paid","paymentStatus","balanceDue","forfeitedAmount","terminationReason"])assert.ok(!(key in patch));
+ assert.equal(rootCandidate({...root,...args.operations[1][2]},args.today),false);
+ assert.equal(paymentPatch({...row,...patch},1000,"2027-01-04").balanceDue,0);
+ assert.throws(()=>paymentPatch({...row,...patch},1000,"2027-01-05"),/recovery period ended/);
 });
