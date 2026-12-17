@@ -40,7 +40,7 @@ export function AdventureProgress({total, index, completed, finished}) {
   </div>;
 }
 
-export function AdventureWorld({place, time, zone, arrived, walking, start, destination}) {
+export function AdventureWorld({place, time, zone, arrived, walking, start, destination, children}) {
   const positions = start === undefined ? undefined : {"--start": `${start}%`, "--destination": `${destination}%`};
   return <figure className={`world${walking ? " walking" : ""}${arrived ? " arrived" : ""}`}
     data-location={zone} aria-label={place} style={positions}>
@@ -55,6 +55,7 @@ export function AdventureWorld({place, time, zone, arrived, walking, start, dest
       <div className="lukas-shadow" />
       <img src={lukas} alt="" width="205" height="570" draggable={false} />
     </div>
+    {children}
     <figcaption className="world-caption">
       <span className="caption-icon" aria-hidden="true" />
       <span><strong>Lukas Weber</strong><small>Deine Spielfigur</small></span>
