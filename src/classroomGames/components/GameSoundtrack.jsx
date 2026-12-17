@@ -28,50 +28,123 @@ function score(context) {
   return buffer;
 }
 
-export default function GameSoundtrack({ paused, muted }) {
+const origin = "https://www.falowen.app";
+
+function matchSong(tracks, level, day, sw, slides) {
+  return tracks.find(song => {
+    if (!song || song.level !== level || Number(song.day) !== Number(day)) return false;
+    if (sw !== /swahili|kiswahili/i.test(song.language || "")) return false;
+    // The separate public Kiswahili catalogue has no approval field.
+    if (song.approved === false || (!sw && song.approved !== true)) return false;
+    if (slides ? song.slides === false : song.coursebook === false) return false;
+    return song.id && song.audioUrl === origin + "/api/music?track=" + encodeURIComponent(song.id);
+  });
+}
+
+export default function GameSoundtrack({ paused, muted, level, day, language, slides = false }) {
   const anchor = useRef(null);
+  const syncPlayback = useRef(null);
+  const blocked = useRef(false);
   useEffect(() => {
-    const Context = window.AudioContext || window.webkitAudioContext;
-    if (!Context || paused || muted || anchor.current.parentElement.closest("[data-game-audio]")?.parentElement.closest("[data-game-audio]")) return;
-    let context;
-    let source;
+    blocked.current = paused || muted;
+    syncPlayback.current?.();
+  }, [paused, muted]);
+
+  useEffect(() => {
+    const frame = anchor.current.closest("[data-game-audio]");
+    if (frame?.parentElement?.closest("[data-game-audio]")) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const media = new Set();
     let away = false;
     let quietUntil = 0;
-    const media = new Set();
+    let audio, context, gain, timeout;
+    let fallback = false;
+    let pending = false;
+
+    function duck() {
+      const quiet = media.size || window.speechSynthesis?.speaking || Date.now() < quietUntil;
+      const volume = quiet ? .015 : .12;
+      if (audio) audio.volume = volume;
+      if (gain) gain.gain.setTargetAtTime(volume, context.currentTime, .06);
+    }
+    function releaseAudio() {
+      if (!audio) return;
+      audio.onerror = null;
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      audio = null;
+    }
+    function useInstrumental() {
+      if (signal.aborted || fallback) return;
+      clearTimeout(timeout);
+      releaseAudio();
+      fallback = true;
+      sync();
+    }
     function sync() {
-      if (away || document.hidden) {
+      if (signal.aborted) return;
+      if (blocked.current || away || document.hidden) {
+        audio?.pause();
         context?.suspend().catch(() => {});
         return;
       }
+      if (audio && audio.paused && !pending) {
+        duck();
+        pending = true;
+        audio.play().catch(error => {
+          if (!["NotAllowedError", "AbortError"].includes(error.name)) useInstrumental();
+        }).finally(() => { pending = false; });
+      }
+      if (!fallback) return;
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
       try {
         if (!context) {
           context = new Context();
-          source = context.createBufferSource();
+          const source = context.createBufferSource();
           source.buffer = score(context);
           source.loop = true;
-          const volume = context.createGain();
-          volume.gain.value = .12;
-          source.connect(volume);
-          volume.connect(context.destination);
-          source.start();
-          function duck() {
-            const quiet = media.size || window.speechSynthesis?.speaking || Date.now() < quietUntil;
-            volume.gain.setTargetAtTime(quiet ? .015 : .12, context.currentTime, .06);
-          }
+          gain = context.createGain();
+          gain.gain.value = .12;
+          source.connect(gain);
+          gain.connect(context.destination);
           duck();
-          timer = window.setInterval(duck, 200);
+          source.start();
         }
         if (context.state !== "running") context.resume().catch(() => {});
       } catch {
-        // Audio support is not required for gameplay.
         context?.close().catch(() => {});
-        context = null;
+        context = gain = null;
       }
     }
-    let timer;
+    async function load() {
+      if (!level || !day) return useInstrumental();
+      const sw = language === "sw";
+      timeout = setTimeout(useInstrumental, 8000);
+      try {
+        const response = await fetch(origin + (sw ? "/music/swahili-catalog.json" : "/music/catalog.json"),
+          { signal, cache: "no-cache" });
+        if (!response.ok) return useInstrumental();
+        const { tracks } = await response.json();
+        if (signal.aborted || fallback) return;
+        const song = matchSong(tracks, level, day, sw, slides);
+        if (!song) return useInstrumental();
+        clearTimeout(timeout);
+        audio = new Audio();
+        audio.loop = true;
+        audio.volume = .12;
+        // Some mobile players ignore volume changes. Never start at full volume.
+        if (audio.volume > .13) return useInstrumental();
+        audio.onerror = useInstrumental;
+        audio.src = song.audioUrl;
+        sync();
+      } catch { useInstrumental(); }
+    }
     function playing({ target }) { if (target instanceof HTMLMediaElement) media.add(target); }
     function stopped({ target }) { media.delete(target); }
-    function listen() { quietUntil = Date.now() + 1800; }
+    function listen() { quietUntil = Date.now() + 1800; duck(); }
     function hide() { away = true; sync(); }
     function show() { away = false; sync(); }
     const events = [
@@ -81,12 +154,18 @@ export default function GameSoundtrack({ paused, muted }) {
       [document, "falowen:game-listen", listen],
     ];
     events.forEach(([target, name, fn]) => target.addEventListener(name, fn, true));
-    sync();
+    syncPlayback.current = sync;
+    const timer = setInterval(duck, 200);
+    load();
     return () => {
+      controller.abort();
+      clearTimeout(timeout);
+      clearInterval(timer);
+      syncPlayback.current = null;
       events.forEach(([target, name, fn]) => target.removeEventListener(name, fn, true));
-      window.clearInterval(timer);
+      releaseAudio();
       context?.close().catch(() => {});
     };
-  }, [paused, muted]);
+  }, [level, day, language, slides]);
   return <span ref={anchor} hidden />;
 }
