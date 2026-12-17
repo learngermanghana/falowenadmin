@@ -66,6 +66,8 @@ jobs:
         run: npm run sync:build
       - name: Verify student payment link is discoverable
         run: node --test tests/student-payment-links.test.js tests/student-payment-directory-access.test.js tests/level-payment-progress.test.js
+      - name: Verify centralized course pricing form
+        run: node --test tests/course-pricing-admin.test.js
       - name: Test deterministic social content templates
         run: node --test tests/social-course-templates.test.js tests/social-course-review-state.test.js tests/social-class-campaign.test.js
       - name: Verify B1 Day 21 housing choice activity
@@ -98,6 +100,7 @@ jobs:
           tests/student-leads-hub.test.js
           tests/student-payment-links.test.js
           tests/student-payment-directory-access.test.js
+          tests/course-pricing-admin.test.js
           tests/teacher-lesson-dashboard.test.js
           tests/a2-b1-reading-common-mistakes.test.js
           tests/a1-day4-foundation-song.test.js
