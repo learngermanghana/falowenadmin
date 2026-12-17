@@ -16,3 +16,7 @@ Teacher-supplied readings may also include `readingGrammar: {title, instruction,
 ### Complete A1 classroom coverage
 
 Days 3, 4, 7–9, 14 and 16–20 use the authored `swahiliA1CompletedTeachingSlides.js` packs rather than game-only lessons. Days 1 and 5 retain their published original decks with added classroom grammar and guided reading. `src/data/swahiliA1StudySupport.js` is mirrored byte-for-byte in Campus at `web/src/data/swahili/a1StudySupport.js`: keep passages, translations, checks and grammar practice synchronized. The shared activities are ungraded and separate from the existing assessed Campus tasks. Missing music and Hören remain explicit pending stages; do not create placeholder R2 keys.
+
+### Shared A1 grammar contract
+
+`src/data/swahiliA1GrammarNotes.js` is mirrored byte-for-byte in Campus at `web/src/data/swahili/a1GrammarNotes.js`. For all twenty A1 days, the actual standardized presenter grammar stage uses the ordered `A1_GRAMMAR_NOTES[dayNumber]` records, including title, rule, Swahili model, English explanation and ungraded question/answer. Campus renders the same records, including Day 1, Day 5 and the specialized Day 6 original teacher notes/tables. Existing raw deck data and graded task sources remain historical references, not alternate displayed grammar. Do not edit one copy of the contract without updating the other.
