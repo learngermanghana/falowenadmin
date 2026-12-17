@@ -11,6 +11,7 @@ Reviewed: 2026-11-01.
 | Songs, music generation, lyrics videos | Language-scoped `/music-studio` source and APIs | [Music Studio](../music-studio.md), learner music publishing |
 | Music consent/reporting | Public player opt-in and read-only Admin GA4 API | [Music analytics](../music-analytics.md) |
 | Communication, scores, lifecycle webhooks | Server-side event hub + Apps Script contracts | [Event hub](../integration-event-hub.md) |
+| New course signup pricing and timed offers | Campus owns the pricing document, eligibility, quote, and Paystack amount; Admin Invitations → Pricing & Promotions is the editor | [Course pricing contract](#course-pricing-and-promotions), scoped pricing tests |
 | Deployment | Admin Vercel and separate Firebase workflows | `README.md`, workflow files, verified live revision |
 
 Review the learner and Admin repository versions before changing a shared field. An Admin page working locally does not guarantee that the student Campus writes the expected payload.
@@ -147,3 +148,10 @@ All Kiswahili presenters use the same shared Focus entry/restore controls, fulls
 ## Kiswahili A1 Day 15 classroom slides
 
 Day 15 uses the standard Swahili presenter with focus mode, class timers, paragraph sharing, answer reveals and the existing classroom game finale. The newly supplied classroom audio `swahili/A1/day-15/swahili-a1-day-15-shughuli-za-kila-siku(1).mp3` is accessed via the staff-only `/api/course-media/classroom/swahili-a1/15/audio-url` signer. Five Kweli/Si kweli statements and the teacher transcript are specific to that file; the separate graded learner audio, questions and marking keys remain unchanged. The new classroom-only Neema reading includes four paragraphs, 12 numbered sentences with matched translations, five multiple-choice questions with evidence and three optional grammar transformations. Eight grammar rules, revision vocabulary, speaking, presentation, writing and workbook links use the shared classroom flow. The existing published Day 13 song is explicitly labelled as revision, not a new Day 15 song. Deploy the learner signer before the Admin presenter; verify actual recording playback with a scoped Kiswahili teaching staff account.
+
+
+## Course pricing and promotions
+
+Admin-only **Invitations → Pricing & Promotions** reads and replaces server-owned settings using `GET` and `PUT` on Campus `/api/course-discounts/admin/pricing`, with the current Firebase bearer token. The JSON contract is `{pricing:{prices:{german:{A1:3000},swahili:{}},promotion:{percent:30,startsAt:"2027-01-10T09:00:00.000Z",endsAt:"2027-01-15T09:00:00.000Z",enabled:true}}}`; missing prices fall back to the existing course fee, and a `null` or disabled promotion does not apply. Examples are not live settings. Times entered in Admin are Ghana (UTC), regardless of the browser’s location. Campus owns final eligibility, rounding, expiry, no stacking and checkout amounts. Individual Discount Links remain a separate tab. Existing balances and paid courses are outside the automatic promotion.
+
+Release Campus pricing API before this Admin UI and verify the actual backend and frontend revisions. Before enabling a live promotion, test an eligible quote, a link-based quote, an excluded existing balance, and expiry against the real entry points using a test environment. Admin UI regression: `node --test tests/course-pricing-admin.test.js`.
