@@ -13,6 +13,7 @@ import {readCheckpoint,writeCheckpoint,validVisual} from "../data/swahili/gameCh
 const dragType="application/x-falowen-swahili-item";
 const dragModes=["basket","tray","recipe"];
 const specialModes=["calendar","clock","room","week","map"];
+import {SceneOutcome} from "./StorySceneVisuals";
 import "./SwahiliA1Immersive.css";
 
 export default function SwahiliA1Immersive({day,uid}){
@@ -25,7 +26,8 @@ function Calendar({items,step,correct,onChoose}){
 function Stage({mission,items,step,index,correct,onChoose,feedback}){
  const mode=mission.mode;
  return <div className="sw-immersive-stage" data-mode={mode}>
- <AdvancedGameScene kind={mission.scene} level="A1" language="sw" step={index} total={mission.steps.length} phase={!step?"done":correct?"selected":feedback?"retry":"ready"} item={correct?items[items.length-1]?.icon||"":""}>{["tray","recipe"].includes(mode)?<div className="sw-art-wrap"><A1EnvironmentArt kind="cafe" solved={correct} language="sw"/></div>:null}</AdvancedGameScene>
+ <AdvancedGameScene kind={mission.scene} level="A1" language="sw" stationary step={index} total={mission.steps.length} phase={!step?"done":correct?"selected":feedback?"retry":"ready"} item={correct?items[items.length-1]?.icon||"":""}
+ overlay={correct&&["dialogue","journey"].includes(mode) && <SceneOutcome kind="dialogue" icon={items.at(-1)?.icon||"💬"} label={items.at(-1)?.label}>{step.result}</SceneOutcome>}>{["tray","recipe"].includes(mode)?<div className="sw-art-wrap"><A1EnvironmentArt kind="cafe" solved={correct} language="sw"/></div>:null}</AdvancedGameScene>
  {mode==="family"?<div className="sw-family-tree" aria-label="Mti wa familia">
  <div className="sw-family-parents">{[0,1].map(i=><div key={i} data-filled={Boolean(items[i])}><span aria-hidden="true">{items[i]?.icon||"?"}</span><small>{items[i]?.label||"—"}</small></div>)}</div>
  <div className="sw-family-children">{[items[2],{label:"Asha",icon:"👧"},items[3]].map((it,i)=><div key={i} data-filled={Boolean(it)}><span aria-hidden="true">{it?.icon||"?"}</span><small>{it?.label||"—"}</small></div>)}</div>
@@ -61,7 +63,7 @@ function VisualMission({mission,day,uid}){
  function restart(){setAttempt(a=>a+1);accepted.current=null;errorCount.current=0;setIndex(0);setItems([]);setFeedback("");setErrors(0);setSaveFailed(false);}
  return <section className="world-mission sw-immersive" lang="sw" aria-label={mission.title}>
  <header><small>A1 · Somo la {day} · Mchezo</small><h2>{mission.title}</h2><p>{mission.intro}</p><GameProgress label="Hatua za mchezo" value={items.length} max={mission.steps.length}/></header>
- {specialModes.includes(mission.mode)&&<AdvancedGameScene kind={mission.scene} level="A1" language="sw" step={index} total={mission.steps.length} phase={done?"done":correct?"selected":feedback?"retry":"ready"}/>}
+ {specialModes.includes(mission.mode)&&<AdvancedGameScene kind={mission.scene} level="A1" language="sw" stationary step={index} total={mission.steps.length} phase={done?"done":correct?"selected":feedback?"retry":"ready"}/>}
  <div className="sw-immersive-layout">{mission.mode==="calendar"?<Calendar items={items} step={step} correct={correct} onChoose={choose}/>:mission.mode==="clock"?<Clock key={attempt} step={step} correct={correct} onChoose={choose}/>:mission.mode==="room"?<Room mission={mission} items={items} step={step} correct={correct} onChoose={choose}/>:mission.mode==="week"?<Week items={items} step={step} correct={correct} onChoose={choose}/>:mission.mode==="map"?<Town items={items} step={step} correct={correct} onChoose={choose}/>:<Stage mission={mission} items={items} step={step} index={index} correct={correct} onChoose={choose} feedback={feedback}/>}
  <div className="sw-immersive-task">{done?<div role="status"><h3>Hongera! Umemaliza mchezo.</h3><p aria-label={"Nyota "+starsForErrors(errors)}>{"★".repeat(starsForErrors(errors))+"☆".repeat(3-starsForErrors(errors))}</p><p>{mission.reflection}</p><button type="button" onClick={restart}>Cheza tena</button></div>:<>
  <small>Hatua {index+1} / {mission.steps.length}</small>{["dialogue","tray","journey"].includes(mission.mode)?<GameConversation language="sw" speaker={day===20?"Daktari":day===6?"Mteja":day===19?"Mhudumu":"Rafiki"} text={step.prompt} variant="customer" reaction={correct?"positive":feedback?"retry":"neutral"}/>:<><h3>{step.prompt}</h3><GameListen text={step.listen||step.prompt} language="sw"/></>}

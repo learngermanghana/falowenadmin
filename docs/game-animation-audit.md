@@ -1,5 +1,13 @@
 # Falowen game animation coverage
 
+## Story continuity
+
+Focused German A1–C1 stories show actions in the scene: inspection has a destination, spoken answers keep the character in place, and selected clues, props, or decisions are retained in a visible scene history. Physical actions can use a dedicated prop, such as the movable bookcase and restaurant order in A2. Kiswahili dialogue keeps the speaker in place; existing object, clock, market and map controls remain the source of their own visual state. Answers, scoring and save behavior are unchanged.
+
+For new focused A1/A2 scenes, add one visual beat per scene in `storyVisualBeats.js`. Treat a beat as staging, not a new consequence or answer. Only reveal the resulting state once the learner acts. Move for named physical destinations, not as a reward for a correct answer. On the paired repository, verify the same story where it is exposed. See `story-continuity.spec.js` for browser coverage of choice, continuity, retry and restart.
+
+## Earlier first-input inventory
+
 Reference releases are [learner PR #3999](https://github.com/learngermanghana/falowenexamtrainer/pull/3999) and [classroom PR #1936](https://github.com/learngermanghana/falowenadmin/pull/1936).
 
 The inventory covers **98 admin registrations** in desktop and emulated mobile Chromium. Each row records the first click or tap only. Separate engine tests exercise rendered animation and gameplay in representative missions. Later rounds, installed device voices, authenticated production routes, and physical devices have limited or no coverage in this audit.

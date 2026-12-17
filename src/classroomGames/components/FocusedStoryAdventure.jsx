@@ -40,10 +40,10 @@ export function AdventureProgress({total, index, completed, finished}) {
   </div>;
 }
 
-export function AdventureWorld({place, time, zone, arrived, walking, start, destination, children}) {
+export function AdventureWorld({place, time, zone, arrived, walking, start, destination, anchored, children}) {
   const positions = start === undefined ? undefined : {"--start": `${start}%`, "--destination": `${destination}%`};
   return <figure className={`world${walking ? " walking" : ""}${arrived ? " arrived" : ""}`}
-    data-location={zone} aria-label={place} style={positions}>
+    data-location={zone} data-anchored={anchored || undefined} aria-label={place} style={positions}>
     <div className="world-image" />
     <div className="world-shading" />
     <div className="world-top" aria-hidden="true">
