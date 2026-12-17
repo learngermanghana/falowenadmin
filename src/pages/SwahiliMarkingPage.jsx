@@ -53,8 +53,9 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
   const reference = answerKeys[submission.lessonId] || {};
   const isLegacyDayFour = submission.lessonId === "swahili-day-4" && Number(submission.readingVersion || 1) < 2;
   const isLegacyDayThirteen = submission.lessonId === "swahili-day-13" && Number(submission.contentVersion) !== 4;
-  const readingReference = isLegacyDayFour || isLegacyDayThirteen ? reference.legacyReading : reference.reading;
-  const listeningReference = isLegacyDayFour ? null : reference.listening;
+  const isLegacyDayFifteen = submission.lessonId === "swahili-day-15" && Number(submission.contentVersion || 1) === 1;
+  const readingReference = isLegacyDayFour || isLegacyDayThirteen || isLegacyDayFifteen ? reference.legacyReading : reference.reading;
+  const listeningReference = isLegacyDayFour || isLegacyDayFifteen ? null : reference.listening;
   const [review, setReview] = useState(null);
   const [status, setStatus] = useState("reviewed");
   const [score, setScore] = useState("");

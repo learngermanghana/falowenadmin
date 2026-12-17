@@ -27,6 +27,8 @@ const marketAlternatives = {
 };
 function keyedDecision(lesson, row) {
   if (normalize(row.answer) === normalize(row.expected)) return true;
+  // Version-2 Day 15 uses fixed multiple-choice text, not open responses.
+  if (lesson === "swahili-day-15" && /^(reading\/daily-v2-read-|listening\/daily-v2-listen-)/.test(row.id)) return false;
   if (option(row.expected) && option(row.answer)) return option(row.expected) === option(row.answer);
   if (lesson === "swahili-day-1" && row.id === "listening/listen-vowels") return sameList(row.answer, row.expected);
   if (lesson === "swahili-day-10" && marketAlternatives[row.id]?.test(normalize(row.answer))) return true;

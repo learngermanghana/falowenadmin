@@ -5,6 +5,12 @@ const { resolveAnnouncementConfig, postAnnouncementRow } = require("./finalMockR
 
 function resolveDayFourAnswerReference(lessonId, readingVersion, contentVersion) {
   const reference = answerKeys[lessonId];
+  if (reference && lessonId === "swahili-day-15") {
+    const {legacyReading, listening, ...current} = reference;
+    if (Number(contentVersion) === 2) return {...current, listening};
+    if (Number(contentVersion || 1) === 1) return {...current, version:1, reading:legacyReading};
+    return null;
+  }
   if (reference && lessonId === "swahili-day-13") {
     const {legacyReading,...current} = reference;
     return Number(contentVersion) === 4 ? current : {...current,version:3,reading:legacyReading};
