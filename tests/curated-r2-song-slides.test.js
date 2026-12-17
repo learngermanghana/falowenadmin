@@ -7,7 +7,7 @@ import { getReusableSongDraft } from '../src/data/reusableMusicSongbook.js';
 
 test('only selected approved R2 music songs activate in teaching slides and attendance', () => {
   const published=CURATED_MUSIC_DAYS.filter(item=>item.status==='published');
-  assert.deepEqual(published.map(x=>x.assignmentKey),['B1-7.22', 'B1-1.3', 'B1-7.21', 'B1-6.18', 'B1-2.6', 'A1-5', 'A1-12.1', 'B1-5.14', 'A1-4', 'B1-4.13', 'A1-0.2', 'A1-1.1', 'B1-4.12', 'B1-4.10', 'B1-6.20', 'B1-6.19', 'A1-2', 'A1-3.5', 'A1-3.6', 'A1-4.7', 'A1-9', 'A1-13', 'A1-14.1', 'A2-3.8', 'A2-4.10', 'A2-4.11', 'A2-9.23', 'A2-9.24', 'A2-10.27', 'A2-9.25', 'C1 6', 'A2-7.18']);
+  assert.deepEqual(published.map(x=>x.assignmentKey),['B1-7.22', 'B1-1.3', 'B1-7.21', 'B1-6.18', 'B1-2.6', 'A1-5', 'A1-12.1', 'B1-5.14', 'A1-4', 'B1-4.13', 'A1-0.2', 'A1-1.1', 'B1-4.12', 'B1-4.10', 'B1-6.20', 'B1-6.19', 'A1-2', 'A1-3.5', 'A1-3.6', 'A1-4.7', 'A1-9', 'A1-13', 'A1-14.1', 'A2-3.8', 'A2-4.10', 'A2-4.11', 'A2-9.23', 'A2-9.24', 'A2-10.27', 'A2-9.25', 'C1 6', 'C1 7', 'A2-7.18']);
   for(const item of published){
     if (item.discover) {
       assert.ok(['A1-3.5','A1-4.7'].includes(item.assignmentKey));
@@ -20,7 +20,7 @@ test('only selected approved R2 music songs activate in teaching slides and atte
     // Approved teacher music isn't required to mention Falowen in its lyrics.
     // The lesson must still have a real, nonempty songbook transcript.
     assert.ok(getReusableSongDraft(item.assignmentKey)?.lyrics?.trim());
-    if (item.assignmentKey !== "C1 6") assert.equal(getReusableMusicQuestions(item.assignmentKey).questions.length,3);
+    if (item.level !== "C1") assert.equal(getReusableMusicQuestions(item.assignmentKey).questions.length,3);
     assert.equal(getCuratedMusicForSession({level:item.level,day:item.day}),item);
     assert.equal(getCuratedMusicByAssignment(item.assignmentKey),item);
   }

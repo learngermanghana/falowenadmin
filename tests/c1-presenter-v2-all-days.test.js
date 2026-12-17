@@ -57,8 +57,8 @@ test("all C1 days use the stable argumentation teaching spine", () => {
     const stageIds = stages.map((stage) => stage.id);
     const expectedStages = REQUIRED_STAGES.flatMap(id => {
       if (id === "reading") return [id, "academic-practice"];
-      // C1 Day 6 supplements, rather than replaces, its warm-up and teaching spine.
-      if (id === "warmup" && slide.dayNumber === 6) return [id, "course-song"];
+      // The optional songs supplement, rather than replace, the core stages.
+      if (id === "warmup" && [6, 7].includes(slide.dayNumber)) return [id, "course-song"];
       return [id];
     });
     if (slide.dayNumber === 28) expectedStages.push("c1-exam-revision","c1-exam-simulation");

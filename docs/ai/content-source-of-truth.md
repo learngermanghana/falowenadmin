@@ -184,3 +184,10 @@ The C1 Day 6 presenter includes an optional music slide after the original
 warm-up. It plays the exact public `music/c1/day-06/Gesundheit zählt auch morgen.mp3`
 recording and shows the teacher's lyrics as an untimed reference. The original
 academic practice, workbook and grading stay independent of the song.
+
+## C1 Day 7 · Reis mit Maß
+
+The approved Day 7 recording `music/c1/day-07/Reis mit Maß.mp3` is an
+optional song after the same warm-up. The 18 supplied German lines are
+available as untimed text. Warm-up, academic practice, the workbook,
+and assessment remain separate from music.

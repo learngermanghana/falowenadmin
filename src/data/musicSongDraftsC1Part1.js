@@ -57,11 +57,11 @@ export const MUSIC_SONG_DRAFTS_C1_PART1 = defineAdvancedSongDrafts([
   },
   {
     "key": "C1 7",
-    "title": "Der Preis der Ferne",
+    "title": "Reis mit Maß",
     "genre": "Cinematic Folk",
     "tempo": 81,
     "arrangement": "Layered fingerpicked guitar, muted toms, cello, warm low piano and a spacious melodic refrain.",
-    "lyrics": "[Verse 1]\nWir buchen Flüge wie Versprechen,\nals läge die Welt gleich nebenan.\nIm Reiseführer steht das Meer,\ndie Dürre fehlt auf jedem Bild.\n\n[Chorus]\nDie Ferne lockt mit offenen Türen,\ndoch jeder Weg hinterlässt Gewicht.\nIch will die Welt noch immer sehen,\nnur nicht, als ginge sie mich nichts an.\n\n[Verse 2]\nDie Gastgeberin erzählt vom Sommer,\nwenn die Gäste Wasser länger brauchen.\nWir bleiben diesmal mehrere Wochen,\nfahren mit der Bahn durch kleine Orte.\nDer Urlaub wird dadurch nicht makellos,\ndoch wir beginnen, anders hinzusehen.\n\n[Bridge]\nWer wirklich reisen möchte,\nmuss manchmal länger bleiben.\n\n[Outro]\nAm Hafen riecht die Luft nach Salz.\nIch höre ihr endlich zu.",
+    "lyrics": "[Verse 1]\nAm Hafen zählt man Betten, nicht die Stimmen vor dem Haus,\nwer hier lebt, weicht im Sommer aus und zieht sich langsam raus.\nDie Gassen tragen Sprachen, doch der Alltag wird verdrängt,\nwenn jede freie Wohnung nur noch kurzfristig vermietet hängt.\n\n[Chorus]\nReis mit Maß, nicht auf Kosten dieses Orts,\nlass Raum für das Leben, nicht nur für den nächsten Fotostopp.\nBleib länger, kauf vor Ort, geh leise durch die Nacht—\nso wird aus vielen Gästen eine tragfähige Nachfrage.\n\n[Verse 2]\nEin Zug statt Kurzstreckenflug, ein Markt statt Kettenladen,\nweniger Ziele, mehr Verständnis für die Wege, die wir haben.\nGemeinden brauchen Regeln, die den Wohnraum schützen,\nund Einnahmen, die den Menschen hier vor Ort tatsächlich nützen.\n\n[Chorus]\nReis mit Maß, nicht auf Kosten dieses Orts,\nlass Raum für das Leben, nicht nur für den nächsten Fotostopp.\nBleib länger, kauf vor Ort, geh leise durch die Nacht—\nso wird aus vielen Gästen eine tragfähige Nachfrage.\n\n[Outro]\nNicht weniger Welt—nur achtsamer unterwegs.\nEin Ort ist kein Kulissenbild; er bleibt ein Zuhause zugleich.",
     "curriculumTopic": "Reisen und Nachhaltigkeit"
   }
 ]);
