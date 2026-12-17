@@ -727,12 +727,56 @@
     }
   },
   "swahili-day-15": {
-    "version": 1,
+    "version": 2,
     "title": "Shughuli za Kila Siku",
     "writing": {
       "Kuandika": "Kila asubuhi mimi huamka mapema. Kisha mimi hunywa chai. Jioni mimi husoma nyumbani. Sasa ninaandika."
     },
     "reading": {
+      "daily-v2-read-1": {
+        "prompt": "Asha hunywa nini asubuhi?",
+        "answer": "Chai."
+      },
+      "daily-v2-read-2": {
+        "prompt": "Asha husoma wapi jioni?",
+        "answer": "Nyumbani."
+      },
+      "daily-v2-read-3": {
+        "prompt": "Asha anafanya nini sasa?",
+        "answer": "Anaandika barua."
+      },
+      "daily-v2-read-4": {
+        "prompt": "Asha huamka lini?",
+        "answer": "Kila asubuhi, mapema."
+      },
+      "daily-v2-read-5": {
+        "prompt": "Asha hufanya nini jioni?",
+        "answer": "Husoma."
+      }
+    },
+    "listening": {
+      "daily-v2-listen-1": {
+        "prompt": "Juma anafanya nini leo asubuhi?",
+        "answer": "Anasafisha nyumba yake."
+      },
+      "daily-v2-listen-2": {
+        "prompt": "Juma ananunua nini sokoni?",
+        "answer": "Nyanya, vitunguu na viazi."
+      },
+      "daily-v2-listen-3": {
+        "prompt": "Juma anapika saa ngapi?",
+        "answer": "Saa saba mchana."
+      },
+      "daily-v2-listen-4": {
+        "prompt": "Juma anakunywa nini jioni?",
+        "answer": "Chai na maziwa."
+      },
+      "daily-v2-listen-5": {
+        "prompt": "Juma hulala saa ngapi usiku?",
+        "answer": "Saa nne usiku."
+      }
+    },
+    "legacyReading": {
       "read-1": {
         "prompt": "Asha hunywa nini asubuhi?",
         "answer": "Chai."

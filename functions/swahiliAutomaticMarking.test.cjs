@@ -405,3 +405,32 @@ test("Kiswahili withdrawal prevents both examiner calls and preserves manual rev
   assert.equal(records.get(path).markingReason,"tutor_review_requested");
   assert.equal(records.has(reviewPath),false);
 });
+
+test("Day 15 uses the matching legacy or revised answer sheet", async () => {
+  const { resolveDayFourAnswerReference } = require("./swahiliResults");
+  const ref = references["swahili-day-15"];
+  const legacy = resolveDayFourAnswerReference("swahili-day-15");
+  assert.equal(legacy.version, 1);
+  assert.equal(Object.keys(legacy.reading).length, 3);
+  assert.equal(legacy.listening, undefined);
+  const revised = resolveDayFourAnswerReference("swahili-day-15", undefined, 2);
+  assert.equal(revised.version, 2);
+  assert.equal(Object.keys(revised.reading).length, 5);
+  assert.equal(Object.keys(revised.listening).length, 5);
+  assert.equal(resolveDayFourAnswerReference("swahili-day-15", undefined, 99), null);
+  const work = {...workbook("day-15"), contentVersion:2, writing:{response:ref.writing.Kuandika}};
+  const result = await assessSwahiliWorkbook(work, input => {
+    assert.equal(input.objective.length, 0);
+    return examiner(input);
+  });
+  assert.equal(result.score, 90);
+  assert.equal(result.audit.referenceVersion, 2);
+  const wrongChoice = {...work, listeningAnswers:{...work.listeningAnswers, "daily-v2-listen-3":"Saa sita mchana."}};
+  assert.equal((await assessSwahiliWorkbook(wrongChoice, input => {
+    assert.equal(input.objective.length, 0);
+    return examiner(input);
+  })).score, 85);
+  const oldWork = {...work, contentVersion:undefined, readingAnswers:exactAnswers(legacy.reading), listeningAnswers:{}};
+  assert.equal((await assessSwahiliWorkbook(oldWork, examiner)).audit.referenceVersion, 1);
+  assert.equal((await assessSwahiliWorkbook({...work,listeningAnswers:{}}, () => { throw Error("incomplete"); })).reason, "missing_reference_or_work");
+});
