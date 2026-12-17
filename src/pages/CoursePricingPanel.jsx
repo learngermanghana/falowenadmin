@@ -107,17 +107,17 @@ export default function CoursePricingPanel() {
       {form && <form onSubmit={submit} style={{ display: "grid", gap: 16 }}>
         <fieldset disabled={busy}>
           <legend>Standard course prices (GHS)</legend>
-          <p>Leave a field blank to use the existing course fee. Removing an override restores that fee.</p>
+          <p>Leave a field blank to use the existing course fee. Public Kiswahili A1 needs an explicit price to join a promotion; university invitations stay complimentary.</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: 12 }}>
             {coursePricingFields.map(({ key, label }) => {
               const base = Number(form[key]);
-              const discountPreview = Number.isFinite(base) && base >= 10 && percent > 0 && percent <= 99.99;
+              const discountPreview = Number.isFinite(base) && base >= 10 && Number.isInteger(percent) && percent >= 1 && percent <= 99;
               return <label key={key} style={{ display: "grid", gap: 4 }}>
                 {label}
                 <input name={key} type="number" inputMode="decimal" min="10" max="100000" step="0.01"
                   placeholder="Existing course fee" value={form[key]} onChange={change} />
                 {form.enablePromotion && discountPreview && <small>With offer: {money.format((Math.round(base * 100) -
-                  Math.round(Math.round(base * 100) * Math.round(percent * 100) / 10000)) / 100)}</small>}
+                  Math.round(Math.round(base * 100) * percent / 100)) / 100)}</small>}
               </label>;
             })}
           </div>
@@ -128,7 +128,7 @@ export default function CoursePricingPanel() {
             <label><input name="enablePromotion" type="checkbox" checked={form.enablePromotion} onChange={change} /> Enable the timed offer</label>
             <p>The offer starts and ends automatically at the times below. No special signup link is needed.</p>
             {form.enablePromotion && <>
-              <label>Discount (%) <input name="percent" type="number" min="0.01" max="99.99" step="0.01"
+              <label>Discount (%) <input name="percent" type="number" min="1" max="99" step="1"
                 value={form.percent} onChange={change} required /></label>
               <label>Starts (Ghana time, UTC) <input name="startsAt" type="datetime-local"
                 value={form.startsAt} onChange={change} required /></label>
