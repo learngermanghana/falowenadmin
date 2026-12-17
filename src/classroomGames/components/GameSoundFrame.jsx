@@ -56,8 +56,8 @@ export default function GameSoundFrame({ as: Element = "div", children, language
           {swahili ? (muted ? "Washa sauti" : "Zima sauti") : `Spielton ${muted ? "aus" : "an"}`}
         </button>
       </div>
-      {level && day && <GameSoundtrack level={level} day={day} language={language} />}
       {reaction && <span key={reaction.revision} aria-hidden="true" className={"game-reaction game-reaction-"+reaction.kind}>{reaction.kind === "retry" ? "↻" : reaction.kind === "complete" ? "★ ✨ ★" : reaction.streak >= 3 && reaction.streak % 3 === 0 ? `✦ ${reaction.streak}×` : "✦"}</span>}
+      <GameSoundtrack muted={muted} />
       {children}
     </Element>
   );
