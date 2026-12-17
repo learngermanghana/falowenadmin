@@ -1,41 +1,9 @@
+import { A1_GRAMMAR_NOTES } from "../data/swahiliA1GrammarNotes.js";
 import { A1_STUDY_SUPPORT } from "../data/swahiliA1StudySupport.js";
-import { studyClassroomSupport, studyGrammarDetails, studyReadingStage } from "../data/swahiliA1CompletedTeachingSlides.js";
+import { studyClassroomSupport, studyReadingStage } from "../data/swahiliA1CompletedTeachingSlides.js";
 import { SWAHILI_CLASSROOM_SUPPORT } from "../data/swahiliClassroomSupport.js";
 import { buildGuidedReading, getSpeakingGuide } from "./swahiliGuidedClassroom.js";
 import { standardizeSwahiliStages } from "./swahiliPresenterSequence.js";
-
-const DAY_ONE_PHONICS_RULES = [
-  [
-    "Each of the five written vowels has a stable sound. Pronounce the vowel clearly.",
-    "Name the five vowels.",
-    "A · E · I · O · U"
-  ],
-  [
-    "Join b with each vowel to form a syllable. Each combination has one beat.",
-    "Combine b and i.",
-    "bi"
-  ],
-  [
-    "CH represents one consonant sound; pronounce it with the following vowel.",
-    "Combine ch and u.",
-    "chu"
-  ],
-  [
-    "Keep l and the vowel together in one syllable.",
-    "Combine l and e.",
-    "le"
-  ],
-  [
-    "Read each consonant combination together. In ng’ombe, ng’ has the final sound of English ‘sing’.",
-    "What letters start shule?",
-    "sh"
-  ],
-  [
-    "Word stress usually falls on the penultimate (second-to-last) syllable.",
-    "Which syllable is stressed in chakula?",
-    "cha-KU-la"
-  ]
-];
 
 export function isSwahiliRadioStage(stage) {
   return /^radio(?:-|$)/.test(stage.id || "") || stage.type === "radio-questions" ||
@@ -52,13 +20,14 @@ export function buildSwahiliClassroomStages(lesson) {
     stages.push({id:"listening",type:"media-pending",title:"Kusikiliza",kicker:"Kusikiliza · Hören",content:"Sauti ya somo itaongezwa baadaye."});
   }
   if (supplemental) {
-    stages = stages.map(stage => stage.id === "reading" ? studyReadingStage(supplemental) : stage.id === "grammar" ? {
-      ...stage,type:"grammar",title:"Sarufi · " + supplemental.title,
-      details:[...(lesson.dayNumber === 1 ? (stage.details || []).map((detail,index)=>{
-        const [rule,question,answer]=DAY_ONE_PHONICS_RULES[index] || [];
-        return {...detail,rule,question,answer};
-      }) : []),...studyGrammarDetails(supplemental)],
-      // Existing phonics remain first; each new sentence-building rule has its own model and check.
+    stages = stages.map(stage => stage.id === "reading" ? studyReadingStage(supplemental) : stage);
+  }
+  // Canonical A1 grammar is shared with the learner workbook, including legacy decks.
+  const sharedGrammar = isA1 && A1_GRAMMAR_NOTES[lesson.dayNumber];
+  if (sharedGrammar) {
+    stages = stages.map(stage => stage.id === "grammar" ? {
+      ...stage,type:"grammar",details:sharedGrammar,
+      title:lesson.dayNumber === 5 ? "Sarufi · Familia yangu" : stage.title,
       ...(lesson.dayNumber === 5 ? {content:undefined,english:undefined} : {}),
     } : stage);
   }

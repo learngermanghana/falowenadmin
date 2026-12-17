@@ -71,6 +71,26 @@ function Menu({ content, cards = [], drinks = [] }) {
   </div>;
 }
 
+function GrammarReferenceTable({ columns, rows }) {
+  if (!columns?.length || !rows?.length) return null;
+  return <div style={{overflowX:"auto"}}><table style={{width:"100%",textAlign:"left"}}>
+    <thead><tr>{columns.map((column,index)=><th key={index} scope="col">{column}</th>)}</tr></thead>
+    <tbody>{rows.map((cells,index)=><tr key={index}>{cells.map((cell,col)=><td key={col}>{cell}</td>)}</tr>)}</tbody>
+  </table></div>;
+}
+
+function GrammarReference({ reference }) {
+  if (!reference) return null;
+  return <details className="swahili-a2-presenter__grammar-explanation">
+    <summary>Detailed source notes · Maelezo zaidi</summary>
+    <p>{reference.explanation}</p>
+    <GrammarReferenceTable columns={reference.columns} rows={reference.rows} />
+    {reference.partsTitle && <><h3>{reference.partsTitle}</h3><p>{reference.partsExplanation}</p><GrammarReferenceTable columns={reference.partsColumns} rows={reference.partsRows} /></>}
+    {reference.negativeTitle && <><h3>{reference.negativeTitle}</h3><p>{reference.negativeExplanation}</p>{reference.negativeExamples && <p>{reference.negativeExamples}</p>}<GrammarReferenceTable columns={reference.negativeColumns} rows={reference.negativeRows} /></>}
+    {reference.note && <p>{reference.note}</p>}
+  </details>;
+}
+
 export default function SwahiliA2LessonStage({ stage, grammar, isDaySix, level = "A1" }) {
   const lines=Lines({text:stage.content});
   if (stage.type === "media-pending") return (
@@ -129,6 +149,7 @@ export default function SwahiliA2LessonStage({ stage, grammar, isDaySix, level =
         {entries.map((line,i)=><p key={i}>{line}</p>)}
       </div>
       {grammar.rule && <div className="swahili-a2-presenter__grammar-explanation"><span>Rule · Kanuni</span><p>{grammar.rule}</p></div>}
+      <GrammarReference reference={grammar.reference} />
     </section>;
   }
 
