@@ -6,6 +6,12 @@ on:
       - 'src/utils/marketingMediaCatalog.js'
       - 'src/components/MarketingMediaLibrary.jsx'
       - 'src/pages/SocialMediaPage.jsx'
+      - 'src/pages/SocialMediaPage.css'
+      - 'src/components/SocialUpcomingClasses.jsx'
+      - 'src/utils/socialUpcomingClasses.js'
+      - 'src/utils/socialClassCampaign.js'
+      - 'src/utils/socialWorkspaceScope.js'
+      - 'tests/social-upcoming-classes.test.js'
       - 'api/marketing-media.js'
       - 'api/router.js'
       - 'tests/marketing-media.test.js'
@@ -25,5 +31,5 @@ jobs:
           node-version: '22'
       - run: node --check scripts/marketingMedia.mjs
       - run: node --check api/marketing-media.js
-      - run: node --test tests/marketing-media.test.js
+      - run: node --test tests/marketing-media.test.js tests/social-class-campaign.test.js tests/social-workspace-scope.test.js tests/social-upcoming-classes.test.js
       - run: node scripts/checkAiDocumentation.mjs
