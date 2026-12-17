@@ -37,7 +37,8 @@ test("rejects ambiguous money, impossible local dates, expired windows and price
   assert.throws(() => parseCoursePricing({ ...offer(), startsAt: "2026-02-30T19:00" }, day), /valid Ghana/);
   assert.throws(() => parseCoursePricing({ ...offer(), endsAt: "2026-12-18T19:00" }, day), /valid Ghana/);
   assert.throws(() => parseCoursePricing({ ...offer(), "german-A1": "10" }, day), /below GH₵10/);
-  assert.throws(() => parseCoursePricing({ ...offer(), percent: "100" }, day), /0.01%/);
+  assert.throws(() => parseCoursePricing({ ...offer(), percent: "100" }, day), /whole discount/);
+  assert.throws(() => parseCoursePricing({ ...offer(), percent: "30.5" }, day), /whole discount/);
 });
 
 test("admin-only Invitations retains the university and discount-link workflows and adds Pricing & Promotions", () => {
