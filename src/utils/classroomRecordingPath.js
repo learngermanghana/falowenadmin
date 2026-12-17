@@ -5,6 +5,7 @@ export const CLASSROOM_RECORDING_KEYS=Object.freeze({
   "A2-17": "a2/day-17/apotheken-detektiv.mp3",
   "A2-26": "a2/day-26/gefuhle-beschreiben.mp3",
   "A2-28": "a2/day-28/uber-die-zukunft-sprechen.mp3",
+  "SWAHILI-A1-15": "swahili/A1/day-15/swahili-a1-day-15-shughuli-za-kila-siku(1).mp3",
   "SWAHILI-A1-13": "swahili/A1/day-13/swahili-a1-day-13-kutaja-saa-na-shughuli-za-kila-siku.mp3",
   "SWAHILI-B1-28": "swahili/B1/day-28/swahili-listening kuntasa.mp3",
   "SWAHILI-B1-27": "swahili/B1/day-27/kuntunza.mp3",
