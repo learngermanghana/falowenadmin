@@ -55,7 +55,12 @@ test("all C1 days use the stable argumentation teaching spine", () => {
 
     const stages = buildTeachingPresenterStages(slide, slide.topic);
     const stageIds = stages.map((stage) => stage.id);
-    const expectedStages = REQUIRED_STAGES.flatMap(id => id === "reading" ? [id, "academic-practice"] : [id]);
+    const expectedStages = REQUIRED_STAGES.flatMap(id => {
+      if (id === "reading") return [id, "academic-practice"];
+      // C1 Day 6 supplements, rather than replaces, its warm-up and teaching spine.
+      if (id === "warmup" && slide.dayNumber === 6) return [id, "course-song"];
+      return [id];
+    });
     if (slide.dayNumber === 28) expectedStages.push("c1-exam-revision","c1-exam-simulation");
     assert.deepEqual(stageIds, expectedStages, slide.assignmentId + " should use the C1 teaching spine");
 
