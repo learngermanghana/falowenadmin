@@ -164,3 +164,16 @@ It does not change prices, upload media, or publish posts.
 
 
 Release Campus pricing API before this Admin UI and verify the actual backend and frontend revisions. Before enabling a live promotion, test an eligible quote, a link-based quote, an excluded existing balance, and expiry against the real entry points using a test environment. Admin UI regression: `node --test tests/course-pricing-admin.test.js`.
+
+## B1 Day 3 · Erfolgsgeschichten · classroom audio
+
+The presenter keeps the published song **Wo ein Wille ist** (exact key
+`music/b1/day-03/Träume warten auf mich.mp3`) in the Music stage. It uses the
+learner lyrics API and labels estimated cues; the exact song text is still
+available as a readable reference if timing is unavailable. The next Hören
+stage plays the separate teacher upload
+`b1/day-03/falowen-b1-hoeren-erfolgsgeschichten.mp3` via the existing
+staff-only classroom signer. The supplied five Richtig/Falsch questions and
+their evidence are classroom practice, not learner workbook marks. Release the
+learner Vercel media routes before the Admin presenter; confirm signed-in
+playback after both releases.

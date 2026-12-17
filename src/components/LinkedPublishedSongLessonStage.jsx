@@ -31,7 +31,7 @@ function LinkedRecordedSongLessonStage({ music }) {
   const [audioError,setAudioError] = useState('');
   const audio = useRef(null);
   const assignmentKey = music?.assignmentKey || (level === 'A1' && day === 22 ? 'A1-14.1' : level === 'B1'
-    ? ({22:'B1-7.22',24:'B1-8.24',25:'B1-8.25',26:'B1-9.26',27:'B1-10.27'}[day] || '')
+    ? ({3:'B1-1.3',22:'B1-7.22',24:'B1-8.24',25:'B1-8.25',26:'B1-9.26',27:'B1-10.27'}[day] || '')
     : day === 23 ? 'A2-9.23' : day === 1 ? 'A2-1.1' : day === 2 ? 'A2-1.2' : day === 21 ? 'A2-8.21' : 'A2-7.'+day);
 
   useEffect(()=>{
@@ -43,9 +43,9 @@ function LinkedRecordedSongLessonStage({ music }) {
       try {
         // Existing read-only, same-origin Vercel rewrite. No new function,
         // R2 listing loop, private credentials, or generated audio.
-        // A1 Day 22 and A2 Day 27 have pinned, approved published MP3s;
+        // Pinned lessons have an exact, approved public MP3;
         // do not fetch the entire library to resolve their recording.
-        const pinnedRecording = (assignmentKey==='A2-10.27' || assignmentKey==='A1-14.1' || assignmentKey==='B1-7.22')
+        const pinnedRecording = (assignmentKey==='A2-10.27' || assignmentKey==='A1-14.1' || assignmentKey==='B1-7.22' || assignmentKey==='B1-1.3')
           ? getCuratedMusicByAssignment(assignmentKey) : null;
         let data=null;
         if (!pinnedRecording) {
@@ -70,7 +70,7 @@ function LinkedRecordedSongLessonStage({ music }) {
           if (lyricsResponse.ok) {
             const publishedLyrics=await lyricsResponse.json();
             pack=verifiedRecordedLyrics(publishedLyrics,track);
-            if (!pack && level==='B1' && day===1 && publishedLyrics?.objectKey===track.objectKey &&
+            if (!pack && level==='B1' && [1,3].includes(day) && publishedLyrics?.objectKey===track.objectKey &&
                 publishedLyrics.referenceOnly===true && typeof publishedLyrics.lyrics==='string' &&
                 publishedLyrics.lyrics.trim() && publishedLyrics.lyrics.length<=60000) {
               reference={lyrics:publishedLyrics.lyrics,objectKey:track.objectKey,draftOnly:true};
@@ -114,6 +114,7 @@ function LinkedRecordedSongLessonStage({ music }) {
         }
         // Keep draft text available in the lyrics tab while timing is unavailable.
         if (!pack && !reference && (
+            (assignmentKey==='B1-1.3' && track.objectKey==='music/b1/day-03/Träume warten auf mich.mp3') ||
             (assignmentKey==='A1-4' && track.objectKey==='music/a1/day-08/Von Land zu Land.mp3') ||
             (level==='B1' && day===1 && track.objectKey==='music/b1/day-01/Ein Traum geht nicht verloren.mp3') ||
             (assignmentKey==='A2-10.27' && track.objectKey==='music/a2/day-27/Handy weg.mp3') ||

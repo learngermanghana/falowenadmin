@@ -171,5 +171,5 @@ test('B1 Day 22 pins Hand in Hand and keeps the teacher’s exact arrangement', 
   assert.deepEqual(sections[3],[...sections[1],...sections[1]]);
   assert.equal(getReusableMusicQuestions('B1-7.22').questions.length,3);
   const player=readFileSync('src/components/LinkedPublishedSongLessonStage.jsx','utf8');
-  assert.match(player,/assignmentKey==='B1-7\.22'\)\s*\? getCuratedMusicByAssignment/);
+  assert.match(player,/assignmentKey==='B1-7\.22'[^\n]*\)\s*\? getCuratedMusicByAssignment/);
 });
