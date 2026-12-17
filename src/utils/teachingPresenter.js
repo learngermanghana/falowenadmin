@@ -2346,17 +2346,17 @@ export function buildTeachingPresenterStages(slide = {}, topicLabel = "") {
       teacherPurpose: {student: "Bearbeite die vorhandene B1-Workbook-Aufgabe und begründe deine Aussagen.", teacher: "Aufgabe, Gliederung und Ideen getrennt zeigen. Keine neue Abgabe oder automatische Bewertung."},
     });
   }
-  // C1 Day 6 has its own optional song without replacing warm-up or Hören.
-  const c1HealthSong = assignmentId === "C1 6" && level === "C1"
+  // Published C1 lesson songs are optional additions, never replacements for Hören.
+  const c1CourseSong = level === "C1"
     ? getCuratedMusicByAssignment(assignmentId) : null;
-  if (c1HealthSong) {
+  if (c1CourseSong) {
     const warmup = filtered.findIndex(stage => stage.id === "warmup");
     if (warmup >= 0) filtered.splice(warmup + 1, 0, {
       id: "course-song", type: "list", variant: "interactive-music-video",
-      kicker: "Musik · Optional", title: c1HealthSong.title, suggestedMinutes: 0,
-      musicVideo: { ...c1HealthSong, usePublishedSong: true },
+      kicker: "Musik · Optional", title: c1CourseSong.title, suggestedMinutes: 0,
+      musicVideo: { ...c1CourseSong, usePublishedSong: true },
       teacherPurpose: {
-        student: "Höre das Lied und achte darauf, was den Zugang zur Gesundheitsversorgung erschwert.",
+        student: "Höre das Lied und beantworte die Einstiegsfrage.",
         teacher: "Optionales Lernlied. Das eigentliche Hören und die Workbook-Aufgaben bleiben unverändert.",
       },
     });

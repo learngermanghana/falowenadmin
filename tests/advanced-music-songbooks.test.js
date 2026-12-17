@@ -41,6 +41,15 @@ test("every canonical B2, C1 and C2 lesson has its own drafted song", () => {
         assert.equal(song.title, "Was morgen zählt");
         assert.equal(words.length, 141);
         assert.equal(song.lyrics.split("\n").filter(line => line && !line.startsWith("[")).length, 26);
+      } else if (song.assignmentKey === "C1 7") {
+        // Keep the teacher's recorded arrangement rather than shortening it
+        // to fit the word-count budget for generated drafts.
+        assert.equal(song.title, "Reis mit Maß");
+        assert.equal(words.length, 172);
+        const sections = song.lyrics.split(/\n\n(?=\[)/)
+          .map(section => section.split("\n").filter(line => line && !line.startsWith("[")));
+        assert.deepEqual(sections.map(lines => lines.length), [4, 4, 4, 4, 2]);
+        assert.deepEqual(sections[1], sections[3]);
       } else if (song.assignmentKey !== "C1 1") {
         assert.ok(words.length >= 80 && words.length <= 130, song.assignmentKey + " should sing in 2-minute mode");
       }
