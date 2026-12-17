@@ -7,6 +7,7 @@ import { A2_DAY28_CLASSROOM_LISTENING } from './a2Day28ClassroomListening.js';
 import { A2_DAY25_CLASSROOM_LISTENING } from './a2Day25ClassroomListening.js';
 import { A2_DAY26_CLASSROOM_LISTENING } from './a2Day26ClassroomListening.js';
 import { B1_DAY27_LISTENING } from './b1Day27Listening.js';
+import { B1_DAY3_LISTENING } from './b1Day3Listening.js';
 import { B1_DAY28_LISTENING } from './b1Day28Listening.js';
 import { A2_DAY23_CLASSROOM_LISTENING } from './a2Day23ClassroomListening.js';
 import { A2_DAY24_CLASSROOM_LISTENING } from './a2Day24ClassroomListening.js';
@@ -714,6 +715,8 @@ ENTRIES["B1-10.27"] = {
 
 ENTRIES["B1-1.1"] = {assignmentId:"B1-1.1",title:"Traumwelten",warmup:[],listening:B1_DAY1_LISTENING};
 ENTRIES["B1-1.2"] = {assignmentId:"B1-1.2",title:"Freunde fürs Leben",warmup:[],listening:B1_DAY2_LISTENING};
+
+ENTRIES["B1-1.3"] = {assignmentId:"B1-1.3",title:"Erfolgsgeschichten",warmup:[],listening:B1_DAY3_LISTENING};
 
 ENTRIES["B1-10.28"] = {
   assignmentId: "B1-10.28", title: "Klimafreundlich leben", warmup: [],
