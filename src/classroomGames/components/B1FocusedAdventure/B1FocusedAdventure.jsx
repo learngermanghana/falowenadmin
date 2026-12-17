@@ -3,6 +3,7 @@ import {B1_STORY_TITLE} from "../../data/b1StoryCatalog";
 import {B1_FOCUSED_HELP} from "../../data/b1FocusedHelp";
 import {AdventureAction, AdventureEnglishHelp, AdventureEnglishToggle, AdventureProgress, AdventureWorld} from "../FocusedStoryAdventure";
 import {playAdvance} from "../gameAudio";
+import {B1_WORKSHOP_PROPS, B1WorkshopScene} from "./B1WorkshopScene";
 import "./B1FocusedAdventure.css";
 
 const START = {picks: [], reviewing: false};
@@ -73,6 +74,10 @@ export default function B1FocusedAdventure({episode, characters}) {
   const scene = scenes[index];
   const chosen = reviewing ? scene.options[picks[index]] : null;
   const speaker = characters[episode.speaker]?.name || episode.speaker;
+  const workshop = episode.day === 3;
+  const workshopPosition = B1_WORKSHOP_PROPS[picks[0]]?.position ?? POSITIONS[0];
+  const stageStart = workshop ? (index === 0 ? POSITIONS[0] : workshopPosition) : POSITIONS[index];
+  const stageDestination = workshop ? workshopPosition : POSITIONS[index + 1];
 
   useEffect(() => {
     const target = heading.current;
@@ -114,7 +119,11 @@ export default function B1FocusedAdventure({episode, characters}) {
       </div>
       <div className="game-grid">
         <AdventureWorld zone={LOCATIONS[episode.day]} place={episode.location} time={`Tag ${episode.day}`}
-          start={POSITIONS[index]} destination={POSITIONS[index + 1]} arrived={reviewing || finished} walking={reviewing} />
+          start={stageStart} destination={stageDestination} arrived={reviewing || finished}
+          walking={reviewing && (!workshop || index === 0)}>
+          {workshop && <B1WorkshopScene index={index} reviewing={reviewing} finished={finished}
+            pickedProp={picks[0]} reply={index === 1 ? chosen?.result : null} plan={index === 2 ? chosen?.label : null} speaker={speaker} />}
+        </AdventureWorld>
         <section className="story" aria-labelledby={taskId}>
           <div>
             <p className="story-kicker">{finished ? "Abenteuer abgeschlossen" : `Szene ${index + 1} · ${episode.location}`}</p>
