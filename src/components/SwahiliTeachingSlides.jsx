@@ -22,7 +22,7 @@ import PresenterControls, { PresenterActions, PresenterStageJump, usePresenterKe
 import SwahiliA2LessonStage from "./SwahiliA2LessonStage.jsx";
 import PresenterSessionTimer from "./PresenterSessionTimer.jsx";
 import PresenterStudentPicker from "./PresenterStudentPicker.jsx";
-import PresenterActivityTimer, { usePresenterActivityTimer } from "./PresenterActivityTimer.jsx";
+import PresenterActivityTimer, { formatActivityTime, usePresenterActivityTimer } from "./PresenterActivityTimer.jsx";
 import { SWAHILI_DAY_ONE_ADMIN_LESSON } from "../data/swahiliTeachingSlides.js";
 import { SWAHILI_DAY_TWO_ADMIN_LESSON } from "../data/swahiliDayTwoTeachingSlides.js";
 import { SWAHILI_DAY_SIX_ADMIN_LESSON } from "../data/swahiliDaySixTeachingSlides.js";
@@ -172,6 +172,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
   const [grammarPage, setGrammarPage] = useState(0);
   const [presenting, setPresenting] = useState(Boolean(slideId) && present);
   const [focusMode, setFocusMode] = useState(false);
+  const [classTimeState, setClassTimeState] = useState({durationSeconds:0,remainingSeconds:0,expired:false});
   const [focusPeople, setFocusPeople] = useState(null);
   const classroomShellRef = useRef(null);
   const stage = stages[index] ?? stages[0];
@@ -204,15 +205,42 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
     setGrammarPage(0);
   };
 
+  async function restorePresenterControls() {
+    setFocusMode(false);
+    try {
+      if (document.fullscreenElement === classroomShellRef.current) await document.exitFullscreen?.();
+    } catch { /* Keep the viewport presenter usable if the browser rejects fullscreen exit. */ }
+  }
   function toggleFocus() {
     setFocusPeople(null);
     setNotesVisible(false);
-    if (!focusMode) setPresenting(true);
-    setFocusMode(value => !value);
+    if (focusMode) void restorePresenterControls();
+    else { setPresenting(true); setFocusMode(true); }
   }
+  async function presentFullscreen() {
+    setFocusPeople(null);
+    setNotesVisible(false);
+    setPresenting(true);
+    setFocusMode(true);
+    try {
+      if (!document.fullscreenElement) await classroomShellRef.current?.requestFullscreen?.();
+    } catch { /* Same viewport-filling focus mode remains available. */ }
+  }
+  function exitPresenter() {
+    void restorePresenterControls();
+    setPresenting(false);
+  }
+  useEffect(() => {
+    function handleFullscreenChange() {
+      if (!document.fullscreenElement) setFocusMode(false);
+    }
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, []);
+
   usePresenterKeyboard({ scope: classroomShellRef, previous: () => goTo(index - 1),
     next: () => goTo(index + 1), first: () => goTo(0), last: () => goTo(stages.length - 1),
-    focus: toggleFocus, exit: () => { setFocusMode(false); setPresenting(false); }, blocked: !slideId || !presenting || annotations.whiteboard || reportOpen });
+    focus: toggleFocus, exit: () => { if (focusMode) void restorePresenterControls(); else exitPresenter(); }, blocked: !slideId || !presenting || annotations.whiteboard || reportOpen });
 
 
   if (slideId && !lessonLevel) {
@@ -253,8 +281,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
   return (
     <div ref={classroomShellRef} className={presenting ? `falowen-presenter presenter-shell swahili-a2-shell ${focusMode ? "is-presentation-mode" : ""}` : "falowen-presenter swahili-a2-inline-shell"}>
     <main data-focus-people={reportOpen || (focusPeople ?? readingPhase === "share")} className={`presenter-stage swahili-a2-presenter is-a2-classroom-style ${presenting ? "is-presenting" : ""} ${focusMode ? "is-focus-mode" : ""}`} lang="sw">
-      {!focusMode && (
-        <header className="presenter-topbar swahili-a2-presenter__topbar no-print">
+        <header className="presenter-topbar swahili-a2-presenter__topbar no-print" hidden={focusMode}>
           <div className="swahili-a2-presenter__identity">
             <Link to={backToPack}>← Kiswahili</Link>
             <strong>{lesson.title}</strong>
@@ -263,10 +290,11 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
           {!lesson.gameOnly && !lesson.previewOnly && <PresenterSessionTimer
             slide={selectedPresenterSlide}
             stage={stage}
+            onTimeStateChange={setClassTimeState}
             toolbarActions={
               <PresenterActions
-                onPresent={() => { setPresenting(true); setFocusMode(true); }}
-                onExit={() => { setPresenting(false); setFocusMode(false); }}
+                onPresent={presentFullscreen}
+                onExit={exitPresenter}
                 onReport={() => setReportOpen(true)}
               />
             }
@@ -285,17 +313,16 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
             />
             <div className="swahili-a2-presenter__actions">
               {!lesson.gameOnly && <LessonExportButton key={lesson.id} slide={exportLesson} stages={teachingStages}/>}
-              <button type="button" onClick={() => { setPresenting(true); setFocusMode(true); }}>Focus</button>
               <button type="button" onClick={() => setNotesVisible(v => !v)} aria-expanded={notesVisible}>Teacher notes</button>
             </div>
           </div>
         </header>
-      )}
 
-      {focusMode && !lesson.gameOnly && !lesson.previewOnly && <div className="falowen-focus-activity no-print">
-        <PresenterActivityTimer remaining={activityTimer.remaining} running={activityTimer.running} minutes={activityTimer.minutes}
-          presets={[]} onToggle={activityTimer.toggle} onAddTime={activityTimer.addTime} onReset={activityTimer.reset}
+      {focusMode && !lesson.gameOnly && !lesson.previewOnly && <div className="swahili-focus-timers no-print">
+        <PresenterActivityTimer focus remaining={activityTimer.remaining} running={activityTimer.running} minutes={activityTimer.minutes}
+          onDurationChange={activityTimer.chooseDuration} onToggle={activityTimer.toggle} onAddTime={activityTimer.addTime} onReset={activityTimer.reset}
           expired={activityTimer.remaining === 0} />
+        {classTimeState.durationSeconds > 0 && <div className={`presenter-focus-time ${classTimeState.expired ? "is-expired" : ""}`} aria-label="Class time remaining"><strong>{formatActivityTime(classTimeState.remainingSeconds)}</strong><span>{classTimeState.expired ? "Time up" : "left"}</span></div>}
       </div>}
       {!lesson.gameOnly && !lesson.previewOnly && <PresenterStudentPicker
         slide={selectedPresenterSlide}
@@ -316,8 +343,8 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
           <div className="swahili-a2-presenter__grammar-head">
             <span>Sarufi · {grammarPage + 1} / {stage.details.length}</span>
             <div className="swahili-a2-presenter__actions">
-              <button type="button" disabled={grammarPage === 0} onClick={() => {setGrammarPage(n => n - 1);setAnswerVisible(false);}}>← Previous rule</button>
-              <button type="button" disabled={grammarPage === stage.details.length - 1} onClick={() => {setGrammarPage(n => n + 1);setAnswerVisible(false);}}>Next rule →</button>
+              <button type="button" disabled={grammarPage === 0} onClick={() => {setGrammarPage(n => n - 1);}}>← Previous rule</button>
+              <button type="button" disabled={grammarPage === stage.details.length - 1} onClick={() => {setGrammarPage(n => n + 1);}}>Next rule →</button>
             </div>
           </div>
         )}
@@ -344,7 +371,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
           <SlideAnnotationLayer key={annotations.slideKey} board={annotations} />
       </div>
 
-      <PresenterControls dockAnnotations annotations={annotations}
+      <PresenterControls onFocus={toggleFocus} dockAnnotations annotations={annotations}
         focus={focusMode}
         index={index}
         total={stages.length}
@@ -356,12 +383,12 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
         peopleOpen={focusPeople ?? readingPhase === "share"}
         onTogglePeople={lesson.gameOnly || lesson.previewOnly ? undefined : () => setFocusPeople(!(focusPeople ?? readingPhase === "share"))}
         onReport={lesson.previewOnly ? () => navigate(backToPack) : () => setReportOpen(true)}
-        nextLabel="Next stage →"
+        nextLabel="Next slide →"
         previewOnly={lesson.previewOnly}
       />
       {!focusMode && <footer className="swahili-a2-presenter__foot no-print">
         <a href={selectedWorkbook} target="_blank" rel="noreferrer">Open {lesson.day} learner workbook</a>
-        <span>{lesson.previewOnly ? "Kiswahili B2 · Tutor-review preview (no attendance or grades)" : isB1Day26 ? "B1 · Matatizo ya safari" : isB1Day27 ? "B1 · Uchafuzi wa mazingira" : isB1Day28 ? "B1 · Kutunza Mazingira" : isDayTen ? "A1 · Sokoni" : isDayTwo ? "A1 · Salamu" : isDayFive ? "A1 · Day 5 practice" : isDaySix ? "Restaurant lesson · Music and listening" : "Music and recorded Hören will be linked after upload."}</span>
+        <span>{lesson.previewOnly ? "Kiswahili B2 · Tutor-review preview (no attendance or grades)" : isB1Day26 ? "B1 · Matatizo ya safari" : isB1Day27 ? "B1 · Uchafuzi wa mazingira" : isB1Day28 ? "B1 · Kutunza Mazingira" : isDayTen ? "A1 · Sokoni" : isDayTwo ? "A1 · Salamu" : isDayFive ? "A1 · Day 5 practice" : isDaySix ? "Restaurant lesson · Music and listening" : lesson.id === "swahili-day-13" ? "A1 · Kutaja Saa na Shughuli za Kila Siku" : "Music and recorded Hören will be linked after upload."}</span>
       </footer>}
     </main>
     </div>

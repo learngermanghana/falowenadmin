@@ -48,8 +48,17 @@ export function usePresenterActivityTimer(initialMinutes = 7) {
 // The optional callbacks keep the existing German timer behavior unchanged.
 export default function PresenterActivityTimer({
   remaining, running, minutes, presets = ACTIVITY_TIMER_PRESETS,
-  onDurationChange, onToggle, onReset, onAddTime, expired = false, highlightSelection = true,
+  onDurationChange, onToggle, onReset, onAddTime, expired = false, highlightSelection = true, focus = false,
 }) {
+  if (focus) return <div className={`presenter-focus-stage-timer ${expired ? "is-expired" : ""}`} aria-label="Active stage timer">
+    <span>Activity timer</span><strong>{formatActivityTime(remaining)}</strong>
+    <div className="presenter-focus-stage-timer-actions">
+      {presets.map(value=><button key={value} type="button" className={minutes===value ? "is-active" : ""} aria-pressed={minutes===value} onClick={()=>onDurationChange?.(value)}>{value < 1 ? `${value*60}s` : `${value}m`}</button>)}
+      <button type="button" disabled={remaining<=0} onClick={onToggle}>{running ? "Pause" : remaining!==Math.round(minutes*60) ? "Resume" : "Start"}</button>
+      {onAddTime && <button type="button" onClick={onAddTime}>+30s</button>}
+      <button type="button" onClick={onReset}>Reset</button>
+    </div>
+  </div>;
   return (
     <div className={`presenter-timer ${expired ? "presenter-timer-expired" : ""}`}>
       <span className="presenter-timer-mode">Activity timer</span>

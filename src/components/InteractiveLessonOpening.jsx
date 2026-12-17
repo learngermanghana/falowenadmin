@@ -13,7 +13,7 @@ const AUDIO_API = (import.meta.env.VITE_FALOWEN_COURSE_MEDIA_API_URL
 
 function RevealPanel({ activity, swahili = false }) {
   return <div className="pharm-reveal" role="status">
-    <span className="pharm-eyebrow">{swahili ? "JIBU SAHIHI" : activity.openResponse ? "BESPRECHUNGSHINWEIS" : "MUSTERLÖSUNG"}</span>
+    <span className="pharm-eyebrow">{swahili ? (activity.openResponse ? "MWONGOZO WA JIBU" : "JIBU SAHIHI") : activity.openResponse ? "BESPRECHUNGSHINWEIS" : "MUSTERLÖSUNG"}</span>
     <p className="pharm-answer">{activity.answer}</p>
     {activity.explanation && <small>{activity.explanation}</small>}
   </div>;
@@ -23,7 +23,7 @@ export default function InteractiveLessonOpening({ stage, slide }) {
   const swahili = stage.type === "classroom-listening" && slide?.course === "SWAHILI";
   const lesson = swahili ? { title: stage.title, listening: stage.listening } : getInteractiveLessonOpening(slide?.assignmentId);
   const tr = (de, sw) => swahili ? sw : de;
-  const listening = stage.id === "knowledge" && Boolean(lesson?.listening);
+  const listening = (stage.id === "knowledge" || swahili) && Boolean(lesson?.listening);
   const music = listening && lesson.listening.mediaType === "music";
   const [step, setStep] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
@@ -148,7 +148,7 @@ export default function InteractiveLessonOpening({ stage, slide }) {
   return <section className="pharm-activity" aria-label={music ? `${lesson.listening.title} Musik` : listening ? `${lesson.listening.title} ${tr("Hören", "Kusikiliza")}` : `${lesson.title} Warm-up`}>
     <div className="pharm-head">
       <div>
-        <span className="pharm-eyebrow">{swahili ? "KISWAHILI B1 · SOMO LA" : `${slide.course} · TAG`} {slide.dayNumber} · {swahili ? "KUSIKILIZA" : music ? "MUSIK / LIED VERSTEHEN" : listening ? "HÖREN / HÖRDETEKTIV" : "INTERAKTIVER WARM-UP"}</span>
+        <span className="pharm-eyebrow">{swahili ? `KISWAHILI ${lesson.listening.level} · SOMO LA` : `${slide.course} · TAG`} {slide.dayNumber} · {swahili ? "KUSIKILIZA" : music ? "MUSIK / LIED VERSTEHEN" : listening ? "HÖREN / HÖRDETEKTIV" : "INTERAKTIVER WARM-UP"}</span>
         <h1>{listening ? lesson.listening.title : lesson.title}</h1>
       </div>
     </div>
@@ -197,7 +197,7 @@ export default function InteractiveLessonOpening({ stage, slide }) {
       {Array.isArray(activity.lines) && <div className="pharm-lines">{activity.lines.map((line,index)=><p key={index}>{line}</p>)}</div>}
       {showAnswer && <RevealPanel activity={activity} swahili={swahili}/>}
       <div className="pharm-actions">
-        <button type="button" className="pharm-btn pharm-btn-primary" onClick={() => setShowAnswer(!showAnswer)}>{showAnswer ? tr("Hinweis verbergen", "Ficha") : activity.openResponse ? "Besprechungshinweis zeigen" : tr("✓ Musterlösung zeigen", "✓ Onyesha jibu")}</button>
+        <button type="button" className="pharm-btn pharm-btn-primary" onClick={() => setShowAnswer(!showAnswer)}>{showAnswer ? tr("Hinweis verbergen", "Ficha") : activity.openResponse ? tr("Besprechungshinweis zeigen", "Onyesha mwongozo wa jibu") : tr("✓ Musterlösung zeigen", "✓ Onyesha jibu")}</button>
         <button type="button" className="pharm-btn pharm-btn-soft" onClick={() => setShowHint(!showHint)}>{showHint ? tr("Hinweis verbergen", "Ficha") : tr("💡 Lehrerhinweis", "💡 Dokezo")}</button>
       </div>
       {showHint && <p className="pharm-hint"><b>{tr("Lehrer:", "Dokezo:")}</b> {listening ? activity.hint : activity.teacherHint}</p>}
@@ -208,7 +208,7 @@ export default function InteractiveLessonOpening({ stage, slide }) {
       <button type="button" className="pharm-btn pharm-btn-next" onClick={() => chooseStep(step===items.length-1 ? 0 : step+1)}>{step===items.length-1 ? tr("Neu starten ↻", "Anza tena ↻") : tr("Nächste Aufgabe →", "Swali linalofuata →")}</button>
     </div>
     </> : <section className="pharm-overview" aria-label={tr("Alle Hörfragen vor dem Hören", "Maswali yote ya kusikiliza")}>
-      <div className="pharm-overview-head"><div><span className="pharm-eyebrow">{music ? "VOR DEM LIED" : tr("VOR DEM HÖREN", "KABLA YA KUSIKILIZA")} · 1 MIN</span><h2>{tr("Lies zuerst alle Fragen", "Soma kauli zote kwanza")}</h2><p>{tr("Notiere nur kurze Antworten oder die Buchstaben – nicht die ganzen Fragen.", "Andika A au B kwa kila kauli.")}</p></div><button type="button" className="pharm-btn pharm-btn-primary" onClick={() => { setReviewMode(true); chooseStep(0); }}>{tr("Antworten einzeln besprechen →", "Jadili majibu moja baada ya jingine →")}</button></div>
+      <div className="pharm-overview-head"><div><span className="pharm-eyebrow">{music ? "VOR DEM LIED" : tr("VOR DEM HÖREN", "KABLA YA KUSIKILIZA")} · 1 MIN</span><h2>{tr("Lies zuerst alle Fragen", "Soma kauli zote kwanza")}</h2><p>{tr("Notiere nur kurze Antworten oder die Buchstaben – nicht die ganzen Fragen.", items.every(q => q.openResponse) ? "Andika majibu mafupi kulingana na rekodi." : "Andika A au B kwa kila kauli.")}</p></div><button type="button" className="pharm-btn pharm-btn-primary" onClick={() => { setReviewMode(true); chooseStep(0); }}>{tr("Antworten einzeln besprechen →", "Jadili majibu moja baada ya jingine →")}</button></div>
       {lesson.listening.previewWords?.length ? <div className="pharm-word-list"><b>{tr("Wichtige Wörter:", "Maneno muhimu:")}</b> {lesson.listening.previewWords.map(word => <span key={word}>{word}</span>)}</div> : null}
       <ol className="pharm-question-overview">{items.map((q,index) => <li key={index}><strong>{index + 1}. {q.prompt}</strong><div>{(q.options || []).map((option,i) => <span key={i}>{String.fromCharCode(65+i)}. {option}</span>)}</div></li>)}</ol>
     </section>}

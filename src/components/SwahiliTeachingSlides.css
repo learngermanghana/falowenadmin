@@ -412,7 +412,7 @@
     align-content: stretch;
   }
   .presenter-shell.swahili-a2-shell > .swahili-a2-presenter.is-focus-mode {
-    grid-template-rows: 0 auto minmax(0,1fr) auto 0;
+    grid-template-rows: auto auto minmax(0,1fr) auto 0;
   }
   .presenter-shell.swahili-a2-shell > .swahili-a2-presenter > .swahili-a2-presenter__topbar {
     grid-column: 1;
@@ -530,3 +530,20 @@
 @media print {.swahili-reading-translation-support {position:static;box-shadow:none}}
 .swahili-reading-check-toggle {align-self:start;border:1px solid #26734a;border-radius:8px;background:white;color:#174c30;padding:8px 12px;font-weight:650;cursor:pointer}
 @media(max-width:650px){.swahili-classroom-passage.swahili-connected-reading{font-size:1.05rem;line-height:1.75;padding:12px}}
+
+/* Use the shared German Focus controls and clocks, but reserve their own
+   grid row so the long Kiswahili reading stays fully scrollable. */
+@media screen {
+  .presenter-shell.swahili-a2-shell > .swahili-a2-presenter.is-focus-mode > .swahili-a2-presenter__topbar { display:none; }
+  .presenter-shell.swahili-a2-shell .swahili-focus-timers {
+    grid-column:1; grid-row:1; min-width:0; display:flex; align-items:center;
+    justify-content:flex-end; flex-wrap:wrap; gap:6px; padding:6px 12px;
+    background:var(--falowen-paper,#faf7f0);
+  }
+  .presenter-shell.swahili-a2-shell .swahili-focus-timers > :is(.presenter-focus-stage-timer,.presenter-focus-time) {
+    position:static; inset:auto; min-width:0; max-width:100%;
+  }
+  .presenter-shell.swahili-a2-shell > .swahili-a2-presenter.is-focus-mode > .swahili-a2-presenter__content {
+    padding-block:clamp(12px,2vw,32px);
+  }
+}

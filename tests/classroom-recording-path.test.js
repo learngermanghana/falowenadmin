@@ -11,7 +11,7 @@ test("registered classroom routes use exact language and day without query param
   assert.equal(classroomRecordingPath({...listening,audioKey:"other.mp3"},true),"");
  }
  for(const [id,key] of Object.entries(CLASSROOM_RECORDING_KEYS)){
-  const day=Number(id.split("-").at(-1));const sw=id.startsWith("SWAHILI");const level=sw?"B1":id.split("-")[0];
+  const day=Number(id.split("-").at(-1));const sw=id.startsWith("SWAHILI");const level=sw?id.split("-")[1]:id.split("-")[0];
   assert.ok(classroomRecordingPath({level,day,audioKey:key},sw));
  }
 });
