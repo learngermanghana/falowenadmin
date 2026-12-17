@@ -48,3 +48,22 @@
 [data-game-audio] :is(.world-mission,.interview-game,.a1-story-adventure,.sw-immersive-layout,.decision-options,.visual-mission-grid,.planning-layout) {min-width:0;max-width:100%;box-sizing:border-box}
 [data-game-audio] :is(.decision-options,.topic-game-options,.story-options) > button {white-space:normal;overflow-wrap:anywhere;min-width:0}
 [data-game-audio] :is(.game-scene-art,.rail-scene,.advanced-game-scene) {max-width:100%;min-width:0}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-game-audio]:not([data-game-paused=true]) button:enabled:active {
+    scale: .96;
+  }
+  .game-reaction:is(.game-reaction-success,.game-reaction-complete)::after {
+    content: "";
+    position: absolute;
+    inset: 45%;
+    border-radius: 50%;
+    box-shadow: -1em -.5em #f5ac35, -.5em 1em #38b2ac, .7em .7em #818cf8,
+                1em -.4em #f97366, .1em -1em #38b2ac;
+    animation: falowen-sparks .6s ease-out both;
+  }
+  @keyframes falowen-sparks {
+    from { transform: scale(.15) rotate(-35deg) }
+    to { transform: scale(1.4) rotate(25deg); opacity: 0 }
+  }
+}
