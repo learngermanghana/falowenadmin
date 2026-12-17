@@ -2,8 +2,6 @@ import PresenterAnswerReveal from "./PresenterAnswerReveal.jsx";
 import SwahiliClassroomGame from "./SwahiliClassroomGame.jsx";
 import {withSwahiliGameFinale,gameOnlyLessons} from "../utils/swahiliGameFinale.js";
 import LessonExportButton from "./LessonExportButton.jsx";
-import { SWAHILI_DAY_FIFTEEN_ADMIN_LESSON } from "../data/swahiliDayFifteenTeachingSlides.js";
-import { SWAHILI_DAY_TWELVE_ADMIN_LESSON, SWAHILI_DAY_THIRTEEN_ADMIN_LESSON } from "../data/swahiliDayTwelveThirteenTeachingSlides.js";
 import { SWAHILI_DAY_ELEVEN_ADMIN_LESSON } from "../data/swahiliDayElevenTeachingSlides.js";
 import { SWAHILI_MUSIC_TRACKS } from "../data/swahiliMusicTracks.js";
 import { SWAHILI_DAY_FIVE_ADMIN_LESSON } from "../data/swahiliDayFiveTeachingSlides.js";
@@ -129,7 +127,7 @@ const dayElevenPresenterSlide = Object.freeze({
 });
 
 const calendarRoutinePresenters = Object.freeze(Object.fromEntries(
-  [SWAHILI_DAY_TWELVE_ADMIN_LESSON, SWAHILI_DAY_THIRTEEN_ADMIN_LESSON, SWAHILI_DAY_FIFTEEN_ADMIN_LESSON].map(lesson => [
+  swahiliSlidePacks.A1.filter(lesson=>![1,2,5,6,10,11].includes(lesson.dayNumber)).map(lesson => [
     lesson.id,
     Object.freeze({
       ...lesson,
@@ -147,7 +145,10 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
   const { search } = useLocation();
   const selectedLevel = new URLSearchParams(search).get("level");
   const groups = Object.entries(presenterPacks);
-  const lessonLevel = groups.find(([, lessons]) => lessons.some(entry => entry.id === slideId))?.[0];
+  // Preserve shared links to the former game-only lessons; they now open the complete deck.
+  const canonicalSlideId = slideId?.replace(/^swahili-game-(\d+)$/, "swahili-day-$1");
+  const resolvedSlideId = calendarRoutinePresenters[canonicalSlideId] ? canonicalSlideId : slideId;
+  const lessonLevel = groups.find(([, lessons]) => lessons.some(entry => entry.id === resolvedSlideId))?.[0];
   const backToPack = lessonLevel ? courseRoot + "?level=" + lessonLevel : courseRoot;
   const isDayFive = slideId === SWAHILI_DAY_FIVE_ADMIN_LESSON.id;
   const isDayTwo = slideId === SWAHILI_DAY_TWO_ADMIN_LESSON.id;
@@ -157,7 +158,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
   const isB1Day27 = slideId === swahiliB1Day27.id;
   const isB1Day28 = slideId === swahiliB1Day28.id;
   const existingPresenterSlide = isDaySix ? daySixPresenterSlide : presenterSlide;
-  const selectedPresenterSlide = swahiliSlidePacks.B2?.find(entry=>entry.id===slideId) || gameOnlyA1.find(entry=>entry.id===slideId) || calendarRoutinePresenters[slideId] || (isB1Day26 ? swahiliB1Day26 : isB1Day27 ? swahiliB1Day27 : slideId === SWAHILI_DAY_ELEVEN_ADMIN_LESSON.id ? dayElevenPresenterSlide : isB1Day28 ? b1Day28PresenterSlide : isDayTen ? dayTenPresenterSlide : isDayFive ? dayFivePresenterSlide : isDayTwo ? dayTwoPresenterSlide : existingPresenterSlide);
+  const selectedPresenterSlide = swahiliSlidePacks.B2?.find(entry=>entry.id===slideId) || gameOnlyA1.find(entry=>entry.id===slideId) || calendarRoutinePresenters[slideId] || calendarRoutinePresenters[resolvedSlideId] || (isB1Day26 ? swahiliB1Day26 : isB1Day27 ? swahiliB1Day27 : slideId === SWAHILI_DAY_ELEVEN_ADMIN_LESSON.id ? dayElevenPresenterSlide : isB1Day28 ? b1Day28PresenterSlide : isDayTen ? dayTenPresenterSlide : isDayFive ? dayFivePresenterSlide : isDayTwo ? dayTwoPresenterSlide : existingPresenterSlide);
   const lesson = selectedPresenterSlide;
   const selectedWorkbook = selectedPresenterSlide.workbookConnection.workbookUrl;
   const teachingStages = withSwahiliGameFinale(lesson,lesson.gameOnly||lesson.previewOnly?lesson.stages:buildSwahiliClassroomStages(lesson));
@@ -388,7 +389,7 @@ export default function SwahiliTeachingSlides({ slideId, present = false }) {
       />
       {!focusMode && <footer className="swahili-a2-presenter__foot no-print">
         <a href={selectedWorkbook} target="_blank" rel="noreferrer">Open {lesson.day} learner workbook</a>
-        <span>{lesson.previewOnly ? "Kiswahili B2 · Tutor-review preview (no attendance or grades)" : isB1Day26 ? "B1 · Matatizo ya safari" : isB1Day27 ? "B1 · Uchafuzi wa mazingira" : isB1Day28 ? "B1 · Kutunza Mazingira" : isDayTen ? "A1 · Sokoni" : isDayTwo ? "A1 · Salamu" : isDayFive ? "A1 · Day 5 practice" : isDaySix ? "Restaurant lesson · Music and listening" : lesson.id === "swahili-day-13" ? "A1 · Kutaja Saa na Shughuli za Kila Siku" : lesson.id === "swahili-day-15" ? "A1 · Shughuli za Kila Siku" : "Music and recorded Hören will be linked after upload."}</span>
+        <span>{lesson.previewOnly ? "Kiswahili B2 · Tutor-review preview (no attendance or grades)" : isB1Day26 ? "B1 · Matatizo ya safari" : isB1Day27 ? "B1 · Uchafuzi wa mazingira" : isB1Day28 ? "B1 · Kutunza Mazingira" : isDayTen ? "A1 · Sokoni" : isDayTwo ? "A1 · Salamu" : isDayFive ? "A1 · Day 5 practice" : isDaySix ? "Restaurant lesson · Music and listening" : lesson.id === "swahili-day-13" ? "A1 · Kutaja Saa na Shughuli za Kila Siku" : lesson.id === "swahili-day-15" ? "A1 · Shughuli za Kila Siku" : lessonLevel === "A1" ? `A1 · ${lesson.title}` : "Music and recorded Hören will be linked after upload."}</span>
       </footer>}
     </main>
     </div>
