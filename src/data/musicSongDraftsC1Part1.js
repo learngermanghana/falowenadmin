@@ -48,11 +48,11 @@ export const MUSIC_SONG_DRAFTS_C1_PART1 = defineAdvancedSongDrafts([
   },
   {
     "key": "C1 6",
-    "title": "Die unsichtbare Schicht",
+    "title": "Gesundheit zählt auch morgen",
     "genre": "Ambient Neo-Soul",
     "tempo": 74,
     "arrangement": "Airy electric piano, breathy flute, carefully damped 808, organic shakers and spacious harmonies.",
-    "lyrics": "[Verse 1]\nNoch bevor die Stadt erwacht,\nhat sie das Frühstück schon bereitet.\nDanach fährt sie zur frühen Schicht,\nund lächelt, wenn man nach ihr fragt.\n\n[Chorus]\nGesundheit hat nicht nur mit Willen,\nmit guten Vorsätzen zu tun.\nWer keine Zeit zum Atmen findet,\nbraucht mehr als einen klugen Rat.\n\n[Verse 2]\nIm Wartezimmer hängen Plakate:\nBewegen, schlafen, weniger Stress.\nSie kennt die Regeln längst auswendig,\ndoch ihre Arbeitszeiten bleiben starr.\nAls der Betrieb die Schichten ändert,\ngewinnt sie etwas, das kein Rezept ersetzt.\n\n[Outro]\nZum ersten Mal geht sie bei Tageslicht\nein Stück zu Fuß nach Hause.",
+    "lyrics": "[Verse 1]\nGesundheit ist mehr als ein Termin im Kalender,\nmehr als ein Rezept und ein gut gemeinter Ratgeber.\nWer trägt die Last, wenn der Zugang ungleich ist?\nPrävention beginnt dort, wo man Ursachen nicht vergisst.\n\n[Chorus]\nVorbeugen, bevor es brennt,\nfaire Chancen, die jede kennt.\nFrüh erkennen, gut versorgen,\nGesundheit zählt auch morgen.\n\n[Verse 2]\nIm Viertel fehlen Wege, Zeit und sichere Räume,\nwährend Fachkräfte kämpfen gegen volle Wartezeilen.\nAufklärung braucht Vertrauen, Angebote Nähe,\nund Politik muss handeln, damit ich nicht nur zusehe.\n(Genau da.)\nNicht Schuld verteilen, sondern Hürden abbauen,\nauf Daten, gute Schulen und Versorgung bauen.\n\n[Chorus]\nVorbeugen, bevor es brennt,\nfaire Chancen, die jede kennt.\nFrüh erkennen, gut versorgen,\nGesundheit zählt auch morgen.\n\n[Outro]\nNicht erst behandeln,\nBedingungen verwandeln.",
     "curriculumTopic": "Gesundheit und Lebensstil"
   },
   {
