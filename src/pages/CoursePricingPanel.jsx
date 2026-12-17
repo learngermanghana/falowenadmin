@@ -1,35 +1,15 @@
 import { useEffect, useState } from "react";
-import { auth } from "../firebase.js";
+import { Link } from "react-router-dom";
+import { requestPricing } from "../services/coursePricingApi.js";
 import {
-  coursePricingFields, getPromotionStatus, parseCoursePricing, toPricingForm,
+  coursePricingFields, discountedCoursePrice, getPromotionStatus, parseCoursePricing, toPricingForm,
 } from "./coursePricingForm.js";
 
-const endpoint = "https://www.falowen.app/api/course-discounts/admin/pricing";
 const money = new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS" });
 const ghanaTime = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Accra",
 });
 
-async function requestPricing({ method = "GET", pricing, signal } = {}) {
-  const token = await auth.currentUser?.getIdToken();
-  if (!token) throw new Error("Sign in again to manage pricing.");
-  const response = await fetch(endpoint, {
-    method, signal, cache: "no-store",
-    headers: {
-      Authorization: "Bearer " + token,
-      ...(pricing && { "Content-Type": "application/json" }),
-    },
-    body: pricing ? JSON.stringify({ pricing }) : undefined,
-  });
-  if (response.status === 404 || response.status === 405) {
-    throw new Error("The Falowen pricing API is not available yet. No changes were saved.");
-  }
-  const payload = await response.json().catch(() => null);
-  if (!response.ok || !payload?.pricing) {
-    throw new Error(payload?.error || "Could not load or save course pricing.");
-  }
-  return payload.pricing;
-}
 
 export default function CoursePricingPanel() {
   const [saved, setSaved] = useState(null);
@@ -99,6 +79,7 @@ export default function CoursePricingPanel() {
       {saved && <p>Saved promotion: <strong>{promotionStatus}</strong>
         {saved.promotion && <> · {saved.promotion.percent}% off · {ghanaTime.format(new Date(saved.promotion.startsAt))} to {ghanaTime.format(new Date(saved.promotion.endsAt))} (Ghana time)</>}
       </p>}
+      {["Scheduled", "Active"].includes(promotionStatus) && <p><Link to="/social-media?tab=course-promotions">Create promotion poster</Link></p>}
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
       {!form && (error
@@ -116,8 +97,7 @@ export default function CoursePricingPanel() {
                 {label}
                 <input name={key} type="number" inputMode="decimal" min="10" max="100000" step="0.01"
                   placeholder="Existing course fee" value={form[key]} onChange={change} />
-                {form.enablePromotion && discountPreview && <small>With offer: {money.format((Math.round(base * 100) -
-                  Math.round(Math.round(base * 100) * percent / 100)) / 100)}</small>}
+                {form.enablePromotion && discountPreview && <small>With offer: {money.format(discountedCoursePrice(base, percent))}</small>}
               </label>;
             })}
           </div>

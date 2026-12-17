@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { doc, getDocFromServer, setDoc, Timestamp } from "firebase/firestore";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { db } from "../firebase.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import CourseDiscountLinks from "./CourseDiscountLinks.jsx";
@@ -16,7 +16,8 @@ function localInputValue(date) {
 
 export default function UniversityInvitationsPage() {
   const { role } = useAuth();
-  const [tab, setTab] = useState("university");
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState(() => searchParams.get("tab") === "pricing" ? "pricing" : "university");
   const [savedExpiry, setSavedExpiry] = useState(null);
   const [expiry, setExpiry] = useState("");
   const [loading, setLoading] = useState(true);

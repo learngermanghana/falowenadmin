@@ -154,4 +154,13 @@ Day 15 uses the standard Swahili presenter with focus mode, class timers, paragr
 
 Admin-only **Invitations → Pricing & Promotions** reads and replaces server-owned settings using `GET` and `PUT` on Campus `/api/course-discounts/admin/pricing`, with the current Firebase bearer token. The JSON contract is `{pricing:{prices:{german:{A1:3000},swahili:{}},promotion:{percent:30,startsAt:"2027-01-10T09:00:00.000Z",endsAt:"2027-01-15T09:00:00.000Z",enabled:true}}}`; missing prices fall back to the existing course fee, and a `null` or disabled promotion does not apply. Discounts use whole percentages from 1% to 99%. Public Kiswahili A1 participates only after an explicit base price is set; university invitations stay complimentary. Examples are not live settings. Times entered in Admin are Ghana (UTC), regardless of the browser’s location. Campus owns final eligibility, rounding, expiry, no stacking and checkout amounts. Individual Discount Links remain a separate tab. Existing balances and paid courses are outside the automatic promotion.
 
+**Course Promotion posters:** The saved active or scheduled offer links to
+**Social Media → Course Promotions**. Admins select an eligible level and
+export a Falowen PNG (square, portrait, or story) or copy a matching caption.
+The poster includes the standard and offer tuition, Ghana-time window, and a
+signup QR. The Studio reads saved Campus pricing again before exporting so
+an expired, stopped, or changed offer cannot be exported from a stale tab.
+It does not change prices, upload media, or publish posts.
+
+
 Release Campus pricing API before this Admin UI and verify the actual backend and frontend revisions. Before enabling a live promotion, test an eligible quote, a link-based quote, an excluded existing balance, and expiry against the real entry points using a test environment. Admin UI regression: `node --test tests/course-pricing-admin.test.js`.

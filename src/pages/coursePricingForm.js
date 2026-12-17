@@ -33,6 +33,10 @@ export function getPromotionStatus(promotion, now = Date.now()) {
   return Date.parse(promotion.startsAt) > now ? "Scheduled" : "Active";
 }
 
+// Keep the preview and poster in step with Campus's one-step pesewa rounding.
+export const discountedCoursePrice = (amount, percent) =>
+  Math.round(Math.round(amount * 100) * (100 - percent) / 100) / 100;
+
 const hasCentPrecision = value => /^\d+(?:\.\d{1,2})?$/.test(value);
 
 export function parseCoursePricing(form, now = Date.now()) {
@@ -59,8 +63,7 @@ export function parseCoursePricing(form, now = Date.now()) {
     throw new Error("Enter valid Ghana start and end times. The end must be after the start and still in the future.");
   }
   for (const amount of Object.values(prices).flatMap(Object.values)) {
-    const cents = Math.round(amount * 100);
-    if (cents - Math.round(cents * percent / 100) < 1000) {
+    if (discountedCoursePrice(amount, percent) < 10) {
       throw new Error("The offer would reduce a custom price below GH₵10. Lower the discount or raise the standard price.");
     }
   }
