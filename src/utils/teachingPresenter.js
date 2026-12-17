@@ -9,6 +9,7 @@ import { getA2B1CommonMistakes } from '../data/a2B1CommonMistakes.js';
 import { getPresenterReadingLesson } from '../data/presenterReadingLessons.js';
 import { getAdvancedPresenterReadingLesson } from '../data/advancedPresenterReadingLessons.js';
 import { getA1PresenterReadingLesson } from '../data/a1PresenterReadingLessons.js';
+import { getCuratedMusicByAssignment } from "../data/curatedLessonMusic.js";
 import { getLessonMusic } from "../data/lessonMusic.js";
 import { buildTeacherSlideSupport } from "../data/teacherSlideSupport.js";
 import { B1_DAY18_CAREER_CHALLENGES } from "../data/b1Day18CareerChallenge.js";
@@ -2343,6 +2344,21 @@ export function buildTeachingPresenterStages(slide = {}, topicLabel = "") {
       kicker: "Workbook · B1 Sprechen", title: presentation.roleplay ? "Sprechen · Rollenspiel" : "Presentation · B1 Sprechen",
       presentation, items: presentation.structure, suggestedMinutes: 6,
       teacherPurpose: {student: "Bearbeite die vorhandene B1-Workbook-Aufgabe und begründe deine Aussagen.", teacher: "Aufgabe, Gliederung und Ideen getrennt zeigen. Keine neue Abgabe oder automatische Bewertung."},
+    });
+  }
+  // C1 Day 6 has its own optional song without replacing warm-up or Hören.
+  const c1HealthSong = assignmentId === "C1 6" && level === "C1"
+    ? getCuratedMusicByAssignment(assignmentId) : null;
+  if (c1HealthSong) {
+    const warmup = filtered.findIndex(stage => stage.id === "warmup");
+    if (warmup >= 0) filtered.splice(warmup + 1, 0, {
+      id: "course-song", type: "list", variant: "interactive-music-video",
+      kicker: "Musik · Optional", title: c1HealthSong.title, suggestedMinutes: 0,
+      musicVideo: { ...c1HealthSong, usePublishedSong: true },
+      teacherPurpose: {
+        student: "Höre das Lied und achte darauf, was den Zugang zur Gesundheitsversorgung erschwert.",
+        teacher: "Optionales Lernlied. Das eigentliche Hören und die Workbook-Aufgaben bleiben unverändert.",
+      },
     });
   }
   const song = getLessonMusic(normalizedAssignmentId(slide));

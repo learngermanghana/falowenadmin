@@ -8,6 +8,9 @@ import "./MusicTeachingStages.css";
 /** The listening video takes the place of a warm-up, without adding a slide. */
 export function MusicVideoStage({ music }) {
   const [readingOpen, setReadingOpen] = useState(false);
+  if (music?.usePublishedSong && music?.audioUrl) {
+    return <PublishedSongLessonStage assignmentKey={music.assignmentKey} courseDay={music.day} />;
+  }
   // A2 Day 18's approved R2 song replaces the old YouTube music-video stage.
   // Its quiz must match the newly generated song, not the legacy Amir lyrics.
   if (music?.assignmentKey === 'A2-7.18' && music?.audioUrl) {
