@@ -50,8 +50,8 @@ export function parseCoursePricing(form, now = Date.now()) {
 
   const value = form.percent.trim();
   const percent = Number(value);
-  if (!hasCentPrecision(value) || percent < 0.01 || percent > 99.99) {
-    throw new Error("Enter a discount from 0.01% to 99.99%, with up to two decimal places.");
+  if (!/^\d+$/.test(value) || percent < 1 || percent > 99) {
+    throw new Error("Enter a whole discount percentage from 1% to 99%.");
   }
   const startsAt = ghanaDate(form.startsAt);
   const endsAt = ghanaDate(form.endsAt);
@@ -60,7 +60,7 @@ export function parseCoursePricing(form, now = Date.now()) {
   }
   for (const amount of Object.values(prices).flatMap(Object.values)) {
     const cents = Math.round(amount * 100);
-    if (cents - Math.round(cents * Math.round(percent * 100) / 10000) < 1000) {
+    if (cents - Math.round(cents * percent / 100) < 1000) {
       throw new Error("The offer would reduce a custom price below GH₵10. Lower the discount or raise the standard price.");
     }
   }
