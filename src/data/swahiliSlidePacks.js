@@ -1,3 +1,4 @@
+import { A1_COMPLETED_TEACHING_SLIDES } from "./swahiliA1CompletedTeachingSlides.js";
 import { SWAHILI_DAY_FIFTEEN_ADMIN_LESSON } from "./swahiliDayFifteenTeachingSlides.js";
 import { swahiliB2SlidePacks } from "./swahiliB2GuideSlides.js";
 import { SWAHILI_DAY_TWELVE_ADMIN_LESSON, SWAHILI_DAY_THIRTEEN_ADMIN_LESSON } from "./swahiliDayTwelveThirteenTeachingSlides.js";
@@ -23,7 +24,8 @@ export const swahiliSlidePacks = {
     SWAHILI_DAY_TWELVE_ADMIN_LESSON,
     SWAHILI_DAY_THIRTEEN_ADMIN_LESSON,
     SWAHILI_DAY_FIFTEEN_ADMIN_LESSON,
-  ],
+    ...A1_COMPLETED_TEACHING_SLIDES,
+  ].sort((a,b)=>a.dayNumber-b.dayNumber),
   B1: [swahiliB1Day26, swahiliB1Day27, swahiliB1Day28],
   B2: swahiliB2SlidePacks,
 };
