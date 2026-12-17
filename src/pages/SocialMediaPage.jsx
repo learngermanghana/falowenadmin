@@ -19,6 +19,8 @@ import {
   CAMPAIGN_FORMATS, campaignClassEligibility, accraToday,
   createClassCampaign, classCampaignCaption, classCampaignManifest, campaignLearningFormat, isSafeCampaignUrl, makeCampaignZip,
 } from "../utils/socialClassCampaign.js";
+import SocialCoursePromotion from "../components/SocialCoursePromotion.jsx";
+import { useSearchParams } from "react-router-dom";
 import MarketingMediaLibrary from "../components/MarketingMediaLibrary.jsx";
 import SocialUpcomingClasses from "../components/SocialUpcomingClasses.jsx";
 import "./SocialMediaPage.css";
@@ -562,11 +564,11 @@ export default function SocialMediaPage() {
     {languages.length > 1 && <nav className="social-studio-tabs" aria-label="Social media language">
       {languages.map(lang => <button key={lang} type="button" className="social-studio-tab" aria-pressed={language === lang} onClick={() => setChosen(lang)}>{lang === "swahili" ? "Kiswahili" : "German"}</button>)}
     </nav>}
-    <SocialMediaWorkspace key={user?.uid + ":" + language + ":" + role} language={language} restricted={role === "staff"} />
+    <SocialMediaWorkspace key={user?.uid + ":" + language + ":" + role} language={language} restricted={role === "staff"} canManagePricing={role === "admin"} />
   </div>;
 }
 
-function SocialMediaWorkspace({language, restricted}) {
+function SocialMediaWorkspace({language, restricted, canManagePricing}) {
   const swahili = language === "swahili";
   const languageName = swahili ? "Kiswahili" : "German";
   const { pushToast } = useToast();
@@ -574,7 +576,19 @@ function SocialMediaWorkspace({language, restricted}) {
   const qrCanvasRef = useRef(null);
   const renderVersionRef = useRef(0);
   const isNarrow = useNarrowWorkspace();
-  const [activeTab, setActiveTab] = useState("posters");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [localTab, setLocalTab] = useState("posters");
+  const promoTab = canManagePricing && searchParams.get("tab") === "course-promotions";
+  const activeTab = promoTab ? "course-promotions" : localTab;
+  function setActiveTab(next) {
+    if (next === "course-promotions" || promoTab) {
+      const query = new URLSearchParams(searchParams);
+      if (next === "course-promotions") query.set("tab", next);
+      else query.delete("tab");
+      setSearchParams(query, { replace: true });
+    }
+    if (next !== "course-promotions") setLocalTab(next);
+  }
   const [allUpcoming, setAllUpcoming] = useState(false);
   const [campaignMode, setCampaignMode] = useState(!swahili);
   const [campaignSlideId, setCampaignSlideId] = useState("registration");
@@ -845,13 +859,14 @@ function SocialMediaWorkspace({language, restricted}) {
         <button type="button" className="social-studio-tab" aria-pressed={activeTab === "ads"} onClick={() => setActiveTab("ads")}>Ads & Motivation</button>
         {!restricted && <button type="button" className="social-studio-tab" aria-pressed={activeTab === "reviews"} onClick={() => setActiveTab("reviews")}>Student Reviews</button>}
         </>}
+        {canManagePricing && <button type="button" className="social-studio-tab" aria-pressed={activeTab === "course-promotions"} onClick={() => setActiveTab("course-promotions")}>Course Promotions</button>}
         {!restricted && <button type="button" className="social-studio-tab" aria-pressed={activeTab === "media"} onClick={() => setActiveTab("media")}>Marketing Media</button>}
       </nav>
       {activeTab === "posters" && <div className="social-studio-tabs" role="group" aria-label="Upcoming classes selection">
         <button type="button" className="social-studio-tab" aria-pressed={!allUpcoming} onClick={() => setAllUpcoming(false)}>Individual class</button>
         <button type="button" className="social-studio-tab" aria-pressed={allUpcoming} onClick={() => setAllUpcoming(true)}>All upcoming classes</button>
       </div>}
-      {!restricted && activeTab === "media" ? <MarketingMediaLibrary /> : swahili && activeTab !== "posters" ? <SocialKiswahiliPosts key={activeTab} category={activeTab} /> : activeTab === "books" ? <SocialBookPromotions /> : activeTab === "challenges" ? <SocialGermanChallenges /> : activeTab === "ads" ? <SocialAdsDictionary /> : activeTab === "reviews" && !restricted ? <SocialStudentReviews /> : allUpcoming ? <SocialUpcomingClasses language={language} /> : (
+      {canManagePricing && activeTab === "course-promotions" ? <SocialCoursePromotion language={language} /> : !restricted && activeTab === "media" ? <MarketingMediaLibrary /> : swahili && activeTab !== "posters" ? <SocialKiswahiliPosts key={activeTab} category={activeTab} /> : activeTab === "books" ? <SocialBookPromotions /> : activeTab === "challenges" ? <SocialGermanChallenges /> : activeTab === "ads" ? <SocialAdsDictionary /> : activeTab === "reviews" && !restricted ? <SocialStudentReviews /> : allUpcoming ? <SocialUpcomingClasses language={language} /> : (
         <div className="social-poster-workspace">
           <section className="social-poster-header">
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between" }}>

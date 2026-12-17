@@ -12,6 +12,10 @@ on:
       - 'src/utils/socialClassCampaign.js'
       - 'src/utils/socialWorkspaceScope.js'
       - 'tests/social-upcoming-classes.test.js'
+      - 'src/components/SocialCoursePromotion.jsx'
+      - 'src/utils/coursePromotionPoster.js'
+      - 'src/services/coursePricingApi.js'
+      - 'tests/course-promotion-poster.test.js'
       - 'api/marketing-media.js'
       - 'api/router.js'
       - 'tests/marketing-media.test.js'
@@ -31,5 +35,5 @@ jobs:
           node-version: '22'
       - run: node --check scripts/marketingMedia.mjs
       - run: node --check api/marketing-media.js
-      - run: node --test tests/marketing-media.test.js tests/social-class-campaign.test.js tests/social-workspace-scope.test.js tests/social-upcoming-classes.test.js
+      - run: node --test tests/marketing-media.test.js tests/social-class-campaign.test.js tests/social-workspace-scope.test.js tests/social-upcoming-classes.test.js tests/course-promotion-poster.test.js tests/course-pricing-admin.test.js
       - run: node scripts/checkAiDocumentation.mjs

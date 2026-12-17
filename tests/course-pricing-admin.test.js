@@ -48,7 +48,9 @@ test("admin-only Invitations retains the university and discount-link workflows 
   assert.match(invitations, /<CoursePricingPanel \/>/);
   assert.match(invitations, /<CourseDiscountLinks \/>/);
   assert.match(invitations, /University of Hamburg/);
-  assert.match(panel, /\/api\/course-discounts\/admin\/pricing/);
-  assert.match(panel, /Authorization: "Bearer " \+ token/);
-  assert.match(panel, /JSON\.stringify\(\{ pricing \}\)/);
+  const service = readFileSync(new URL("../src/services/coursePricingApi.js", import.meta.url), "utf8");
+  assert.match(panel, /requestPricing/);
+  assert.match(service, /\/api\/course-discounts\/admin\/pricing/);
+  assert.match(service, /Authorization: "Bearer " \+ token/);
+  assert.match(service, /JSON\.stringify\(\{ pricing \}\)/);
 });
