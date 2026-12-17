@@ -35,7 +35,7 @@ test("A1 and B1 reading passages are complete numbered sentences, not isolated v
   assert.ok(reading.units.length>=2,lesson.id);
   assert.ok(reading.units.every(u=>/[.!?][”"]?$/.test(u.text.trim())&&u.text.trim().split(/\s+/).length>=2),lesson.id);
   assert.equal(reading.units.map(u=>u.text).join(" "),reading.content.trim().replace(/\s+/g," "),lesson.id);
-  assert.equal(reading.checks.length,lesson.id==="swahili-day-11"?6:5,lesson.id);
+  assert.equal(reading.checks.length,lesson.id==="swahili-day-13"?8:lesson.id==="swahili-day-11"?6:5,lesson.id);
   assert.ok(reading.units.every(u=>u.english),lesson.id);
  }
  const reading=buildSwahiliClassroomStages(swahiliSlidePacks.A1.find(l=>l.dayNumber===11)).find(s=>s.id==="reading");

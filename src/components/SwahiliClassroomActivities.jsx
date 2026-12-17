@@ -15,6 +15,8 @@ export function SwahiliClassroomReading({stage, children, readingPhase, onReadin
   const checks = stage.checks || [];
   const current = checks[index];
   const choices = stage.choices || [];
+  const questionSections = stage.readingQuestionSections || [];
+  const currentSection = [...questionSections].reverse().find(section => section.start <= index);
   const choiceList = i => Array.isArray(choices[i]) && choices[i].length > 0 ? <ol type="A" className="swahili-classroom-choices">{choices[i].map((choice,j)=><li key={j}>{choice}</li>)}</ol> : null;
   const answerText = (i, answer) => { const letter = choices[i]?.indexOf(answer); return letter >= 0 ? `${String.fromCharCode(65+letter)}. ${answer}` : answer; };
   const units = stage.units || [];
@@ -66,11 +68,12 @@ export function SwahiliClassroomReading({stage, children, readingPhase, onReadin
         <button type="button" onClick={()=>{setReview(v=>!v);go(0);}}>{review?"Onyesha maswali yote":"Jadili majibu moja baada ya jingine"}</button></div>
       {stage.readingInstruction && <p className="swahili-classroom-instruction">{stage.readingInstruction}</p>}
       {review && current ? <>
+        {currentSection && <><h3>{currentSection.title}</h3><p className="swahili-classroom-instruction">{currentSection.instruction}</p></>}
         <p className="swahili-classroom-instruction">Swali {index+1} / {checks.length}</p><h2>{current[0]}</h2>{choiceList(index)}
         <button type="button" aria-expanded={revealed} onClick={()=>setRevealed(v=>!v)}>{revealed?"Ficha jibu":"Onyesha jibu"}</button>
         {revealed && <><p role="status" className="swahili-a2-presenter__answer">{answerText(index,current[1])}</p>{evidenceUnits.length>0&&<div className="swahili-reading-evidence"><strong>Ushahidi katika maandishi</strong>{evidenceUnits.map(u=><p key={u.number}>{u.number}. {u.text}</p>)}</div>}</>}
         <div className="swahili-classroom-check-head"><button type="button" disabled={index===0} onClick={()=>go(index-1)}>← Rudi</button><button type="button" disabled={index===checks.length-1} onClick={()=>go(index+1)}>Swali linalofuata →</button></div>
-      </> : <ol>{checks.map(([question],i)=><li key={i}>{question}{choiceList(i)}</li>)}</ol>}
+      </> : questionSections.length ? questionSections.map((section,j) => <section key={section.start}><h3>{section.title}</h3><p className="swahili-classroom-instruction">{section.instruction}</p><ol start={section.start+1}>{checks.slice(section.start,questionSections[j+1]?.start ?? checks.length).map(([question],i)=><li key={section.start+i}>{question}{choiceList(section.start+i)}</li>)}</ol></section>) : <ol>{checks.map(([question],i)=><li key={i}>{question}{choiceList(i)}</li>)}</ol>}
     </div>}
     {stage.readingGrammar && <details className="swahili-classroom-check swahili-reading-grammar">
       <summary><strong>{stage.readingGrammar.title}</strong></summary>

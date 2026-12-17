@@ -696,32 +696,40 @@ export const SWAHILI_CLASSROOM_SUPPORT = {
   "swahili-day-13": {
     "glossary": [
       [
-        "ninaamka",
-        "I wake up"
+        "huamka",
+        "wake up (habitually)"
       ],
       [
-        "Ninapiga mswaki",
-        "I brush my teeth"
+        "hupiga mswaki",
+        "brush one's teeth"
       ],
       [
-        "ninanawa uso",
-        "I wash my face"
+        "hunawa uso",
+        "wash one's face"
       ],
       [
-        "ninatandika kitanda",
-        "I make the bed"
+        "kutandika kitanda",
+        "make the bed"
       ],
       [
-        "ninaoga",
-        "I bathe"
+        "huoga",
+        "bathe"
       ],
       [
         "kuvaa nguo",
-        "to get dressed"
+        "get dressed"
       ],
       [
         "kiamsha kinywa",
         "breakfast"
+      ],
+      [
+        "kwa kawaida",
+        "usually"
+      ],
+      [
+        "wakati mwingine",
+        "sometimes"
       ],
       [
         "chuo kikuu",
@@ -744,36 +752,68 @@ export const SWAHILI_CLASSROOM_SUPPORT = {
         "until"
       ],
       [
-        "ninarudi nyumbani",
-        "I return home"
+        "maelezo",
+        "notes"
+      ],
+      [
+        "kujadiliana",
+        "discuss with each other"
+      ],
+      [
+        "hurudi nyumbani",
+        "return home"
       ],
       [
         "chakula cha mchana",
         "lunch"
       ],
       [
-        "ninapumzika",
-        "I rest"
+        "mboga za majani",
+        "leafy vegetables"
+      ],
+      [
+        "hupumzika",
+        "rest"
       ],
       [
         "kazi za nyumbani",
         "household chores"
       ],
       [
+        "kufagia nyumba",
+        "sweep the house"
+      ],
+      [
+        "kuosha vyombo",
+        "wash dishes"
+      ],
+      [
+        "kufua nguo",
+        "wash clothes"
+      ],
+      [
+        "hucheza mpira wa miguu",
+        "play football"
+      ],
+      [
         "chakula cha jioni",
         "dinner"
       ],
       [
-        "ninaangalia televisheni",
-        "I watch television"
+        "hutazama televisheni",
+        "watch television"
       ],
       [
-        "kusikiliza muziki",
-        "to listen to music"
+        "husikiliza muziki",
+        "listen to music"
       ],
       [
-        "kitandani",
-        "in/to bed"
+        "husali",
+        "pray"
+      ],
+      [
+        "hatimaye",
+        "finally"
       ],
       [
         "baada ya hapo",
@@ -782,24 +822,36 @@ export const SWAHILI_CLASSROOM_SUPPORT = {
     ],
     "checks": [
       [
-        "Mhusika anaamka saa ngapi?",
-        "Saa 12:00 asubuhi."
+        "Yona huamka saa ngapi kila siku?",
+        "Saa kumi na mbili asubuhi"
       ],
       [
-        "Mhusika anakula na kunywa nini wakati wa kiamsha kinywa?",
-        "Mkate na chai."
+        "Yona hula nini kwa kawaida wakati wa kiamsha kinywa?",
+        "Mkate na chai"
       ],
       [
-        "Mhusika anaenda chuo kikuu kwa usafiri gani?",
-        "Kwa basi."
+        "Yona huenda chuo kikuu kwa usafiri gani?",
+        "Kwa basi"
       ],
       [
-        "Mhusika anarudi nyumbani saa ngapi?",
-        "Saa 8:30 mchana."
+        "Yona hufanya nini mara baada ya kula chakula cha mchana?",
+        "Hupumzika kidogo"
       ],
       [
-        "Mhusika anafanya nini baada ya chakula cha jioni?",
-        "Anaangalia televisheni au anasikiliza muziki."
+        "Kwa nini Yona anapenda kusikiliza muziki?",
+        "Kwa sababu unamsaidia kupumzika"
+      ],
+      [
+        "Taja mambo matatu ambayo Yona hufanya kabla ya kula kiamsha kinywa.",
+        "Yona hupiga mswaki, hunawa uso na kutandika kitanda chake."
+      ],
+      [
+        "Yona hufanya kazi gani za nyumbani baada ya kupumzika?",
+        "Yona hufagia nyumba, huosha vyombo na kufua nguo."
+      ],
+      [
+        "Yona hufanya nini baada ya kula chakula cha jioni hadi anapokwenda kulala? Tumia maneno kwanza, kisha na hatimaye.",
+        "Kwanza, Yona hutazama televisheni au husikiliza muziki. Kisha, hupiga mswaki na kusali. Hatimaye, huenda kulala."
       ]
     ],
     "role": [

@@ -43,3 +43,24 @@ test("Swahili presenter uses Falowen fixed classroom shell rather than Dashboard
   assert.match(css, /grid-row:2/);
   assert.match(css, /grid-row:3/);
 });
+
+test("all Kiswahili levels share the German focus entry, restore, fullscreen and live clocks", () => {
+  assert.match(source, /<PresenterControls onFocus=\{toggleFocus\}/);
+  assert.match(source, /focus=\{focusMode\}/);
+  assert.match(source, /onRestore=\{toggleFocus\}/);
+  assert.match(source, /requestFullscreen\?\.\(\)/);
+  assert.match(source, /exitFullscreen\?\.\(\)/);
+  assert.match(source, /fullscreenchange/);
+  assert.match(source, /hidden=\{focusMode\}/);
+  assert.match(source, /onTimeStateChange=\{setClassTimeState\}/);
+  assert.match(source, /<PresenterActivityTimer focus /);
+  assert.match(source, /aria-label="Class time remaining"/);
+  assert.doesNotMatch(source, /setAnswerVisible/);
+  const css=readFileSync(new URL("../src/components/SwahiliTeachingSlides.css",import.meta.url),"utf8");
+  assert.match(css,/\.swahili-focus-timers\s*\{\s*grid-column:1; grid-row:1;/);
+  for (const file of ["A1GrammarPresenter.jsx","TeachingSlidePresenter.jsx"]) {
+    const german=readFileSync(new URL("../src/components/"+file,import.meta.url),"utf8");
+    assert.match(german,/<PresenterControls onFocus=\{toggleFocus\}/);
+    assert.match(german,/className=\{`presenter-focus-time/);
+  }
+});
