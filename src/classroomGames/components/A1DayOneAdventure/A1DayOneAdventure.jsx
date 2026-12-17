@@ -1,6 +1,8 @@
 import React, {useEffect, useId, useRef, useState} from "react";
 import {AdventureAction, AdventureEnglishHelp, AdventureEnglishToggle, AdventureProgress, AdventureWorld} from "../FocusedStoryAdventure";
 import {A1_STORY_SERIES} from "../../data/storySeries";
+import {LanguageSceneVisual} from "../StorySceneVisuals";
+import {A1_BEATS} from "../storyVisualBeats";
 import {playAdvance, playAnswer} from "../gameAudio";
 import {getFocusedA1Story} from "./focusedStories";
 import "./A1DayOneAdventure.css";
@@ -19,6 +21,10 @@ export default function A1DayOneAdventure({identity = "A1-0.1"}) {
   const {index, result, errors} = game;
   const finished = index === scenes.length;
   const scene = scenes[Math.min(index, scenes.length - 1)];
+  const beats = A1_BEATS[identity];
+  const firstDay = identity === "A1-0.1";
+  const stageIndex = Math.min(index, scenes.length - 1);
+  const travels = firstDay && stageIndex < 2;
   const correct = result === "correct";
   const wrong = result === "retry";
   const lastScene = index === scenes.length - 1;
@@ -63,8 +69,11 @@ export default function A1DayOneAdventure({identity = "A1-0.1"}) {
         <AdventureProgress total={scenes.length} index={index} completed={index + Number(correct)} finished={finished} />
       </div>
       <div className="game-grid">
-        <AdventureWorld place={scene.place} time={scene.time || `Tag ${episode.day}`} zone={scene.zone} start={scene.start} destination={scene.destination}
-          arrived={correct || finished} walking={correct} />
+        <AdventureWorld place={scene.place} time={scene.time || `Tag ${episode.day}`} zone={scene.zone}
+          start={firstDay ? scene.start : 24} destination={travels ? scene.destination : firstDay ? scene.start : 24}
+          arrived={correct || finished} walking={correct && travels} anchored={!travels}>
+          <LanguageSceneVisual beats={beats} index={stageIndex} correct={correct} wrong={wrong} finished={finished} scene={scene} firstDay={firstDay} physicalScene={identity === "A1-7" ? "clock" : firstDay ? "door" : undefined} />
+        </AdventureWorld>
         <section className="story" aria-labelledby={taskId}>
           <div>
             <p className="story-kicker">{finished ? "Abenteuer abgeschlossen" : `Szene ${index + 1} · ${scene.place}`}</p>

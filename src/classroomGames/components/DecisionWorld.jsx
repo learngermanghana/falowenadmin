@@ -1,3 +1,4 @@
+import {SceneOutcome, SceneTrail} from "./StorySceneVisuals";
 import C1FocusedGame from "./C1FocusedGame.jsx";
 import GameEnglishHelp from "./GameEnglishHelp.jsx";
 import AdvancedGameScene from "./AdvancedGameScene";
@@ -139,7 +140,12 @@ function LegacyDecisionWorld({id,storageKey,world,language}){
         <p>{world.intro}</p>
         {(immersive || advancedDebate) ? <GameProgress label={copy.round} value={history.length} max={world.rounds.length}/> : <progress aria-label={copy.round} value={history.length} max={world.rounds.length} />}
       </header>
-      <AdvancedGameScene kind={world.scene || sceneKind(id+" "+world.title)} level={id.split(":")[0]} language={language} step={history.length} total={world.rounds.length} phase={done?"done":selected?"selected":"ready"} location={done?undefined:round.title}/>
+      <AdvancedGameScene kind={world.scene || sceneKind(id+" "+world.title)} level={id.split(":")[0]} language={language} step={history.length} total={world.rounds.length} phase={done?"done":selected?"selected":"ready"} location={done?undefined:round.title}
+        stationary={language==="sw"}
+        overlay={language==="sw" && <>
+          {selected && <SceneOutcome kind="dialogue" icon="💬" label={copy.result}>{selected[2]}</SceneOutcome>}
+          <SceneTrail label={copy.history} entries={history.map(choice=>({icon:"✓",label:choice[0]}))}/>
+        </>}/>
       {advancedDebate && <B2Dashboard labels={world.labels} confirmed={decisionTotals(history,world.labels.length)} preview={totals} history={history} rounds={world.rounds} kind={world.scene||sceneKind(id+" "+world.title)} done={done}/>}
       {immersive && <B1Story world={world} history={history} selected={selected}/>}
       {advancedDebate && !done && <B2Evidence world={world} chosen={chosenEvidence} onToggle={toggleEvidence}/>}

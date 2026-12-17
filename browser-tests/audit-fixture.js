@@ -2,6 +2,8 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import CityLocationAdventure from "../src/classroomGames/components/CityLocationAdventure.jsx";
 import { VISUAL_GAMES } from "../src/classroomGames/data/a1VisualGames.js";
+import { getTopicGame } from "../src/classroomGames/data/topicGames.js";
+import CurriculumGame from "../src/classroomGames/components/CurriculumGame.jsx";
 import ClassroomGame from "../src/components/ClassroomGame.jsx";
 import SwahiliClassroomGame from "../src/components/SwahiliClassroomGame.jsx";
 import { teachingSlides } from "../src/data/teachingSlides.js";
@@ -29,6 +31,12 @@ if (clothingChapter) games.push({
 });
 const root = createRoot(document.querySelector("#root"));
 window.gameAudit = {
+  openAdvancedStory(id) {
+    const [level, day] = id.split(":");
+    const topic = getTopicGame(level, Number(day));
+    if (!topic) throw new Error("Unknown story " + id);
+    root.render(React.createElement("article", {key:id, "data-game":id}, React.createElement(CurriculumGame,{topic})));
+  },
   openCityLayout() {
     root.render(React.createElement("article", { className: "city-games", key: "city-layout", style: { width: "100%", maxWidth: 860, padding: 8 } }, React.createElement(CityLocationAdventure, {kind:"station",storageKey:"audit:responsive-station",character:"kwame",onBest:()=>{}})));
   },
