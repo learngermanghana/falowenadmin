@@ -125,3 +125,13 @@
 .social-books-preview img { width: 100%; max-height: 480px; object-fit: contain; border-radius: 12px; background: #eff4f6; }
 .social-books-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .social-books-download { display: inline-block; padding: 10px 14px; border-radius: 8px; background: #123f37; color: white; text-decoration: none; font-weight: 700; }
+
+/* Multi-class public registration poster */
+.social-upcoming-list{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:8px;max-height:400px;overflow:auto}
+.social-upcoming-list li{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:12px;border:1px solid #dce5ef;border-radius:10px;padding:10px;background:#f8fafc}
+.social-upcoming-list li>strong{background:#e5eefb;color:#19477f;border-radius:7px;padding:9px 3px;text-align:center;font-size:15px}
+.social-upcoming-list b,.social-upcoming-list time{display:block;overflow-wrap:anywhere}
+.social-upcoming-list b{font-size:14px;color:#152e4c}.social-upcoming-list time{font-size:13px;color:#607086;margin-top:3px}
+.social-upcoming-preview{padding:12px;background:#e8edf5;border-radius:12px;display:grid;place-items:center;min-width:0}
+.social-upcoming-preview canvas{display:block;width:100%;height:auto;max-width:600px;box-shadow:0 8px 24px #0c244233;border-radius:6px}
+.social-upcoming-pagination{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}

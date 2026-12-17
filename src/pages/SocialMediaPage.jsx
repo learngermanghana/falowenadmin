@@ -20,6 +20,7 @@ import {
   createClassCampaign, classCampaignCaption, classCampaignManifest, campaignLearningFormat, isSafeCampaignUrl, makeCampaignZip,
 } from "../utils/socialClassCampaign.js";
 import MarketingMediaLibrary from "../components/MarketingMediaLibrary.jsx";
+import SocialUpcomingClasses from "../components/SocialUpcomingClasses.jsx";
 import "./SocialMediaPage.css";
 
 const FORMATS = [
@@ -574,6 +575,7 @@ function SocialMediaWorkspace({language, restricted}) {
   const renderVersionRef = useRef(0);
   const isNarrow = useNarrowWorkspace();
   const [activeTab, setActiveTab] = useState("posters");
+  const [allUpcoming, setAllUpcoming] = useState(false);
   const [campaignMode, setCampaignMode] = useState(!swahili);
   const [campaignSlideId, setCampaignSlideId] = useState("registration");
   const [includeQr, setIncludeQr] = useState(true);
@@ -645,7 +647,7 @@ function SocialMediaWorkspace({language, restricted}) {
   }, [language, restricted]);
 
   useEffect(() => {
-    if (activeTab !== "posters") return undefined;
+    if (activeTab !== "posters" || allUpcoming) return undefined;
     const renderVersion = ++renderVersionRef.current;
     let cancelled = false;
     setRendering(true);
@@ -670,7 +672,7 @@ function SocialMediaWorkspace({language, restricted}) {
     return () => {
       cancelled = true;
     };
-  }, [previewDraft, template, previewFormat, photoSrc, photoControls, posterSignature, activeTab, includeQr, qrValue]);
+  }, [previewDraft, template, previewFormat, photoSrc, photoControls, posterSignature, activeTab, allUpcoming, includeQr, qrValue]);
 
   const chooseClass = (classId) => {
     setSelectedClassId(classId);
@@ -845,7 +847,11 @@ function SocialMediaWorkspace({language, restricted}) {
         </>}
         {!restricted && <button type="button" className="social-studio-tab" aria-pressed={activeTab === "media"} onClick={() => setActiveTab("media")}>Marketing Media</button>}
       </nav>
-      {!restricted && activeTab === "media" ? <MarketingMediaLibrary /> : swahili && activeTab !== "posters" ? <SocialKiswahiliPosts key={activeTab} category={activeTab} /> : activeTab === "books" ? <SocialBookPromotions /> : activeTab === "challenges" ? <SocialGermanChallenges /> : activeTab === "ads" ? <SocialAdsDictionary /> : activeTab === "reviews" && !restricted ? <SocialStudentReviews /> : (
+      {activeTab === "posters" && <div className="social-studio-tabs" role="group" aria-label="Upcoming classes selection">
+        <button type="button" className="social-studio-tab" aria-pressed={!allUpcoming} onClick={() => setAllUpcoming(false)}>Individual class</button>
+        <button type="button" className="social-studio-tab" aria-pressed={allUpcoming} onClick={() => setAllUpcoming(true)}>All upcoming classes</button>
+      </div>}
+      {!restricted && activeTab === "media" ? <MarketingMediaLibrary /> : swahili && activeTab !== "posters" ? <SocialKiswahiliPosts key={activeTab} category={activeTab} /> : activeTab === "books" ? <SocialBookPromotions /> : activeTab === "challenges" ? <SocialGermanChallenges /> : activeTab === "ads" ? <SocialAdsDictionary /> : activeTab === "reviews" && !restricted ? <SocialStudentReviews /> : allUpcoming ? <SocialUpcomingClasses language={language} /> : (
         <div className="social-poster-workspace">
           <section className="social-poster-header">
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between" }}>
