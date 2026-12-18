@@ -6,7 +6,8 @@ export async function requestPricing({ method = "GET", pricing, signal } = {}) {
   const token = await auth.currentUser?.getIdToken();
   if (!token) throw new Error("Sign in again to manage pricing.");
   const response = await fetch(endpoint, {
-    method, signal, cache: "no-store",
+    method,
+    cache: "no-store", signal, cache: "no-store",
     headers: {
       Authorization: "Bearer " + token,
       ...(pricing && { "Content-Type": "application/json" }),
@@ -20,5 +21,5 @@ export async function requestPricing({ method = "GET", pricing, signal } = {}) {
   if (!response.ok || !payload?.pricing) {
     throw new Error(payload?.error || "Could not load or save course pricing.");
   }
-  return payload.pricing;
+  return { ...payload.pricing, promotionTargetsSupported: payload.promotionTargetsSupported === true };
 }
