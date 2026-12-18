@@ -50,6 +50,14 @@ test("every canonical B2, C1 and C2 lesson has its own drafted song", () => {
           .map(section => section.split("\n").filter(line => line && !line.startsWith("[")));
         assert.deepEqual(sections.map(lines => lines.length), [4, 4, 4, 4, 2]);
         assert.deepEqual(sections[1], sections[3]);
+      } else if (song.assignmentKey === "B2-1.2") {
+        // This is a full recorded performance, not a two-minute draft.
+        assert.equal(song.title, "Kreislauf des Lebens");
+        const sections = song.lyrics.split(/\n\n(?=\[)/)
+          .map(section => section.split("\n").filter(line => line && !line.startsWith("[")));
+        assert.deepEqual(sections.map(lines => lines.length), [8, 4, 6, 12, 6, 4, 6, 2]);
+        assert.deepEqual(sections[2], sections[4]);
+        assert.deepEqual(sections[2], sections[6]);
       } else if (song.assignmentKey !== "C1 1") {
         assert.ok(words.length >= 80 && words.length <= 130, song.assignmentKey + " should sing in 2-minute mode");
       }

@@ -95,7 +95,10 @@ test("all B2 days use the stable teaching spine without the old drill stack or w
 
     const stages = buildTeachingPresenterStages(slide, slide.topic);
     const stageIds = stages.map((stage) => stage.id);
-    assert.deepEqual(stageIds, REQUIRED_STAGES, slide.assignmentId + " should use the B2 teaching spine");
+    const expectedStages = slide.assignmentId === "B2-1.2"
+      ? ["intro", "warmup", "course-song", ...REQUIRED_STAGES.slice(2)]
+      : REQUIRED_STAGES;
+    assert.deepEqual(stageIds, expectedStages, slide.assignmentId + " should preserve the B2 teaching spine");
 
     const warmup = stages.find((stage) => stage.id === "warmup");
     const foundation = stages.find((stage) => stage.id === "foundation");

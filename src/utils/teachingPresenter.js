@@ -2346,15 +2346,15 @@ export function buildTeachingPresenterStages(slide = {}, topicLabel = "") {
       teacherPurpose: {student: "Bearbeite die vorhandene B1-Workbook-Aufgabe und begründe deine Aussagen.", teacher: "Aufgabe, Gliederung und Ideen getrennt zeigen. Keine neue Abgabe oder automatische Bewertung."},
     });
   }
-  // Published C1 lesson songs are optional additions, never replacements for Hören.
-  const c1CourseSong = level === "C1"
+  // Published advanced lesson songs are optional additions, never replacements for Hören.
+  const advancedCourseSong = ["B2", "C1"].includes(level)
     ? getCuratedMusicByAssignment(assignmentId) : null;
-  if (c1CourseSong) {
+  if (advancedCourseSong) {
     const warmup = filtered.findIndex(stage => stage.id === "warmup");
     if (warmup >= 0) filtered.splice(warmup + 1, 0, {
       id: "course-song", type: "list", variant: "interactive-music-video",
-      kicker: "Musik · Optional", title: c1CourseSong.title, suggestedMinutes: 0,
-      musicVideo: { ...c1CourseSong, usePublishedSong: true },
+      kicker: "Musik · Optional", title: advancedCourseSong.title, suggestedMinutes: 0,
+      musicVideo: { ...advancedCourseSong, usePublishedSong: true },
       teacherPurpose: {
         student: "Höre das Lied und beantworte die Einstiegsfrage.",
         teacher: "Optionales Lernlied. Das eigentliche Hören und die Workbook-Aufgaben bleiben unverändert.",
