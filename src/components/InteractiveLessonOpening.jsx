@@ -111,7 +111,8 @@ export default function InteractiveLessonOpening({ stage, slide }) {
       // Use the staff-only signer for approved classroom recordings. The legacy
       // Day 17 learner signer checks student enrolment and can deny staff access.
       const isA2Day17Classroom = lesson.listening.level === "A2" && lesson.listening.day === 17;
-      const useStablePath = Boolean(stablePath && (swahili || isA2Day17Classroom || (lesson.listening.level === "A2" && [13, 14, 15, 16].includes(lesson.listening.day))));
+      const isB1Day4Classroom = lesson.listening.level === "B1" && lesson.listening.day === 4;
+      const useStablePath = Boolean(stablePath && (swahili || isB1Day4Classroom || isA2Day17Classroom || (lesson.listening.level === "A2" && [13, 14, 15, 16].includes(lesson.listening.day))));
       let { response, data } = await requestSignedAudio(useStablePath ? stablePath : audioEndpoint, useStablePath);
       if (!useStablePath && !swahili && stablePath && [400,404].includes(response.status)) {
         const fixed = await requestSignedAudio(stablePath, true);

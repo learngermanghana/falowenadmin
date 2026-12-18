@@ -1,3 +1,4 @@
+import { B1_DAY4_AUDIO_KEY } from "../data/b1Day4Listening.js";
 import { B1_DAY3_AUDIO_KEY } from "../data/b1Day3Listening.js";
 
 // Exact keys mirror the staff-only server classroom recording registry.
@@ -13,6 +14,7 @@ export const CLASSROOM_RECORDING_KEYS=Object.freeze({
   "SWAHILI-B1-27": "swahili/B1/day-27/kuntunza.mp3",
   "SWAHILI-B1-26": "swahili/B1/day-26/swahili-listening matitizo.mp3",
   "B1-3": B1_DAY3_AUDIO_KEY,
+  "B1-4": B1_DAY4_AUDIO_KEY,
   "B1-2": "b1/day-02/falowen-b1-hoeren-freunde-furs-leben.mp3",
   "B1-1": "b1/day-01/falowen-b1-hoeren-traumwelten.mp3",
   "B1-28": "b1/day-28/klimafreundlich-leben.mp3",
