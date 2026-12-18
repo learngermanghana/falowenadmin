@@ -18,7 +18,8 @@ export function makePromotionPosterOptions(pricing, program, now = Date.now()) {
   const ends = Date.parse(promo?.endsAt);
   if (promo?.enabled !== true || !Number.isInteger(promo.percent) || promo.percent < 1 || promo.percent > 99 ||
       !Number.isFinite(starts) || !Number.isFinite(ends) || starts >= ends || now >= ends) return [];
-  return coursePricingFields.filter(field => field.program === program).flatMap(field => {
+  return coursePricingFields.filter(field => field.program === program &&
+    (!promo.targets || promo.targets.includes(program + ":" + field.level))).flatMap(field => {
     const original = pricing.prices?.[program]?.[field.level] ?? (program === "german" ? 3000 : null);
     if (typeof original !== "number" || !Number.isFinite(original) || original <= 0) return [];
     // Same pesewa rounding as the Campus pricing API.
