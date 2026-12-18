@@ -51,6 +51,9 @@ export default function CoursePricingPanel() {
     event.preventDefault();
     try {
       const pricing = parseCoursePricing(form);
+      if (pricing.promotion?.targets && !saved.promotionTargetsSupported) {
+        throw new Error("Course targeting is not available on the pricing server yet. No changes were saved.");
+      }
       return savePricing(pricing, "Course pricing saved.");
     } catch (reason) {
       setError(reason.message);
@@ -85,19 +88,20 @@ export default function CoursePricingPanel() {
       {!form && (error
         ? <button type="button" onClick={() => { setError(""); setReload(current => current + 1); }}>Retry</button>
         : <p role="status">Loading current prices…</p>)}
-      {form && <form onSubmit={submit} style={{ display: "grid", gap: 16 }}>
+      {form && <form noValidate onSubmit={submit} style={{ display: "grid", gap: 16 }}>
         <fieldset disabled={busy}>
           <legend>Standard course prices (GHS)</legend>
-          <p>Leave a field blank to use the existing course fee. Public Kiswahili A1 needs an explicit price to join a promotion; university invitations stay complimentary.</p>
+          <p>Leave a field blank to use the existing course fee. Public Kiswahili A1 needs an explicit price to join a promotion. The B2 and C1 self-study courses keep their separate GH₵2,000 fee; university invitations stay complimentary.</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: 12 }}>
             {coursePricingFields.map(({ key, label }) => {
-              const base = Number(form[key]);
+              const base = form[key]?.trim() ? Number(form[key].replaceAll(",", "")) : key.startsWith("german-") ? 3000 : NaN;
+              const campaignEligible = form.targets == null || form.targets.includes(key.replace("-", ":"));
               const discountPreview = Number.isFinite(base) && base >= 10 && Number.isInteger(percent) && percent >= 1 && percent <= 99;
               return <label key={key} style={{ display: "grid", gap: 4 }}>
                 {label}
-                <input name={key} type="number" inputMode="decimal" min="10" max="100000" step="0.01"
+                <input name={key} type="text" inputMode="decimal"
                   placeholder="Existing course fee" value={form[key]} onChange={change} />
-                {form.enablePromotion && discountPreview && <small>With offer: {money.format(discountedCoursePrice(base, percent))}</small>}
+                {form.enablePromotion && campaignEligible && discountPreview && <small>With offer: {money.format(discountedCoursePrice(base, percent))}</small>}
               </label>;
             })}
           </div>
@@ -107,7 +111,28 @@ export default function CoursePricingPanel() {
           <div style={{ display: "grid", gap: 8 }}>
             <label><input name="enablePromotion" type="checkbox" checked={form.enablePromotion} onChange={change} /> Enable the timed offer</label>
             <p>The offer starts and ends automatically at the times below. No special signup link is needed.</p>
+            {promotionStatus === "Ended" && !form.enablePromotion && <p>The previous offer ended. You can save course prices or enable a new offer.</p>}
             {form.enablePromotion && <>
+              <label>Courses included <select value={form.targets == null ? "all" : "selected"} onChange={event => {
+                const targets = event.target.value === "all" ? null : [];
+                setForm(current => ({ ...current, targets }));
+              }}>
+                <option value="all">All eligible courses</option>
+                <option value="selected">Selected courses only</option>
+              </select></label>
+              {form.targets != null && <fieldset>
+                <legend>Select courses for this offer</legend>
+                {coursePricingFields.map(({ program, level, label }) => {
+                  const target = program + ":" + level;
+                  return <label key={target} style={{ display: "block" }}><input type="checkbox"
+                    checked={form.targets.includes(target)} onChange={event => {
+                      const checked = event.target.checked;
+                      setForm(current => ({ ...current, targets: checked
+                        ? [...current.targets, target]
+                        : current.targets.filter(value => value !== target) }));
+                    }} /> {label}{program === "german" && ["B2", "C1"].includes(level) ? " (live classes only)" : ""}</label>;
+                })}
+              </fieldset>}
               <label>Discount (%) <input name="percent" type="number" min="1" max="99" step="1"
                 value={form.percent} onChange={change} required /></label>
               <label>Starts (Ghana time, UTC) <input name="startsAt" type="datetime-local"
