@@ -16,11 +16,12 @@ function ghanaDate(value) {
   return Number.isFinite(millis) && ghanaInput(new Date(millis).toISOString()) === value ? millis : NaN;
 }
 
-export function toPricingForm({ prices = {}, promotion } = {}) {
+export function toPricingForm({ prices = {}, promotion } = {}, now = Date.now()) {
   return {
     ...Object.fromEntries(coursePricingFields.map(({ program, level, key }) =>
       [key, prices[program]?.[level] == null ? "" : String(prices[program][level])])),
-    enablePromotion: promotion?.enabled === true,
+    enablePromotion: ["Active", "Scheduled"].includes(getPromotionStatus(promotion, now)),
+    targets: promotion?.targets ?? null,
     percent: promotion == null ? "30" : String(promotion.percent),
     startsAt: ghanaInput(promotion?.startsAt),
     endsAt: ghanaInput(promotion?.endsAt),
@@ -37,14 +38,14 @@ export function getPromotionStatus(promotion, now = Date.now()) {
 export const discountedCoursePrice = (amount, percent) =>
   Math.round(Math.round(amount * 100) * (100 - percent) / 100) / 100;
 
-const hasCentPrecision = value => /^\d+(?:\.\d{1,2})?$/.test(value);
+const hasCentPrecision = value => /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(value);
 
 export function parseCoursePricing(form, now = Date.now()) {
   const prices = {};
   for (const { program, level, key, label } of coursePricingFields) {
     const value = form[key]?.trim();
     if (!value) continue;
-    const amount = Number(value);
+    const amount = Number(value.replaceAll(",", ""));
     if (!hasCentPrecision(value) || amount < 10 || amount > 100000) {
       throw new Error(label + " must be from GH₵10 to GH₵100,000, with up to two decimal places.");
     }
@@ -62,12 +63,24 @@ export function parseCoursePricing(form, now = Date.now()) {
   if (!Number.isFinite(startsAt) || !Number.isFinite(endsAt) || endsAt <= startsAt || endsAt <= now) {
     throw new Error("Enter valid Ghana start and end times. The end must be after the start and still in the future.");
   }
-  for (const amount of Object.values(prices).flatMap(Object.values)) {
-    if (discountedCoursePrice(amount, percent) < 10) {
+  const { targets } = form;
+  const known = new Set(coursePricingFields.map(({ program, level }) => program + ":" + level));
+  if (targets != null && (!Array.isArray(targets) || !targets.length ||
+    targets.some(key => !known.has(key)) || new Set(targets).size !== targets.length)) {
+    throw new Error("Choose at least one course for the timed offer.");
+  }
+  if (targets?.includes("swahili:A1") && prices.swahili?.A1 == null) {
+    throw new Error("Enter a standard price before including Kiswahili A1.");
+  }
+  for (const { program, level } of coursePricingFields) {
+    if (targets && !targets.includes(program + ":" + level)) continue;
+    const amount = prices[program]?.[level];
+    if (amount != null && discountedCoursePrice(amount, percent) < 10) {
       throw new Error("The offer would reduce a custom price below GH₵10. Lower the discount or raise the standard price.");
     }
   }
   return { prices, promotion: {
     enabled: true, percent, startsAt: new Date(startsAt).toISOString(), endsAt: new Date(endsAt).toISOString(),
+    ...(targets == null ? {} : { targets: [...targets].sort() }),
   } };
 }
