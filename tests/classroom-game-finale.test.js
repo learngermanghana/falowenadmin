@@ -116,7 +116,10 @@ test("classroom game experience retains transient storage and approved public mu
  const dispatcher=read("CurriculumGame.jsx"),frame=read("GameSoundFrame.jsx"),music=read("GameSoundtrack.jsx");
  assert.match(dispatcher,/level=\{topic\?\.level/);
  assert.match(frame,/GameSoundtrack/);assert.match(frame,/subscribeToGameReaction/);
- assert.match(music,/https:\/\/www\.falowen\.app\/music\/catalog\.json/);
- assert.match(music,/song\.approved===true/);assert.doesNotMatch(music,/autoPlay/);
+ assert.match(music,/const origin = "https:\/\/www\.falowen\.app"/);
+ assert.match(music,/fetch\(origin \+ \(sw \? "\/music\/swahili-catalog\.json" : "\/music\/catalog\.json"\)/);
+ assert.match(music,/song\.approved === false \|\| \(!sw && song\.approved !== true\)/);
+ assert.match(music,/song\.audioUrl === origin \+ "\/api\/music\?track=" \+ encodeURIComponent\(song\.id\)/);
+ assert.doesNotMatch(music,/autoPlay/);
  for(const name of ["RailwayJourney.jsx","RestaurantServiceGame.jsx","JobInterviewGame.jsx"]){assert.match(read(name),/classroomStorage as localStorage/);assert.match(read(name),/GameProgress/);assert.doesNotMatch(read(name),/useGameCheckpoint/);}
 });
