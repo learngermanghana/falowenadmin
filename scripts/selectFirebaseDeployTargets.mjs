@@ -85,6 +85,25 @@ export function selectFirebaseDeployTargets({ changedPaths, predeployPaths = [],
   if (full || changedPaths === null) return { mode: "full", targets: [], reason: "Full deployment or no reliable successful baseline." };
   const targets = new Set();
   const predeploy = new Set(predeployPaths);
+  // Day 8 changes only the Swahili worker wiring and its result publisher.
+  // Never let this rollout pull another unpublished backend change into production.
+  if (changedPaths.includes("functions/swahiliDayEightContract.mjs") &&
+      changedPaths.includes("functions/swahiliAutomaticMarking.js")) {
+    const scopedFunctions = new Set([
+      "functions/index.js", "functions/swahiliAutomaticMarking.js",
+      "functions/swahiliAutomaticMarking.test.cjs", "functions/swahiliDayEightContract.mjs",
+      "functions/swahiliResults.js", "functions/swahiliResults.test.cjs",
+    ]);
+    const otherBackend = changedPaths.filter(path =>
+      (path.startsWith("functions/") && !scopedFunctions.has(path)) ||
+      (path.startsWith("scripts/") && path !== "scripts/selectFirebaseDeployTargets.mjs") ||
+      path === "firebase.json" || /^firestore\./.test(path) || predeploy.has(path) ||
+      /^\.github\/workflows\/deploy-/.test(path) ||
+      /^(src\/data\/(answers_dictionary\.json|courseMarkingSnapshot\.json|a2WritingTaskSpecs\.js)|src\/utils\/(canonicalCourseReference|questionAwareWritingMarking|a1WritingTaskEvidence|objectiveMarking|autoMarking|submissionSections|writingTaskEvidence)\.js|src\/services\/markingService\.js)$/.test(path));
+    if (otherBackend.length) throw new Error("Swahili-only release blocked by other backend changes: " + otherBackend.join(", "));
+    return { mode: "targeted", targets: ["markSwahiliWorkbookAutomatically", "publishSwahiliTutorResult"], reason: "Only the Swahili Day 8 marker and result publisher changed." };
+  }
+
   // The index module exports every function. It is safe to target only the API
   // specifically when the only changed function sources are its route registration
   // and the new lyric-handler module. Any other function modification remains full.
@@ -153,6 +172,11 @@ export function writeDeployPlan({ before, triggerBefore, head, full, outputPath,
   if (!full && triggerBefore) {
     const triggerPlan = selectFirebaseDeployTargets({ changedPaths: readChangedPaths(triggerBefore, head, readGit), predeployPaths });
     if (triggerPlan.mode === "skip") plan = triggerPlan;
+    if (triggerPlan.targets.includes("markSwahiliWorkbookAutomatically") &&
+        triggerPlan.targets.includes("publishSwahiliTutorResult") &&
+        !readChangedPaths(before, head, readGit)) {
+      throw new Error("Swahili-only release requires a verified previous Firebase deployment.");
+    }
   }
   // Only a runtime change needs recovery of earlier failed function changes.
   // Skipped workflow-only runs are excluded from the successful baseline below.
