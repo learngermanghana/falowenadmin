@@ -1,6 +1,8 @@
 const { createHash, randomUUID } = require("node:crypto");
 const { isTransientMarkingError } = require("./markingReliability");
 const { resolveDayFourAnswerReference } = require("./swahiliResults");
+const { SWAHILI_DAY_EIGHT_KEY, SWAHILI_DAY_EIGHT_LESSON, SWAHILI_LEGACY_DAY_EIGHT_WRITING, swahiliDayEightVariant,
+  hasCompleteSwahiliDayEightV2, validateSwahiliDayEightReference } = require("./swahiliDayEightContract.mjs");
 const writingPrompts = require("./swahili-writing-prompts.json");
 
 const CONTRACT = "swahili-workbook-v1";
@@ -37,22 +39,27 @@ function keyedDecision(lesson, row) {
   return null;
 }
 
-function workbookEvidence(work) {
-  const reference = resolveDayFourAnswerReference(work.lessonId, work.readingVersion, work.contentVersion);
-  const prompts = writingPrompts[work.lessonId];
+function workbookEvidence(work, revisedDayEightReference) {
+  const dayEight = work.lessonId === SWAHILI_DAY_EIGHT_LESSON;
+  const variant = dayEight && swahiliDayEightVariant(work);
+  if (dayEight && !variant) return null;
+  const reference = variant === "revised" ? revisedDayEightReference
+    : resolveDayFourAnswerReference(work.lessonId, work.readingVersion, work.contentVersion);
+  const prompts = variant === "legacy" ? {
+    response: SWAHILI_LEGACY_DAY_EIGHT_WRITING,
+  } : writingPrompts[work.lessonId];
   if (!reference || !prompts || (work.listeningTeacherLed === true && work.lessonId !== "swahili-day-8") || (work.lessonId === "swahili-day-4" && work.readingVersion !== 2)
       || (work.lessonId === "swahili-day-12" && work.contentVersion !== 3)
       || (work.lessonId === "swahili-day-13" && ![3,4].includes(work.contentVersion))) return null;
   const optionalListeningSkipped = work.lessonId === "swahili-day-1" &&
     !Object.values(work.listeningAnswers || {}).some(value => typeof value === "string" && value.trim());
-  const sections = optionalListeningSkipped || work.lessonId === "swahili-day-8" ? ["reading"] : ["reading", "listening"];
+  const sections = optionalListeningSkipped || variant === "legacy" ? ["reading"] : ["reading", "listening"];
   const objective = sections.flatMap(section =>
     Object.entries(reference[section] || {}).map(([id, key]) => ({
       id: `${section}/${id}`, prompt: key.prompt, expected: key.answer,
       answer: work[`${section}Answers`]?.[id],
     })));
   const writing = Object.entries(prompts).map(([id, prompt]) => ({ id, prompt, answer: work.writing?.[id] }));
-  if (work.lessonId === "swahili-day-8" && Object.keys(work.listeningAnswers || {}).some(id => String(work.listeningAnswers[id] || "").trim())) return null;
   const unexpectedAnswer = ["reading", "listening"].some(section =>
     Object.entries(work[`${section}Answers`] || {}).some(([id, answer]) => typeof answer === "string" &&
       answer.trim() && !Object.hasOwn(reference[section] || {}, id)));
@@ -81,13 +88,17 @@ function validateExaminer(result, questions, writing, { checkEvidence = true } =
   return { decisions, writingScore: 5 * CRITERIA.reduce((sum, key) => sum + scores[key], 0), result };
 }
 
-async function assessSwahiliWorkbook(work, examine) {
-  const evidence = workbookEvidence(work);
+async function assessSwahiliWorkbook(work, examine, loadReference = async () => null) {
+  const revised = swahiliDayEightVariant(work) === "revised";
+  if (revised && !hasCompleteSwahiliDayEightV2(work)) return { reason: "missing_reference_or_work" };
+  const reference = revised && validateSwahiliDayEightReference(await loadReference(SWAHILI_DAY_EIGHT_KEY));
+  if (revised && !reference) return { reason: "missing_reference_or_work" };
+  const evidence = workbookEvidence(work, reference);
   if (!evidence) return { reason: "missing_reference_or_work" };
   const undecided = [];
   let exactCorrect = 0;
   for (const row of evidence.objective) {
-    const decision = keyedDecision(work.lessonId, row);
+    const decision = revised ? normalize(row.answer) === normalize(row.expected) : keyedDecision(work.lessonId, row);
     if (decision === null) undecided.push(row);
     else exactCorrect += Number(decision);
   }
@@ -170,7 +181,7 @@ function existingReviewDisposition(prior, { uid, lessonId, submissionVersion }) 
   };
 }
 
-function createSwahiliAutomaticMarkingWorker({ db, examine, serverTimestamp, now = Date.now }) {
+function createSwahiliAutomaticMarkingWorker({ db, examine, serverTimestamp, loadReference, now = Date.now }) {
   return async ({ data, params = {} }) => {
     const snap = data?.after;
     const work = snap?.data();
@@ -214,7 +225,7 @@ function createSwahiliAutomaticMarkingWorker({ db, examine, serverTimestamp, now
       assessment = attempt > 2 ? { reason: "marking_service_error" } : await assessSwahiliWorkbook(work, async input => {
         await require("./learnerAiConsent").requireConsent(db, uid);
         return examine(input);
-      });
+      }, loadReference);
     } catch (error) {
       assessment = { reason: error.code === "AI_CONSENT_REQUIRED" ? "tutor_review_requested" : "marking_service_error" };
       if (attempt < 2 && isTransientMarkingError(error)) retryError = error;

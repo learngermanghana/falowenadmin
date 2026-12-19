@@ -1,8 +1,10 @@
+import { SWAHILI_DAY_EIGHT_LESSON, SWAHILI_LEGACY_DAY_EIGHT_WRITING, swahiliDayEightVariant } from "../../functions/swahiliDayEightContract.mjs";
 import { B2_WRITING_CRITERIA, B2_SCORE_DESCRIPTORS, B2_READING_IDS, scoreB2PilotRubric } from "../utils/swahiliB2Rubric";
+import swahiliWritingPrompts from "../../functions/swahili-writing-prompts.json";
 import answerKeys from "../../functions/swahili-answers.json";
 import MarkingSectionTabs from "../components/MarkingSectionTabs.jsx";
 import { useEffect, useState } from "react";
-import { loadAllSwahiliMarkingPage, loadSwahiliMarkingPage, loadSwahiliRoster, loadSwahiliStudentSubmission, loadSwahiliReview, loadSwahiliReviewStatuses, saveSwahiliReview, retryQueuedSwahiliDelivery, watchSwahiliReview, retrySwahiliMarking, canRetrySwahiliMarking } from "../services/swahiliMarkingService";
+import { loadAllSwahiliMarkingPage, loadSwahiliMarkingPage, loadSwahiliRoster, loadSwahiliStudentSubmission, loadSwahiliDayEightReference, loadSwahiliReview, loadSwahiliReviewStatuses, saveSwahiliReview, retryQueuedSwahiliDelivery, watchSwahiliReview, retrySwahiliMarking, canRetrySwahiliMarking } from "../services/swahiliMarkingService";
 import { filterSwahiliMarkingRows, getSwahiliMarkingIssue, getSwahiliReviewStatus, swahiliLessonKey, isB2LessonKey } from "../utils/swahiliReviewQueue";
 
 const MARKING_ISSUES = {
@@ -12,6 +14,7 @@ const MARKING_ISSUES = {
   failed_assessment: "The assessment or writing score is below the publication threshold.",
   marking_service_error: "The marking service could not finish.",
   delayed: "Marking has been pending for over 15 minutes. Check the workbook before deciding whether to mark manually.",
+  tutor_review_requested: "AI marking was not run because current learner consent was unavailable. Mark this submission manually.",
   existing_result: "An existing result requires tutor review before it can be replaced.",
 };
 
@@ -50,7 +53,21 @@ const emailMessages = {
 };
 
 function SubmissionReview({ submission, day, onReviewSaved }) {
-  const reference = answerKeys[submission.lessonId] || {};
+  const isDayEight = submission.lessonId === SWAHILI_DAY_EIGHT_LESSON;
+  const dayEightVariant = swahiliDayEightVariant(submission);
+  const [dayEightKey, setDayEightKey] = useState(null);
+  useEffect(() => {
+    let active = true;
+    if (dayEightVariant === "revised") {
+      loadSwahiliDayEightReference()
+        .then(key => { if (active) setDayEightKey({ submission, key }); })
+        .catch(() => { if (active) setDayEightKey({ submission, key: null }); });
+    }
+    return () => { active = false; };
+  }, [submission, dayEightVariant]);
+  const protectedKey = dayEightKey?.submission === submission ? dayEightKey.key : null;
+  const reference = (isDayEight && dayEightVariant !== "legacy"
+    ? protectedKey : answerKeys[submission.lessonId]) || {};
   const isLegacyDayFour = submission.lessonId === "swahili-day-4" && Number(submission.readingVersion || 1) < 2;
   const isLegacyDayThirteen = submission.lessonId === "swahili-day-13" && Number(submission.contentVersion) !== 4;
   const isLegacyDayFifteen = submission.lessonId === "swahili-day-15" && Number(submission.contentVersion || 1) === 1;
@@ -139,11 +156,22 @@ function SubmissionReview({ submission, day, onReviewSaved }) {
       <p>{loading ? "Loading feedback…" : { awaiting_review: "Awaiting review", reviewed: "Reviewed", needs_revision: "Needs revision" }[reviewState]}</p>
       {Object.keys(LESSONS[day].writing).length > 0 && <section>
         <h4>Teil 2 · Kuandika</h4>
+        {dayEightVariant === "legacy" && <p>{SWAHILI_LEGACY_DAY_EIGHT_WRITING}</p>}
+        {dayEightVariant === "revised" && <p>{swahiliWritingPrompts[SWAHILI_DAY_EIGHT_LESSON].response}</p>}
         {day === 27 && !submission.writing?.essay && <p>Hakuna insha iliyowasilishwa. Kazi za awali za Somo la 19 zinaweza kuwa za kusikiliza pekee.</p>}
         {day === 26 && !submission.writing?.essay && <p>Hakuna insha iliyowasilishwa. Kazi za awali za Somo la 18 zinaweza kuwa za kusoma na kusikiliza pekee.</p>}
         {Object.entries(LESSONS[day].writing).map(([key, label]) => (
-          <p key={key}><strong>{label}</strong> {String(submission.writing?.[key] ?? "—")}<br /><small>{"Model response (accept suitable alternatives)"}: {reference.writing[label]}</small></p>
+          <p key={key}><strong>{label}</strong> {String(submission.writing?.[key] ?? "—")}{!isDayEight && reference.writing?.[label] && <><br /><small>Model response (accept suitable alternatives): {reference.writing[label]}</small></>}</p>
         ))}
+      </section>}
+      {isDayEight && !readingReference && <section>
+        <h4>Day 8 submitted answers</h4>
+        <p>{dayEightVariant === "revised" && dayEightKey?.submission !== submission
+          ? "Loading the protected Day 8 marking reference…" : "No matching Day 8 reference is available. Do not use classroom-code answers to mark the revised task."}</p>
+        {["reading", "listening"].map(section => <ul key={section} aria-label={section}>
+          {Object.entries(submission[`${section}Answers`] || {}).map(([key, value]) =>
+            <li key={key}><strong>{key}</strong> {String(value)}</li>)}
+        </ul>)}
       </section>}
       {Object.keys(readingReference || {}).length > 0 && <section>
         <h4>Teil 3 · Kusoma</h4>

@@ -2589,7 +2589,7 @@ exports.markSwahiliWorkbookAutomatically = onDocumentWritten({
   document: "users/{uid}/swahiliLessons/{lessonDoc}", secrets: [openAiApiKeySecret],
   timeoutSeconds: 180, memory: "512MiB", maxInstances: 2, concurrency: 1, retry: true,
 }, require("./swahiliAutomaticMarking").createSwahiliAutomaticMarkingWorker({
-  db, examine: examineSwahiliWorkbook, serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+  db, examine: examineSwahiliWorkbook, loadReference: loadAnswerKeyRegistryEntry, serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
 }));
 
 // Marking runs on Firebase, using the same generated pipeline as tutor marking.

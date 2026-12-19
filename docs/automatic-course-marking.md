@@ -65,9 +65,20 @@ publish automatically. Objective questions and writing each contribute half
 the score. Speaking remains classroom practice. Day 1 listening may be skipped
 in full, as in the learner workbook.
 
+Kiswahili A1 Day 8 keeps the three-answer, no-listening classroom-code workbook
+separate from the revised five-reading/five-listening family workbook. Complete
+revised submissions use the staff-only `answerKeyRegistry/swahili-day-8-v2`
+document (`lessonId: "swahili-day-8"`, `version: 2`, `reading` and `listening`
+maps keyed by current question ID with `prompt` and `answer` strings). Provision
+that document from the reviewed teacher key before enabling automated marking
+for the revised task. The worker does not use the legacy key if the protected
+key or required answers are missing. The revised teacher key is not copied to
+learner-visible review records. Existing flagged work and published results are
+not changed by release alone.
+
 The Swahili Marking page opens on **Marking issues**. Low confidence,
 disagreement, incomplete or unsupported work, failed assessments, existing
-results, and exhausted service failures require a tutor decision. Manual
+results, missing current AI consent, and exhausted service failures require a tutor decision. Manual
 submissions and the manual marking editor remain available. Pending work
 appears as a count for the loaded pages. Passed results use the existing
 Kiswahili result, Sheet upsert and email flow. Manual decisions take precedence;

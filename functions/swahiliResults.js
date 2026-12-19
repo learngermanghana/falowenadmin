@@ -1,3 +1,4 @@
+const { SWAHILI_DAY_EIGHT_LESSON, swahiliDayEightVariant } = require("./swahiliDayEightContract.mjs");
 const { updateSwahiliDeliveryStatus } = require("./swahiliDeliveryStatus");
 const answerKeys = require("./swahili-answers.json");
 const { createHash } = require("node:crypto");
@@ -79,7 +80,11 @@ function createSwahiliResultWorker({ db, auth, runtimeConfig, postAnnouncement =
           return null;
         }
         if (delivery.exists) return delivery.data();
-        tx.set(snapshot.ref, { ...(review.lessonId === "swahili-b1-day-28" ? {} : { answerReference: resolveDayFourAnswerReference(review.lessonId, submission.data()?.readingVersion, submission.data()?.contentVersion) }), sheetDelivery: "pending", emailDelivery: "pending" }, { merge: true });
+        const work = submission.data();
+        const answerReference = review.lessonId === SWAHILI_DAY_EIGHT_LESSON && swahiliDayEightVariant(work) !== "legacy"
+          ? null // Do not publish the protected v2 teacher reference to the learner.
+          : resolveDayFourAnswerReference(review.lessonId, work?.readingVersion, work?.contentVersion);
+        tx.set(snapshot.ref, { ...(review.lessonId === "swahili-b1-day-28" ? {} : { answerReference }), sheetDelivery: "pending", emailDelivery: "pending" }, { merge: true });
         tx.set(scoreRef, {
           program: "swahili", language: "swahili", studentId: uid, studentCode, studentcode: studentCode,
           name: student.name || "", assignment, assignmentId: review.lessonId,

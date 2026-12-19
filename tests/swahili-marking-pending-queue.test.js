@@ -77,3 +77,9 @@ test("automatic work only raises a flag for a marking issue or a delayed job", a
   assert.equal(getSwahiliMarkingIssue({ ...submitted, markingStatus: "completed" }, 16 * 60_000), "");
   assert.equal(getSwahiliMarkingIssue({ ...submitted, markingStatus: "needs_review", markingReason: "examiner_disagreement" }), "examiner_disagreement");
 });
+
+
+test("Swahili staff can distinguish unavailable AI consent from a marking failure", () => {
+  const page = readFileSync(fileURLToPath(new URL("../src/pages/SwahiliMarkingPage.jsx", import.meta.url)), "utf8");
+  assert.match(page, /tutor_review_requested: "AI marking was not run because current learner consent was unavailable/);
+});
