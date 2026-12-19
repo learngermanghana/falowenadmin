@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { createSwahiliResultWorker } = require("./swahiliResults");
 
-function fixture({ currentVersion = 10, program = "swahili", secondaryProgram } = {}) {
+function fixture({ currentVersion = 10, program = "swahili", secondaryProgram, workFields = {}, lessonDoc = "day-1" } = {}) {
   const docs = new Map();
   const email = [];
   const ref = (path) => ({
@@ -11,12 +11,14 @@ function fixture({ currentVersion = 10, program = "swahili", secondaryProgram } 
   });
   const reviewedAt = { seconds: 20, nanoseconds: 1, isEqual: (value) => value === reviewedAt, toDate: () => new Date(20000) };
   const review = {
-    studentId: "uid", program: "swahili", lessonId: "swahili-day-1",
+    studentId: "uid", program: "swahili", lessonId: `swahili-${lessonDoc}`,
     status: "needs_revision", score: 0, feedback: "Review the vowels.",
     submissionVersion: "10:0", reviewedAt,
   };
-  docs.set("swahiliTeacherReviews/uid", review);
-  docs.set("users/uid/swahiliLessons/day-1", { submittedAt: { seconds: currentVersion, nanoseconds: 0 } });
+  const reviewId = lessonDoc === "day-1" ? "uid" : `uid_${lessonDoc}`;
+  const reviewPath = `swahiliTeacherReviews/${reviewId}`;
+  docs.set(reviewPath, review);
+  docs.set(`users/uid/swahiliLessons/${lessonDoc}`, { lessonId: review.lessonId, ...workFields, submittedAt: { seconds: currentVersion, nanoseconds: 0 } });
   const db = {
     doc: ref,
     collection: (name) => ({
@@ -34,7 +36,7 @@ function fixture({ currentVersion = 10, program = "swahili", secondaryProgram } 
     db, auth: { getUser: async () => ({ email: "learner@example.com" }) },
     postAnnouncement: async (_, row) => email.push(row),
   });
-  const event = { data: { after: { id: "uid", ref: ref("swahiliTeacherReviews/uid"), data: () => review } } };
+  const event = { data: { after: { id: reviewId, ref: ref(reviewPath), data: () => review } } };
   return { work, event, docs, email };
 }
 
@@ -110,4 +112,12 @@ test("publishes the Swahili mark for a German-primary dual learner", async () =>
   const score = [...docs].find(([key]) => key.startsWith("scores/"))[1];
   assert.equal(score.program, "swahili");
   assert.equal(email.length, 1);
+});
+
+
+test("revised Day 8 never publishes the legacy key or the protected teacher key on learner-visible results", async () => {
+  const { work, event, docs } = fixture({ lessonDoc: "day-8", workFields: { readingVersion: 2 } });
+  await work(event);
+  assert.equal(docs.get("swahiliTeacherReviews/uid_day-8").answerReference, null);
+  assert.ok([...docs].some(([key]) => key.startsWith("scores/")));
 });

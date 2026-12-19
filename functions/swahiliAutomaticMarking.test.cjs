@@ -194,15 +194,61 @@ test("Day 10 recovers a malformed evidence quote with one additional examiner", 
   assert.equal(result.score,90);
 });
 
-test("Day 8 marks the age/family task with the three-question reference and no invented listening grade", async () => {
-  const work={...workbook("day-8"),listeningTeacherLed:true,writing:{response:"Jina langu ni Amina. Nina miaka ishirini na miwili. Nina watoto wawili."}};
+test("Day 8 marks the legacy classroom-code task with its three-question reference and no listening grade", async () => {
+  const work={...workbook("day-8"),listeningTeacherLed:true,writing:{response:"Darasa letu ni namba kumi na mbili. Msimbo wetu ni 0123: sifuri, moja, mbili, tatu."}};
   const result=await assessSwahiliWorkbook(work,input=>{
-    assert.match(input.writing[0].prompt,/age and family/);
+    assert.match(input.writing[0].prompt,/classroom number.*contact code/);
     assert.equal(input.objective.length,0);
     return examiner(input);
   });
   assert.equal(result.score,90);
   assert.equal((await assessSwahiliWorkbook({...work,listeningAnswers:{unmapped:"yes"}},()=>{throw Error("unknown listening");})).reason,"missing_reference_or_work");
+});
+
+test("Day 8 revised 5+5 workbook uses its private versioned key; all choices are marked deterministically", async () => {
+  const fakeRows = ids => Object.fromEntries(ids.map((id, i) => [id, { prompt: `Synthetic question ${id}`, answer: `Synthetic option ${i + 1}` }]));
+  const key = {
+    lessonId: "swahili-day-8", version: 2,
+    reading: fakeRows(["read-1","read-2","read-3","read-4","read-5"]),
+    listening: fakeRows(["listen-age-b","listen-sibling-age","listen-children","listen-first-child","listen-second-child"]),
+  };
+  const revised = {
+    ...workbook("day-8"), readingAnswers: exactAnswers(key.reading), listeningAnswers: exactAnswers(key.listening),
+    writing: {response:"Nina miaka thelathini. Nina ndugu watatu. Hii ni familia yangu."},
+  };
+  let reads = 0;
+  let exams = 0;
+  const examine = input => {
+    exams++;
+    assert.equal(input.objective.length, 0);
+    assert.match(input.writing[0].prompt, /age and family/);
+    return examiner(input);
+  };
+  const load = id => {
+    reads++;
+    assert.equal(id, "swahili-day-8-v2");
+    return key;
+  };
+  const result = await assessSwahiliWorkbook(revised, examine, load);
+  assert.equal(result.score, 90);
+  assert.match(result.feedback, /10\/10/);
+  assert.equal(result.audit.referenceVersion, 2);
+  assert.equal(reads, 1);
+  assert.equal(exams, 2);
+  const markedWrong = {...revised, readingVersion:2, readingAnswers:{...revised.readingAnswers, "read-5":"Another option"}};
+  assert.equal((await assessSwahiliWorkbook(markedWrong, examine, load)).score, 85);
+
+  const never = () => { throw new Error("Do not grade incomplete or mismatched Day 8 work"); };
+  for (const invalid of [
+    {...revised, listeningAnswers: {}},
+    {...revised, readingAnswers: {...revised.readingAnswers, "unmapped":"Old response"}},
+    {...revised, assignmentVersion: 2, readingVersion: 1},
+    {...revised, readingVersion: 1},
+    {...revised, writing: {response: "x".repeat(4001)}},
+  ]) assert.equal((await assessSwahiliWorkbook(invalid, never, never)).reason, "missing_reference_or_work");
+  for (const badKey of [null, {...key, version:1}, {...key, lessonId:"swahili-day-9"}, {...key, listening:{}}]) {
+    assert.equal((await assessSwahiliWorkbook(revised, never, () => badKey)).reason, "missing_reference_or_work");
+  }
 });
 
 test("Day 6 short responses and Day 7 weak writing can receive a provisional failed assessment", async () => {

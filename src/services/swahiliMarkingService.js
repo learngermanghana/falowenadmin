@@ -1,3 +1,4 @@
+import { SWAHILI_DAY_EIGHT_KEY, validateSwahiliDayEightReference } from "../../functions/swahiliDayEightContract.mjs";
 import { scoreB2PilotRubric } from "../utils/swahiliB2Rubric";
 import { collection, collectionGroup, doc, getDoc, getDocs, limit, or, onSnapshot, orderBy, query, runTransaction, serverTimestamp, startAfter, where } from "firebase/firestore";
 import { db } from "../firebase.js";
@@ -5,6 +6,11 @@ import { submissionDocId, submissionLessonId, canonicalSwahiliSubmission, getSwa
 
 const PAGE_SIZE = 25;
 const reviewRef = (studentId, day) => doc(db, "swahiliTeacherReviews", swahiliReviewDocId(studentId, day));
+
+export async function loadSwahiliDayEightReference() {
+  const snapshot = await getDoc(doc(db, "answerKeyRegistry", SWAHILI_DAY_EIGHT_KEY));
+  return validateSwahiliDayEightReference(snapshot.data());
+}
 
 export async function loadSwahiliRoster(cursor) {
   const constraints = [or(where("program", "==", "swahili"), where("secondaryProgram", "==", "swahili"))];
