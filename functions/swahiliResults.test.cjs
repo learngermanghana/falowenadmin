@@ -121,3 +121,24 @@ test("revised Day 8 never publishes the legacy key or the protected teacher key 
   assert.equal(docs.get("swahiliTeacherReviews/uid_day-8").answerReference, null);
   assert.ok([...docs].some(([key]) => key.startsWith("scores/")));
 });
+
+test("a tutor revision keeps its numeric result without announcing a pass", async () => {
+  const { work, event, docs, email } = fixture({ lessonDoc: "day-8", workFields: { readingVersion: 2 } });
+  event.data.after.data().score = 75;
+  await work(event);
+  const score = [...docs].find(([key]) => key.startsWith("scores/"))[1];
+  assert.equal(score.score, 75);
+  assert.equal(score.resultStatus, "needs_revision");
+  assert.equal(score.passed, false);
+  assert.equal(score.outcome, "failed");
+  assert.equal(email.length, 1);
+  assert.doesNotMatch(email[0].announcement, /congratulations|passed/i);
+});
+
+test("a reviewed tutor result still passes at the threshold", async () => {
+  const { work, event, docs } = fixture();
+  event.data.after.data().status = "reviewed";
+  event.data.after.data().score = 60;
+  await work(event);
+  assert.equal([...docs].find(([key]) => key.startsWith("scores/"))[1].passed, true);
+});

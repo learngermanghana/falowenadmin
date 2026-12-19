@@ -38,7 +38,7 @@ function createSwahiliResultWorker({ db, auth, runtimeConfig, postAnnouncement =
       || !Number.isInteger(review.score) || review.score < 0 || review.score > 100
       || typeof review.studentId !== "string" || !review.studentId || review.studentId.includes("/")) return;
 
-    const passed = review.score >= PASS_MARK;
+    const passed = review.status === "reviewed" && review.score >= PASS_MARK;
     if (event.data?.before?.data()?.reviewedAt?.isEqual?.(review.reviewedAt)) return;
     const day = review.lessonId.split("-").at(-1);
     const b1 = ["swahili-b1-day-26", "swahili-b1-day-27", "swahili-b1-day-28"].includes(review.lessonId);
