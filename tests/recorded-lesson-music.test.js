@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { getA2Day19PulliLyricReference } from '../src/data/a2Day19PulliLyricReference.js';
 import { recordedLessonEffectiveView, verifiedRecordedLyrics, recordedSongQuestions, selectRecordedLessonTrack } from '../src/utils/recordedLessonMusic.js';
 const key='music/a2/day-19/lieber-online-oder-im-laden.mp3';
 const id='r2-a2-day-19-lieber-online-oder-im-laden';
@@ -121,4 +122,16 @@ test('late audio-only resolution restores playable Listen from either pending ta
   assert.equal(recordedLessonEffectiveView(preceding,true),'listen');
  }
  assert.equal(recordedLessonEffectiveView('listen',true),'listen');
+});
+
+test('only the exact Pulli recording gets the 25-line untimed DE/EN reading aid',()=>{
+ const exact='music/a2/day-19/Mein blauer Pulli.mp3';
+ const reference=getA2Day19PulliLyricReference(exact);
+ assert.equal(reference.length,25);
+ assert.deepEqual(reference[0],{"de":"Ich wollte einen neuen Pulli.","en":"I wanted a new sweater."});
+ assert.deepEqual(reference.at(-1),{"de":"Mein blauer Pulli, uh yoo.","en":"My blue sweater, uh yoo."});
+ assert.ok(reference.every(line=>line.de && line.en && Object.keys(line).length===2));
+ assert.equal(getA2Day19PulliLyricReference(undefined),null);
+ assert.equal(getA2Day19PulliLyricReference('music/a2/day-19/die-richtige-wahl.mp3'),null);
+ assert.equal(getA2Day19PulliLyricReference('a2/day-19/einkaufen-wo-und-wie.mp3'),null);
 });
