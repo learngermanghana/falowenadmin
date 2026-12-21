@@ -1,6 +1,8 @@
 import SongListeningQuiz from './SongListeningQuiz.jsx';
 import TeachingSongAnimation from './TeachingSongAnimation.jsx';
 import { useEffect, useRef, useState } from 'react';
+import { activeLyricIndex } from '../utils/songLyrics.js';
+import { getA2Day19PulliPhraseCues } from '../data/a2Day19PulliPhraseCues.js';
 import { getA2Day19PulliLyricReference } from '../data/a2Day19PulliLyricReference.js';
 import LessonSongLyrics from './LessonSongLyrics.jsx';
 import PublishedSongLessonStage from './PublishedSongLessonStage.jsx';
@@ -28,6 +30,7 @@ function LinkedRecordedSongLessonStage({ music }) {
   const [loaded, setLoaded] = useState({loading:true,track:null,pack:null,reference:null,error:''});
   const [view,setView] = useState('listen');
   const [time,setTime] = useState(0);
+  const [duration,setDuration] = useState(0);
   const [follow,setFollow] = useState(true);
   const [audioError,setAudioError] = useState('');
   const audio = useRef(null);
@@ -39,7 +42,7 @@ function LinkedRecordedSongLessonStage({ music }) {
     if (!supported) return undefined;
     const controller=new AbortController();
     setLoaded({loading:true,track:null,pack:null,reference:null,error:''});
-    setView('listen');setAudioError('');setTime(0);
+    setView('listen');setAudioError('');setTime(0);setDuration(0);
     (async ()=>{
       try {
         // Existing read-only, same-origin Vercel rewrite. No new function,
@@ -59,7 +62,14 @@ function LinkedRecordedSongLessonStage({ music }) {
               src:pinnedRecording.audioUrl,title:pinnedRecording.title,level,day}
           : selectRecordedLessonTrack(data,{level,day,assignmentKey});
         if (!track) throw Error('Keine eindeutige veröffentlichte Aufnahme für '+level+' Tag '+day+' gefunden.');
-        if (!controller.signal.aborted) setLoaded({loading:false,track,pack:null,reference:null,resolvingLyrics:true,error:''});
+        if (controller.signal.aborted) return;
+        if (track.objectKey===A2_DAY19_RECORDING_KEY) {
+          // These separate phrase cues are a Listen-only aid, not a complete
+          // lyric/quiz pack. Do not unlock the other tabs for this recording.
+          setLoaded({loading:false,track,pack:null,reference:null,error:''});
+          return;
+        }
+        setLoaded({loading:false,track,pack:null,reference:null,resolvingLyrics:true,error:''});
         // Music lyrics/timings only for this EXACT recording, never the
         // unrelated songbook draft or another Day 19/20 MP3.
         let pack=null;
@@ -146,6 +156,8 @@ function LinkedRecordedSongLessonStage({ music }) {
   const audioOnly=track?.objectKey===A2_DAY19_RECORDING_KEY && !displayText;
   const effectiveView=recordedLessonEffectiveView(view,audioOnly);
   const bilingualReference=getA2Day19PulliLyricReference(track?.objectKey);
+  const phraseCues=getA2Day19PulliPhraseCues(track?.objectKey, duration);
+  const activePhrase=phraseCues?.[activeLyricIndex(phraseCues, time)];
   const changeTab = next => {
     if (next === 'questions') audio.current?.pause();
     setView(next);
@@ -163,6 +175,8 @@ function LinkedRecordedSongLessonStage({ music }) {
         {loading && <p role="status">Veröffentlichte Aufnahme wird geladen…</p>}
         {track && <audio key={track.objectKey} ref={audio} controls={effectiveView !== "questions"} preload="none"
           src={track.src} aria-label={track.title}
+          onLoadedMetadata={e=>setDuration(e.currentTarget.duration)}
+          onDurationChange={e=>setDuration(e.currentTarget.duration)}
           onTimeUpdate={e=>setTime(e.currentTarget.currentTime)}
           onSeeked={e=>setTime(e.currentTarget.currentTime)}
           onEnded={()=>setTime(-1)}
@@ -187,6 +201,13 @@ function LinkedRecordedSongLessonStage({ music }) {
       </div>}
 
       {effectiveView==='listen' && <div className="published-song-lesson__section">
+        {bilingualReference && <div className="published-song-lesson__phrase" aria-label="Mitlesen beim Abspielen">
+          <small>Ungefähre Zeitmarken · Nur erkannte Liedphrasen</small>
+          {activePhrase && <div aria-current="true">
+            <strong lang="de">{activePhrase.de}</strong>
+            <span className="lesson-song-english" lang="en">{activePhrase.en}</span>
+          </div>}
+        </div>}
         {track && <TeachingSongAnimation audioRef={audio} title={track.title} objectKey={track.objectKey} lyrics={pack?.lyrics || ""} cues={pack?.cues || []} timingStatus={pack?.timingStatus} />}
         <h3>Höre zuerst zu.</h3>
         {audioOnly ? (!bilingualReference && <p role="status">Für diese Aufnahme ist noch kein geprüfter Liedtext verfügbar.</p>) : <>
