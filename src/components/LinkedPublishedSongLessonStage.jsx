@@ -5,7 +5,7 @@ import LessonSongLyrics from './LessonSongLyrics.jsx';
 import PublishedSongLessonStage from './PublishedSongLessonStage.jsx';
 import { getCuratedMusicByAssignment } from '../data/curatedLessonMusic.js';
 import { getReusableSongDraft } from '../data/reusableMusicSongbook.js';
-import { selectRecordedLessonTrack, verifiedRecordedLyrics } from '../utils/recordedLessonMusic.js';
+import { A2_DAY19_RECORDING_KEY, selectRecordedLessonTrack, verifiedRecordedLyrics } from '../utils/recordedLessonMusic.js';
 import './PublishedSongLessonStage.css';
 import './LessonSongStage.css';
 
@@ -142,6 +142,7 @@ function LinkedRecordedSongLessonStage({ music }) {
   const song=displayText && track ? {id:track.id,objectKey:track.objectKey,lyrics:displayText.lyrics, englishTranslation:pack?.englishTranslation} : null;
   const verified=Boolean(pack && !pack.referenceOnly);
   const synchronized=Boolean(pack);
+  const audioOnly=track?.objectKey===A2_DAY19_RECORDING_KEY && !displayText;
   const changeTab = next => {
     if (next === 'questions') audio.current?.pause();
     setView(next);
@@ -151,7 +152,7 @@ function LinkedRecordedSongLessonStage({ music }) {
       aria-label={'Falowen Music '+level+' Day '+day}>
       <header className="published-song-lesson__head">
         <div><span>FALOWEN MUSIC · {level} · DAY {day}</span>
-          <h2>{track?.title || music.title}</h2><p>Hören · Liedtext verstehen · Sprechen</p></div>
+          <h2>{track?.title || music.title}</h2><p>{audioOnly ? 'Hören' : 'Hören · Liedtext verstehen · Sprechen'}</p></div>
       </header>
       <div className="published-song-lesson__player">
         <div><strong>♫ Lied anhören</strong>
@@ -173,20 +174,23 @@ function LinkedRecordedSongLessonStage({ music }) {
           ? <p role="status">Geschätzte Zeitmarken · Bitte beim Hören prüfen.</p>
           : null}
 
-      <div className="published-song-lesson__tabs" role="group" aria-label="Musik-Lernschritte">
+      {!audioOnly && <div className="published-song-lesson__tabs" role="group" aria-label="Musik-Lernschritte">
         <button type="button" className={view==='listen'?'is-active':''}
           aria-pressed={view==='listen'} onClick={()=>changeTab('listen')}>1 · Hören</button>
         <button type="button" className={view==='lyrics'?'is-active':''}
           aria-pressed={view==='lyrics'} onClick={()=>changeTab('lyrics')}>2 · Liedtext</button>
         <button type="button" className={view==='questions'?'is-active':''}
           aria-pressed={view==='questions'} onClick={()=>changeTab('questions')}>3 · Fragen</button>
-      </div>
+      </div>}
 
       {view==='listen' && <div className="published-song-lesson__section">
         {track && <TeachingSongAnimation audioRef={audio} title={track.title} objectKey={track.objectKey} lyrics={pack?.lyrics || ""} cues={pack?.cues || []} timingStatus={pack?.timingStatus} />}
-        <h3>Höre zuerst zu.</h3><p>{music.introQuestion}</p>
-        <p>Beim ersten Hören brauchst du den Text nicht. Beim zweiten Hören kannst du mitlesen.</p>
-        <button type="button" onClick={()=>changeTab('lyrics')}>Weiter · Liedtext ansehen</button>
+        <h3>Höre zuerst zu.</h3>
+        {audioOnly ? <p role="status">Für diese Aufnahme ist noch kein geprüfter Liedtext verfügbar.</p> : <>
+          <p>{music.introQuestion}</p>
+          <p>Beim ersten Hören brauchst du den Text nicht. Beim zweiten Hören kannst du mitlesen.</p>
+          <button type="button" onClick={()=>changeTab('lyrics')}>Weiter · Liedtext ansehen</button>
+        </>}
       </div>}
 
       {view==='lyrics' && <div className="published-song-lesson__section">
