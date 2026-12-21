@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { verifiedRecordedLyrics, recordedSongQuestions, selectRecordedLessonTrack } from '../src/utils/recordedLessonMusic.js';
+import { recordedLessonEffectiveView, verifiedRecordedLyrics, recordedSongQuestions, selectRecordedLessonTrack } from '../src/utils/recordedLessonMusic.js';
 const key='music/a2/day-19/lieber-online-oder-im-laden.mp3';
 const id='r2-a2-day-19-lieber-online-oder-im-laden';
 const track={id,title:'Lieber online oder im Laden',src:'https://www.falowen.app/api/music?track='+id,
@@ -113,4 +113,12 @@ test('B1 Day 1 selects the replacement even if the catalog still lists the old r
  const options={level:'B1',day:1,assignmentKey:'B1-1.1'};
  assert.equal(selectRecordedLessonTrack({tracks:[row(old),row(current)]},options)?.objectKey,current);
  assert.equal(selectRecordedLessonTrack({tracks:[row(old)]},options),null);
+});
+
+test('late audio-only resolution restores playable Listen from either pending tab',()=>{
+ for(const preceding of ['lyrics','questions']) {
+  assert.equal(recordedLessonEffectiveView(preceding,false),preceding);
+  assert.equal(recordedLessonEffectiveView(preceding,true),'listen');
+ }
+ assert.equal(recordedLessonEffectiveView('listen',true),'listen');
 });
