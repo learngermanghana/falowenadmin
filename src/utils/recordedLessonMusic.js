@@ -3,6 +3,9 @@ import { waitingRoomDiscoveredMusicTrack } from './waitingRoomDayMusic.js';
 
 export const A2_DAY19_RECORDING_KEY = 'music/a2/day-19/Mein blauer Pulli.mp3';
 
+export const recordedLessonEffectiveView = (requestedView, audioOnly) =>
+  audioOnly ? 'listen' : requestedView;
+
 // Public Falowen Music's actual R2 object key—not an Admin songbook title—
 // identifies the recording. Never manufacture a track ID or an R2 filename.
 export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} = {}) {
