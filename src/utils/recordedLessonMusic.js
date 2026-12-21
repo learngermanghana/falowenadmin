@@ -1,6 +1,8 @@
 import { lyricLines, validateLyricCues } from './songLyrics.js';
 import { waitingRoomDiscoveredMusicTrack } from './waitingRoomDayMusic.js';
 
+export const A2_DAY19_RECORDING_KEY = 'music/a2/day-19/Mein blauer Pulli.mp3';
+
 // Public Falowen Music's actual R2 object key—not an Admin songbook title—
 // identifies the recording. Never manufacture a track ID or an R2 filename.
 export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} = {}) {
@@ -10,7 +12,6 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
   // Prefer the teacher-identified recording if the folder has multiple MP3s.
   // Every candidate is still validated by the shared read-only music guard.
   const titles={
-    'A2-19':['die richtige wahl'],
     'B1-13': [
     {prompt:'Warum verlässt der Mann die Stadt?',options:['Er findet Arbeit im Ausland.','Er möchte Urlaub machen.','Er besucht seine Eltern.'],correctIndex:0,answer:'Er findet Arbeit im Ausland.',evidence:'Er fand Arbeit im Ausland,'},
     {prompt:'Wann begegnen sich die beiden wieder?',options:['Nach drei Wochen.','Nach drei Jahren.','Nach einem Monat.'],correctIndex:1,answer:'Nach drei Jahren.',evidence:'Drei Jahre später kam er heim,'},
@@ -51,7 +52,9 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
       ? 'music/a2/day-13/Am Montag fange ich an.mp3'
     : normalized === 'A2' && Number(day) === 15
       ? 'music/a2/day-15/Fußball mit Freunden.mp3'
-    : normalized === 'A2' && Number(day) === 21
+    : normalized === 'A2' && Number(day) === 19
+      ? A2_DAY19_RECORDING_KEY
+      : normalized === 'A2' && Number(day) === 21
       ? 'music/a2/day-21/Endlich Wochenende.mp3'
       : normalized === 'A2' && Number(day) === 23
         ? 'music/a2/day-23/Fahrrad zur Schule.mp3'
@@ -66,7 +69,7 @@ export function selectRecordedLessonTrack(feed, {level='A2',day,assignmentKey} =
     }
     // The teacher supplied the exact uploaded Day-3 object. Never pick a
     // different Day-3 MP3 just because it is the only catalog match.
-    if (normalized === 'A2' && [3, 13, 15].includes(Number(day))) return null;
+    if (normalized === 'A2' && [3, 13, 15, 19].includes(Number(day))) return null;
   }
   if ((normalized === 'B1' && [6, 18, 21].includes(Number(day))) || isA1Day9 || isB1Day14 || isA1Day8 || isB1Day13 || isB1Day1 || (normalized === 'B1' && Number(day) === 27)) return null;
   const matches=rows.filter(row=>titles.includes(String(row.title||'').trim().toLocaleLowerCase('de')));
