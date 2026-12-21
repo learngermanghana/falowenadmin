@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import handler from "../api/weekly-engagement-summary.js";
-import {dateOf, weekWindow, held, attendanceStatus, participationFor, classEmailMode, enrolledBefore, elapsedManualCandidate, hasRecordedAttendance, manualReportWeekStarts} from "../api/weekly-engagement-summary.js";
+import router from "../api/router.js";
+import handler from "../server/weekly-engagement-summary.js";
+import {dateOf, weekWindow, held, attendanceStatus, participationFor, classEmailMode, enrolledBefore, elapsedManualCandidate, hasRecordedAttendance, manualReportWeekStarts} from "../server/weekly-engagement-summary.js";
 
 const tutor={studentCode:"FLW-123",email:"student@example.com"};
 const finished={status:"completed",startsAt:"2026-11-16T18:00:00Z",endsAt:"2026-11-16T19:00:00Z"};
@@ -56,7 +57,7 @@ test("weekly digest has no cron entry and old scheduled requests cannot send",as
   const res={code:0,body:null,setHeader(){},status(code){this.code=code;return this;},json(body){this.body=body;return this;}};
   await handler({method:"GET",query:{},headers:{authorization:"Bearer old-cron"}},res);
   assert.equal(res.code,405);
-  const source=fs.readFileSync(new URL("../api/weekly-engagement-summary.js",import.meta.url),"utf8");
+  const source=fs.readFileSync(new URL("../server/weekly-engagement-summary.js",import.meta.url),"utf8");
   assert.match(source,/verifyFirebaseAdminUser\(bearerToken\(req\)\)/);
   assert.match(source,/manualSend && !classId && req\.query\?\.period!=="previous"/);
   assert.match(source,/req\.query\?\.weekStart!==report\.weekStart/);
@@ -89,4 +90,40 @@ test("manual reporting can use elapsed sessions with real attendance but not can
   assert.equal(elapsedManualCandidate({...scheduled,status:"cancelled"},now),false);
   assert.equal(elapsedManualCandidate({...scheduled,endsAt:"2026-11-16T21:00:00Z"},now),false);
   assert.equal(elapsedManualCandidate({...scheduled,sessionType:"app_assessment"},now),false);
+});
+
+test("canonical weekly summary is routed but not packaged as a standalone Vercel entry point", () => {
+  const config=JSON.parse(fs.readFileSync(new URL("../vercel.json",import.meta.url),"utf8"));
+  assert.ok(config.rewrites.some(rule=>rule.source==="/api/(.*)" && rule.destination==="/api/router?path=$1"));
+  assert.equal(fs.existsSync(new URL("../api/weekly-engagement-summary.js",import.meta.url)),false);
+  const entries=fs.readdirSync(new URL("../api/",import.meta.url),{recursive:true,withFileTypes:true})
+    .filter(entry=>entry.isFile() && /\.(?:js|cjs|mjs|ts)$/.test(entry.name));
+  assert.ok(entries.length<=12,`Expected at most 12 Vercel API entry files, found ${entries.length}`);
+});
+
+test("weekly summary router preserves the no-store, method and missing-auth response contracts", async () => {
+  const previousKey=process.env.FIREBASE_API_KEY;
+  process.env.FIREBASE_API_KEY="test-key";
+  try {
+    for (const [method,query,code,error] of [
+      ["PUT",{},405,"GET or POST required."],
+      ["GET",{},405,"Use the administrator preview, test or manual send action."],
+      ["GET",{preview:"1"},401,"Authentication is required."],
+      ["POST",{send:"1"},401,"Authentication is required."],
+    ]) {
+      const invoke=async (run,url)=>{
+        const res={headers:{},setHeader(k,v){this.headers[k]=v;},
+          status(value){this.code=value;return this;},json(value){this.body=value;return this;}};
+        await run({method,url,headers:{host:"admin.falowen.app"},query},res);
+        return {code:res.code,headers:res.headers,body:res.body};
+      };
+      const direct=await invoke(handler,"/api/weekly-engagement-summary");
+      const rewritten=await invoke(router,"/api/router?path=weekly-engagement-summary");
+      assert.deepEqual(direct,{code,headers:{"Cache-Control":"no-store"},body:{ok:false,error}});
+      assert.deepEqual(rewritten,direct);
+    }
+  } finally {
+    if (previousKey===undefined) delete process.env.FIREBASE_API_KEY;
+    else process.env.FIREBASE_API_KEY=previousKey;
+  }
 });
