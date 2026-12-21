@@ -54,16 +54,17 @@ test('fallback skips ambiguous refrains and avoids inventing options for short l
  assert.ok(checks.every(q=>!q.prompt.toLowerCase().includes(refrain.toLowerCase())));
  assert.deepEqual(recordedSongQuestions({lyrics:[refrain,refrain].join('\n')},4).map(q=>q.type),['speaking']);
 });
-test('Day 19 chooses the uploaded Die richtige Wahl when uniquely published',()=>{
- const row={id:'r2-a2-day-19-die-richtige-wahl',title:'Die richtige Wahl',level:'A2',day:19,
-  objectKey:'music/a2/day-19/die-richtige-wahl.mp3',
-  audioUrl:'https://www.falowen.app/api/music?track=r2-a2-day-19-die-richtige-wahl',
+test('Day 19 chooses only the exact Mein blauer Pulli recording',()=>{
+ const row={id:'r2-a2-day-19-b64_TWVpbiBibGF1ZXIgUHVsbGkubXAz',title:'Mein blauer Pulli',level:'A2',day:19,
+  objectKey:'music/a2/day-19/Mein blauer Pulli.mp3',
+  audioUrl:'https://www.falowen.app/api/music?track=r2-a2-day-19-b64_TWVpbiBibGF1ZXIgUHVsbGkubXAz',
   autoDiscovered:true,coursebook:true};
- const other={...row,id:'r2-a2-day-19-other',title:'Other',objectKey:'music/a2/day-19/other.mp3',
- audioUrl:'https://www.falowen.app/api/music?track=r2-a2-day-19-other'};
+ const other={...row,id:'r2-a2-day-19-die-richtige-wahl',title:'Die richtige Wahl',objectKey:'music/a2/day-19/die-richtige-wahl.mp3',
+ audioUrl:'https://www.falowen.app/api/music?track=r2-a2-day-19-die-richtige-wahl'};
  const selected=selectRecordedLessonTrack({tracks:[other,row]},{day:19,assignmentKey:'A2-7.19'});
  assert.equal(selected.objectKey,row.objectKey);
  assert.equal(selected.repeat,true);
+ assert.equal(selectRecordedLessonTrack({tracks:[other]},{day:19,assignmentKey:'A2-7.19'}),null);
 });
 
 test('B1 published song selection is specific to level/day, never another Hören/audio key',()=>{
