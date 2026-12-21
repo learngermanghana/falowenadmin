@@ -5,7 +5,7 @@ import LessonSongLyrics from './LessonSongLyrics.jsx';
 import PublishedSongLessonStage from './PublishedSongLessonStage.jsx';
 import { getCuratedMusicByAssignment } from '../data/curatedLessonMusic.js';
 import { getReusableSongDraft } from '../data/reusableMusicSongbook.js';
-import { A2_DAY19_RECORDING_KEY, selectRecordedLessonTrack, verifiedRecordedLyrics } from '../utils/recordedLessonMusic.js';
+import { A2_DAY19_RECORDING_KEY, recordedLessonEffectiveView, selectRecordedLessonTrack, verifiedRecordedLyrics } from '../utils/recordedLessonMusic.js';
 import './PublishedSongLessonStage.css';
 import './LessonSongStage.css';
 
@@ -143,6 +143,7 @@ function LinkedRecordedSongLessonStage({ music }) {
   const verified=Boolean(pack && !pack.referenceOnly);
   const synchronized=Boolean(pack);
   const audioOnly=track?.objectKey===A2_DAY19_RECORDING_KEY && !displayText;
+  const effectiveView=recordedLessonEffectiveView(view,audioOnly);
   const changeTab = next => {
     if (next === 'questions') audio.current?.pause();
     setView(next);
@@ -158,7 +159,7 @@ function LinkedRecordedSongLessonStage({ music }) {
         <div><strong>♫ Lied anhören</strong>
           <small>Das veröffentlichte Lernlied aus Cloudflare R2 · Keine Goethe-Hörprüfung</small></div>
         {loading && <p role="status">Veröffentlichte Aufnahme wird geladen…</p>}
-        {track && <audio key={track.objectKey} ref={audio} controls={view !== "questions"} preload="none"
+        {track && <audio key={track.objectKey} ref={audio} controls={effectiveView !== "questions"} preload="none"
           src={track.src} aria-label={track.title}
           onTimeUpdate={e=>setTime(e.currentTarget.currentTime)}
           onSeeked={e=>setTime(e.currentTarget.currentTime)}
@@ -175,15 +176,15 @@ function LinkedRecordedSongLessonStage({ music }) {
           : null}
 
       {!audioOnly && <div className="published-song-lesson__tabs" role="group" aria-label="Musik-Lernschritte">
-        <button type="button" className={view==='listen'?'is-active':''}
-          aria-pressed={view==='listen'} onClick={()=>changeTab('listen')}>1 · Hören</button>
-        <button type="button" className={view==='lyrics'?'is-active':''}
-          aria-pressed={view==='lyrics'} onClick={()=>changeTab('lyrics')}>2 · Liedtext</button>
-        <button type="button" className={view==='questions'?'is-active':''}
-          aria-pressed={view==='questions'} onClick={()=>changeTab('questions')}>3 · Fragen</button>
+        <button type="button" className={effectiveView==='listen'?'is-active':''}
+          aria-pressed={effectiveView==='listen'} onClick={()=>changeTab('listen')}>1 · Hören</button>
+        <button type="button" className={effectiveView==='lyrics'?'is-active':''}
+          aria-pressed={effectiveView==='lyrics'} onClick={()=>changeTab('lyrics')}>2 · Liedtext</button>
+        <button type="button" className={effectiveView==='questions'?'is-active':''}
+          aria-pressed={effectiveView==='questions'} onClick={()=>changeTab('questions')}>3 · Fragen</button>
       </div>}
 
-      {view==='listen' && <div className="published-song-lesson__section">
+      {effectiveView==='listen' && <div className="published-song-lesson__section">
         {track && <TeachingSongAnimation audioRef={audio} title={track.title} objectKey={track.objectKey} lyrics={pack?.lyrics || ""} cues={pack?.cues || []} timingStatus={pack?.timingStatus} />}
         <h3>Höre zuerst zu.</h3>
         {audioOnly ? <p role="status">Für diese Aufnahme ist noch kein geprüfter Liedtext verfügbar.</p> : <>
@@ -193,7 +194,7 @@ function LinkedRecordedSongLessonStage({ music }) {
         </>}
       </div>}
 
-      {view==='lyrics' && <div className="published-song-lesson__section">
+      {effectiveView==='lyrics' && <div className="published-song-lesson__section">
         <h3>Liedtext · {track?.title || music.title}</h3>
         {song ? <>
           {reference?.draftOnly
@@ -212,7 +213,7 @@ function LinkedRecordedSongLessonStage({ music }) {
         <button type="button" onClick={()=>changeTab('questions')}>Weiter · Fragen beantworten</button>
       </div>}
 
-      {view==='questions' && <SongListeningQuiz key={track?.objectKey} audioRef={audio}
+      {effectiveView==='questions' && <SongListeningQuiz key={track?.objectKey} audioRef={audio}
         recording={track} pack={pack} loading={loading || loaded.resolvingLyrics} hasAudio={Boolean(track?.src)} />}
       {level === 'A2' && [19, 20].includes(day) && <p className="published-song-lesson__note">
         Das separate Hören-Gespräch bleibt auf der nächsten Folie.
