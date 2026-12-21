@@ -342,3 +342,61 @@ test('reference lyrics without complete timing trigger oral clips without invent
     w.close();
   }
 });
+
+test('A2 Day 19 highlights only estimated bilingual phrases for the approved recording', async () => {
+  const dom = new JSDOM('<div id="root"></div>', {url: 'https://admin.falowen.app'});
+  const w = dom.window;
+  Object.assign(globalThis, {window:w, document:w.document, localStorage:w.localStorage, IS_REACT_ACT_ENVIRONMENT:true});
+  w.HTMLCanvasElement.prototype.getContext = () => null;
+  const {getA2Day19PulliPhraseCues} = await import('../src/data/a2Day19PulliPhraseCues.js');
+  const exact = 'music/a2/day-19/Mein blauer Pulli.mp3';
+  const previous = 'music/a2/day-19/lieber-online-oder-im-laden.mp3';
+  assert.equal(getA2Day19PulliPhraseCues(previous, 116.376), null);
+  assert.equal(getA2Day19PulliPhraseCues(exact, 115), null);
+  const cues = getA2Day19PulliPhraseCues(exact, 116.376);
+  assert.equal(cues.length, 28);
+  assert.ok(cues.every(({start,end,de,en}, i) =>
+    start >= (cues[i-1]?.end ?? 0) && end > start && end < 116.376 && de && en));
+  const id = 'r2-a2-day-19-b64_TWVpbiBibGF1ZXIgUHVsbGkubXAz';
+  const track = {id,objectKey:exact,title:'Mein blauer Pulli',level:'A2',day:19,autoDiscovered:true,coursebook:true,
+    audioUrl:'https://www.falowen.app/api/music?track='+id};
+  const requests = [];
+  globalThis.fetch = async url => {
+    requests.push(url);
+    return {ok:true,json:async()=>({tracks:[track]})};
+  };
+  const root = createRoot(w.document.getElementById('root'));
+  try {
+    await act(async()=>root.render(React.createElement(Linked,{music:{level:'A2',day:19,assignmentKey:'A2-7.19'}})));
+    assert.deepEqual(requests, ['/api/attendance-music-library']);
+    const audio = w.document.querySelector('audio');
+    assert.equal(audio.src, track.audioUrl);
+    assert.equal(audio.controls, true);
+    assert.equal(w.document.querySelector('.published-song-lesson__tabs'), null);
+    assert.equal(w.document.querySelectorAll('details tbody tr').length, 25);
+    const active = () => w.document.querySelector('.published-song-lesson__phrase [aria-current="true"]');
+    const at = (seconds, event='timeupdate') => act(async()=>{
+      audio.currentTime=seconds;
+      audio.dispatchEvent(new w.Event(event));
+    });
+    await at(10);
+    assert.equal(active(), null, 'no highlighting before recording metadata');
+    Object.defineProperty(audio,'duration',{value:116.34});
+    await act(async()=>audio.dispatchEvent(new w.Event('loadedmetadata')));
+    assert.match(active().querySelector('[lang=de]').textContent, /Ich wollte einen neuen Pulli/);
+    assert.match(active().querySelector('[lang=en]').textContent, /I wanted a new sweater/);
+    await at(37.3);
+    assert.match(active().textContent, /Der grüne war mir zu groß/);
+    for (const gap of [0,75.38,84,107,116.34]) {
+      await at(gap,'seeked');
+      assert.equal(active(), null, 'no highlighting at '+gap);
+    }
+    await at(95.4,'seeked');
+    assert.match(active().textContent, /denn der blaue Pulli stand mir gut/);
+    await act(async()=>audio.dispatchEvent(new w.Event('ended')));
+    assert.equal(active(), null);
+  } finally {
+    await act(async()=>root.unmount());
+    dom.window.close();
+  }
+});

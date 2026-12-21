@@ -43,3 +43,6 @@
   border: 3px solid #35724c;
   color: #153f37;
 }
+
+.published-song-lesson__phrase { padding: .65rem .85rem; border: 1px solid #b5d6b7; border-radius: .75rem; background: #f1f8ed; color: #183b2b; }
+.published-song-lesson__phrase > div[aria-current="true"] { margin-top: .35rem; padding: .45rem .6rem; border-radius: .35rem; background: #d6f2c1; color: #123622; }
