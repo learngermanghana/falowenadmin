@@ -1,6 +1,7 @@
 import SongListeningQuiz from './SongListeningQuiz.jsx';
 import TeachingSongAnimation from './TeachingSongAnimation.jsx';
 import { useEffect, useRef, useState } from 'react';
+import { getA2Day19PulliLyricReference } from '../data/a2Day19PulliLyricReference.js';
 import LessonSongLyrics from './LessonSongLyrics.jsx';
 import PublishedSongLessonStage from './PublishedSongLessonStage.jsx';
 import { getCuratedMusicByAssignment } from '../data/curatedLessonMusic.js';
@@ -144,6 +145,7 @@ function LinkedRecordedSongLessonStage({ music }) {
   const synchronized=Boolean(pack);
   const audioOnly=track?.objectKey===A2_DAY19_RECORDING_KEY && !displayText;
   const effectiveView=recordedLessonEffectiveView(view,audioOnly);
+  const bilingualReference=getA2Day19PulliLyricReference(track?.objectKey);
   const changeTab = next => {
     if (next === 'questions') audio.current?.pause();
     setView(next);
@@ -187,11 +189,22 @@ function LinkedRecordedSongLessonStage({ music }) {
       {effectiveView==='listen' && <div className="published-song-lesson__section">
         {track && <TeachingSongAnimation audioRef={audio} title={track.title} objectKey={track.objectKey} lyrics={pack?.lyrics || ""} cues={pack?.cues || []} timingStatus={pack?.timingStatus} />}
         <h3>Höre zuerst zu.</h3>
-        {audioOnly ? <p role="status">Für diese Aufnahme ist noch kein geprüfter Liedtext verfügbar.</p> : <>
+        {audioOnly ? (!bilingualReference && <p role="status">Für diese Aufnahme ist noch kein geprüfter Liedtext verfügbar.</p>) : <>
           <p>{music.introQuestion}</p>
           <p>Beim ersten Hören brauchst du den Text nicht. Beim zweiten Hören kannst du mitlesen.</p>
           <button type="button" onClick={()=>changeTab('lyrics')}>Weiter · Liedtext ansehen</button>
         </>}
+        {bilingualReference && <details>
+          <summary>Liedtext zum Mitlesen · Deutsch / English</summary>
+          <p>Lesehilfe ohne Zeitmarken. Die Zeilen folgen der Aufnahme nicht automatisch.</p>
+          <table aria-label="Liedtext auf Deutsch und Englisch" style={{ width: '100%', tableLayout: 'fixed', textAlign: 'left' }}>
+            <thead><tr><th scope="col" lang="de">Deutsch</th><th scope="col" lang="en">English</th></tr></thead>
+            <tbody>{bilingualReference.map(({de,en}, index)=><tr key={index}>
+              <td lang="de" style={{ padding: '0.25rem', verticalAlign: 'top' }}>{de}</td>
+              <td lang="en" style={{ padding: '0.25rem', verticalAlign: 'top' }}>{en}</td>
+            </tr>)}</tbody>
+          </table>
+        </details>}
       </div>}
 
       {effectiveView==='lyrics' && <div className="published-song-lesson__section">
