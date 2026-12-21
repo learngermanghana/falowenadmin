@@ -15,7 +15,9 @@ on:
       - 'src/components/AttendanceWeeklyEmailOutbox.jsx'
       - 'src/pages/AttendanceOverviewPage.jsx'
       - 'src/pages/CanonicalAttendancePageV3.jsx'
-      - 'api/weekly-engagement-summary.js'
+      - 'server/weekly-engagement-summary.js'
+      - 'api/router.js'
+      - 'vercel.json'
       - '.github/workflows/communication-hub-tests.yml'
   push:
     branches:
@@ -33,7 +35,9 @@ on:
       - 'src/components/AttendanceWeeklyEmailOutbox.jsx'
       - 'src/pages/AttendanceOverviewPage.jsx'
       - 'src/pages/CanonicalAttendancePageV3.jsx'
-      - 'api/weekly-engagement-summary.js'
+      - 'server/weekly-engagement-summary.js'
+      - 'api/router.js'
+      - 'vercel.json'
       - '.github/workflows/communication-hub-tests.yml'
   workflow_dispatch:
 

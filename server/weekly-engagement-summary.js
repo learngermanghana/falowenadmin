@@ -1,8 +1,8 @@
 // Once-weekly attendance + class participation digest.
 // Manual owner preview and explicit send only; no scheduled invocation.
 // Preserve tutor manual overrides, check-in records and class-specific email settings.
-import { verifyFirebaseAdminUser, bearerToken } from "./integration-hub.js";
-import { project, env, googleAccessToken, firestoreGet, docValue, listStudents, hasClass, norm, timeMs, err } from "./checkin-invitations.js";
+import { verifyFirebaseAdminUser, bearerToken } from "../api/integration-hub.js";
+import { project, env, googleAccessToken, firestoreGet, docValue, listStudents, hasClass, norm, timeMs, err } from "../api/checkin-invitations.js";
 import { isAppAssessment } from "../src/utils/appAssessment.js";
 import { readyWeeklyPeriods, receiptKey, mondayKey } from "../src/utils/weeklyAttendanceOutbox.js";
 
