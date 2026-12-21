@@ -7,7 +7,7 @@ import publicStudentReviewsHandler from "./public-student-reviews.js";
 import studentResultsSheetUpsertHandler from "./student-results-sheet-upsert.js";
 import integrationHubHandler from "./integration-hub.js";
 import checkinInvitationsHandler from "./checkin-invitations.js";
-import weeklyEngagementSummaryHandler from "./weekly-engagement-summary.js";
+import weeklyEngagementSummaryHandler from "../server/weekly-engagement-summary.js";
 import appointmentHandler from "./appointments.js";
 import teacherApplicationsHandler from "./teacher-applications.js";
 import marketingMediaHandler from "./marketing-media.js";
