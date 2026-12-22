@@ -109,7 +109,7 @@ export default async function handler(req, res) {
         && attendance.closed !== true && attendance.isClosed !== true && sessionState !== "closed"
         && (!Number.isFinite(expiry) || expiry > now);
     }
-    if (!checkinOpen) err("Open check-in first. The session is not active.", 409);
+    if (!checkinOpen) err("Check-in is inactive. In Attendance, select today's lesson and click Open check-in, then reopen the full-screen QR page. If you rescheduled, the previous check-in may have expired.", 409);
     const starts = new Date(timeMs(session.startsAt || attendance.startsAt));
     const ends = new Date(timeMs(session.endsAt || attendance.endsAt));
     if (Number.isNaN(starts.getTime()) || Number.isNaN(ends.getTime())) err("Session timing is missing.", 409);
