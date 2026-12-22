@@ -238,11 +238,11 @@ export const A2_WARMUP_FOLLOWUPS = Object.freeze({
   "A2-5.14": [
     {
       "questionDe": "Wann hast du Zeit für einen Kurs?",
-      "followUpDe": "An welchen Tagen genau?"
+      "followUpDe": "An welchen Tagen kannst du zum Unterricht kommen?"
     },
     {
       "questionDe": "Was möchtest du vor der Anmeldung wissen?",
-      "followUpDe": "Wie fragst du nach dem Preis?"
+      "followUpDe": "Wie fragst du im Kursbüro nach dem Preis?"
     },
     {
       "questionDe": "Wie meldest du dich an?",
@@ -250,7 +250,7 @@ export const A2_WARMUP_FOLLOWUPS = Object.freeze({
     },
     {
       "questionDe": "Was machst du, wenn du plötzlich arbeiten musst?",
-      "followUpDe": "Wie fragst du nach dem Abendkurs?"
+      "followUpDe": "Wie fragst du nach einem Platz im Abendkurs?"
     }
   ],
   "A2-6.15": [
@@ -364,19 +364,19 @@ export const A2_WARMUP_FOLLOWUPS = Object.freeze({
   "A2-8.21": [
     {
       "questionDe": "Wie vereinbarst du einen Termin?",
-      "followUpDe": "Was sagst du zuerst?"
+      "followUpDe": "Wie begrüßt du die Person am Telefon?"
     },
     {
       "questionDe": "Wann hast du Zeit?",
-      "followUpDe": "Welcher andere Tag passt dir?"
+      "followUpDe": "Welcher andere Tag würde dir besser passen?"
     },
     {
       "questionDe": "Warum musst du manchmal absagen?",
-      "followUpDe": "Wie entschuldigst du dich?"
+      "followUpDe": "Wie entschuldigst du dich bei der Praxis?"
     },
     {
       "questionDe": "Was sagst du am Telefon?",
-      "followUpDe": "Wie bestätigst du die Uhrzeit?"
+      "followUpDe": "Wie bestätigst du die neue Uhrzeit am Telefon?"
     }
   ],
   "A2-8.22": [

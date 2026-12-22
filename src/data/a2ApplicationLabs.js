@@ -717,40 +717,40 @@ const LABS = {
       [
         "Anmeldung",
         "Sie möchten ab Mai Deutsch lernen. Sie haben erst ab 17 Uhr Zeit.",
-        "Fragen Sie nach der Uhrzeit und dem Preis."
+        "Warum melden Sie sich für einen A2-Kurs an?"
       ],
       [
         "Kurswechsel",
         "Ihre Arbeitszeit hat sich geändert. Sie sind noch im Vormittagskurs.",
-        "Was möchten Sie ändern?"
+        "Sie arbeiten jetzt vormittags. Wie bitten Sie um einen Wechsel?"
       ],
       [
-        "Kein Platz frei",
+        "Warteliste",
         "Der Abendkurs ist voll. Sie können noch eine Woche warten.",
-        "Es bleibt kein Platz frei. Was sagen Sie?"
+        "Der Kurs ist voll. Das Büro soll Sie bei einem freien Platz anrufen. Was hinterlassen Sie und warum?"
       ]
     ],
     "tasks": [
       {
         "label": "Anmeldung",
-        "prompt": "Sie möchten ab Mai Deutsch lernen. Sie haben erst ab 17 Uhr Zeit. Fragen Sie nach der Uhrzeit und dem Preis.",
-        "hint": "Wann beginnt …",
-        "answer": "Wann beginnt der Abendkurs und wie viel kostet er?",
-        "criterion": "passende Bitte im Kursbüro"
+        "prompt": "Warum melden Sie sich für einen A2-Kurs an?",
+        "hint": "um … zu",
+        "answer": "Ich melde mich an, um besser Deutsch zu sprechen.",
+        "criterion": "Zweck mit gleichem Subjekt"
       },
       {
         "label": "Kurswechsel",
-        "prompt": "Ihre Arbeitszeit hat sich geändert. Sie sind noch im Vormittagskurs. Was möchten Sie ändern?",
-        "hint": "Ich möchte …",
-        "answer": "Ich möchte den Kurs wechseln.",
-        "criterion": "passende Bitte im Kursbüro"
+        "prompt": "Sie arbeiten jetzt vormittags. Wie bitten Sie um einen Wechsel?",
+        "hint": "den Kurs wechseln · weil",
+        "answer": "Ich möchte den Kurs wechseln, weil ich jetzt vormittags arbeite. Kann ich in den Abendkurs wechseln?",
+        "criterion": "weil mit Verb am Ende"
       },
       {
-        "label": "Kein Platz frei",
-        "prompt": "Der Abendkurs ist voll. Sie können noch eine Woche warten. Es bleibt kein Platz frei. Was sagen Sie?",
-        "hint": "Dann möchte …",
-        "answer": "Dann möchte ich mich leider vom Kurs abmelden.",
-        "criterion": "passende Bitte im Kursbüro"
+        "label": "Warteliste",
+        "prompt": "Der Kurs ist voll. Das Büro soll Sie bei einem freien Platz anrufen. Was hinterlassen Sie und warum?",
+        "hint": "damit · anderes Subjekt",
+        "answer": "Ich gebe Ihnen meine Nummer, damit Sie mich anrufen können.",
+        "criterion": "damit mit Verb am Ende"
       }
     ]
   },
@@ -1077,42 +1077,42 @@ const LABS = {
     ],
     "rows": [
       [
-        "Einen Termin vereinbaren",
+        "Vereinbaren",
         "Sie brauchen einen Kontrolltermin. Sie haben nur nachmittags Zeit.",
-        "Fragen Sie mit ob nach einem Termin."
+        "Fragen Sie höflich nach einem Termin am Dienstag."
       ],
       [
         "Verschieben",
         "Der Termin ist am Montag um 9 Uhr. Sie müssen arbeiten.",
-        "Nennen Sie den Grund und einen Wunsch."
+        "Mittwoch ist Ihr Wunschtermin. Schlagen Sie Freitag als Alternative vor."
       ],
       [
-        "Absagen ohne Ersatztermin",
+        "Absagen",
         "Sie sind nächste Woche verreist. Sie wissen noch nicht, wann Sie zurückkommen.",
-        "Möchten Sie einen neuen Termin?"
+        "Sie verreisen. Sagen Sie ab und erklären Sie, wann Sie wieder anrufen."
       ]
     ],
     "tasks": [
       {
-        "label": "Einen Termin vereinbaren",
-        "prompt": "Sie brauchen einen Kontrolltermin. Sie haben nur nachmittags Zeit. Fragen Sie mit ob nach einem Termin.",
-        "hint": "Könnten Sie …",
-        "answer": "Könnten Sie mir sagen, ob am Dienstag noch ein Termin frei ist?",
-        "criterion": "höfliche Antwort am Telefon"
+        "label": "Vereinbaren",
+        "prompt": "Fragen Sie höflich nach einem Termin am Dienstag.",
+        "hint": "ob · Verb am Ende",
+        "answer": "Könnten Sie mir sagen, ob am Dienstag ein Termin frei ist?",
+        "criterion": "Indirekte Frage mit ob"
       },
       {
         "label": "Verschieben",
-        "prompt": "Der Termin ist am Montag um 9 Uhr. Sie müssen arbeiten. Nennen Sie den Grund und einen Wunsch.",
-        "hint": "Ich muss …",
-        "answer": "Ich muss arbeiten. Könnten wir den Termin auf Mittwoch verschieben?",
-        "criterion": "höfliche Antwort am Telefon"
+        "prompt": "Mittwoch ist Ihr Wunschtermin. Schlagen Sie Freitag als Alternative vor.",
+        "hint": "falls · Alternative",
+        "answer": "Falls Mittwoch nicht geht, kann ich auch am Freitag kommen.",
+        "criterion": "falls mit Verb am Ende"
       },
       {
-        "label": "Absagen ohne Ersatztermin",
-        "prompt": "Sie sind nächste Woche verreist. Sie wissen noch nicht, wann Sie zurückkommen. Möchten Sie einen neuen Termin?",
-        "hint": "Im Moment …",
-        "answer": "Im Moment noch nicht, weil ich verreise.",
-        "criterion": "höfliche Antwort am Telefon"
+        "label": "Absagen",
+        "prompt": "Sie verreisen. Sagen Sie ab und erklären Sie, wann Sie wieder anrufen.",
+        "hint": "wenn · Zeitpunkt",
+        "answer": "Ich muss leider absagen. Wenn ich wieder da bin, rufe ich an.",
+        "criterion": "Verb direkt nach dem Komma"
       }
     ]
   },

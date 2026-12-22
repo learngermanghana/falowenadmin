@@ -238,39 +238,39 @@ export const A2_VOCABULARY_QUESTIONS = Object.freeze({
   "A2-5.14": [
     {
       "term": "Ich möchte mich für einen A2-Kurs anmelden.",
-      "questionDe": "Sie möchten ab Mai Deutsch lernen. Sie haben erst ab 17 Uhr Zeit. Wie beginnen Sie?"
+      "questionDe": "Wie meldest du dich für einen A2-Kurs an?"
     },
     {
       "term": "Wann beginnt der Abendkurs und wie viel kostet er?",
-      "questionDe": "Sie möchten ab Mai Deutsch lernen. Sie haben erst ab 17 Uhr Zeit. Fragen Sie nach der Uhrzeit und dem Preis."
+      "questionDe": "Wie fragst du nach Kursbeginn und Kosten?"
     },
     {
       "term": "Wo finde ich das Anmeldeformular?",
-      "questionDe": "Sie möchten ab Mai Deutsch lernen. Sie haben erst ab 17 Uhr Zeit. Fragen Sie nach dem nächsten Schritt."
+      "questionDe": "Wie fragst du nach dem Formular für die Anmeldung?"
     },
     {
       "term": "Ich kann vormittags nicht mehr kommen, weil ich arbeiten muss.",
-      "questionDe": "Ihre Arbeitszeit hat sich geändert. Sie sind noch im Vormittagskurs. Erklären Sie das Problem."
+      "questionDe": "Wie erklärst du, dass du vormittags arbeiten musst?"
     },
     {
       "term": "Ich möchte den Kurs wechseln.",
-      "questionDe": "Ihre Arbeitszeit hat sich geändert. Sie sind noch im Vormittagskurs. Was möchten Sie ändern?"
+      "questionDe": "Du kannst nicht mehr am Vormittagskurs teilnehmen. Wie sagst du, dass du den Kurs wechseln möchtest?"
     },
     {
       "term": "Kann ich ab Montag in den Abendkurs wechseln?",
-      "questionDe": "Ihre Arbeitszeit hat sich geändert. Sie sind noch im Vormittagskurs. Fragen Sie nach einem freien Platz."
+      "questionDe": "Wie fragst du nach einem Wechsel in den Abendkurs ab Montag?"
     },
     {
       "term": "Könnten Sie mich auf die Warteliste setzen?",
-      "questionDe": "Der Abendkurs ist voll. Sie können noch eine Woche warten. Bitten Sie um eine Alternative."
+      "questionDe": "Wie bittest du um einen Platz auf der Warteliste?"
     },
     {
       "term": "Dann möchte ich mich leider vom Kurs abmelden.",
-      "questionDe": "Der Abendkurs ist voll. Sie können noch eine Woche warten. Es bleibt kein Platz frei. Was sagen Sie?"
+      "questionDe": "Du kannst keinen Kurs mehr besuchen. Wie meldest du dich ab?"
     },
     {
       "term": "Könnten Sie mir die Abmeldung bitte per E-Mail bestätigen?",
-      "questionDe": "Der Abendkurs ist voll. Sie können noch eine Woche warten. Bitten Sie um eine Nachricht."
+      "questionDe": "Wie bittest du um eine schriftliche Bestätigung der Abmeldung?"
     }
   ],
   "A2-6.15": [
@@ -384,39 +384,39 @@ export const A2_VOCABULARY_QUESTIONS = Object.freeze({
   "A2-8.21": [
     {
       "term": "Guten Tag, ich würde gern einen Termin vereinbaren.",
-      "questionDe": "Sie brauchen einen Kontrolltermin. Sie haben nur nachmittags Zeit. Wie beginnen Sie den Anruf?"
+      "questionDe": "Wie bittest du am Telefon um einen Termin?"
     },
     {
       "term": "Könnten Sie mir sagen, ob am Dienstag noch ein Termin frei ist?",
-      "questionDe": "Sie brauchen einen Kontrolltermin. Sie haben nur nachmittags Zeit. Fragen Sie mit ob nach einem Termin."
+      "questionDe": "Wie fragst du mit ob nach einem freien Termin am Dienstag?"
     },
     {
       "term": "Ja, Dienstag um 15 Uhr passt mir gut.",
-      "questionDe": "Sie brauchen einen Kontrolltermin. Sie haben nur nachmittags Zeit. Die Praxis bietet 15 Uhr an."
+      "questionDe": "Wie bestätigst du einen Termin am Dienstag um 15 Uhr?"
     },
     {
       "term": "Es tut mir leid, ich kann am Montag nicht kommen.",
-      "questionDe": "Der Termin ist am Montag um 9 Uhr. Sie müssen arbeiten. Wie entschuldigen Sie sich?"
+      "questionDe": "Wie entschuldigst du dich für die Absage am Montag?"
     },
     {
       "term": "Ich muss arbeiten. Könnten wir den Termin auf Mittwoch verschieben?",
-      "questionDe": "Der Termin ist am Montag um 9 Uhr. Sie müssen arbeiten. Nennen Sie den Grund und einen Wunsch."
+      "questionDe": "Wie erklärst du deine Arbeitszeit und schlägst Mittwoch vor?"
     },
     {
       "term": "Falls Mittwoch nicht geht, kann ich auch am Freitag kommen.",
-      "questionDe": "Der Termin ist am Montag um 9 Uhr. Sie müssen arbeiten. Bieten Sie eine Alternative an."
+      "questionDe": "Wie bietest du Freitag als Alternative zu Mittwoch an?"
     },
     {
       "term": "Leider muss ich meinen Termin am Freitag um 16 Uhr absagen.",
-      "questionDe": "Sie sind nächste Woche verreist. Sie wissen noch nicht, wann Sie zurückkommen. Sagen Sie den Termin ab."
+      "questionDe": "Wie sagst du den Termin am Freitag um 16 Uhr ab?"
     },
     {
       "term": "Im Moment noch nicht, weil ich verreise.",
-      "questionDe": "Sie sind nächste Woche verreist. Sie wissen noch nicht, wann Sie zurückkommen. Möchten Sie einen neuen Termin?"
+      "questionDe": "Warum möchtest du vor deiner Reise keinen Ersatztermin?"
     },
     {
       "term": "Wenn ich wieder da bin, rufe ich Sie an.",
-      "questionDe": "Sie sind nächste Woche verreist. Sie wissen noch nicht, wann Sie zurückkommen. Wann melden Sie sich?"
+      "questionDe": "Wie sagst du, dass du nach deiner Rückkehr anrufst?"
     }
   ],
   "A2-8.22": [
