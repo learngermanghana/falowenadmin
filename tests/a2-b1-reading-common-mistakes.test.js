@@ -104,7 +104,7 @@ test('A2 Day 19 and Day 20 use the real Day 18 player design, lyrics and MCQs', 
   }
   assert.match(player, /<audio key=\{track\.objectKey\}/);
   assert.match(player, /<LessonSongLyrics key=\{track\?\.objectKey\} audioRef=\{audio\} song=\{song\} cues=\{synchronized \? pack\.cues : \[\]\}/);
-  assert.match(player, /recording=\{track\} pack=\{pack\}/);
+  assert.match(player, /recording=\{track\}\s+pack=\{bilingualReference \? pulliQuizPack : pack\}/);
   assert.match(player, /music-lyrics\?key=/);
   assert.match(player, /Referenztext · noch nicht mit dieser MP3 abgeglichen/);
   // A local songbook fallback is shown as an *unverified* text, never timed to audio.
