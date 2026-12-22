@@ -13,3 +13,19 @@
 .chapter-directions .city-walker{transition:transform .28s ease-in-out}.chapter-directions .city-walk-step{animation:city-bob .28s ease-in-out}.a1-directions-heading{transition:transform .18s ease-out}.a1-directions-arrival{animation:a1-directions-arrive .45s ease-out;transform-origin:center;transform-box:fill-box}@keyframes a1-directions-arrive{from{opacity:.2;transform:scale(.75)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.chapter-directions .city-walker,.a1-directions-heading{transition:none}.chapter-directions .city-walk-step,.a1-directions-arrival{animation:none}}
 
 @media(prefers-reduced-motion:reduce){.chapter-directions .city-walker,.a1-directions-heading{transition:none!important}.city-walk-step,.city-walk-step :is(.city-leg-left,.city-leg-right),.a1-directions-arrival{animation:none!important}}
+
+@media(min-width:960px){
+  .chapter-directions .city-layout{grid-template-columns:minmax(0,1.55fr) minmax(18rem,1fr)}
+}
+.chapter-directions .city-map-panel:focus-visible{outline:3px solid #2563eb}
+@media(prefers-reduced-motion:no-preference){
+  .chapter-directions .city-walker{transition:transform 220ms linear}
+  .chapter-directions .city-walk-step{animation:city-bob 220ms ease-in-out}
+  .chapter-directions .city-walk-step .city-leg-left{animation:city-stride 220ms ease-in-out}
+  .chapter-directions .city-walk-step .city-leg-right{animation:city-stride 220ms ease-in-out reverse}
+}
+@keyframes city-stride{
+  0%,100%{transform:rotate(0)}
+  25%{transform:rotate(28deg)}
+  75%{transform:rotate(-28deg)}
+}
