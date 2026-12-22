@@ -169,8 +169,8 @@ const A2_KNOWLEDGE = {
       ],
       "modelItems": [
         "Ama meldet sich an, um Deutsch zu lernen.",
-        "Kojo wechselt den Kurs, um abends zu lernen.",
-        "Sara schreibt dem Büro, um sich vom Kurs abzumelden."
+        "Kojo wechselt die Gruppe, um den Abendkurs zu besuchen.",
+        "Sara schreibt dem Büro, um ihre Teilnahme zu beenden."
       ],
       "decisionCases": [
         {
@@ -179,12 +179,12 @@ const A2_KNOWLEDGE = {
           "situation": "Ama möchte zum ersten Mal einen Kurs besuchen.",
           "question": "Was sollte Ama tun?",
           "options": [
-            "sich anmelden",
-            "den Kurs wechseln",
-            "sich abmelden"
+            "Sich ganz vom Kurs abmelden.",
+            "Sich für einen neuen Kurs anmelden.",
+            "In den freien Abendkurs wechseln."
           ],
-          "correctIndex": 0,
-          "explanation": "Sie hat noch keinen Kurs.",
+          "correctIndex": 1,
+          "explanation": "Ama hat noch keinen Platz in einer Gruppe. Deshalb muss sie sich zuerst anmelden und kann noch keinen bestehenden Kurs wechseln.",
           "model": "Ama meldet sich an, um Deutsch zu lernen."
         },
         {
@@ -193,13 +193,13 @@ const A2_KNOWLEDGE = {
           "situation": "Kojo will weiterlernen, aber am Abend statt am Morgen.",
           "question": "Was sollte Kojo tun?",
           "options": [
-            "sich anmelden",
-            "den Kurs wechseln",
-            "sich abmelden"
+            "Sich ganz vom Kurs abmelden.",
+            "Sich für einen neuen Kurs anmelden.",
+            "In den freien Abendkurs wechseln."
           ],
-          "correctIndex": 1,
-          "explanation": "Er braucht nur eine andere Uhrzeit.",
-          "model": "Kojo wechselt den Kurs, um abends zu lernen."
+          "correctIndex": 2,
+          "explanation": "Kojo möchte weiter Deutsch lernen. Er braucht nur eine andere Uhrzeit und sollte deshalb vom Vormittagskurs in den Abendkurs wechseln.",
+          "model": "Kojo wechselt die Gruppe, um den Abendkurs zu besuchen."
         },
         {
           "id": "sara",
@@ -207,13 +207,13 @@ const A2_KNOWLEDGE = {
           "situation": "Sara zieht weg und möchte keinen Kurs mehr besuchen.",
           "question": "Was sollte Sara tun?",
           "options": [
-            "sich anmelden",
-            "den Kurs wechseln",
-            "sich abmelden"
+            "Sich ganz vom Kurs abmelden.",
+            "Sich für einen neuen Kurs anmelden.",
+            "In den freien Abendkurs wechseln."
           ],
-          "correctIndex": 2,
-          "explanation": "Sie möchte den Kurs beenden.",
-          "model": "Sara schreibt dem Büro, um sich vom Kurs abzumelden."
+          "correctIndex": 0,
+          "explanation": "Sara zieht in eine andere Stadt und kann gar nicht mehr teilnehmen. Deshalb meldet sie sich vollständig vom Kurs ab.",
+          "model": "Sara schreibt dem Büro, um ihre Teilnahme zu beenden."
         }
       ]
     },

@@ -401,12 +401,12 @@ const definitions = [
         "id": "day14-1",
         "label": "Anmeldung",
         "icon": "☎️",
-        "context": "Sie möchten ab Mai Deutsch lernen. Sie haben erst ab 17 Uhr Zeit.",
+        "context": "Sie möchten ab Mai Deutsch lernen. Sie haben erst ab 17 Uhr Zeit. Rufen Sie im Kursbüro an und fragen Sie nach einem passenden Kurs.",
         "steps": [
           {
             "actionDe": "Gespräch beginnen",
-            "questionDe": "Wie beginnen Sie?",
-            "modelDe": "Ich möchte mich für einen A2-Kurs anmelden."
+            "questionDe": "Sie rufen an. Wie beginnen Sie?",
+            "modelDe": "Ich möchte mich für einen A2-Kurs anmelden, um besser Deutsch zu sprechen."
           },
           {
             "actionDe": "Passend reagieren",
@@ -424,12 +424,12 @@ const definitions = [
         "id": "day14-2",
         "label": "Kurswechsel",
         "icon": "☎️",
-        "context": "Ihre Arbeitszeit hat sich geändert. Sie sind noch im Vormittagskurs.",
+        "context": "Ihre Arbeitszeit hat sich geändert. Sie sind noch im Vormittagskurs. Bitten Sie die Sprachschule telefonisch um eine andere Gruppe.",
         "steps": [
           {
             "actionDe": "Gespräch beginnen",
             "questionDe": "Erklären Sie das Problem.",
-            "modelDe": "Ich kann vormittags nicht mehr kommen, weil ich arbeiten muss."
+            "modelDe": "Ich rufe an, um den Kurs zu wechseln. Ich muss jetzt vormittags arbeiten."
           },
           {
             "actionDe": "Passend reagieren",
@@ -447,12 +447,12 @@ const definitions = [
         "id": "day14-3",
         "label": "Kein Platz frei",
         "icon": "☎️",
-        "context": "Der Abendkurs ist voll. Sie können noch eine Woche warten.",
+        "context": "Der Abendkurs ist voll. Sie können noch eine Woche warten. Fragen Sie das Büro nach einer Lösung, bevor Sie sich abmelden.",
         "steps": [
           {
             "actionDe": "Gespräch beginnen",
             "questionDe": "Bitten Sie um eine Alternative.",
-            "modelDe": "Könnten Sie mich auf die Warteliste setzen?"
+            "modelDe": "Könnten Sie mich auf die Warteliste setzen? Ich kann noch eine Woche warten, um einen Platz zu bekommen."
           },
           {
             "actionDe": "Passend reagieren",
@@ -1789,7 +1789,7 @@ const definitions = [
         "id": "scenario-1",
         "label": "Einen Termin vereinbaren",
         "icon": "☎️",
-        "context": "Sie brauchen einen Kontrolltermin. Sie haben nur nachmittags Zeit.",
+        "context": "Sie brauchen einen Kontrolltermin. Sie haben nur nachmittags Zeit. Rufen Sie in der Zahnarztpraxis an und fragen Sie nach einem freien Termin.",
         "steps": [
           {
             "actionDe": "Gespräch beginnen",
@@ -1812,7 +1812,7 @@ const definitions = [
         "id": "scenario-2",
         "label": "Verschieben",
         "icon": "☎️",
-        "context": "Der Termin ist am Montag um 9 Uhr. Sie müssen arbeiten.",
+        "context": "Der Termin ist am Montag um 9 Uhr. Sie müssen arbeiten. Rufen Sie heute in der Praxis an und schlagen Sie einen Ersatztermin vor.",
         "steps": [
           {
             "actionDe": "Gespräch beginnen",
@@ -1835,7 +1835,7 @@ const definitions = [
         "id": "scenario-3",
         "label": "Absagen ohne Ersatztermin",
         "icon": "☎️",
-        "context": "Sie sind nächste Woche verreist. Sie wissen noch nicht, wann Sie zurückkommen.",
+        "context": "Sie sind nächste Woche verreist. Sie wissen noch nicht, wann Sie zurückkommen. Sagen Sie Ihren Termin bei der Praxis ab.",
         "steps": [
           {
             "actionDe": "Gespräch beginnen",

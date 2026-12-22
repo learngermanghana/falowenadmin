@@ -39,7 +39,7 @@ test("All 56 A2 and B1 Wissensimpuls slides reveal three verified answers, never
 test("Reading keys address plausible misunderstandings with explicit evidence",()=>{
  const answer=(id,n)=>getA2B1KnowledgeAnswers(id)[n];
  assert.match(answer("A2-3.7",2), /Strom und Internet/);
- assert.match(answer("A2-5.14",2), /Tabellen/);
+ assert.match(answer("A2-5.14",2), /Montag.*keinen freien Platz/);
  assert.match(answer("B1-2.5",2), /Nicht geklärt/);
  assert.match(answer("B1-4.10",2), /Ja:.*Mutter/);
  assert.match(answer("B1-10.28",2), /probeweise/);

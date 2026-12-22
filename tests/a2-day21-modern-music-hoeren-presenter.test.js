@@ -29,8 +29,8 @@ test("A2 Day 21 uses the Day 19-style music + Hören interactive teaching stages
   assert.equal(stages[2].audioDay, 21);
   assert.equal(stages[2].listeningItems.length, 5);
   assert.equal(isInteractiveOpeningStage(ASSIGNMENT, "knowledge"), true);
-  assert.equal(stages.length, 12, "Do not duplicate or remove presenter stages");
-  assert.equal(getInteractiveLessonOpening(ASSIGNMENT).listening, A2_DAY21_CLASSROOM_LISTENING);
+  assert.equal(stages.length, 13, "Includes the live appointment call");
+  assert.deepEqual(getInteractiveLessonOpening(ASSIGNMENT).listening, { ...A2_DAY21_CLASSROOM_LISTENING, title: "Wiederholung · Lisa und Tom planen einen Ausflug" });
 });
 
 test("the exact Day 21 presenter permalink loads the same modern layout as Day 19", () => {
@@ -91,14 +91,14 @@ test("Lisa–Tom recording uses all five supplied Richtig/Falsch answers with ex
   assert.notEqual(task.audioKey, WORKBOOK_KEY);
 });
 
-test("Day 21 teacher notes describe the current Köln reading and separately graded workbook", () => {
+test("Day 21 teacher notes describe the appointment correspondence and separately graded workbook", () => {
   const slide = getTeachingSlideByAssignmentId(ASSIGNMENT);
   const profile = getA2B1AdminLessonProfile("A2",21);
   assert.deepEqual(profile.requiredSubmissionParts.map(p=>p.partId),["teil2","teil3","teil4"]);
   assert.equal(profile.sections.part4.mode,"graded");
   const lesen=slide.workbookConnection.parts.find(part=>part.label==="Teil 3 · Lesen");
   const hoeren=slide.workbookConnection.parts.find(part=>part.label==="Teil 4 · Hören");
-  assert.match(lesen.detailEn, /Mara and Daniel/);
+  assert.match(lesen.detailEn, /Ein neuer Termin für Herrn Mensah/);
   assert.match(hoeren.detailEn, /Claudia–Thomas/);
   assert.match(hoeren.detailEn, /Lisa–Tom.*ungraded/);
   assert.doesNotMatch(JSON.stringify(slide), /Stefan Berger|Goethe-standard YouTube self-check/);

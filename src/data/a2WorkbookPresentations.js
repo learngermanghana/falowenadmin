@@ -1,5 +1,5 @@
 // Saved from the existing A2 workbook speaking tasks. No runtime requests.
-export const A2_PRESENTATION_SOURCE_SHA = "529fcb44e3c170a224e52d8962af00e11ab1f578";
+export const A2_PRESENTATION_SOURCE_SHA = "4c4a76c7c297385996e51c8f6f270b5b472a7b2a";
 export const A2_WORKBOOK_PRESENTATIONS = {
   "1": {
     "day": 1,
@@ -903,8 +903,8 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       "Grund für den Wechsel",
       "Neuer Kurs"
     ],
-    "instruction": "Sprich zu allen vier Punkten. Nenne einen Grund und ein konkretes Beispiel.",
-    "instructionEn": "Speak in full sentences about all four points. Give a reason and a specific example.",
+    "instruction": "Sprich in ganzen Sätzen zu allen vier Punkten. Nenne einen Grund und ein konkretes Beispiel.",
+    "instructionEn": "Give a short individual talk in full sentences about all four points. Give a reason and a specific example.",
     "branches": [
       {
         "id": "point-1",
@@ -1365,8 +1365,8 @@ export const A2_WORKBOOK_PRESENTATIONS = {
       "Ersatztermin",
       "Bestätigung"
     ],
-    "instruction": "Sprich zu allen vier Punkten. Nenne einen Grund und ein konkretes Beispiel.",
-    "instructionEn": "Speak in full sentences about all four points. Give a reason and a specific example.",
+    "instruction": "Sprich in ganzen Sätzen zu allen vier Punkten. Nenne einen Grund und ein konkretes Beispiel.",
+    "instructionEn": "Give a short individual talk in full sentences about all four points. Give a reason and a specific example.",
     "branches": [
       {
         "id": "point-1",
