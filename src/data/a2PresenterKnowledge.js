@@ -160,62 +160,62 @@ const A2_KNOWLEDGE = {
   "A2-5.14": {
     ...getPresenterReadingLesson("A2-5.14"),
     activity: {
-      title: "Karriere-Coach · Was ist der nächste Schritt?",
-      instruction: "Lest jeden Fall genau. Alle drei Möglichkeiten können helfen – aber welche passt JETZT am besten? Wählt eine Antwort, erklärt warum und bildet einen Satz mit „um ... zu“.",
-      // Keep three actionable prompts for the A2 lesson contract; the presenter
-      // renders the detailed, interactive decisionCases instead of duplicating them.
-      prompts: ["Ama: Welche Fähigkeit fehlt für die Büroarbeit?", "Kojo: Wie kann er Gespräche mit Kunden üben?", "Sara: Wie kann sie sich auf die Teamleitung vorbereiten?"],
-      modelItems: [
-        "Ama besucht einen Computerkurs, um Tabellen am Computer zu bearbeiten.",
-        "Kojo übt Kundengespräche, um beim Sprechen sicherer zu werden.",
-        "Sara macht eine Weiterbildung, um später ein Team zu leiten.",
+      "title": "Anmelden, wechseln oder abmelden?",
+      "instruction": "Wählt die passende Handlung und erklärt das Ziel mit um … zu.",
+      "prompts": [
+        "Ama möchte zum ersten Mal einen Kurs besuchen. Was sollte Ama tun?",
+        "Kojo will weiterlernen, aber am Abend statt am Morgen. Was sollte Kojo tun?",
+        "Sara zieht weg und möchte keinen Kurs mehr besuchen. Was sollte Sara tun?"
       ],
-      decisionCases: [
-        {
-          id: "ama",
-          name: "Ama · Büroassistenz",
-          situation: "Ama möchte als Büroassistentin arbeiten. Sie hat schon einen guten Lebenslauf und ein Praktikum gemacht. Aber sie kann Tabellen am Computer noch nicht gut bearbeiten.",
-          question: "Was sollte Ama zuerst machen?",
-          options: [
-            "Ein weiteres Praktikum im Büro machen.",
-            "Einen Computerkurs für Tabellen besuchen.",
-            "Ein Bewerbungstraining für Bürostellen besuchen.",
-          ],
-          correctIndex: 1,
-          explanation: "Ein weiteres Praktikum oder Bewerbungstraining kann helfen. Ama hat aber schon Erfahrung und einen guten Lebenslauf. Sie muss zuerst die Arbeit mit Tabellen lernen.",
-          model: "Ama besucht einen Computerkurs, um Tabellen am Computer zu bearbeiten.",
-        },
-        {
-          id: "kojo",
-          name: "Kojo · Verkauf",
-          situation: "Kojo möchte im Verkauf arbeiten. Er kennt viele deutsche Wörter und kann gut schreiben. Aber Gespräche mit Kunden fallen ihm schwer. Er hat bald ein Vorstellungsgespräch.",
-          question: "Welche Vorbereitung hilft Kojo jetzt am meisten?",
-          options: [
-            "Mehr Wörter über Produkte lernen.",
-            "Seine schriftliche Bewerbung verbessern.",
-            "Kundengespräche mit einem Partner üben.",
-          ],
-          correctIndex: 2,
-          explanation: "Neue Wörter und eine bessere Bewerbung sind nützlich. Kojo kennt aber schon viele Wörter. Sein Problem ist das Sprechen mit Kunden, deshalb sollte er echte Gespräche üben.",
-          model: "Kojo übt Kundengespräche, um beim Sprechen sicherer zu werden.",
-        },
-        {
-          id: "sara",
-          name: "Sara · Teamleitung",
-          situation: "Sara arbeitet seit einem Jahr in einem Geschäft und kennt die Produkte gut. Später möchte sie ein Team leiten. Sie hat aber noch nie Arbeitspläne gemacht oder Aufgaben verteilt.",
-          question: "Welcher nächste Schritt passt am besten zu Saras Ziel?",
-          options: [
-            "Eine Weiterbildung für Teamleitung machen.",
-            "Einen Kurs über neue Produkte besuchen.",
-            "Ein Bewerbungstraining für andere Geschäfte besuchen.",
-          ],
-          correctIndex: 0,
-          explanation: "Produktwissen und Bewerbungen können für Saras Beruf nützlich sein. Für ihr Ziel fehlen ihr aber Kenntnisse über Arbeitspläne und die Arbeit mit einem Team.",
-          model: "Sara macht eine Weiterbildung, um später ein Team zu leiten.",
-        },
+      "modelItems": [
+        "Ama meldet sich an, um Deutsch zu lernen.",
+        "Kojo wechselt den Kurs, um abends zu lernen.",
+        "Sara schreibt dem Büro, um sich vom Kurs abzumelden."
       ],
-      transferPrompt: "Und du? Was machst du, um dein Berufsziel zu erreichen?",
-      transferModel: "Ich lerne Deutsch, um später in Deutschland zu arbeiten.",
+      "decisionCases": [
+        {
+          "id": "ama",
+          "name": "Ama",
+          "situation": "Ama möchte zum ersten Mal einen Kurs besuchen.",
+          "question": "Was sollte Ama tun?",
+          "options": [
+            "sich anmelden",
+            "den Kurs wechseln",
+            "sich abmelden"
+          ],
+          "correctIndex": 0,
+          "explanation": "Sie hat noch keinen Kurs.",
+          "model": "Ama meldet sich an, um Deutsch zu lernen."
+        },
+        {
+          "id": "kojo",
+          "name": "Kojo",
+          "situation": "Kojo will weiterlernen, aber am Abend statt am Morgen.",
+          "question": "Was sollte Kojo tun?",
+          "options": [
+            "sich anmelden",
+            "den Kurs wechseln",
+            "sich abmelden"
+          ],
+          "correctIndex": 1,
+          "explanation": "Er braucht nur eine andere Uhrzeit.",
+          "model": "Kojo wechselt den Kurs, um abends zu lernen."
+        },
+        {
+          "id": "sara",
+          "name": "Sara",
+          "situation": "Sara zieht weg und möchte keinen Kurs mehr besuchen.",
+          "question": "Was sollte Sara tun?",
+          "options": [
+            "sich anmelden",
+            "den Kurs wechseln",
+            "sich abmelden"
+          ],
+          "correctIndex": 2,
+          "explanation": "Sie möchte den Kurs beenden.",
+          "model": "Sara schreibt dem Büro, um sich vom Kurs abzumelden."
+        }
+      ]
     },
   },
   "A2-6.15": {
@@ -283,10 +283,18 @@ const A2_KNOWLEDGE = {
   "A2-8.21": {
     ...getPresenterReadingLesson("A2-8.21"),
     activity: {
-      title: "Mini-Wissensquiz · Bedingung",
-      instruction: "Wählt wenn, falls oder ob und erklärt kurz warum.",
-      prompts: ["Ich weiß nicht, ___ Anna kommt.", "___ das Wetter gut ist, gehen wir in den Park.", "___ es regnet, haben wir einen Plan B."],
-      modelItems: ["ob", "wenn", "falls"],
+      "title": "Am Telefon · Was passt?",
+      "instruction": "Ergänzt das passende Wort und erklärt die Wortstellung.",
+      "prompts": [
+        "Könnten Sie mir sagen, ___ noch etwas frei ist?",
+        "Ich sage meinen Termin ___.",
+        "Falls Freitag nicht geht, ___ ich am Montag kommen."
+      ],
+      "modelItems": [
+        "ob",
+        "ab",
+        "kann"
+      ]
     },
   },
   "A2-8.22": {

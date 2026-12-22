@@ -72,9 +72,9 @@ const A2_SITUATIONS = Object.freeze({
     example: "Du erklärst: „In meiner letzten Arbeit musste ich oft mit Kunden sprechen.“",
   },
   14: {
-    title: "Beruf und Karriere",
-    intro: "Bei Beruf und Karriere sprichst du über Ziele und darüber, warum du etwas lernst oder tust. Der Zweck einer Handlung ist dabei besonders wichtig.",
-    example: "Du sagst: „Ich lerne Deutsch, um später in Deutschland zu arbeiten.“",
+    "title": "Sich für einen Kurs anmelden und den Kurs wechseln",
+    "intro": "Du möchtest dich für einen Sprachkurs anmelden. Später ändern sich deine Arbeitszeiten. Wie fragst du nach einem anderen Kurs?",
+    "example": "„Ich möchte den Kurs wechseln. Kann ich in den Abendkurs wechseln?“"
   },
   15: {
     title: "Mein Lieblingssport",
@@ -107,9 +107,9 @@ const A2_SITUATIONS = Object.freeze({
     example: "Die Kopfhörer funktionieren nicht. Du möchtest sie umtauschen.",
   },
   21: {
-    title: "Ein Wochenende planen",
-    intro: "Bei einer Wochenendplanung vereinbarst du Zeit, Aktivität und Ort. Du brauchst oft auch einen Plan B, falls etwas nicht möglich ist.",
-    example: "Du sagst: „Wenn das Wetter gut ist, gehen wir in den Park. Falls es regnet, gehen wir ins Kino.“",
+    "title": "Termine vereinbaren, verschieben und absagen",
+    "intro": "Du brauchst einen Termin. Wenn du keine Zeit mehr hast, kannst du ihn absagen oder auf einen anderen Tag verschieben.",
+    "example": "„Es tut mir leid. Könnten wir den Termin auf Freitag verschieben?“"
   },
   22: {
     title: "Die Woche planen",

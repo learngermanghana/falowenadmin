@@ -1659,14 +1659,14 @@
       }
     }
   },
-  "A2 5.14 Beruf und Karriere": {
+  "A2 5.14 Sich für einen Kurs anmelden und den Kurs wechseln": {
     "answers": {
       "teil3": {
-        "Answer1": "A) Zwischen 8:00 und 9:00 Uhr",
-        "Answer2": "C) 30 Minuten",
-        "Answer3": "B) Im Online-System",
-        "Answer4": "A) Am ersten Tag vor 9:00 Uhr",
-        "Answer5": "B) Frau König"
+        "Answer1": "A) Über ein Online-Formular",
+        "Answer2": "C) Um 18 Uhr",
+        "Answer3": "B) 120 Euro",
+        "Answer4": "A) Frau König",
+        "Answer5": "B) Nach der Bestätigung"
       }
     },
     "answer_url": "https://docs.google.com/spreadsheets/d/1wKcE29sav7yHsSc9SSOwrbmtq15MF33LbVAeDaz4CAw/gviz/tq?tqx=out:html&sheet=Key",
@@ -2019,14 +2019,14 @@
       }
     }
   },
-  "A2 8.21 Ein Wochenende planen": {
+  "A2 8.21 Termine vereinbaren, verschieben und absagen": {
     "answers": {
       "teil3": {
-        "Answer1": "A) Mit dem Zug",
-        "Answer2": "B) Am Rhein spazieren",
-        "Answer3": "B) Restaurant und Konzert",
-        "Answer4": "A) Sie gehen in ein Museum.",
-        "Answer5": "C) Um 17:00 Uhr"
+        "Answer1": "A) Montag um 9 Uhr",
+        "Answer2": "B) Er muss arbeiten.",
+        "Answer3": "B) Freitag um 16 Uhr",
+        "Answer4": "A) Per E-Mail",
+        "Answer5": "C) Bis Dienstag um 12 Uhr"
       },
       "teil4": {
         "Answer1": "A) Sie hat frisches Obst gekauft.",

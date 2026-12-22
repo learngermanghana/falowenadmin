@@ -196,17 +196,19 @@ export const teachingSlideQuestionDictionary = {
     ],
   },
   "A2-5.14": {
-    warmupQuestionsDe: [
-      "Welcher Beruf war dein Kindheitstraum?",
-      "Was ist dir im Job am wichtigsten?",
-      "Möchtest du später eine Weiterbildung machen?",
+    "warmupQuestionsDe": [
+      "Wann hast du Zeit für einen Kurs?",
+      "Was möchtest du vor der Anmeldung wissen?",
+      "Wie meldest du dich an?",
+      "Was machst du, wenn du plötzlich arbeiten musst?"
     ],
-    studentQuestionsDe: [
-      "Erzähl, wie du deinen Wunschberuf ausgewählt hast.",
-      "Welche Fähigkeiten braucht man in deinem Berufsfeld?",
-      "Wie sieht für dich eine gute Karriereentwicklung aus?",
-      "Was motiviert dich, langfristig bei der Arbeit dranzubleiben?",
-    ],
+    "studentQuestionsDe": [
+      "Welchen Kurs möchtest du besuchen und warum?",
+      "Wie hast du dich angemeldet?",
+      "Warum möchtest du den Kurs wechseln?",
+      "In welchen Kurs möchtest du wechseln?",
+      "Fragen Sie nach der Uhrzeit und dem Preis."
+    ]
   },
   "A2-6.15": {
     warmupQuestionsDe: [
@@ -287,17 +289,19 @@ export const teachingSlideQuestionDictionary = {
     ],
   },
   "A2-8.21": {
-    warmupQuestionsDe: [
-      "Wie sieht für dich ein perfektes Wochenende aus?",
-      "Planst du dein Wochenende früh oder spontan?",
-      "Welche Aktivität machst du am Sonntag besonders gern?",
+    "warmupQuestionsDe": [
+      "Wie vereinbarst du einen Termin?",
+      "Wann hast du Zeit?",
+      "Warum musst du manchmal absagen?",
+      "Was sagst du am Telefon?"
     ],
-    studentQuestionsDe: [
-      "Plant als Paar ein Wochenende mit kleinem Budget.",
-      "Welche drei Aktivitäten passen bei Regenwetter?",
-      "Wie teilst du Zeit zwischen Erholung und Pflichten auf?",
-      "Erzähl von einem Wochenende, das unvergesslich war.",
-    ],
+    "studentQuestionsDe": [
+      "Wo hast du einen Termin?",
+      "Warum musst du absagen?",
+      "Wann hast du wieder Zeit?",
+      "Wie bestätigst du den neuen Termin?",
+      "Fragen Sie mit ob nach einem Termin."
+    ]
   },
   "A2-8.22": {
     warmupQuestionsDe: [

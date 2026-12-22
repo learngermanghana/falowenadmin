@@ -51,9 +51,9 @@ const ENTRIES = {
   },
   'A2-5.14': {
     assignmentId: 'A2-5.14',
-    title: 'Beruf und Karriere',
+    title: 'Sich für einen Kurs anmelden und den Kurs wechseln',
     warmup: [],
-    listening: A2_DAY14_BERUF_KARRIERE_LISTENING,
+    listening: { ...A2_DAY14_BERUF_KARRIERE_LISTENING, title: "Wiederholung · Lukas im Berufsleben" },
   },
   'A2-5.13': {
     assignmentId: 'A2-5.13',
@@ -646,18 +646,18 @@ ENTRIES["A2-9.25"] = {
 
 ENTRIES["A2-8.21"] = {
   assignmentId: "A2-8.21",
-  title: "Ein Wochenende planen",
+  title: "Termine vereinbaren, verschieben und absagen",
   warmup: [],
   musicIntro: {
     mediaType: "music", level: "A2", day: 21,
     title: "Endlich Wochenende!",
-    introQuestion: "Was machst du am Wochenende, wenn das Wetter gut ist?",
+    introQuestion: "Du hast am Samstag schon einen Termin. Wie schlägst du einen anderen Tag vor?",
     musicLibraryUrl: "https://music.falowen.app/?level=A2&day=21",
     nextStep: "Danach folgt ein separates Hören-Gespräch: Lisa und Tom planen einen Ausflug an den See.",
-    studentPurpose: "Höre das veröffentlichte Lied für A2 Tag 21 und nenne eine Wochenendaktivität.",
+    studentPurpose: "Höre das Lied und schlage eine Uhrzeit für eine Verabredung vor.",
     teacherPurpose: "Das vorhandene Lied aus der Musikbibliothek abspielen, eine kurze Frage besprechen und anschließend zur separaten Hörübung mit Lisa und Tom wechseln.",
   },
-  listening: A2_DAY21_CLASSROOM_LISTENING,
+  listening: { ...A2_DAY21_CLASSROOM_LISTENING, title: "Wiederholung · Lisa und Tom planen einen Ausflug" },
 };
 ENTRIES["A2-7.20"].musicIntro = {
   mediaType: 'music', level: 'A2', day: 20,

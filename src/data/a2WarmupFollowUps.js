@@ -237,20 +237,20 @@ export const A2_WARMUP_FOLLOWUPS = Object.freeze({
   ],
   "A2-5.14": [
     {
-      "questionDe": "Was ist dein Beruf oder dein Berufsziel?",
-      "followUpDe": "Welche Aufgaben gehören zu diesem Beruf?"
+      "questionDe": "Wann hast du Zeit für einen Kurs?",
+      "followUpDe": "An welchen Tagen genau?"
     },
     {
-      "questionDe": "Wie bist du zu diesem Beruf gekommen?",
-      "followUpDe": "Welche Ausbildung oder welche Erfahrung hat dir dabei geholfen?"
+      "questionDe": "Was möchtest du vor der Anmeldung wissen?",
+      "followUpDe": "Wie fragst du nach dem Preis?"
     },
     {
-      "questionDe": "Welche Weiterbildung möchtest du machen?",
-      "followUpDe": "Wo möchtest du diese Weiterbildung machen?"
+      "questionDe": "Wie meldest du dich an?",
+      "followUpDe": "Welche Angaben brauchst du für das Formular?"
     },
     {
-      "questionDe": "Was machst du heute, um dein berufliches Ziel zu erreichen?",
-      "followUpDe": "Welche konkrete Fähigkeit möchtest du als Nächstes lernen?"
+      "questionDe": "Was machst du, wenn du plötzlich arbeiten musst?",
+      "followUpDe": "Wie fragst du nach dem Abendkurs?"
     }
   ],
   "A2-6.15": [
@@ -363,20 +363,20 @@ export const A2_WARMUP_FOLLOWUPS = Object.freeze({
   ],
   "A2-8.21": [
     {
-      "questionDe": "Was machst du normalerweise am Samstag?",
-      "followUpDe": "Welche Aktivität machst du am Samstagvormittag?"
+      "questionDe": "Wie vereinbarst du einen Termin?",
+      "followUpDe": "Was sagst du zuerst?"
     },
     {
-      "questionDe": "Was möchtest du dieses Wochenende machen?",
-      "followUpDe": "Mit wem möchtest du diese Wochenendaktivität machen?"
+      "questionDe": "Wann hast du Zeit?",
+      "followUpDe": "Welcher andere Tag passt dir?"
     },
     {
-      "questionDe": "Was machst du, wenn das Wetter gut ist?",
-      "followUpDe": "Wohin gehst du dann am liebsten?"
+      "questionDe": "Warum musst du manchmal absagen?",
+      "followUpDe": "Wie entschuldigst du dich?"
     },
     {
-      "questionDe": "Was machst du, falls es regnet?",
-      "followUpDe": "Was kannst du stattdessen drinnen unternehmen?"
+      "questionDe": "Was sagst du am Telefon?",
+      "followUpDe": "Wie bestätigst du die Uhrzeit?"
     }
   ],
   "A2-8.22": [

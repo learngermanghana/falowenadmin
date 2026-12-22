@@ -93,13 +93,13 @@ test("Day 21 assigns graded workbook Hören while Days 22–23 do not expose sta
   assert.match(day24Listening.detailEn, /five graded questions/i);
 });
 
-test("Day 21 uses the current Köln reading separate from classroom dialogue and condition grammar", () => {
+test("Day 21 uses the appointment correspondence separate from classroom dialogue and condition grammar", () => {
   const slide = getA2WorkbookAlignedSlideDay21To24("A2-8.21");
   const reading = slide.workbookConnection.parts.find((part) => part.label === "Teil 3 · Lesen");
   assert.match(reading.detailEn, /Separate comprehension task/i);
-  assert.match(reading.detailEn, /Mara and Daniel.*Köln/i);
-  assert.match(slide.teacherNotesEn.join(" "), /(Köln|Cologne).*Claudia–Thomas/i);
-  assert.doesNotMatch(JSON.stringify(slide), /Stefan Berger|Goethe-standard YouTube self-check/i);
+  assert.match(reading.detailEn, /Ein neuer Termin für Herrn Mensah/i);
+  assert.match(slide.teacherNotesEn.join(" "), /Claudia–Thomas/i);
+  assert.doesNotMatch(JSON.stringify(slide), /Mara und Daniel|Stefan Berger|Goethe-standard YouTube self-check/i);
 });
 
 test("Day 22 presenter is fully synchronized to the Hamburg reading", () => {
@@ -133,4 +133,22 @@ test("Day 24 keeps travel-ad Lesen separate and marks Sprechen as no-submission 
   assert.match(speaking.detailEn, /no speaking submission/i);
   assert.match(reading.detailEn, /travel situations|advertisements A–F|diving|hostel/i);
   assert.match(slide.teacherNotesEn.join(" "), /situations-and-advertisements/i);
+});
+
+test("A2 registration and appointments survive the presenter stage overrides", async () => {
+  const { buildTeachingPresenterStages } = await import("../src/utils/teachingPresenter.js");
+  for (const [id, topic, reading, request] of [
+    ["A2-5.14", /den Kurs wechseln/, /Lea wechselt den Kurs/, /in den Abendkurs wechseln/],
+    ["A2-8.21", /verschieben und absagen/, /Ein Anruf in der Praxis/, /Termin auf Mittwoch verschieben/],
+  ]) {
+    const stages = buildTeachingPresenterStages(getTeachingSlideByAssignmentId(id));
+    const stage = (key) => stages.find((item) => item.id === key);
+    assert.match(stage("intro").title, topic);
+    assert.match(stage("reading").title, reading);
+    assert.match(JSON.stringify(stage("scenario-challenge")), request);
+    const call = stage("a2-curriculum-practice").listening;
+    assert.equal(call.questions.length, 3);
+    assert.equal(call.answers.length, call.questions.length);
+    assert.match(call.script, /Guten Tag/);
+  }
 });

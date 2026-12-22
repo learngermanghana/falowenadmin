@@ -13,12 +13,36 @@ export const A2_CURRICULUM_PRACTICE = {
     ],
   },
   14: {
-    title: "Eine Weiterbildung planen",
-    listening: {
-      script: "Guten Tag, Frau Neumann. Sie wollten mit mir über den Computerkurs sprechen. Ja, ich möchte im Büro mehr Aufgaben übernehmen. Der Kurs beginnt am dritten Juni. Er findet immer dienstags von achtzehn bis zwanzig Uhr statt. Das passt gut. Was kostet er? Zweihundert Euro. Die Firma bezahlt die Hälfte. Melden Sie sich bitte bis Freitag bei Frau Keller an.",
-      questions: ["Warum möchte Frau Neumann den Kurs machen?", "An welchem Wochentag findet der Kurs statt?", "Wie viel bezahlt die Firma?", "Bis wann muss sie sich anmelden?"],
-      answers: ["Sie möchte im Büro mehr Aufgaben übernehmen.", "Dienstags.", "100 Euro.", "Bis Freitag."],
-    },
+    "title": "Anmeldeformular und Kurswechsel",
+    "tasks": [
+      {
+        "label": "Rollenspiel",
+        "prompt": "Ihre Arbeitszeit hat sich geändert. Sie sind noch im Vormittagskurs. Bitten Sie um einen Platz im Abendkurs."
+      },
+      {
+        "label": "E-Mail an die Sprachschule",
+        "prompt": "Sie besuchen einen Deutschkurs am Vormittag. Ab nächster Woche müssen Sie vormittags arbeiten. Schreiben Sie an das Kursbüro. Erklären Sie, warum Sie vormittags nicht mehr kommen können. Bitten Sie um einen Wechsel in den Abendkurs. Fragen Sie nach der Anfangszeit und bitten Sie um eine Bestätigung."
+      }
+    ],
+    "fields": [
+      "Name (Beispiel)",
+      "Kursniveau",
+      "Gewünschter Kurstag",
+      "Uhrzeit"
+    ],
+    "listening": {
+      "script": "Kursbüro: Guten Tag, Sprachschule Mitte. – Ama: Guten Tag, ich möchte den Kurs wechseln, weil ich jetzt vormittags arbeite. Ist im Abendkurs noch ein Platz frei? – Kursbüro: Der Kurs am Dienstag ist voll. Am Donnerstag um 18 Uhr haben wir noch einen Platz. – Ama: Donnerstag passt mir. Muss ich noch etwas bezahlen? – Kursbüro: Nein. Ich schicke Ihnen heute eine Bestätigung per E-Mail.",
+      "questions": [
+        "Warum möchte Ama wechseln?",
+        "Wann ist ein Platz frei?",
+        "Was bekommt sie heute?"
+      ],
+      "answers": [
+        "Sie arbeitet vormittags.",
+        "Donnerstag um 18 Uhr ist ein Platz frei.",
+        "Sie bekommt eine Bestätigung per E-Mail."
+      ]
+    }
   },
   18: {
     title: "Auf der Post und bei der Anmeldung",
@@ -33,6 +57,28 @@ export const A2_CURRICULUM_PRACTICE = {
     tasks: [
       { label: "E-Mail · 30–40 Wörter", prompt: "Schreiben Sie einer Freundin oder einem Freund. Sagen Sie, wo Sie gern einkaufen, erklären Sie einen Vorteil und schlagen Sie vor, zusammen auf den Wochenmarkt zu gehen." },
     ],
+  },
+  21: {
+    "title": "Am Telefon · Einen Ersatztermin finden",
+    "tasks": [
+      {
+        "label": "Rollenspiel",
+        "prompt": "Der Termin ist am Montag um 9 Uhr. Sie müssen arbeiten. Bitten Sie um einen neuen Termin."
+      }
+    ],
+    "listening": {
+      "script": "Praxis: Praxis am Markt, guten Tag. – Ben: Guten Tag, hier ist Ben Klein. Ich muss meinen Termin am Montag um zehn leider absagen. Mein Sohn ist krank. – Praxis: Können Sie am Dienstag um neun kommen? – Ben: Leider nicht. Hätten Sie am Donnerstag etwas frei? – Praxis: Ja, um halb vier am Nachmittag. – Ben: Donnerstag um 15 Uhr 30 passt mir. Vielen Dank!",
+      "questions": [
+        "Warum sagt Ben ab?",
+        "Welchen Vorschlag lehnt er ab?",
+        "Welchen Termin bestätigt er?"
+      ],
+      "answers": [
+        "Sein Sohn ist krank.",
+        "Dienstag um 9 Uhr passt nicht.",
+        "Er bestätigt Donnerstag um 15.30 Uhr."
+      ]
+    }
   },
   23: {
     title: "Auf dem Weg zur Arbeit",

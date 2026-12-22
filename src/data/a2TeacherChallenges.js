@@ -391,83 +391,83 @@ const definitions = [
   ]
 },
   {
-  "assignmentId": "A2-5.14",
-  "title": "Karriere-Coach Challenge",
-  "eyebrow": "Berufliche Ziele und Entwicklung",
-  "grammar": "um … zu · Infinitiv · weil",
-  "goal": "Berufliche Ziele und Entwicklung in drei mündlichen Alltagssituationen üben.",
-  "scenarios": [
-    {
-      "id": "day14-1",
-      "label": "Ama möchte ins Büro",
-      "icon": "💬",
-      "context": "Ama möchte in einem Büro arbeiten. Sie kann gut mit Kunden sprechen, aber sie hat wenig Erfahrung mit Tabellen und Computerprogrammen.",
-      "steps": [
-        {
-          "actionDe": "Situation beginnen",
-          "questionDe": "Welche Fähigkeit sollte Ama zuerst verbessern?",
-          "modelDe": "Sie sollte lernen, mit Tabellen zu arbeiten."
-        },
-        {
-          "actionDe": "Passend reagieren",
-          "questionDe": "Erkläre das Ziel mit um … zu.",
-          "modelDe": "Sie macht einen Computerkurs, um Tabellen besser bearbeiten zu können."
-        },
-        {
-          "actionDe": "Gespräch abschließen",
-          "questionDe": "Frag Ama nach ihrem eigenen Berufsziel.",
-          "modelDe": "Was möchtest du lernen, um später im Büro zu arbeiten?"
-        }
-      ]
-    },
-    {
-      "id": "day14-2",
-      "label": "Kojo im Kundenservice",
-      "icon": "🤝",
-      "context": "Kojo möchte im Kundenservice arbeiten. Er kennt die Produkte gut, aber er ist bei Telefongesprächen noch unsicher und möchte selbstbewusster werden.",
-      "steps": [
-        {
-          "actionDe": "Situation beginnen",
-          "questionDe": "Welche Übung empfiehlst du Kojo?",
-          "modelDe": "Ich empfehle ihm, Kundengespräche zu üben."
-        },
-        {
-          "actionDe": "Passend reagieren",
-          "questionDe": "Begründe den Rat mit um … zu.",
-          "modelDe": "Er übt Telefongespräche, um sicherer im Kundenkontakt zu werden."
-        },
-        {
-          "actionDe": "Gespräch abschließen",
-          "questionDe": "Frag, wie er regelmäßig üben kann.",
-          "modelDe": "Wie kannst du jeden Tag üben, um sicherer zu sprechen?"
-        }
-      ]
-    },
-    {
-      "id": "day14-3",
-      "label": "Sara möchte ein Team leiten",
-      "icon": "🎯",
-      "context": "Sara arbeitet seit zwei Jahren in einer Firma. Sie möchte später ein Team leiten, hat aber wenig Erfahrung mit Planung und Organisation.",
-      "steps": [
-        {
-          "actionDe": "Situation beginnen",
-          "questionDe": "Was sollte Sara jetzt lernen?",
-          "modelDe": "Sie sollte lernen, Aufgaben im Team zu organisieren."
-        },
-        {
-          "actionDe": "Passend reagieren",
-          "questionDe": "Beschreibe ihren Plan mit um … zu.",
-          "modelDe": "Sie übernimmt ein kleines Projekt, um später ein Team zu leiten."
-        },
-        {
-          "actionDe": "Gespräch abschließen",
-          "questionDe": "Gib einen weiteren Rat und erkläre das Ziel.",
-          "modelDe": "Sie besucht einen Kurs, um ihre Fähigkeiten zu verbessern."
-        }
-      ]
-    }
-  ]
-},
+    "assignmentId": "A2-5.14",
+    "title": "Im Kursbüro",
+    "eyebrow": "Sich für einen Kurs anmelden und den Kurs wechseln",
+    "grammar": "um … zu · weil · sich anmelden für + Akkusativ",
+    "goal": "Anmeldung, Kurswechsel und Abmeldung am Telefon üben.",
+    "scenarios": [
+      {
+        "id": "day14-1",
+        "label": "Anmeldung",
+        "icon": "☎️",
+        "context": "Sie möchten ab Mai Deutsch lernen. Sie haben erst ab 17 Uhr Zeit.",
+        "steps": [
+          {
+            "actionDe": "Gespräch beginnen",
+            "questionDe": "Wie beginnen Sie?",
+            "modelDe": "Ich möchte mich für einen A2-Kurs anmelden."
+          },
+          {
+            "actionDe": "Passend reagieren",
+            "questionDe": "Fragen Sie nach der Uhrzeit und dem Preis.",
+            "modelDe": "Wann beginnt der Abendkurs und wie viel kostet er?"
+          },
+          {
+            "actionDe": "Gespräch abschließen",
+            "questionDe": "Fragen Sie nach dem nächsten Schritt.",
+            "modelDe": "Wo finde ich das Anmeldeformular?"
+          }
+        ]
+      },
+      {
+        "id": "day14-2",
+        "label": "Kurswechsel",
+        "icon": "☎️",
+        "context": "Ihre Arbeitszeit hat sich geändert. Sie sind noch im Vormittagskurs.",
+        "steps": [
+          {
+            "actionDe": "Gespräch beginnen",
+            "questionDe": "Erklären Sie das Problem.",
+            "modelDe": "Ich kann vormittags nicht mehr kommen, weil ich arbeiten muss."
+          },
+          {
+            "actionDe": "Passend reagieren",
+            "questionDe": "Was möchten Sie ändern?",
+            "modelDe": "Ich möchte den Kurs wechseln."
+          },
+          {
+            "actionDe": "Gespräch abschließen",
+            "questionDe": "Fragen Sie nach einem freien Platz.",
+            "modelDe": "Kann ich ab Montag in den Abendkurs wechseln?"
+          }
+        ]
+      },
+      {
+        "id": "day14-3",
+        "label": "Kein Platz frei",
+        "icon": "☎️",
+        "context": "Der Abendkurs ist voll. Sie können noch eine Woche warten.",
+        "steps": [
+          {
+            "actionDe": "Gespräch beginnen",
+            "questionDe": "Bitten Sie um eine Alternative.",
+            "modelDe": "Könnten Sie mich auf die Warteliste setzen?"
+          },
+          {
+            "actionDe": "Passend reagieren",
+            "questionDe": "Es bleibt kein Platz frei. Was sagen Sie?",
+            "modelDe": "Dann möchte ich mich leider vom Kurs abmelden."
+          },
+          {
+            "actionDe": "Gespräch abschließen",
+            "questionDe": "Bitten Sie um eine Nachricht.",
+            "modelDe": "Könnten Sie mir die Abmeldung bitte per E-Mail bestätigen?"
+          }
+        ]
+      }
+    ]
+  },
   {
   "assignmentId": "A2-6.15",
   "title": "Sport-Matchmaker Challenge",
@@ -1780,77 +1780,77 @@ const definitions = [
   },
   {
     "assignmentId": "A2-8.21",
-    "title": "Weekend Surprise",
-    "eyebrow": "Ein Wochenende planen",
-    "grammar": "wenn / falls / ob",
-    "goal": "Practise the lesson's core language in practical teacher-led A2 speaking situations.",
+    "title": "In der Praxis",
+    "eyebrow": "Termine vereinbaren, verschieben und absagen",
+    "grammar": "wenn · falls · ob · könnten / würden",
+    "goal": "Einen Termin buchen, ändern oder ganz absagen.",
     "scenarios": [
       {
         "id": "scenario-1",
-        "label": "Picknick und Regen",
-        "icon": "🎯",
-        "context": "Am Samstag plant ihr ein Picknick im Park. Der Wetterbericht sagt vielleicht Regen voraus.",
+        "label": "Einen Termin vereinbaren",
+        "icon": "☎️",
+        "context": "Sie brauchen einen Kontrolltermin. Sie haben nur nachmittags Zeit.",
         "steps": [
           {
-            "actionDe": "Situation beschreiben",
-            "questionDe": "Wie erklärst du euren Plan mit wenn?",
-            "modelDe": "Wenn es trocken bleibt, machen wir ein Picknick."
+            "actionDe": "Gespräch beginnen",
+            "questionDe": "Wie beginnen Sie den Anruf?",
+            "modelDe": "Guten Tag, ich würde gern einen Termin vereinbaren."
           },
           {
             "actionDe": "Passend reagieren",
-            "questionDe": "Wie fragst du deine Freunde, ob sie Zeit haben?",
-            "modelDe": "Habt ihr am Samstag Zeit, oder soll ich nachfragen, ob Sonntag besser ist?"
+            "questionDe": "Fragen Sie mit ob nach einem Termin.",
+            "modelDe": "Könnten Sie mir sagen, ob am Dienstag noch ein Termin frei ist?"
           },
           {
-            "actionDe": "Aufgabe lösen",
-            "questionDe": "Was ist eure Alternative, falls es regnet?",
-            "modelDe": "Falls es regnet, treffen wir uns zu Hause."
+            "actionDe": "Gespräch abschließen",
+            "questionDe": "Die Praxis bietet 15 Uhr an.",
+            "modelDe": "Ja, Dienstag um 15 Uhr passt mir gut."
           }
         ]
       },
       {
         "id": "scenario-2",
-        "label": "Besuch aus einer anderen Stadt",
-        "icon": "🎯",
-        "context": "Deine Freundin kommt am Sonntag mit dem Zug. Vielleicht hat sie zwei Stunden Verspätung.",
+        "label": "Verschieben",
+        "icon": "☎️",
+        "context": "Der Termin ist am Montag um 9 Uhr. Sie müssen arbeiten.",
         "steps": [
           {
-            "actionDe": "Situation beschreiben",
-            "questionDe": "Wie planst du den Empfang mit wenn?",
-            "modelDe": "Wenn der Zug pünktlich ist, hole ich sie um zwölf Uhr ab."
+            "actionDe": "Gespräch beginnen",
+            "questionDe": "Wie entschuldigen Sie sich?",
+            "modelDe": "Es tut mir leid, ich kann am Montag nicht kommen."
           },
           {
             "actionDe": "Passend reagieren",
-            "questionDe": "Wie fragst du, ob sie später essen möchte?",
-            "modelDe": "Kannst du mir sagen, ob du später essen möchtest?"
+            "questionDe": "Nennen Sie den Grund und einen Wunsch.",
+            "modelDe": "Ich muss arbeiten. Könnten wir den Termin auf Mittwoch verschieben?"
           },
           {
-            "actionDe": "Aufgabe lösen",
-            "questionDe": "Was machst du, falls ihr Zug zu spät kommt?",
-            "modelDe": "Falls ihr Zug zu spät kommt, warte ich im Café."
+            "actionDe": "Gespräch abschließen",
+            "questionDe": "Bieten Sie eine Alternative an.",
+            "modelDe": "Falls Mittwoch nicht geht, kann ich auch am Freitag kommen."
           }
         ]
       },
       {
         "id": "scenario-3",
-        "label": "Sportplatz geschlossen",
-        "icon": "🎯",
-        "context": "Ihr wollt am Samstag Fußball spielen. Der Sportplatz könnte wegen Bauarbeiten geschlossen sein.",
+        "label": "Absagen ohne Ersatztermin",
+        "icon": "☎️",
+        "context": "Sie sind nächste Woche verreist. Sie wissen noch nicht, wann Sie zurückkommen.",
         "steps": [
           {
-            "actionDe": "Situation beschreiben",
-            "questionDe": "Wie fragt ihr, ob der Platz geöffnet ist?",
-            "modelDe": "Wisst ihr, ob der Sportplatz am Samstag geöffnet ist?"
+            "actionDe": "Gespräch beginnen",
+            "questionDe": "Sagen Sie den Termin ab.",
+            "modelDe": "Leider muss ich meinen Termin am Freitag um 16 Uhr absagen."
           },
           {
             "actionDe": "Passend reagieren",
-            "questionDe": "Was macht ihr, wenn ihr dort spielen könnt?",
-            "modelDe": "Wenn der Platz offen ist, spielen wir am Nachmittag."
+            "questionDe": "Möchten Sie einen neuen Termin?",
+            "modelDe": "Im Moment noch nicht, weil ich verreise."
           },
           {
-            "actionDe": "Aufgabe lösen",
-            "questionDe": "Was plant ihr, falls der Platz geschlossen ist?",
-            "modelDe": "Falls er geschlossen ist, gehen wir schwimmen."
+            "actionDe": "Gespräch abschließen",
+            "questionDe": "Wann melden Sie sich?",
+            "modelDe": "Wenn ich wieder da bin, rufe ich Sie an."
           }
         ]
       }

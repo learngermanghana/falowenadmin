@@ -706,51 +706,51 @@ const LABS = {
   },
   "A2-5.14": {
     "day": 14,
-    "title": "Karriere-Labor",
-    "context": "Drei Personen lernen neue Fähigkeiten für ihre Zukunft.",
+    "title": "Am Schalter der Sprachschule",
+    "context": "Spielt drei Gespräche im Kursbüro.",
     "columns": [
-      "Person",
-      "Maßnahme",
-      "Ziel"
+      "Situation",
+      "Ausgangslage",
+      "Aufgabe"
     ],
     "rows": [
       [
-        "Nina",
-        "macht einen Deutschkurs",
-        "im Hotel arbeiten"
+        "Anmeldung",
+        "Sie möchten ab Mai Deutsch lernen. Sie haben erst ab 17 Uhr Zeit.",
+        "Fragen Sie nach der Uhrzeit und dem Preis."
       ],
       [
-        "Ben",
-        "besucht ein Seminar",
-        "Kunden besser beraten"
+        "Kurswechsel",
+        "Ihre Arbeitszeit hat sich geändert. Sie sind noch im Vormittagskurs.",
+        "Was möchten Sie ändern?"
       ],
       [
-        "Lea",
-        "bekommt Hilfe von der Kollegin",
-        "die Prüfung bestehen"
+        "Kein Platz frei",
+        "Der Abendkurs ist voll. Sie können noch eine Woche warten.",
+        "Es bleibt kein Platz frei. Was sagen Sie?"
       ]
     ],
     "tasks": [
       {
-        "label": "Ziel nennen",
-        "prompt": "Warum macht Nina einen Deutschkurs? Benutze um … zu.",
-        "hint": "um … zu + Infinitiv",
-        "answer": "Nina macht einen Deutschkurs, um im Hotel zu arbeiten.",
-        "criterion": "Zwecksatz mit um ... zu"
+        "label": "Anmeldung",
+        "prompt": "Sie möchten ab Mai Deutsch lernen. Sie haben erst ab 17 Uhr Zeit. Fragen Sie nach der Uhrzeit und dem Preis.",
+        "hint": "Wann beginnt …",
+        "answer": "Wann beginnt der Abendkurs und wie viel kostet er?",
+        "criterion": "passende Bitte im Kursbüro"
       },
       {
-        "label": "Weiterbildung erklären",
-        "prompt": "Verbinde Bens Maßnahme und sein Ziel.",
-        "hint": "um … zu",
-        "answer": "Ben besucht ein Seminar, um Kunden besser zu beraten.",
-        "criterion": "um ... zu mit gleichem Subjekt"
+        "label": "Kurswechsel",
+        "prompt": "Ihre Arbeitszeit hat sich geändert. Sie sind noch im Vormittagskurs. Was möchten Sie ändern?",
+        "hint": "Ich möchte …",
+        "answer": "Ich möchte den Kurs wechseln.",
+        "criterion": "passende Bitte im Kursbüro"
       },
       {
-        "label": "Anderes Subjekt",
-        "prompt": "Leas Kollegin hilft ihr. Formuliere das Ziel mit damit.",
-        "hint": "damit · Verb am Ende",
-        "answer": "Die Kollegin hilft Lea, damit Lea die Prüfung besteht.",
-        "criterion": "damit-Satz mit eigenem Subjekt"
+        "label": "Kein Platz frei",
+        "prompt": "Der Abendkurs ist voll. Sie können noch eine Woche warten. Es bleibt kein Platz frei. Was sagen Sie?",
+        "hint": "Dann möchte …",
+        "answer": "Dann möchte ich mich leider vom Kurs abmelden.",
+        "criterion": "passende Bitte im Kursbüro"
       }
     ]
   },
@@ -1068,51 +1068,51 @@ const LABS = {
   },
   "A2-8.21": {
     "day": 21,
-    "title": "Wochenend-Planlabor",
-    "context": "Das Wetter und die Zeit deiner Freunde verändern eure Pläne.",
+    "title": "Anruf in der Praxis",
+    "context": "Wechselt zwischen der Praxis und der anrufenden Person.",
     "columns": [
-      "Tag",
-      "Bedingung",
-      "Aktivität"
+      "Situation",
+      "Ausgangslage",
+      "Aufgabe"
     ],
     "rows": [
       [
-        "Samstag",
-        "sonnig",
-        "in den Park gehen"
+        "Einen Termin vereinbaren",
+        "Sie brauchen einen Kontrolltermin. Sie haben nur nachmittags Zeit.",
+        "Fragen Sie mit ob nach einem Termin."
       ],
       [
-        "Samstag",
-        "regnerisch",
-        "ins Museum gehen"
+        "Verschieben",
+        "Der Termin ist am Montag um 9 Uhr. Sie müssen arbeiten.",
+        "Nennen Sie den Grund und einen Wunsch."
       ],
       [
-        "Sonntag",
-        "Freund hat Zeit",
-        "ins Kino gehen"
+        "Absagen ohne Ersatztermin",
+        "Sie sind nächste Woche verreist. Sie wissen noch nicht, wann Sie zurückkommen.",
+        "Möchten Sie einen neuen Termin?"
       ]
     ],
     "tasks": [
       {
-        "label": "Wenn-Satz",
-        "prompt": "Was macht ihr am Samstag bei gutem Wetter?",
-        "hint": "wenn · Verb am Ende",
-        "answer": "Wenn es am Samstag sonnig ist, gehen wir in den Park.",
-        "criterion": "Verb am Ende des wenn-Satzes"
+        "label": "Einen Termin vereinbaren",
+        "prompt": "Sie brauchen einen Kontrolltermin. Sie haben nur nachmittags Zeit. Fragen Sie mit ob nach einem Termin.",
+        "hint": "Könnten Sie …",
+        "answer": "Könnten Sie mir sagen, ob am Dienstag noch ein Termin frei ist?",
+        "criterion": "höfliche Antwort am Telefon"
       },
       {
-        "label": "Falls-Satz",
-        "prompt": "Wie ändert sich der Plan bei Regen?",
-        "hint": "falls · Verb am Ende",
-        "answer": "Falls es am Samstag regnet, gehen wir ins Museum.",
-        "criterion": "richtige Bedingung mit falls"
+        "label": "Verschieben",
+        "prompt": "Der Termin ist am Montag um 9 Uhr. Sie müssen arbeiten. Nennen Sie den Grund und einen Wunsch.",
+        "hint": "Ich muss …",
+        "answer": "Ich muss arbeiten. Könnten wir den Termin auf Mittwoch verschieben?",
+        "criterion": "höfliche Antwort am Telefon"
       },
       {
-        "label": "Indirekte Frage",
-        "prompt": "Du weißt nicht, ob dein Freund Sonntag Zeit hat. Formuliere deine Frage.",
-        "hint": "ob · Verb am Ende",
-        "answer": "Ich möchte wissen, ob du am Sonntag Zeit für das Kino hast.",
-        "criterion": "indirekte Ja-/Nein-Frage mit ob"
+        "label": "Absagen ohne Ersatztermin",
+        "prompt": "Sie sind nächste Woche verreist. Sie wissen noch nicht, wann Sie zurückkommen. Möchten Sie einen neuen Termin?",
+        "hint": "Im Moment …",
+        "answer": "Im Moment noch nicht, weil ich verreise.",
+        "criterion": "höfliche Antwort am Telefon"
       }
     ]
   },
