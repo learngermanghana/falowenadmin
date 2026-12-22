@@ -1,3 +1,4 @@
+import { waitingRoomDiscoveredMusicTrack } from '../src/utils/waitingRoomDayMusic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getA2Day19PulliLyricReference } from '../src/data/a2Day19PulliLyricReference.js';
@@ -62,6 +63,10 @@ test('Day 19 chooses only the exact Mein blauer Pulli recording',()=>{
   autoDiscovered:true,coursebook:true};
  const other={...row,id:'r2-a2-day-19-die-richtige-wahl',title:'Die richtige Wahl',objectKey:'music/a2/day-19/die-richtige-wahl.mp3',
  audioUrl:'https://www.falowen.app/api/music?track=r2-a2-day-19-die-richtige-wahl'};
+ const lesson = {level:'A2',day:19,assignmentKey:'A2-7.19'};
+ assert.equal(waitingRoomDiscoveredMusicTrack({tracks:[other,row]},lesson).src,row.audioUrl);
+ assert.equal(waitingRoomDiscoveredMusicTrack({tracks:[row,row]},lesson),null);
+ assert.equal(waitingRoomDiscoveredMusicTrack({tracks:[other]},lesson),null);
  const selected=selectRecordedLessonTrack({tracks:[other,row]},{day:19,assignmentKey:'A2-7.19'});
  assert.equal(selected.objectKey,row.objectKey);
  assert.equal(selected.repeat,true);

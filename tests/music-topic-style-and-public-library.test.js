@@ -48,11 +48,11 @@ test("existing fallback still works if public catalog is empty or unavailable", 
   assert.match(page, /https:\/\/music\.falowen\.app\/music\/catalog\.json/);
   assert.match(page, /waitingRoomPublishedCatalogTrack/);
   assert.match(page, /\.catch\(\(\) => \{\}\)/);
-  assert.match(page, /\.\.\.pianoPlaylist/);
+  assert.match(page, /fallbackPlaylist: pianoPlaylist/);
   const studio = readFileSync(new URL("../src/pages/MusicStudioPage.jsx", import.meta.url), "utf8");
   assert.match(studio, /useState\('auto'\)/);
   assert.match(studio, /Automatically match the lesson topic/);
-  assert.match(studio, /readOnly=\{productionProfile !== 'auto' \|\| styleMode === 'auto'/);
+  assert.ok(studio.includes("directionOverride ?? (productionProfile === 'auto' ? effectiveBrief : selectedProduction.direction)"));
   assert.match(studio, /brief: productionBrief/);
 });
 

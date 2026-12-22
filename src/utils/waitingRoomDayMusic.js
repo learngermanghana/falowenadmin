@@ -2,6 +2,7 @@ import { A2_DAY_18_MUSIC_RECORDING } from "../data/curatedLessonMusic.js";
 
 // Deterministic, read-only waiting-room music mapping. No Firestore reads,
 // Cloudflare listing requests, storage secrets or background checks.
+export const A2_DAY19_RECORDING_KEY = 'music/a2/day-19/Mein blauer Pulli.mp3';
 const LEVELS = new Set(["A1", "A2", "B1", "B2", "C1", "C2"]);
 export function waitingRoomMusicObjectKey(level, day) {
   const normalizedLevel = String(level || "").trim().toUpperCase();
@@ -105,14 +106,20 @@ export function waitingRoomDiscoveredMusicTrack(feed, { level, day, assignmentKe
   if (!tracks.length) return null;
   let matches = tracks;
   const preferred = EXPECTED_ATTENDANCE_TITLES[String(assignmentKey || '').trim().toUpperCase()];
-  if (preferred) {
+  const pinned = l === 'A2' && n === 19
+    ? tracks.filter(row => row.objectKey === A2_DAY19_RECORDING_KEY) : [];
+  if (pinned.length) {
+    matches = pinned;
+  } else if (l === 'A2' && n === 19 && !preferred) {
+    return null;
+  } else if (preferred) {
     const preferredMatches = tracks.filter(row =>
       normalizedMusicTitle(row.title).includes(preferred)
       || normalizedMusicTitle(row.objectKey.split('/').pop()).includes(preferred));
     if (preferredMatches.length === 1) matches = preferredMatches;
     // Day13's pinned song was previously invented: never fall back to
     // a different single MP3 in that folder just because it happens to exist.
-    else if (preferredMatches.length > 1 || ['A1-3.5', 'A1-8'].includes(String(assignmentKey || '').trim().toUpperCase())) return null;
+    else if ((l === 'A2' && n === 19) || preferredMatches.length > 1 || ['A1-3.5', 'A1-8'].includes(String(assignmentKey || '').trim().toUpperCase())) return null;
   }
   // More than one same-day recording with no unique known match is ambiguous.
   if (matches.length !== 1) return null;

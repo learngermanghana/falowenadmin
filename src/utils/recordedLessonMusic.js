@@ -1,7 +1,7 @@
 import { lyricLines, validateLyricCues } from './songLyrics.js';
-import { waitingRoomDiscoveredMusicTrack } from './waitingRoomDayMusic.js';
+import { A2_DAY19_RECORDING_KEY, waitingRoomDiscoveredMusicTrack } from './waitingRoomDayMusic.js';
 
-export const A2_DAY19_RECORDING_KEY = 'music/a2/day-19/Mein blauer Pulli.mp3';
+export { A2_DAY19_RECORDING_KEY };
 
 export const recordedLessonEffectiveView = (requestedView, audioOnly) =>
   audioOnly ? 'listen' : requestedView;
