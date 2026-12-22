@@ -40,3 +40,16 @@ export function getA2Day19PulliPhraseCues(objectKey, duration) {
   return objectKey === A2_DAY19_RECORDING_KEY && Math.abs(duration - 116.376) <= 0.25
     ? phraseCues : null;
 }
+
+// The standard classroom quiz can reuse the continuous, understood section
+// without including the later sections with unclear or partial phrases.
+export function getA2Day19PulliQuizPack(objectKey, duration) {
+  const recognized = getA2Day19PulliPhraseCues(objectKey, duration)?.filter(cue => cue.end <= 74.22);
+  if (!recognized?.length) return null;
+  return {
+    objectKey,
+    timingStatus: 'estimated',
+    lyrics: recognized.map(cue => cue.de).join('\n'),
+    cues: recognized.map(({start, end, de}) => ({start, end, text: de})),
+  };
+}

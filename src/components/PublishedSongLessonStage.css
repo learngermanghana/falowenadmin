@@ -46,3 +46,7 @@
 
 .published-song-lesson__phrase { padding: .65rem .85rem; border: 1px solid #b5d6b7; border-radius: .75rem; background: #f1f8ed; color: #183b2b; }
 .published-song-lesson__phrase > div[aria-current="true"] { margin-top: .35rem; padding: .45rem .6rem; border-radius: .35rem; background: #d6f2c1; color: #123622; }
+
+.published-song-lesson__bilingual{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}
+.published-song-lesson__bilingual :is(th,td){padding:.5rem .4rem;vertical-align:top;overflow-wrap:anywhere}
+.published-song-lesson__bilingual tr+tr td{border-top:1px solid #ccdcca}

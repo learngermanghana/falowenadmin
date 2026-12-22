@@ -483,6 +483,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
   // slide. Give it a dedicated scroll-safe layout without altering other days.
   const isDay25ScenarioStage = stage?.type === "scenario-challenge" && String(slide?.assignmentId || "").toUpperCase() === "B1-8.25";
   const isMusicReadingStage = stage?.variant === "interactive-music-reading";
+  const isDay19TabletLab = slide.assignmentId === "A2-7.19" && stage?.variant === "a2-application-lab";
   // Selected A2/B1 chapters use the same interactive renderer, but only
   // verified Hören chapters replace the ordinary Wissensimpuls.
   const interactiveOpening = isInteractiveOpeningStage(slide.assignmentId, stage?.id);
@@ -1068,7 +1069,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
 
   return (
     <div ref={presenterShellRef} className={`presenter-shell ${focusMode ? "is-presentation-mode" : ""} ${advancedDesign ? "advanced-classroom-shell" : ""}`} role="dialog" aria-modal="true" aria-label="Teaching slide presenter">
-      <div data-focus-people={reportOpen || (focusPeople ?? Boolean(readingModeActive || warmupPerStudent || interactiveOpening))} className={`presenter-stage ${focusMode ? "is-focus-mode" : ""} ${focusMode && showPresenterTimer ? "presenter-has-focus-stage-timer" : ""} ${interactiveOpening ? "presenter-has-interactive-opening" : ""} ${isMusicVideoStage ? "presenter-has-music-video" : ""} ${isDay25ScenarioStage ? "presenter-has-day25-scenario" : ""} ${stage?.examMode ? "is-c2-exam-mode" : ""} ${String(stage.title || "").length > 58 ? "presenter-title-long" : String(stage.title || "").length > 38 ? "presenter-title-medium" : ""}`}>
+      <div data-focus-people={reportOpen || (focusPeople ?? Boolean(readingModeActive || warmupPerStudent || interactiveOpening))} className={`presenter-stage ${focusMode ? "is-focus-mode" : ""} ${focusMode && showPresenterTimer ? "presenter-has-focus-stage-timer" : ""} ${interactiveOpening ? "presenter-has-interactive-opening" : ""} ${isMusicVideoStage ? "presenter-has-music-video" : ""} ${isDay25ScenarioStage ? "presenter-has-day25-scenario" : ""} ${isDay19TabletLab ? "presenter-a2-day19-tablet-controls" : ""} ${stage?.examMode ? "is-c2-exam-mode" : ""} ${String(stage.title || "").length > 58 ? "presenter-title-long" : String(stage.title || "").length > 38 ? "presenter-title-medium" : ""}`}>
         {focusMode && showPresenterTimer ? (
           <div
             className={`presenter-focus-stage-timer ${timerExpired ? "is-expired" : ""}`}
