@@ -7,12 +7,14 @@ import {JSDOM} from 'jsdom';
 import React,{act} from 'react';
 import {createRoot} from 'react-dom/client';
 import {getCuratedMusicByAssignment} from '../src/data/curatedLessonMusic.js';
-function component(path){
+import {getInteractiveLessonOpening} from '../src/data/interactiveLessonOpenings.js';
+function component(path, name = 'default'){
  const code=buildSync({entryPoints:[path],bundle:true,platform:'node',format:'cjs',packages:'external',jsx:'automatic',loader:{'.css':'empty'},write:false}).outputFiles[0].text;
- const m=new Module(resolve('tests/compiled-music-test.cjs'));m.paths=Module._nodeModulePaths(process.cwd());m._compile(code,resolve('tests/compiled-music-test.cjs'));return m.exports.default;
+ const m=new Module(resolve('tests/compiled-music-test.cjs'));m.paths=Module._nodeModulePaths(process.cwd());m._compile(code,resolve('tests/compiled-music-test.cjs'));return m.exports[name];
 }
 const Published=component('src/components/PublishedSongLessonStage.jsx');
 const Linked=component('src/components/LinkedPublishedSongLessonStage.jsx');
+const MusicVideoStage=component('src/components/MusicTeachingStages.jsx','MusicVideoStage');
 for(const [level,day,assignmentKey] of [['A1',14,'A1-3.6'],['A1',13,'A1-3.5'],['A2',18,'A2-7.18'],['B1',24,'B1-8.24']]){
  test(level+' Day '+day+' German slide explains, replays and resumes a lyric, follows playback and reveals answers',async()=>{
   const dom=new JSDOM('<div id="root"></div>',{url:'https://admin.falowen.app'});const w=dom.window;
@@ -367,13 +369,26 @@ test('A2 Day 19 highlights only estimated bilingual phrases for the approved rec
   };
   const root = createRoot(w.document.getElementById('root'));
   try {
-    await act(async()=>root.render(React.createElement(Linked,{music:{level:'A2',day:19,assignmentKey:'A2-7.19'}})));
+    const assignmentKey='A2-7.19';
+    const music={...getInteractiveLessonOpening(assignmentKey).musicIntro,assignmentKey};
+    await act(async()=>root.render(React.createElement(MusicVideoStage,{music})));
     assert.deepEqual(requests, ['/api/attendance-music-library']);
     const audio = w.document.querySelector('audio');
     assert.equal(audio.src, track.audioUrl);
     assert.equal(audio.controls, true);
-    assert.equal(w.document.querySelector('.published-song-lesson__tabs'), null);
-    assert.equal(w.document.querySelectorAll('details tbody tr').length, 25);
+    const tabs=[...w.document.querySelectorAll('.published-song-lesson__tabs button')];
+    assert.deepEqual(tabs.map(button=>button.textContent), ['1 · Hören','2 · Liedtext','3 · Fragen']);
+    assert.equal(tabs[0].getAttribute('aria-pressed'), 'true');
+    assert.equal(tabs[2].disabled, true);
+    assert.equal(w.document.querySelector('.published-song-lesson__bilingual'), null);
+    await act(async()=>tabs[1].click());
+    assert.equal(tabs[1].getAttribute('aria-pressed'), 'true');
+    assert.equal(w.document.querySelectorAll('.published-song-lesson__bilingual tbody tr').length, 25);
+    assert.match(w.document.querySelector('.published-song-lesson__bilingual [lang="en"]').textContent, /English/);
+    assert.equal(w.document.querySelector('audio'), audio);
+    assert.equal(audio.controls, true);
+    await act(async()=>tabs[0].click());
+    assert.equal(w.document.querySelector('.published-song-lesson__bilingual'), null);
     const active = () => w.document.querySelector('.published-song-lesson__phrase [aria-current="true"]');
     const at = (seconds, event='timeupdate') => act(async()=>{
       audio.currentTime=seconds;

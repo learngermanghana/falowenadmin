@@ -64,8 +64,8 @@ function LinkedRecordedSongLessonStage({ music }) {
         if (!track) throw Error('Keine eindeutige veröffentlichte Aufnahme für '+level+' Tag '+day+' gefunden.');
         if (controller.signal.aborted) return;
         if (track.objectKey===A2_DAY19_RECORDING_KEY) {
-          // These separate phrase cues are a Listen-only aid, not a complete
-          // lyric/quiz pack. Do not unlock the other tabs for this recording.
+          // Keep the recording-specific reading aid separate from a verified
+          // lyric/quiz pack. Never pair this recording with older questions.
           setLoaded({loading:false,track,pack:null,reference:null,error:''});
           return;
         }
@@ -153,9 +153,10 @@ function LinkedRecordedSongLessonStage({ music }) {
   const song=displayText && track ? {id:track.id,objectKey:track.objectKey,lyrics:displayText.lyrics, englishTranslation:pack?.englishTranslation} : null;
   const verified=Boolean(pack && !pack.referenceOnly);
   const synchronized=Boolean(pack);
-  const audioOnly=track?.objectKey===A2_DAY19_RECORDING_KEY && !displayText;
-  const effectiveView=recordedLessonEffectiveView(view,audioOnly);
+  const withoutPack=track?.objectKey===A2_DAY19_RECORDING_KEY && !displayText;
   const bilingualReference=getA2Day19PulliLyricReference(track?.objectKey);
+  const effectiveView=recordedLessonEffectiveView(view,withoutPack,Boolean(bilingualReference));
+  const hasLyricsStep=!withoutPack || Boolean(bilingualReference);
   const phraseCues=getA2Day19PulliPhraseCues(track?.objectKey, duration);
   const activePhrase=phraseCues?.[activeLyricIndex(phraseCues, time)];
   const changeTab = next => {
@@ -167,7 +168,7 @@ function LinkedRecordedSongLessonStage({ music }) {
       aria-label={'Falowen Music '+level+' Day '+day}>
       <header className="published-song-lesson__head">
         <div><span>FALOWEN MUSIC · {level} · DAY {day}</span>
-          <h2>{track?.title || music.title}</h2><p>{audioOnly ? 'Hören' : 'Hören · Liedtext verstehen · Sprechen'}</p></div>
+          <h2>{track?.title || music.title}</h2><p>{withoutPack ? 'Hören · Liedtext verstehen' : 'Hören · Liedtext verstehen · Sprechen'}</p></div>
       </header>
       <div className="published-song-lesson__player">
         <div><strong>♫ Lied anhören</strong>
@@ -191,16 +192,17 @@ function LinkedRecordedSongLessonStage({ music }) {
           ? <p role="status">Geschätzte Zeitmarken · Bitte beim Hören prüfen.</p>
           : null}
 
-      {!audioOnly && <div className="published-song-lesson__tabs" role="group" aria-label="Musik-Lernschritte">
+      {hasLyricsStep && <div className="published-song-lesson__tabs" role="group" aria-label="Musik-Lernschritte">
         <button type="button" className={effectiveView==='listen'?'is-active':''}
           aria-pressed={effectiveView==='listen'} onClick={()=>changeTab('listen')}>1 · Hören</button>
         <button type="button" className={effectiveView==='lyrics'?'is-active':''}
           aria-pressed={effectiveView==='lyrics'} onClick={()=>changeTab('lyrics')}>2 · Liedtext</button>
         <button type="button" className={effectiveView==='questions'?'is-active':''}
-          aria-pressed={effectiveView==='questions'} onClick={()=>changeTab('questions')}>3 · Fragen</button>
+          aria-pressed={effectiveView==='questions'} disabled={withoutPack} onClick={()=>changeTab('questions')}>3 · Fragen</button>
       </div>}
 
       {effectiveView==='listen' && <div className="published-song-lesson__section">
+        {track && <TeachingSongAnimation audioRef={audio} title={track.title} objectKey={track.objectKey} lyrics={pack?.lyrics || ""} cues={pack?.cues || []} timingStatus={pack?.timingStatus} />}
         {bilingualReference && <div className="published-song-lesson__phrase" aria-label="Mitlesen beim Abspielen">
           <small>Ungefähre Zeitmarken · Nur erkannte Liedphrasen</small>
           {activePhrase && <div aria-current="true">
@@ -208,29 +210,28 @@ function LinkedRecordedSongLessonStage({ music }) {
             <span className="lesson-song-english" lang="en">{activePhrase.en}</span>
           </div>}
         </div>}
-        {track && <TeachingSongAnimation audioRef={audio} title={track.title} objectKey={track.objectKey} lyrics={pack?.lyrics || ""} cues={pack?.cues || []} timingStatus={pack?.timingStatus} />}
         <h3>Höre zuerst zu.</h3>
-        {audioOnly ? (!bilingualReference && <p role="status">Für diese Aufnahme ist noch kein geprüfter Liedtext verfügbar.</p>) : <>
+        {!hasLyricsStep ? <p role="status">Für diese Aufnahme ist noch kein geprüfter Liedtext verfügbar.</p> : <>
           <p>{music.introQuestion}</p>
           <p>Beim ersten Hören brauchst du den Text nicht. Beim zweiten Hören kannst du mitlesen.</p>
           <button type="button" onClick={()=>changeTab('lyrics')}>Weiter · Liedtext ansehen</button>
         </>}
-        {bilingualReference && <details>
-          <summary>Liedtext zum Mitlesen · Deutsch / English</summary>
-          <p>Lesehilfe ohne Zeitmarken. Die Zeilen folgen der Aufnahme nicht automatisch.</p>
-          <table aria-label="Liedtext auf Deutsch und Englisch" style={{ width: '100%', tableLayout: 'fixed', textAlign: 'left' }}>
-            <thead><tr><th scope="col" lang="de">Deutsch</th><th scope="col" lang="en">English</th></tr></thead>
-            <tbody>{bilingualReference.map(({de,en}, index)=><tr key={index}>
-              <td lang="de" style={{ padding: '0.25rem', verticalAlign: 'top' }}>{de}</td>
-              <td lang="en" style={{ padding: '0.25rem', verticalAlign: 'top' }}>{en}</td>
-            </tr>)}</tbody>
-          </table>
-        </details>}
       </div>}
 
       {effectiveView==='lyrics' && <div className="published-song-lesson__section">
         <h3>Liedtext · {track?.title || music.title}</h3>
-        {song ? <>
+        {bilingualReference ? <>
+          <p>Lesehilfe auf Deutsch und Englisch. Die Tabelle hat keine eigenen Zeitmarken.</p>
+          <div className="published-song-lesson__lyrics">
+            <table className="published-song-lesson__bilingual" aria-label="Liedtext auf Deutsch und Englisch">
+              <thead><tr><th scope="col" lang="de">Deutsch</th><th scope="col" lang="en">English</th></tr></thead>
+              <tbody>{bilingualReference.map(({de,en}, index)=><tr key={index}>
+                <td lang="de">{de}</td><td lang="en">{en}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>
+          <p>Für diese Aufnahme sind noch keine Liedfragen geprüft.</p>
+        </> : song ? <>
           {reference?.draftOnly
             ? <p role="status">Liedtextentwurf · Noch nicht mit der veröffentlichten MP3 geprüft. Nutze den Text zur Leseübung, nicht als bestätigtes Hörtranskript.</p>
             : pack?.referenceOnly
@@ -244,7 +245,7 @@ function LinkedRecordedSongLessonStage({ music }) {
             follow={synchronized && follow}/>
         </> : <p role="status">{loading ? 'Der Liedtext wird geladen…' :
           'Für genau diese veröffentlichte MP3 ist noch kein geprüfter Liedtext mit Zeitmarken hinterlegt. Bitte die passende .lyrics.json neben dem MP3 in R2 veröffentlichen; ein anderer Liedtext wird nicht eingeblendet.'}</p>}
-        <button type="button" onClick={()=>changeTab('questions')}>Weiter · Fragen beantworten</button>
+        {!withoutPack && <button type="button" onClick={()=>changeTab('questions')}>Weiter · Fragen beantworten</button>}
       </div>}
 
       {effectiveView==='questions' && <SongListeningQuiz key={track?.objectKey} audioRef={audio}
