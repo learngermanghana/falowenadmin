@@ -33,7 +33,7 @@ test("all 141 A2 source speaking questions keep models", () => {
 });
 
 test("A2 answers stay aligned with all 28 daily topics", () => {
-  const topics = ["Familie", "Freundin", "Schwester", "Film", "Fußball", "Wohnzimmer", "Wohnung", "Guten Abend", "Cape Coast", "Köln", "Bus", "Koch", "Alex Mensah", "Verkäufer", "Fußball", "Wohlbefinden", "Husten", "Konto", "Geschäft", "Wasserkocher", "Wochenende", "Montag", "Bus", "Hamburg", "sechs Uhr", "Prüfung", "WhatsApp", "Deutschkenntnisse"];
+  const topics = ["Familie", "Freundin", "Schwester", "Film", "Fußball", "Wohnzimmer", "Wohnung", "Guten Abend", "Cape Coast", "Köln", "Bus", "Koch", "Alex Mensah", "Deutschkurs", "Fußball", "Wohlbefinden", "Husten", "Konto", "Geschäft", "Wasserkocher", "Zahnarzt", "Montag", "Bus", "Hamburg", "sechs Uhr", "Prüfung", "WhatsApp", "Deutschkenntnisse"];
   for (const slide of getSlidesByCourse("A2")) {
     assert.ok(slide.speakingModels[0].modelAnswerDe.includes(topics[slide.dayNumber - 1]), slide.assignmentId);
   }
@@ -56,7 +56,7 @@ test("A2 model answers demonstrate requested grammar and cover multipart questio
   assert.match(answer(15, 1), /seit zwei Jahren/);
   assert.match(answer(16, 1), /wasche mich.*entspanne ich mich/s);
   assert.match(answer(20, 1), /weil er nicht funktioniert/);
-  assert.match(answer(21, 4), /ob meine Freunde.*Zeit haben/);
+  assert.match(answer(21, 4), /ob am Dienstag noch ein Termin frei ist/);
   assert.match(answer(28, 1), /werde.*besuchen/s);
   assert.equal((answer(11, 3).match(/\?/g) || []).length, 3);
 });

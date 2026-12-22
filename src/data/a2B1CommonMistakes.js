@@ -54,8 +54,16 @@ const entries = [
     ['Können Sie mir sagen, wann beginnt die Arbeit?', 'Können Sie mir sagen, wann die Arbeit beginnt?', 'In der indirekten Frage steht das Verb am Ende.'],
   ]],
   ['A2-5.14', [
-    ['Ich arbeite seit drei Jahre in einem Hotel.', 'Ich arbeite seit drei Jahren in einem Hotel.', '„Seit“ verlangt den Dativ; im Plural: drei Jahren.'],
-    ['Nächstes Jahr ich möchte eine Ausbildung beginnen.', 'Nächstes Jahr möchte ich eine Ausbildung beginnen.', 'Nach der Zeitangabe steht das Verb an zweiter Position.'],
+    [
+      "Ich möchte den Kurs verwechseln.",
+      "Ich möchte den Kurs wechseln.",
+      "Wechseln heißt ändern. Verwechseln bedeutet, zwei Dinge nicht richtig zu unterscheiden."
+    ],
+    [
+      "Ich melde für den Kurs an.",
+      "Ich melde mich für den Kurs an.",
+      "Sich anmelden braucht hier das Reflexivpronomen mich."
+    ]
   ]],
   ['A2-6.15', [
     ['Ich spiele seit zwei Monate Basketball.', 'Ich spiele seit zwei Monaten Basketball.', '„Seit“ verlangt den Dativ: zwei Monaten.'],
@@ -84,8 +92,16 @@ const entries = [
     ['Ich habe den Kassenbon mitgebringt.', 'Ich habe den Kassenbon mitgebracht.', 'Das Partizip von „mitbringen“ heißt „mitgebracht“.'],
   ]],
   ['A2-8.21', [
-    ['Wir könnten am Samstag zum See zu fahren.', 'Wir könnten am Samstag zum See fahren.', 'Nach „könnten“ steht der Infinitiv ohne „zu“.'],
-    ['Wenn es regnet, wir gehen ins Café.', 'Wenn es regnet, gehen wir ins Café.', 'Nach dem vorangestellten Nebensatz beginnt der Hauptsatz mit dem Verb.'],
+    [
+      "Ich sage meinen Termin an.",
+      "Ich sage meinen Termin ab.",
+      "Absagen ist trennbar."
+    ],
+    [
+      "Ich frage, ob ist ein Termin frei.",
+      "Ich frage, ob ein Termin frei ist.",
+      "Nach ob steht das Verb am Ende."
+    ]
   ]],
   ['A2-8.22', [
     ['Ich habe einen Termin um Montag.', 'Ich habe einen Termin am Montag.', 'Bei Wochentagen verwenden wir „am“.'],

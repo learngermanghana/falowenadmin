@@ -33,10 +33,10 @@ const A2 = {
     ["Formen", "können → konnte, müssen → musste, wollen → wollte, dürfen → durfte, sollen → sollte.", "In meiner letzten Stelle musste ich früh anfangen."],
     ["Satzklammer", "Das konjugierte Modalverb steht an Position 2, der Infinitiv am Ende. Vergleiche ich konnte und wir konnten.", "Im Praktikum konnte ich Kunden beraten. Wir konnten im Team arbeiten."],
   ], ["Erzähle vom Praktikum im Präteritum: Ich muss Kunden beraten.", "Ich musste Kunden beraten."]],
-  14: ["Ein Ziel ausdrücken · um … zu und damit", [
-    ["Gleiches Subjekt", "Mit um … zu erklärst du den Zweck, wenn dieselbe Person beide Handlungen ausführt. Setze ein Komma vor um.", "Ich mache einen Kurs, um meine Chancen zu verbessern."],
-    ["Anderes Subjekt", "Verwende damit, wenn du ein anderes Subjekt brauchst. Damit geht auch mit demselben Subjekt. Das konjugierte Verb steht am Ende.", "Meine Kollegin hilft mir, damit ich die Prüfung bestehe."],
-    ["Trennbares Verb", "Bei vorbereiten steht zu zwischen Vorsilbe und Stamm: vor + zu + bereiten.", "Ich übe, um mich auf das Gespräch vorzubereiten."],
+  14: ["Kurswechsel · um … zu und damit", [
+    ["Gleiches Subjekt", "Mit um … zu erklärst du den Zweck, wenn dieselbe Person beide Handlungen ausführt. Setze ein Komma vor um.", "Ich möchte den Kurs wechseln, um abends Deutsch zu lernen."],
+    ["Anderes Subjekt", "Verwende damit, wenn du ein anderes Subjekt brauchst. Damit geht auch mit demselben Subjekt. Das konjugierte Verb steht am Ende.", "Das Büro schickt mir ein Formular, damit ich mich anmelden kann."],
+    ["Trennbares Verb", "Bei anmelden steht zu zwischen Vorsilbe und Stamm: an + zu + melden.", "Ich rufe an, um mich für den Kurs anzumelden."],
   ], ["Verbinde mit um … zu: Ich lerne Deutsch. Ich möchte in Deutschland arbeiten.", "Ich lerne Deutsch, um in Deutschland zu arbeiten."]],
   15: ["seit + Dativ · Wie lange schon?", [
     ["seit · dauert bis heute", "Nach seit steht der Dativ. Für etwas, das noch andauert, verwenden wir das Präsens.", "Ich spiele seit einem Jahr Tennis."],
@@ -59,10 +59,10 @@ const A2 = {
     ["Problem erklären", "Mit weil steht das konjugierte Verb am Ende. Mit denn bleibt es im Hauptsatz an Position 2.", "Ich möchte das Gerät zurückgeben, weil es nicht funktioniert."],
     ["Lösung erfragen", "Könnten Sie …? und Ich hätte gern … helfen bei höflichen Bitten.", "Könnten Sie das Gerät bitte umtauschen?"],
   ], ["Bitte mit Könnten Sie um Hilfe und nenne den Grund mit weil.", "Könnten Sie mir bitte helfen? Ich reklamiere das Gerät, weil es nicht funktioniert."]],
-  21: ["Wochenendpläne · wenn, falls und ob", [
-    ["wenn und falls · Bedingung", "wenn nennt eine Bedingung. falls betont, dass etwas möglicherweise passiert. Das Verb steht am Ende des Nebensatzes.", "Falls es regnet, gehen wir ins Museum."],
-    ["ob · indirekte Ja-/Nein-Frage", "Mit ob fragst du indirekt nach Ja oder Nein. Vergleiche denselben Wochenendplan als Bedingung und als Frage.", "Wenn du am Samstag Zeit hast, gehen wir ins Museum. Sag mir bitte, ob du am Samstag Zeit hast."],
-  ], ["Formuliere mit ob: Hast du am Samstag Zeit? Ich möchte wissen, …", "Ich möchte wissen, ob du am Samstag Zeit hast."]],
+  21: ["Termine · wenn, falls und ob", [
+    ["wenn und falls · Bedingung", "wenn nennt eine Bedingung. falls betont, dass etwas möglicherweise passiert. Das Verb steht am Ende des Nebensatzes.", "Falls Mittwoch nicht geht, kann ich am Freitag kommen."],
+    ["ob · indirekte Ja-/Nein-Frage", "Mit ob fragst du indirekt nach Ja oder Nein. Mit könnten oder würden klingt die Bitte höflich.", "Könnten Sie mir sagen, ob am Montag noch ein Termin frei ist?"],
+  ], ["Formuliere mit ob: Ist am Freitag noch ein Termin frei? Ich möchte wissen, …", "Ich möchte wissen, ob am Freitag noch ein Termin frei ist."]],
   22: ["Die Woche planen · Präsens und Zeitangaben", [
     ["Zukunft im Präsens", "Eine klare Zeitangabe macht einen Plan im Präsens verständlich. Beginnt der Satz mit der Zeitangabe, folgt das konjugierte Verb.", "Am Montag arbeite ich bis 17 Uhr."],
     ["Pflicht und Möglichkeit", "Mit müssen oder können steht der zweite Infinitiv am Ende.", "Am Dienstag kann ich nach dem Kurs einkaufen."],

@@ -237,20 +237,40 @@ export const A2_VOCABULARY_QUESTIONS = Object.freeze({
   ],
   "A2-5.14": [
     {
-      "term": "Ich arbeite als ...",
-      "questionDe": "Du erzählst einer neuen Kollegin, welche Arbeit du heute machst. Wie nennst du deinen Beruf?"
+      "term": "Ich möchte mich für einen A2-Kurs anmelden.",
+      "questionDe": "Wie meldest du dich für einen A2-Kurs an?"
     },
     {
-      "term": "Ich habe eine Ausbildung / ein Studium als ... gemacht.",
-      "questionDe": "Du stellst deinen bisherigen beruflichen Weg vor. Wie berichtest du von einer Ausbildung?"
+      "term": "Wann beginnt der Abendkurs und wie viel kostet er?",
+      "questionDe": "Wie fragst du nach Kursbeginn und Kosten?"
     },
     {
-      "term": "Ich möchte eine Weiterbildung machen, um ... zu ...",
-      "questionDe": "Du möchtest einen Kurs besuchen, um später mehr Aufgaben übernehmen zu können. Wie formulierst du das Ziel?"
+      "term": "Wo finde ich das Anmeldeformular?",
+      "questionDe": "Wie fragst du nach dem Formular für die Anmeldung?"
     },
     {
-      "term": "Ich lerne Deutsch, um in Deutschland zu arbeiten.",
-      "questionDe": "Du lernst Deutsch, weil du später in Deutschland arbeiten möchtest. Wie nennst du den Zweck mit um ... zu?"
+      "term": "Ich kann vormittags nicht mehr kommen, weil ich arbeiten muss.",
+      "questionDe": "Wie erklärst du, dass du vormittags arbeiten musst?"
+    },
+    {
+      "term": "Ich möchte den Kurs wechseln.",
+      "questionDe": "Du kannst nicht mehr am Vormittagskurs teilnehmen. Wie sagst du, dass du den Kurs wechseln möchtest?"
+    },
+    {
+      "term": "Kann ich ab Montag in den Abendkurs wechseln?",
+      "questionDe": "Wie fragst du nach einem Wechsel in den Abendkurs ab Montag?"
+    },
+    {
+      "term": "Könnten Sie mich auf die Warteliste setzen?",
+      "questionDe": "Wie bittest du um einen Platz auf der Warteliste?"
+    },
+    {
+      "term": "Dann möchte ich mich leider vom Kurs abmelden.",
+      "questionDe": "Du kannst keinen Kurs mehr besuchen. Wie meldest du dich ab?"
+    },
+    {
+      "term": "Könnten Sie mir die Abmeldung bitte per E-Mail bestätigen?",
+      "questionDe": "Wie bittest du um eine schriftliche Bestätigung der Abmeldung?"
     }
   ],
   "A2-6.15": [
@@ -363,20 +383,40 @@ export const A2_VOCABULARY_QUESTIONS = Object.freeze({
   ],
   "A2-8.21": [
     {
-      "term": "Wenn das Wetter gut ist, gehen wir in den Park.",
-      "questionDe": "Am Wochenende ist schönes Wetter. Wie erklärst du mit wenn, dass ihr in den Park geht?"
+      "term": "Guten Tag, ich würde gern einen Termin vereinbaren.",
+      "questionDe": "Wie bittest du am Telefon um einen Termin?"
     },
     {
-      "term": "Falls es regnet, bleiben wir zu Hause.",
-      "questionDe": "Es könnte am Samstag regnen. Wie nennst du mit falls einen Plan für zu Hause?"
+      "term": "Könnten Sie mir sagen, ob am Dienstag noch ein Termin frei ist?",
+      "questionDe": "Wie fragst du mit ob nach einem freien Termin am Dienstag?"
     },
     {
-      "term": "Ich weiß noch nicht, ob meine Freunde Zeit haben.",
-      "questionDe": "Du weißt noch nicht, ob deine Freunde am Sonntag Zeit haben. Wie drückst du die Unsicherheit aus?"
+      "term": "Ja, Dienstag um 15 Uhr passt mir gut.",
+      "questionDe": "Wie bestätigst du einen Termin am Dienstag um 15 Uhr?"
     },
     {
-      "term": "Am Samstag möchte ich ...",
-      "questionDe": "Du möchtest am Samstag etwas Besonderes machen. Wie formulierst du deinen Plan?"
+      "term": "Es tut mir leid, ich kann am Montag nicht kommen.",
+      "questionDe": "Wie entschuldigst du dich für die Absage am Montag?"
+    },
+    {
+      "term": "Ich muss arbeiten. Könnten wir den Termin auf Mittwoch verschieben?",
+      "questionDe": "Wie erklärst du deine Arbeitszeit und schlägst Mittwoch vor?"
+    },
+    {
+      "term": "Falls Mittwoch nicht geht, kann ich auch am Freitag kommen.",
+      "questionDe": "Wie bietest du Freitag als Alternative zu Mittwoch an?"
+    },
+    {
+      "term": "Leider muss ich meinen Termin am Freitag um 16 Uhr absagen.",
+      "questionDe": "Wie sagst du den Termin am Freitag um 16 Uhr ab?"
+    },
+    {
+      "term": "Im Moment noch nicht, weil ich verreise.",
+      "questionDe": "Warum möchtest du vor deiner Reise keinen Ersatztermin?"
+    },
+    {
+      "term": "Wenn ich wieder da bin, rufe ich Sie an.",
+      "questionDe": "Wie sagst du, dass du nach deiner Rückkehr anrufst?"
     }
   ],
   "A2-8.22": [

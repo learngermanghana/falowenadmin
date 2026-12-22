@@ -1007,14 +1007,14 @@
       "format": "objective",
       "assignment_id": "A2-5.13"
     },
-    "A2 5.14 Beruf und Karriere": {
+    "A2 5.14 Sich für einen Kurs anmelden und den Kurs wechseln": {
       "answers": {
         "teil3": {
-          "Answer1": "A) Zwischen 8:00 und 9:00 Uhr",
-          "Answer2": "C) 30 Minuten",
-          "Answer3": "B) Im Online-System",
-          "Answer4": "A) Am ersten Tag vor 9:00 Uhr",
-          "Answer5": "B) Frau König"
+          "Answer1": "A) Über ein Online-Formular",
+          "Answer2": "C) Um 18 Uhr",
+          "Answer3": "B) 120 Euro",
+          "Answer4": "A) Frau König",
+          "Answer5": "B) Nach der Bestätigung"
         },
         "teil4": {}
       },
@@ -1198,14 +1198,14 @@
       "format": "objective",
       "assignment_id": "A2-7.20"
     },
-    "A2 8.21 Ein Wochenende planen": {
+    "A2 8.21 Termine vereinbaren, verschieben und absagen": {
       "answers": {
         "teil3": {
-          "Answer1": "A) Mit dem Zug",
-          "Answer2": "B) Am Rhein spazieren",
-          "Answer3": "B) Restaurant und Konzert",
-          "Answer4": "A) Sie gehen in ein Museum.",
-          "Answer5": "C) Um 17:00 Uhr"
+          "Answer1": "A) Montag um 9 Uhr",
+          "Answer2": "B) Er muss arbeiten.",
+          "Answer3": "B) Freitag um 16 Uhr",
+          "Answer4": "A) Per E-Mail",
+          "Answer5": "C) Bis Dienstag um 12 Uhr"
         },
         "teil4": {
           "Answer1": "A) Sie hat frisches Obst gekauft.",
@@ -2369,12 +2369,12 @@
     "A2-5.14": {
       "day": 14,
       "assignmentKey": "A2-5.14",
-      "title": "E-Mail an einen Kollegen: Karriereseminar",
-      "situation": "Ihr Kollege hat Ihnen ein berufliches Seminar vorgeschlagen, das Ihre Karriere fördern könnte. Schreiben Sie ihm eine formelle E-Mail.",
+      "title": "E-Mail an die Sprachschule: Kurswechsel",
+      "situation": "Sie besuchen einen Deutschkurs am Vormittag. Ab nächster Woche müssen Sie vormittags arbeiten. Schreiben Sie an das Kursbüro.",
       "points": [
-        "Bedanken Sie sich für den Vorschlag und sagen Sie, dass Sie interessiert sind.",
-        "Fragen Sie nach dem Inhalt und den Terminen des Seminars.",
-        "Fragen Sie nach den Kosten."
+        "Erklären Sie, warum Sie vormittags nicht mehr kommen können.",
+        "Bitten Sie um einen Wechsel in den Abendkurs.",
+        "Fragen Sie nach der Anfangszeit und bitten Sie um eine Bestätigung."
       ]
     },
     "A2-6.15": {
@@ -2446,12 +2446,12 @@
     "A2-8.21": {
       "day": 21,
       "assignmentKey": "A2-8.21",
-      "title": "E-Mail an einen Freund / eine Freundin: Wochenende",
-      "situation": "Sie möchten einen Freund oder eine Freundin zu einem gemeinsamen Wochenende einladen. Schreiben Sie eine E-Mail.",
+      "title": "E-Mail an die Zahnarztpraxis: Termin verschieben",
+      "situation": "Sie haben am Montag um 9 Uhr einen Zahnarzttermin. Leider können Sie nicht kommen. Schreiben Sie an die Praxis.",
       "points": [
-        "Beschreiben Sie Ihre Wochenendpläne und erklären Sie, warum sie besonders sind.",
-        "Nennen Sie wichtige Details, zum Beispiel Datum, Ort, Treffpunkt oder Dauer.",
-        "Erklären Sie, was die Person mitbringen sollte oder was sie erwarten kann."
+        "Entschuldigen Sie sich und sagen Sie den Termin ab.",
+        "Erklären Sie, warum Sie nicht kommen können.",
+        "Bitten Sie um einen neuen Termin und schlagen Sie einen Tag und eine Uhrzeit vor."
       ]
     },
     "A2-8.22": {

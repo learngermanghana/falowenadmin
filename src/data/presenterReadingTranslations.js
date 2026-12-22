@@ -315,24 +315,24 @@ export const PRESENTER_READING_TRANSLATIONS = {
   "A2-5.14": {
     "reading": [
       {
-        "de": "Sara arbeitet im Verkauf und möchte später im Büro arbeiten.",
-        "en": "Sara works in sales and would like to work in an office later."
+        "de": "Lea meldet sich online für einen Deutschkurs an.",
+        "en": "Lea registers online for a German course."
       },
       {
-        "de": "Sie kennt die Kunden gut, kann aber Tabellen am Computer noch nicht sicher bearbeiten.",
-        "en": "She knows the customers well, but is not yet confident working with spreadsheets on a computer."
+        "de": "Ab Juni muss sie am Vormittag arbeiten.",
+        "en": "From June she has to work in the mornings."
       },
       {
-        "de": "Ein Abendkurs soll ihr helfen, diese Fähigkeit zu lernen.",
-        "en": "An evening course is intended to help her learn this skill."
+        "de": "Sie schreibt dem Kursbüro, weil sie in den Abendkurs wechseln möchte.",
+        "en": "She writes to the course office because she wants to switch to the evening class."
       },
       {
-        "de": "Ihr Chef ändert ihren Dienstplan, damit sie dienstags am Kurs teilnehmen kann.",
-        "en": "Her manager changes her work schedule so that she can attend the course on Tuesdays."
+        "de": "Am Montag ist die Gruppe voll, aber am Mittwoch ist noch ein Platz frei.",
+        "en": "The Monday group is full, but there is still a place on Wednesday."
       },
       {
-        "de": "Nach dem Kurs möchte sie sich intern bewerben; eine Bürostelle ist ihr noch nicht versprochen.",
-        "en": "After the course, she wants to apply internally; she has not yet been promised an office position."
+        "de": "Lea wählt Mittwoch und bekommt eine Bestätigung per E-Mail.",
+        "en": "Lea chooses Wednesday and receives confirmation by email."
       }
     ]
   },
@@ -483,24 +483,24 @@ export const PRESENTER_READING_TRANSLATIONS = {
   "A2-8.21": {
     "reading": [
       {
-        "de": "Am Sonntag möchte unsere Gruppe am See picknicken.",
-        "en": "Our group would like to have a picnic by the lake on Sunday."
+        "de": "Herr Ali hat am Dienstag um elf Uhr einen Termin in der Praxis.",
+        "en": "Mr Ali has an appointment at the practice at eleven on Tuesday."
       },
       {
-        "de": "Wenn es trocken bleibt, treffen wir uns um zwölf Uhr am Bootshaus.",
-        "en": "If it stays dry, we will meet at the boathouse at twelve o'clock."
+        "de": "Er ruft am Montag an, weil er am Dienstag arbeiten muss.",
+        "en": "He calls on Monday because he has to work on Tuesday."
       },
       {
-        "de": "Bei Regen gehen wir stattdessen ins Stadtmuseum und treffen uns erst um dreizehn Uhr dort.",
-        "en": "If it rains, we will go to the city museum instead and meet there at the later time of one o'clock."
+        "de": "Er möchte den Termin verschieben und fragt, ob am Donnerstag etwas frei ist.",
+        "en": "He wants to reschedule and asks if anything is available on Thursday."
       },
       {
-        "de": "Am Samstagabend schreibt die Organisatorin den endgültigen Plan in den Gruppenchat.",
-        "en": "On Saturday evening, the organiser will post the final plan in the group chat."
+        "de": "Die Praxis bietet ihm Donnerstag um halb drei oder Freitag um zehn an.",
+        "en": "The practice offers him Thursday at 2.30 p.m. or Friday at ten."
       },
       {
-        "de": "Bitte kauft vorher noch keine Eintrittskarten.",
-        "en": "Please do not buy any admission tickets beforehand."
+        "de": "Er bestätigt den Termin am Freitag, weil er nur vormittags Zeit hat.",
+        "en": "He confirms Friday because he is only free in the morning."
       }
     ]
   },

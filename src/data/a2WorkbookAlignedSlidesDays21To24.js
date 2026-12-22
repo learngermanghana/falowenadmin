@@ -1,105 +1,140 @@
 export const a2WorkbookAlignedSlidesDays21To24 = [
   {
-    id: "a2-day-21-wochenende-planen",
-    course: "A2",
-    day: "Day 21",
-    dayNumber: 21,
-    assignmentId: "A2-8.21",
-    title: "A2 Day 21 · Ein Wochenende planen",
-    topic: "8.21 Ein Wochenende planen",
-    objective: "Students plan a weekend with wenn, falls and ob, develop a clear weekend mini-presentation, and transfer the planning language into the invitation-writing task while recognizing that the reading and listening sections are separate assessment practice.",
-    estimatedDuration: "45–60 minutes",
-    warmupQuestionsDe: [
-      "Was machst du normalerweise am Samstag?",
-      "Was möchtest du dieses Wochenende machen?",
-      "Was machst du, wenn das Wetter gut ist?",
-      "Was machst du, falls es regnet?",
+    "id": "a2-day-21-wochenende-planen",
+    "course": "A2",
+    "day": "Day 21",
+    "dayNumber": 21,
+    "assignmentId": "A2-8.21",
+    "title": "A2 Day 21 · Termine vereinbaren, verschieben und absagen",
+    "topic": "8.21 Termine vereinbaren, verschieben und absagen",
+    "objective": "Make an appointment, apologise, explain a conflict, suggest another time and confirm or cancel by phone and email.",
+    "estimatedDuration": "45–60 minutes",
+    "warmupQuestionsDe": [
+      "Wie vereinbarst du einen Termin?",
+      "Wann hast du Zeit?",
+      "Warum musst du manchmal absagen?",
+      "Was sagst du am Telefon?"
     ],
-    keyPhrasesDe: [
-      "Wenn das Wetter gut ist, gehen wir in den Park.",
-      "Falls es regnet, bleiben wir zu Hause.",
-      "Ich weiß noch nicht, ob meine Freunde Zeit haben.",
-      "Am Samstag möchte ich ...",
-      "Am Sonntag plane ich ...",
-      "Wollen wir etwas zusammen unternehmen?",
-      "Ich freue mich auf ...",
+    "keyPhrasesDe": [
+      "Guten Tag, ich würde gern einen Termin vereinbaren.",
+      "Könnten Sie mir sagen, ob am Dienstag noch ein Termin frei ist?",
+      "Ja, Dienstag um 15 Uhr passt mir gut.",
+      "Es tut mir leid, ich kann am Montag nicht kommen.",
+      "Ich muss arbeiten. Könnten wir den Termin auf Mittwoch verschieben?",
+      "Falls Mittwoch nicht geht, kann ich auch am Freitag kommen.",
+      "Leider muss ich meinen Termin am Freitag um 16 Uhr absagen.",
+      "Im Moment noch nicht, weil ich verreise.",
+      "Wenn ich wieder da bin, rufe ich Sie an."
     ],
-    studentQuestionsDe: [
-      "Wie sieht dein ideales Wochenende aus?",
-      "Was machst du am Samstag und was am Sonntag?",
-      "Mit wem möchtest du Zeit verbringen und warum?",
-      "Was ändert sich, wenn das Wetter schlecht ist?",
-      "Welche Frage mit ob brauchst du, bevor du deinen Plan festlegst?",
+    "studentQuestionsDe": [
+      "Wo hast du einen Termin?",
+      "Warum musst du absagen?",
+      "Wann hast du wieder Zeit?",
+      "Wie bestätigst du den neuen Termin?",
+      "Fragen Sie mit ob nach einem Termin."
     ],
-    speakingModels: [
+    "speakingModels": [
       {
-        "questionDe": "Wie sieht dein ideales Wochenende aus?",
-        "modelAnswerDe": "An meinem idealen Wochenende schlafe ich etwas länger und habe Zeit für Freunde. Ich möchte auch spazieren gehen und mich ausruhen."
+        "questionDe": "Wo hast du einen Termin?",
+        "modelAnswerDe": "Ich habe am Montag um neun Uhr einen Termin beim Zahnarzt."
       },
       {
-        "questionDe": "Was machst du am Samstag und was am Sonntag?",
-        "modelAnswerDe": "Am Samstag kaufe ich ein und treffe meine Freunde. Am Sonntag besuche ich meine Familie und koche mit ihr."
+        "questionDe": "Warum musst du absagen?",
+        "modelAnswerDe": "Leider muss ich den Termin absagen, weil ich arbeiten muss."
       },
       {
-        "questionDe": "Mit wem möchtest du Zeit verbringen und warum?",
-        "modelAnswerDe": "Ich möchte Zeit mit meiner Schwester verbringen, weil wir uns unter der Woche selten sehen. Wir können zusammen essen und reden."
+        "questionDe": "Wann hast du wieder Zeit?",
+        "modelAnswerDe": "Wenn es möglich ist, möchte ich den Termin auf Freitag verschieben."
       },
       {
-        "questionDe": "Was ändert sich, wenn das Wetter schlecht ist?",
-        "modelAnswerDe": "Wenn das Wetter schlecht ist, bleiben wir zu Hause. Dann kochen wir zusammen oder sehen einen Film."
+        "questionDe": "Wie bestätigst du den neuen Termin?",
+        "modelAnswerDe": "Ich bestätige den neuen Termin am Freitag um 15 Uhr per E-Mail."
       },
       {
-        "questionDe": "Welche Frage mit ob brauchst du, bevor du deinen Plan festlegst?",
-        "modelAnswerDe": "Ich möchte wissen, ob meine Freunde am Samstag Zeit haben. Danach können wir einen Treffpunkt vereinbaren."
+        "questionDe": "Fragen Sie mit ob nach einem Termin.",
+        "modelAnswerDe": "Könnten Sie mir sagen, ob am Dienstag noch ein Termin frei ist?"
       }
     ],
-    teacherNotesEn: [
-      "Use the actual Day 21 grammar page as the source of truth: wenn and falls introduce conditions; ob introduces an indirect yes/no question; the conjugated verb goes to the end of each subordinate clause.",
-      "When the subordinate clause comes first, reinforce the main-clause inversion pattern: Wenn das Wetter gut ist, gehen wir ... .",
-      "Follow the workbook speaking scope: leisure activities, trips, household/errands, friends/family and practical weekend expressions, then build a 30–45 second mini-presentation.",
-      "Bridge directly into the weekend invitation: describe the plans and why they are special, invite the person with date/place/meeting/duration, and explain what to bring or expect.",
-      "Keep the assessments separate: Teil 3 Lesen is the weekend trip to Cologne with Mara and Daniel; the graded workbook Teil 4 is the Claudia–Thomas small-talk recording. The slide's separate Lisa–Tom dialogue is ungraded classroom practice.",
+    "teacherNotesEn": [
+      "Use wenn or falls for a condition. After a leading conditional clause the main clause begins with its verb.",
+      "Use ob for an indirect yes/no question. Put the conjugated verb last.",
+      "Use Könnten Sie …? for a polite request and Ich würde gern … for a preference.",
+      "Graded workbook Hören uses the Claudia–Thomas recording and its five questions. The Lisa–Tom recording and live telephone practice are ungraded.",
+      "Read twice with a second speaker. Praxis: Praxis am Markt, guten Tag. – Ben: Guten Tag, hier ist Ben Klein. Ich muss meinen Termin am Montag um zehn leider absagen. Mein Sohn ist krank. – Praxis: Können Sie am Dienstag um neun kommen? – Ben: Leider nicht. Hätten Sie am Donnerstag etwas frei? – Praxis: Ja, um halb vier am Nachmittag. – Ben: Donnerstag um 15 Uhr 30 passt mir. Vielen Dank!",
+      "Answer check: Sein Sohn ist krank. Dienstag um 9 Uhr passt nicht. Er bestätigt Donnerstag um 15.30 Uhr."
     ],
-    interactionFlow: [
-      { phase: "Weekend choices", detailEn: "6 min: students choose one Saturday activity, one Sunday activity and one person to spend time with." },
-      { phase: "Condition ladder", detailEn: "9 min: build parallel wenn/falls sentences and one ob question; check verb-final word order." },
-      { phase: "Mini presentation", detailEn: "10 min: students present weekend plan → reason → weather alternative → conclusion." },
-      { phase: "Invitation planning", detailEn: "10 min: convert the spoken plan into the three required writing points." },
-      { phase: "Workbook bridge", detailEn: "6 min: preview the Köln weekend reading and the graded five-question workbook Hören; the classroom Lisa–Tom dialogue is an optional warm-up and not a substitute for workbook submission." },
+    "interactionFlow": [
+      {
+        "phase": "Hören · Telefonat",
+        "detailEn": "7 min. Warum sagt Ben ab? Welchen Vorschlag lehnt er ab? Welchen Termin bestätigt er? Read twice: Praxis: Praxis am Markt, guten Tag. – Ben: Guten Tag, hier ist Ben Klein. Ich muss meinen Termin am Montag um zehn leider absagen. Mein Sohn ist krank. – Praxis: Können Sie am Dienstag um neun kommen? – Ben: Leider nicht. Hätten Sie am Donnerstag etwas frei? – Praxis: Ja, um halb vier am Nachmittag. – Ben: Donnerstag um 15 Uhr 30 passt mir. Vielen Dank!"
+      },
+      {
+        "phase": "Einen Termin vereinbaren",
+        "detailEn": "8 min. Sie brauchen einen Kontrolltermin. Sie haben nur nachmittags Zeit. Wie beginnen Sie den Anruf? Fragen Sie mit ob nach einem Termin. Die Praxis bietet 15 Uhr an. Swap roles and change the day or time."
+      },
+      {
+        "phase": "Verschieben",
+        "detailEn": "8 min. Der Termin ist am Montag um 9 Uhr. Sie müssen arbeiten. Wie entschuldigen Sie sich? Nennen Sie den Grund und einen Wunsch. Bieten Sie eine Alternative an. Swap roles and change the day or time."
+      },
+      {
+        "phase": "Absagen ohne Ersatztermin",
+        "detailEn": "8 min. Sie sind nächste Woche verreist. Sie wissen noch nicht, wann Sie zurückkommen. Sagen Sie den Termin ab. Möchten Sie einen neuen Termin? Wann melden Sie sich? Swap roles and change the day or time."
+      },
+      {
+        "phase": "Lesen",
+        "detailEn": "7 min. Ein neuer Termin für Herrn Mensah. Markiere den alten Termin, den Wunsch von Herrn Mensah und den Vorschlag der Praxis getrennt."
+      },
+      {
+        "phase": "Schreiben",
+        "detailEn": "8 min. Sie haben am Montag um 9 Uhr einen Zahnarzttermin. Leider können Sie nicht kommen. Schreiben Sie an die Praxis. Entschuldigen Sie sich und sagen Sie den Termin ab. Erklären Sie, warum Sie nicht kommen können. Bitten Sie um einen neuen Termin und schlagen Sie einen Tag und eine Uhrzeit vor."
+      }
     ],
-    wrapUpTaskDe: "Plane dein Wochenende in 5 Sätzen. Benutze einmal wenn oder falls und formuliere zusätzlich eine indirekte Frage mit ob.",
-    workbookConnection: {
-      grammarUrl: "/campus/course/ein-wochenende-planen-8-21-wenn-ob-falls-grammar-notes",
-      workbookUrl: "/campus/course/a2-day-21-ein-wochenende-planen-workbook",
-      parts: [
-        { label: "Grammar", detailEn: "wenn/falls for conditions and ob for indirect yes/no questions. In these subordinate clauses the conjugated verb goes to the end; if the subordinate clause comes first, the following main clause starts with the verb." },
-        { label: "Teil 1 · Sprechen", detailEn: "Plan an ideal weekend through leisure, trips, errands, friends/family, Saturday/Sunday choices and useful expressions; present it as a short structured mini-presentation." },
-        { label: "Teil 2 · Schreiben", detailEn: "Invite a friend to a shared weekend: describe the plans and why they are special, give date/place/meeting point/duration, and explain what the person should bring or can expect." },
-        { label: "Teil 3 · Lesen", detailEn: "Separate comprehension task: Mara and Daniel plan a weekend in Köln. Five questions cover train travel, walking along the Rhein, Saturday restaurant and concert, a rain alternative, and the Sunday 17:00 return." },
-        { label: "Teil 4 · Hören", detailEn: "Graded workbook Hören: five A/B/C answers to the protected Claudia–Thomas small-talk audio (a2/day-21/day-21.mp3). It is locked until the 30-minute Schreiben/Lesen/Hören timed assignment starts. The slide's separate Lisa–Tom Richtig/Falsch dialogue is ungraded teaching practice." },
-      ],
+    "wrapUpTaskDe": "Sage einen Termin ab. Nenne einen Grund, schlage eine neue Uhrzeit vor und bestätige den neuen Termin.",
+    "workbookConnection": {
+      "grammarUrl": "/campus/course/ein-wochenende-planen-8-21-wenn-ob-falls-grammar-notes",
+      "workbookUrl": "/campus/course/a2-day-21-ein-wochenende-planen-workbook",
+      "parts": [
+        {
+          "label": "Grammar",
+          "detailEn": "wenn · falls · ob · könnten / würden Use wenn or falls for a condition. After a leading conditional clause the main clause begins with its verb. Use ob for an indirect yes/no question. Put the conjugated verb last. Use Könnten Sie …? for a polite request and Ich würde gern … for a preference."
+        },
+        {
+          "label": "Teil 1 · Sprechen",
+          "detailEn": "Wie vereinbarst und verschiebst du einen Termin? Termin · Absage · Ersatztermin · Bestätigung"
+        },
+        {
+          "label": "Teil 2 · Schreiben",
+          "detailEn": "Sie haben am Montag um 9 Uhr einen Zahnarzttermin. Leider können Sie nicht kommen. Schreiben Sie an die Praxis. Entschuldigen Sie sich und sagen Sie den Termin ab. Erklären Sie, warum Sie nicht kommen können. Bitten Sie um einen neuen Termin und schlagen Sie einen Tag und eine Uhrzeit vor."
+        },
+        {
+          "label": "Teil 3 · Lesen",
+          "detailEn": "Separate comprehension task: Ein neuer Termin für Herrn Mensah. Markiere den alten Termin, den Wunsch von Herrn Mensah und den Vorschlag der Praxis getrennt."
+        },
+        {
+          "label": "Teil 4 · Hören",
+          "detailEn": "Graded workbook Hören uses the Claudia–Thomas recording and its five questions. The Lisa–Tom recording and live telephone practice are ungraded."
+        }
+      ]
     },
-    teacherSupport: {
-      lessonOverviewEn: "Day 21 is a planning-and-condition lesson. Start with the already-published lesson song and the separate Lisa–Tom weekend conversation, use wenn/falls conditions and an ob uncertainty question, then prepare the invitation. The Köln reading and graded Claudia–Thomas workbook listening remain separate submissions.",
-      grammarFocusEn: [
-        "wenn introduces a condition that is expected or generally possible: Wenn das Wetter gut ist, gehen wir in den Park.",
-        "falls also introduces a condition and is useful for an alternative contingency: Falls es regnet, bleiben wir zu Hause.",
-        "ob introduces an indirect yes/no question: Ich weiß nicht, ob Anna am Samstag Zeit hat.",
-        "In wenn/falls/ob subordinate clauses, put the conjugated verb at the end. When that clause comes first, start the following main clause with the conjugated verb: Wenn du Zeit hast, können wir uns treffen.",
+    "teacherSupport": {
+      "lessonOverviewEn": "Make an appointment, apologise, explain a conflict, suggest another time and confirm or cancel by phone and email. Graded workbook Hören uses the Claudia–Thomas recording and its five questions. The Lisa–Tom recording and live telephone practice are ungraded.",
+      "grammarFocusEn": [
+        "Use wenn or falls for a condition. After a leading conditional clause the main clause begins with its verb.",
+        "Use ob for an indirect yes/no question. Put the conjugated verb last.",
+        "Use Könnten Sie …? for a polite request and Ich würde gern … for a preference."
       ],
-      modelExamplesDe: [
-        "Wenn das Wetter gut ist, machen wir am Samstag ein Picknick.",
-        "Falls es regnet, gehen wir ins Kino.",
-        "Ich weiß noch nicht, ob meine Schwester am Sonntag Zeit hat.",
-        "Am Wochenende möchte ich mich erholen, Freunde treffen und etwas Neues unternehmen.",
+      "modelExamplesDe": [
+        "Ich habe am Montag um neun Uhr einen Termin beim Zahnarzt.",
+        "Leider muss ich den Termin absagen, weil ich arbeiten muss.",
+        "Wenn es möglich ist, möchte ich den Termin auf Freitag verschieben.",
+        "Ich bestätige den neuen Termin am Freitag um 15 Uhr per E-Mail."
       ],
-      commonMistakesEn: [
-        "Keeping normal main-clause word order inside the subordinate clause instead of moving the conjugated verb to the end.",
-        "Using ob for a condition instead of for an indirect yes/no question.",
-        "Writing Wenn ..., wir ... instead of Wenn ..., verb + subject in the following main clause.",
-        "Confusing the optional Lisa–Tom classroom listening with the graded Claudia–Thomas workbook Hören or teaching the Köln reading as an unrelated biography.",
-      ],
-    },
+      "commonMistakesEn": [
+        "Confusing absagen with verschieben.",
+        "Putting the verb before the subject after ob.",
+        "Forgetting to repeat the agreed time."
+      ]
+    }
   },
   {
     id: "a2-day-22-woche-planen",

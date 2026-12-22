@@ -293,24 +293,24 @@ export const PRESENTER_READING_PHRASES = Object.freeze({
   ],
   "A2-5.14": [
     [
-      "im Verkauf",
-      "in retail / sales"
+      "meldet sich",
+      "registers"
     ],
     [
-      "Tabellen am Computer",
-      "computer spreadsheets"
+      "am Vormittag",
+      "in the morning"
     ],
     [
-      "Fähigkeit",
-      "skill / ability"
+      "in den Abendkurs wechseln",
+      "switch to the evening class"
     ],
     [
-      "Dienstplan",
-      "work schedule"
+      "ein Platz frei",
+      "a place available"
     ],
     [
-      "intern bewerben",
-      "apply internally"
+      "eine Bestätigung",
+      "a confirmation"
     ]
   ],
   "A2-6.15": [
@@ -451,24 +451,24 @@ export const PRESENTER_READING_PHRASES = Object.freeze({
   ],
   "A2-8.21": [
     [
-      "picknicken",
-      "have a picnic"
+      "einen Termin",
+      "an appointment"
     ],
     [
-      "trocken bleibt",
-      "stays dry"
+      "ruft am Montag an",
+      "calls on Monday"
     ],
     [
-      "stattdessen",
-      "instead"
+      "den Termin verschieben",
+      "reschedule the appointment"
     ],
     [
-      "endgültigen Plan",
-      "final plan"
+      "halb drei",
+      "half past two"
     ],
     [
-      "Eintrittskarten",
-      "admission tickets"
+      "bestätigt",
+      "confirms"
     ]
   ],
   "A2-8.22": [

@@ -237,18 +237,18 @@
     "14": [
       {
         "choice": "default",
-        "prompt": "Wie sieht dein Berufsleben aus?",
+        "prompt": "Welchen Kurs möchtest du besuchen und warum möchtest du den Kurs wechseln?",
         "points": [
-          "Beruf oder Studium",
-          "Aufgaben",
-          "Weg zum Beruf",
-          "Zukunft"
+          "Kurs und Ziel",
+          "Anmeldung",
+          "Grund für den Wechsel",
+          "Neuer Kurs"
         ],
         "questions": [
-          "Was arbeitest oder studierst du zurzeit?",
-          "Welche Aufgaben hast du im Alltag?",
-          "Wie bist du zu diesem Beruf gekommen?",
-          "Was möchtest du beruflich in Zukunft machen?"
+          "Welchen Kurs möchtest du besuchen und warum?",
+          "Wie hast du dich angemeldet?",
+          "Warum möchtest du den Kurs wechseln?",
+          "In welchen Kurs möchtest du wechseln?"
         ]
       }
     ],
@@ -363,18 +363,18 @@
     "21": [
       {
         "choice": "default",
-        "prompt": "Was möchtest du am nächsten Wochenende machen?",
+        "prompt": "Wie vereinbarst und verschiebst du einen Termin?",
         "points": [
-          "Aktivitäten",
-          "Mit wem und wohin?",
-          "Zeit und Anreise",
-          "Wetter und Plan B"
+          "Termin",
+          "Absage",
+          "Ersatztermin",
+          "Bestätigung"
         ],
         "questions": [
-          "Was möchtest du am Wochenende machen?",
-          "Mit wem möchtest du wohin gehen?",
-          "Wann möchtest du losfahren und wie kommst du dorthin?",
-          "Was machst du, wenn das Wetter schlecht ist?"
+          "Wo hast du einen Termin?",
+          "Warum musst du absagen?",
+          "Wann hast du wieder Zeit?",
+          "Wie bestätigst du den neuen Termin?"
         ]
       }
     ],

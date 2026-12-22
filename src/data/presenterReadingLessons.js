@@ -153,16 +153,28 @@ export const PRESENTER_READING_LESSONS = Object.fromEntries([
     ["Wann soll Kojo eine Rückmeldung erhalten?", "Am Freitag; im Gespräch bekommt er noch keine Zusage.", "5"],
     ["Weil die Chefin sein Beispiel gut findet, hat Kojo die Stelle sicher. Richtig?", "Nein: Interesse ist keine Zusage; die Entscheidung steht noch aus.", "4–5"]
   ]),
-  lesson("A2-5.14", "Ein Kurs für den nächsten Schritt", [
-    "Sara arbeitet im Verkauf und möchte später im Büro arbeiten.",
-    "Sie kennt die Kunden gut, kann aber Tabellen am Computer noch nicht sicher bearbeiten.",
-    "Ein Abendkurs soll ihr helfen, diese Fähigkeit zu lernen.",
-    "Ihr Chef ändert ihren Dienstplan, damit sie dienstags am Kurs teilnehmen kann.",
-    "Nach dem Kurs möchte sie sich intern bewerben; eine Bürostelle ist ihr noch nicht versprochen."
-  ], "Findet heraus, welche konkrete Hürde Sara überwinden möchte.", [
-    ["Wozu besucht Sara den Kurs?", "Sie möchte Tabellen sicher bearbeiten können und sich auf Büroarbeit vorbereiten.", "1–3"],
-    ["Wie unterstützt der Chef sie?", "Er ändert den Dienstplan, damit sie dienstags teilnehmen kann.", "4"],
-    ["Der Kurs hilft Sara bei einer konkreten fehlenden Fähigkeit. Stimmt das?", "Ja: Sie möchte gerade das Bearbeiten von Tabellen lernen, das sie noch nicht sicher kann.", "2–3"]
+  lesson("A2-5.14", "Lea wechselt den Kurs", [
+    "Lea meldet sich online für einen Deutschkurs an.",
+    "Ab Juni muss sie am Vormittag arbeiten.",
+    "Sie schreibt dem Kursbüro, weil sie in den Abendkurs wechseln möchte.",
+    "Am Montag ist die Gruppe voll, aber am Mittwoch ist noch ein Platz frei.",
+    "Lea wählt Mittwoch und bekommt eine Bestätigung per E-Mail."
+  ], "Findet den Grund für den Kurswechsel und den neuen Kurstag.", [
+    [
+      "Wie meldet sich Lea an?",
+      "Sie meldet sich online an.",
+      "1"
+    ],
+    [
+      "Warum möchte sie den Kurs wechseln?",
+      "Ab Juni muss sie vormittags arbeiten.",
+      "2–3"
+    ],
+    [
+      "Warum nimmt sie Mittwoch?",
+      "Am Montag gibt es keinen freien Platz mehr.",
+      "4–5"
+    ]
   ]),
   lesson("A2-6.15", "Sport ohne Wettkampf", [
     "Ben möchte sich mehr bewegen, hat aber keine Lust auf Wettkämpfe.",
@@ -230,16 +242,28 @@ export const PRESENTER_READING_LESSONS = Object.fromEntries([
     ["Welche Nachweise schickt sie?", "Die Bestellnummer und ein Foto des Größenetiketts.", "3"],
     ["Sara möchte dieselbe Farbe behalten und nur die Größe ändern. Richtig?", "Ja: Die Farbe wurde richtig geliefert; Sara verlangt ausdrücklich keine andere Farbe.", "1–4"]
   ]),
-  lesson("A2-8.21", "Ein Plan für Regen", [
-    "Am Sonntag möchte unsere Gruppe am See picknicken.",
-    "Wenn es trocken bleibt, treffen wir uns um zwölf Uhr am Bootshaus.",
-    "Bei Regen gehen wir stattdessen ins Stadtmuseum und treffen uns erst um dreizehn Uhr dort.",
-    "Am Samstagabend schreibt die Organisatorin den endgültigen Plan in den Gruppenchat.",
-    "Bitte kauft vorher noch keine Eintrittskarten."
-  ], "Unterscheidet die beiden Pläne und ihre Bedingungen.", [
-    ["Warum nennt die Nachricht zwei Treffpunkte?", "Der Treffpunkt hängt vom Wetter ab: See bei trockenem Wetter, Museum bei Regen.", "2–3"],
-    ["Wann wird der endgültige Plan bekannt gegeben?", "Am Samstagabend im Gruppenchat, also vor dem Ausflug.", "4"],
-    ["Bei Regen trifft sich die Gruppe um zwölf Uhr im Museum. Richtig?", "Nein: Im Museum beginnt das Treffen erst um dreizehn Uhr.", "3"]
+  lesson("A2-8.21", "Ein Anruf in der Praxis", [
+    "Herr Ali hat am Dienstag um elf Uhr einen Termin in der Praxis.",
+    "Er ruft am Montag an, weil er am Dienstag arbeiten muss.",
+    "Er möchte den Termin verschieben und fragt, ob am Donnerstag etwas frei ist.",
+    "Die Praxis bietet ihm Donnerstag um halb drei oder Freitag um zehn an.",
+    "Er bestätigt den Termin am Freitag, weil er nur vormittags Zeit hat."
+  ], "Vergleicht den alten Termin mit den beiden Angeboten.", [
+    [
+      "Wann ruft Herr Ali an?",
+      "Er ruft am Montag an.",
+      "2"
+    ],
+    [
+      "Welche Uhrzeit bietet die Praxis am Donnerstag an?",
+      "Um halb drei, also um 14.30 Uhr.",
+      "4"
+    ],
+    [
+      "Warum wählt er Freitag?",
+      "Er hat nur vormittags Zeit.",
+      "5"
+    ]
   ]),
   lesson("A2-8.22", "Nicht jede freie Stunde ist frei", [
     "Mia arbeitet montags und mittwochs bis sechzehn Uhr.",

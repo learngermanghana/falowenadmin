@@ -5,7 +5,7 @@ import snapshot from "../src/data/courseMarkingSnapshot.json" with { type: "json
 import { canonicalCourseReference } from "../src/utils/canonicalCourseReference.js";
 import { computeObjectiveScore } from "../src/utils/objectiveMarking.js";
 
-const title = "A2 8.21 Ein Wochenende planen";
+const title = "A2 8.21 Termine vereinbaren, verschieben und absagen";
 const fiveListeningAnswers = [
   "A) Sie hat frisches Obst gekauft.",
   "B) Sie war lange spazieren.",

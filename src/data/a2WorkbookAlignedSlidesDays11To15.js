@@ -306,106 +306,141 @@ export const a2WorkbookAlignedSlidesDays11To15 = [
     },
   },
   {
-    id: "a2-day-14-beruf-karriere",
-    course: "A2",
-    day: "Day 14",
-    dayNumber: 14,
-    assignmentId: "A2-5.14",
-    title: "A2 Day 14 · Beruf und Karriere",
-    topic: "5.14 Beruf und Karriere",
-    objective: "Students describe their career path and future goals with um ... zu, handle the workbook seminar letter and workplace reading, and understand that this workbook has no Teil 4 Hören task.",
-    estimatedDuration: "45–60 minutes",
-    warmupQuestionsDe: [
-      "Was ist dein Beruf oder dein Berufsziel?",
-      "Wie bist du zu diesem Beruf gekommen?",
-      "Welche Weiterbildung möchtest du machen?",
-      "Was machst du heute, um dein berufliches Ziel zu erreichen?",
+    "id": "a2-day-14-beruf-karriere",
+    "course": "A2",
+    "day": "Day 14",
+    "dayNumber": 14,
+    "assignmentId": "A2-5.14",
+    "title": "A2 Day 14 · Sich für einen Kurs anmelden und den Kurs wechseln",
+    "topic": "5.14 Sich für einen Kurs anmelden und den Kurs wechseln",
+    "objective": "Ask about fees and times, register, then explain a timetable conflict and request a course change or cancellation.",
+    "estimatedDuration": "45–60 minutes",
+    "warmupQuestionsDe": [
+      "Wann hast du Zeit für einen Kurs?",
+      "Was möchtest du vor der Anmeldung wissen?",
+      "Wie meldest du dich an?",
+      "Was machst du, wenn du plötzlich arbeiten musst?"
     ],
-    keyPhrasesDe: [
-      "Ich arbeite als ...",
-      "Ich habe eine Ausbildung / ein Studium als ... gemacht.",
-      "Ich möchte eine Weiterbildung machen, um ... zu ...",
-      "Ich lerne Deutsch, um in Deutschland zu arbeiten.",
-      "Ich mache ein Praktikum, um Erfahrung zu sammeln.",
-      "Vielen Dank für Ihren Vorschlag.",
-      "Könnten Sie mir bitte weitere Informationen zu Inhalt, Terminen und Kosten geben?",
+    "keyPhrasesDe": [
+      "Ich möchte mich für einen A2-Kurs anmelden.",
+      "Wann beginnt der Abendkurs und wie viel kostet er?",
+      "Wo finde ich das Anmeldeformular?",
+      "Ich kann vormittags nicht mehr kommen, weil ich arbeiten muss.",
+      "Ich möchte den Kurs wechseln.",
+      "Kann ich ab Montag in den Abendkurs wechseln?",
+      "Könnten Sie mich auf die Warteliste setzen?",
+      "Dann möchte ich mich leider vom Kurs abmelden.",
+      "Könnten Sie mir die Abmeldung bitte per E-Mail bestätigen?"
     ],
-    studentQuestionsDe: [
-      "Was ist dein Beruf und welche Tätigkeiten machst du?",
-      "Wie bist du zu diesem Beruf gekommen?",
-      "Was möchtest du in Zukunft beruflich machen?",
-      "Formuliere zwei Karriereziele mit um ... zu.",
-      "Welche Informationen würdest du zu einem beruflichen Seminar erfragen?",
+    "studentQuestionsDe": [
+      "Welchen Kurs möchtest du besuchen und warum?",
+      "Wie hast du dich angemeldet?",
+      "Warum möchtest du den Kurs wechseln?",
+      "In welchen Kurs möchtest du wechseln?",
+      "Fragen Sie nach der Uhrzeit und dem Preis."
     ],
-    speakingModels: [
+    "speakingModels": [
       {
-        "questionDe": "Was ist dein Beruf und welche Tätigkeiten machst du?",
-        "modelAnswerDe": "Ich bin Verkäufer und arbeite in einem Geschäft. Ich berate Kunden, räume Waren ein und arbeite an der Kasse."
+        "questionDe": "Welchen Kurs möchtest du besuchen und warum?",
+        "modelAnswerDe": "Ich besuche einen Deutschkurs, um mich auf die A2-Prüfung vorzubereiten."
       },
       {
-        "questionDe": "Wie bist du zu diesem Beruf gekommen?",
-        "modelAnswerDe": "Nach der Schule habe ich ein Praktikum in einem Geschäft gemacht. Die Arbeit hat mir gefallen, deshalb habe ich eine Ausbildung begonnen."
+        "questionDe": "Wie hast du dich angemeldet?",
+        "modelAnswerDe": "Ich habe mich online für den Vormittagskurs angemeldet."
       },
       {
-        "questionDe": "Was möchtest du in Zukunft beruflich machen?",
-        "modelAnswerDe": "Ich möchte später ein eigenes Geschäft eröffnen. Zuerst möchte ich aber noch mehr Berufserfahrung sammeln."
+        "questionDe": "Warum möchtest du den Kurs wechseln?",
+        "modelAnswerDe": "Ich möchte den Kurs wechseln, weil ich jetzt vormittags arbeite."
       },
       {
-        "questionDe": "Formuliere zwei Karriereziele mit um ... zu.",
-        "modelAnswerDe": "Ich lerne Deutsch, um mit mehr Kunden sprechen zu können. Ich mache einen Computerkurs, um meine Büroarbeit besser zu organisieren."
+        "questionDe": "In welchen Kurs möchtest du wechseln?",
+        "modelAnswerDe": "Ich möchte in den Abendkurs wechseln, um vormittags zu arbeiten und um abends weiter Deutsch zu lernen."
       },
       {
-        "questionDe": "Welche Informationen würdest du zu einem beruflichen Seminar erfragen?",
-        "modelAnswerDe": "Wann beginnt das Seminar, und wie lange dauert es? Ich möchte auch wissen, welche Themen wir lernen und wie viel die Teilnahme kostet."
+        "questionDe": "Fragen Sie nach der Uhrzeit und dem Preis.",
+        "modelAnswerDe": "Könnten Sie mir bitte sagen, wann der Abendkurs beginnt und wie viel er kostet?"
       }
     ],
-    teacherNotesEn: [
-      "Follow the workbook speaking focus: current job → route into the job → future career plan.",
-      "Teach um ... zu as purpose/intention with the same subject in both parts. Contrast only briefly with damit when the subject changes.",
-      "Use career goals as the grammar content: Weiterbildung, Praktikum, Deutsch verbessern, Erfahrung sammeln and Bewerbungen schreiben.",
-      "Bridge to the formal seminar letter: thank the colleague, show interest and ask about content, dates and costs.",
-      "Important workbook rule: Day 14 has no Teil 4 Hören assignment. The separate classroom Hören on Beruf und Karriere is ungraded; do not assign it as workbook Teil 4. Lesen focuses on workplace rules and employee life in Germany.",
+    "teacherNotesEn": [
+      "Use mich with ich and dich with du. Put an at the end of Ich melde mich für den Kurs an.",
+      "Use den Kurs wechseln for the change itself and in den Abendkurs wechseln for the destination.",
+      "Give a reason with weil + final verb. Use um ... zu + Infinitiv for a purpose with the same subject. Use damit if the subject changes.",
+      "No Teil 4 Hören assignment. Do not create or assign a graded recording. Read the new dialogue aloud twice for practice. The email is optional.",
+      "Read twice with a second speaker. Kursbüro: Guten Tag, Sprachschule Mitte. – Ama: Guten Tag, ich möchte den Kurs wechseln, weil ich jetzt vormittags arbeite. Ist im Abendkurs noch ein Platz frei? – Kursbüro: Der Kurs am Dienstag ist voll. Am Donnerstag um 18 Uhr haben wir noch einen Platz. – Ama: Donnerstag passt mir. Muss ich noch etwas bezahlen? – Kursbüro: Nein. Ich schicke Ihnen heute eine Bestätigung per E-Mail.",
+      "Answer check: Sie arbeitet vormittags. Donnerstag um 18 Uhr ist ein Platz frei. Sie bekommt eine Bestätigung per E-Mail."
     ],
-    interactionFlow: [
-      { phase: "Career timeline", detailEn: "7 min: students state current role, how they entered it and one future goal." },
-      { phase: "Purpose builder", detailEn: "10 min: combine actions and goals using Hauptsatz + um + ... + zu + Infinitiv." },
-      { phase: "Same-subject check", detailEn: "7 min: decide whether um ... zu works; briefly use damit for examples with different subjects." },
-      { phase: "Career mini-talk", detailEn: "10 min: students explain two concrete actions they take to reach future goals." },
-      { phase: "Workbook bridge", detailEn: "7 min: plan the seminar letter and pre-teach Betriebsrat, Gleitzeit, Urlaub, Krankheit and Weiterbildung for Lesen." },
+    "interactionFlow": [
+      {
+        "phase": "Hören · Telefonat",
+        "detailEn": "7 min. Warum möchte Ama wechseln? Wann ist ein Platz frei? Was bekommt sie heute? Read twice: Kursbüro: Guten Tag, Sprachschule Mitte. – Ama: Guten Tag, ich möchte den Kurs wechseln, weil ich jetzt vormittags arbeite. Ist im Abendkurs noch ein Platz frei? – Kursbüro: Der Kurs am Dienstag ist voll. Am Donnerstag um 18 Uhr haben wir noch einen Platz. – Ama: Donnerstag passt mir. Muss ich noch etwas bezahlen? – Kursbüro: Nein. Ich schicke Ihnen heute eine Bestätigung per E-Mail."
+      },
+      {
+        "phase": "Anmeldung",
+        "detailEn": "8 min. Sie möchten ab Mai Deutsch lernen. Sie haben erst ab 17 Uhr Zeit. Wie beginnen Sie? Fragen Sie nach der Uhrzeit und dem Preis. Fragen Sie nach dem nächsten Schritt. Swap roles and change the day or time."
+      },
+      {
+        "phase": "Kurswechsel",
+        "detailEn": "8 min. Ihre Arbeitszeit hat sich geändert. Sie sind noch im Vormittagskurs. Erklären Sie das Problem. Was möchten Sie ändern? Fragen Sie nach einem freien Platz. Swap roles and change the day or time."
+      },
+      {
+        "phase": "Kein Platz frei",
+        "detailEn": "8 min. Der Abendkurs ist voll. Sie können noch eine Woche warten. Bitten Sie um eine Alternative. Es bleibt kein Platz frei. Was sagen Sie? Bitten Sie um eine Nachricht. Swap roles and change the day or time."
+      },
+      {
+        "phase": "Lesen",
+        "detailEn": "7 min. Vom Vormittagskurs in den Abendkurs. Unterscheide die erste Anmeldung vom späteren Kurswechsel. Wer bestätigt den Wechsel?"
+      },
+      {
+        "phase": "Schreiben",
+        "detailEn": "8 min. Sie besuchen einen Deutschkurs am Vormittag. Ab nächster Woche müssen Sie vormittags arbeiten. Schreiben Sie an das Kursbüro. Erklären Sie, warum Sie vormittags nicht mehr kommen können. Bitten Sie um einen Wechsel in den Abendkurs. Fragen Sie nach der Anfangszeit und bitten Sie um eine Bestätigung."
+      }
     ],
-    wrapUpTaskDe: "Schreibe 4 Sätze über deine Karriereziele. Benutze mindestens zwei Sätze mit um ... zu und nenne eine konkrete Weiterbildung oder Erfahrung, die dir helfen kann.",
-    workbookConnection: {
-      grammarUrl: "/campus/course/beruf-und-karriere-5-14-um-zu-grammar-notes",
-      workbookUrl: "/campus/course/a2-day-14-beruf-und-karriere-workbook",
-      parts: [
-        { label: "Grammar", detailEn: "um ... zu + Infinitiv for purpose/intention when both clauses have the same subject; use damit when the subjects are different." },
-        { label: "Teil 1 · Sprechen", detailEn: "Explain current job, path into the job and future career plans, using concrete goals and development steps." },
-        { label: "Teil 2 · Schreiben", detailEn: "Formal letter to a colleague about a career seminar: thank them, show interest and ask for details about content, dates and costs." },
-        { label: "Teil 3 · Lesen", detailEn: "‘Arbeiten in Deutschland’: colleagues/work routines, Sie with supervisors, Betriebsrat, worker protection, Gleitzeit, weekly hours, holiday, sickness, Kündigung and Weiterbildung." },
-        { label: "Teil 4 · Hören", detailEn: "No Teil 4 Hören assignment exists for A2 Day 14 / 5.14. Do not create or assign a listening task for this workbook." },
-      ],
+    "wrapUpTaskDe": "Erkläre den Unterschied zwischen anmelden, wechseln und abmelden. Bitte dann höflich um einen Kurswechsel.",
+    "workbookConnection": {
+      "grammarUrl": "/campus/course/beruf-und-karriere-5-14-um-zu-grammar-notes",
+      "workbookUrl": "/campus/course/a2-day-14-beruf-und-karriere-workbook",
+      "parts": [
+        {
+          "label": "Grammar",
+          "detailEn": "um … zu · weil · sich anmelden für + Akkusativ Use mich with ich and dich with du. Put an at the end of Ich melde mich für den Kurs an. Use den Kurs wechseln for the change itself and in den Abendkurs wechseln for the destination. Give a reason with weil + final verb. Use um ... zu + Infinitiv for a purpose with the same subject. Use damit if the subject changes."
+        },
+        {
+          "label": "Teil 1 · Sprechen",
+          "detailEn": "Welchen Kurs möchtest du besuchen und warum möchtest du den Kurs wechseln? Kurs und Ziel · Anmeldung · Grund für den Wechsel · Neuer Kurs"
+        },
+        {
+          "label": "Teil 2 · Schreiben",
+          "detailEn": "Optional practice only. Sie besuchen einen Deutschkurs am Vormittag. Ab nächster Woche müssen Sie vormittags arbeiten. Schreiben Sie an das Kursbüro. Erklären Sie, warum Sie vormittags nicht mehr kommen können. Bitten Sie um einen Wechsel in den Abendkurs. Fragen Sie nach der Anfangszeit und bitten Sie um eine Bestätigung."
+        },
+        {
+          "label": "Teil 3 · Lesen",
+          "detailEn": "Vom Vormittagskurs in den Abendkurs. Unterscheide die erste Anmeldung vom späteren Kurswechsel. Wer bestätigt den Wechsel?"
+        },
+        {
+          "label": "Teil 4 · Hören",
+          "detailEn": "No Teil 4 Hören assignment. Do not create or assign a graded recording. Read the new dialogue aloud twice for practice. The email is optional."
+        }
+      ]
     },
-    teacherSupport: {
-      lessonOverviewEn: "Day 14 teaches students to connect career actions to purposes with um ... zu. The speaking task should sound goal-oriented, the writing task applies formal seminar language, and the reading introduces practical workplace rules. There is deliberately no listening assignment on this workbook day. Use the separate classroom recording and five true/false statements for ungraded practice.",
-      grammarFocusEn: [
-        "Structure: Hauptsatz + um + ... + zu + Infinitiv: Ich lerne Deutsch, um in Deutschland zu arbeiten.",
-        "Use um ... zu when the subject of the action and purpose is the same.",
-        "If the subjects are different, use damit instead; keep this contrast brief and practical at A2.",
-        "With modal-style infinitive groups, keep zu with the infinitive phrase: Ich übe, um selbstbewusster auftreten zu können.",
+    "teacherSupport": {
+      "lessonOverviewEn": "Ask about fees and times, register, then explain a timetable conflict and request a course change or cancellation. No Teil 4 Hören assignment. Do not create or assign a graded recording. Read the new dialogue aloud twice for practice. The email is optional.",
+      "grammarFocusEn": [
+        "Use mich with ich and dich with du. Put an at the end of Ich melde mich für den Kurs an.",
+        "Use den Kurs wechseln for the change itself and in den Abendkurs wechseln for the destination.",
+        "Give a reason with weil + final verb. Use um ... zu + Infinitiv for a purpose with the same subject. Use damit if the subject changes."
       ],
-      modelExamplesDe: [
-        "Ich mache eine Weiterbildung, um bessere Karrierechancen zu haben.",
-        "Ich übe Vorstellungsgespräche, um sicherer zu sprechen.",
-        "Ich verbessere mein Deutsch, um später in Deutschland zu arbeiten.",
-        "Vielen Dank für den Vorschlag. Könnten Sie mir bitte die Termine und Kosten des Seminars nennen?",
+      "modelExamplesDe": [
+        "Ich besuche einen Deutschkurs, um mich auf die A2-Prüfung vorzubereiten.",
+        "Ich habe mich online für den Vormittagskurs angemeldet.",
+        "Ich möchte den Kurs wechseln, weil ich jetzt vormittags arbeite.",
+        "Ich würde gern in den Abendkurs wechseln."
       ],
-      commonMistakesEn: [
-        "Using a finite verb after zu instead of the infinitive.",
-        "Using um ... zu when the subject changes between the two ideas.",
-        "Leaving out um or placing zu incorrectly in the infinitive group.",
-        "Inventing a Teil 4 listening assignment even though the workbook explicitly has none.",
-      ],
-    },
+      "commonMistakesEn": [
+        "Missing mich in ich melde mich an.",
+        "Confusing wechseln (switch) with verwechseln (mix up).",
+        "Using im Abendkurs for a destination instead of in den Abendkurs."
+      ]
+    }
   },
   {
     id: "a2-day-15-lieblingssport",

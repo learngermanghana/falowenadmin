@@ -10,7 +10,7 @@ const days = new Map([
  ["A2-4.9","Urlaub Challenge"],
  ["A2-4.10","Entdeckungstag in der Stadt"],
  ["A2-5.12","Berufsberatung Challenge"],
- ["A2-5.14","Karriere-Coach Challenge"],
+ ["A2-5.14","Im Kursbüro"],
  ["A2-6.15","Sport-Matchmaker Challenge"],
  ["A2-6.16","Wohlbefinden Challenge"],
  ["A2-7.19","Einkaufsentscheidung Challenge"],
@@ -21,7 +21,7 @@ const days = new Map([
  ["A2-6.17","Pharmacy Challenge"], ["A2-7.18","Banking Emergency"],
  ["A2-7.20","Customer Service"], ["A2-9.24","Holiday Planner"], ["A2-9.25","Ein neuer Tagesplan"],
  ["A2-3.6","Room Makeover"], ["A2-4.11","Transport Decision"],
- ["A2-5.13","Mini Interview"], ["A2-8.21","Weekend Surprise"],
+ ["A2-5.13","Mini Interview"], ["A2-8.21","In der Praxis"],
  ["A2-10.27","Message Challenge"], ["A2-10.28","Future Mission"],
 ]);
 

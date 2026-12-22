@@ -50,9 +50,9 @@ test("Day 6 keeps Wo/Wohin grammar and room makeover", () => {
   assert.equal(challenge.title, "Room Makeover");
   assert.match(JSON.stringify(challenge), /Wo\?|Wohin\?|Dativ|Akkusativ/i);
 });
-test("A2 Day 14 uses career-coaching choices with three relevant alternatives", () => {
+test("A2 Day 14 uses course office choices with three relevant alternatives", () => {
   const focused = getA2FocusedPractice("A2-5.14");
-  assert.match(focused.title, /Karriere-Coach/);
+  assert.match(focused.title, /Anmelden, wechseln oder abmelden/);
   assert.doesNotMatch(focused.title, /Mini-Wissensquiz/);
   assert.equal(focused.decisionCases.length, 3);
   assert.deepEqual(focused.decisionCases.map((item) => item.correctIndex), [1, 2, 0]);
@@ -61,11 +61,11 @@ test("A2 Day 14 uses career-coaching choices with three relevant alternatives", 
     assert.equal(item.options.length, 3);
     assert.ok(item.options.every((option) => option.split(/\s+/).length >= 4));
     assert.ok(item.explanation.split(/\s+/).length >= 18);
-    assert.match(item.model, /, um .* zu (?:bearbeiten|werden|leiten)\./);
+    assert.match(item.model, /, um .* zu (?:lernen|besuchen|beenden)\./);
   }
   const slide = getTeachingSlideByAssignmentId("A2-5.14");
   const practice = buildTeachingPresenterStages(slide, slide.topic).find(stage => stage.id === "scenario-challenge");
-  assert.equal(practice.title, "Karriere-Coach Challenge");
+  assert.equal(practice.title, "Im Kursbüro");
   assert.equal(practice.items.length, 3);
   assert.ok(practice.items.every(item => item.steps.some(step => /um .* zu/.test(step.modelDe))));
 });
