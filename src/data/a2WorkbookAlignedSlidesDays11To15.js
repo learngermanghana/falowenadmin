@@ -354,11 +354,11 @@ export const a2WorkbookAlignedSlidesDays11To15 = [
       },
       {
         "questionDe": "In welchen Kurs möchtest du wechseln?",
-        "modelAnswerDe": "Ich würde gern in den Abendkurs wechseln."
+        "modelAnswerDe": "Ich möchte in den Abendkurs wechseln, um vormittags zu arbeiten und um abends weiter Deutsch zu lernen."
       },
       {
         "questionDe": "Fragen Sie nach der Uhrzeit und dem Preis.",
-        "modelAnswerDe": "Wann beginnt der Abendkurs und wie viel kostet er?"
+        "modelAnswerDe": "Könnten Sie mir bitte sagen, wann der Abendkurs beginnt und wie viel er kostet?"
       }
     ],
     "teacherNotesEn": [
