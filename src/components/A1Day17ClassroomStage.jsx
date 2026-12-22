@@ -71,8 +71,39 @@ const places=[
   {x:18,y:121,w:116,n:"Supermarkt",icon:"🛒"},{x:246,y:121,w:116,n:"Hotel",icon:"🏨"},
   {x:18,y:236,w:116,n:"Bank",icon:"🏦"},{x:246,y:236,w:116,n:"Schule",icon:"🏫"},
 ];
+const streetsX = [76,133,190,247,304];
+const streetsY = [92,150,207,284];
+const startWalk = {x:2,y:3,angle:0,trail:["190,284"],blocked:false};
+const moves = [
+  ["ArrowLeft","← Links",-1,0,-90], ["ArrowUp","↑ Oben",0,-1,0],
+  ["ArrowDown","↓ Unten",0,1,180], ["ArrowRight","Rechts →",1,0,90],
+];
+const targets = {Bahnhof:[0,0], Apotheke:[4,0], Supermarkt:[0,2], Hotel:[4,2]};
+
 function CityMap(){
+  const [walker,setWalker] = useState(startWalk);
+  function move([,,dx,dy,angle]) {
+    setWalker(previous => {
+      const x = previous.x + dx;
+      const y = previous.y + dy;
+      const onRoad = x === 2 || y === 0 || y === 2;
+      if (!onRoad || streetsX[x] == null || streetsY[y] == null) {
+        return {...previous,blocked:true};
+      }
+      const point = streetsX[x] + "," + streetsY[y];
+      return {x,y,angle,trail:[...previous.trail.slice(-30),point],blocked:false};
+    });
+  }
+  function handleKeys(event) {
+    const direction = moves.find(([key]) => key === event.key);
+    if (!direction || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    move(direction);
+  }
   const [destination,setDestination]=useState("Apotheke");
+  const [goalX,goalY] = targets[destination];
+  const arrived = walker.x === goalX && walker.y === goalY;
   const routes={
     Apotheke:"Gehen Sie geradeaus. Biegen Sie an der zweiten Kreuzung rechts ab. Die Apotheke ist auf der linken Seite.",
     Bahnhof:"Gehen Sie geradeaus. Biegen Sie an der zweiten Kreuzung links ab. Der Bahnhof ist auf der rechten Seite.",
@@ -80,15 +111,29 @@ function CityMap(){
     Supermarkt:"Gehen Sie geradeaus. Biegen Sie an der ersten Kreuzung links ab. Der Supermarkt ist auf der rechten Seite.",
   };
   return <><h1>Beschreiben Sie den Weg</h1>
-    <div className="a1d17-map-layout"><svg className="a1d17-map" viewBox="0 0 380 320" role="img" aria-label="Stadtplan: Start unten, Blick nach oben. Erste Kreuzung vor Supermarkt und Hotel; zweite Kreuzung vor Bahnhof und Apotheke.">
+    <div className="a1d17-map-layout" onKeyDown={handleKeys}>
+      <div className="a1d17-walk" tabIndex={0} role="group" aria-label="Stadtplan mit den Pfeiltasten steuern" onClick={event=>{
+        if (event.target.closest("svg")) event.currentTarget.focus();
+      }}>
+      <svg className="a1d17-map" viewBox="0 0 380 320" role="img" aria-label="Stadtplan: Start unten, Blick nach oben. Erste Kreuzung vor Supermarkt und Hotel; zweite Kreuzung vor Bahnhof und Apotheke.">
       <rect width="380" height="320" rx="12" fill="#e4ede0"/>
       <path d="M190 0V320M0 92H380M0 207H380" stroke="#7b8794" strokeWidth="38"/>
       <path d="M190 0V320M0 92H380M0 207H380" stroke="white" strokeWidth="2" strokeDasharray="8 7"/>
       {places.map(p=><g key={p.n}><rect x={p.x} y={p.y} width={p.w} height="55" rx="7" fill={p.n===destination?"#dbeafe":"white"} stroke={p.n===destination?"#2563eb":"#9ca3af"} strokeWidth={p.n===destination?3:1}/><text x={p.x+p.w/2} y={p.y+23} textAnchor="middle" fontSize="21">{p.icon}</text><text x={p.x+p.w/2} y={p.y+43} fill="#172b4d" fontSize="13" fontWeight="bold" textAnchor="middle">{p.n}</text></g>)}
-      <circle cx="190" cy="284" r="10" fill="#2563eb" stroke="white" strokeWidth="2"/>
-      <path d="M190 271V249M181 258L190 249L199 258" fill="none" stroke="#2563eb" strokeWidth="4"/>
-      <text x="190" y="309" fill="white" fontWeight="bold" fontSize="11" textAnchor="middle">START ↑</text>
-    </svg><Panel><h2>Person A fragt</h2><div className="a1n-actions">{Object.keys(routes).map(place=><button type="button" key={place} aria-pressed={destination===place} className={destination===place?"a1n-picked":"a1n-secondary"} onClick={()=>setDestination(place)}>{place}</button>)}</div><Reveal key={destination+"question"} label="Musterfrage zeigen" answer={"Entschuldigung, wie komme ich "+(destination==="Apotheke"?"zur Apotheke?":"zum "+destination+"?")}/>
+      <polyline points={walker.trail.join(" ")} fill="none" stroke="#93c5fd" strokeWidth="6" strokeLinejoin="round"/>
+      <g transform={`translate(${streetsX[walker.x]} ${streetsY[walker.y]}) rotate(${walker.y===3?0:walker.angle})`}>
+        <circle r="11" fill={arrived?"#047857":"#2563eb"} stroke="white" strokeWidth="2"/>
+        <path d="M0 -12V-28M-7 -21L0 -28L7 -21" fill="none" stroke="#1d4ed8" strokeWidth="4"/>
+      </g>
+      <text x="190" y="309" fill="white" fontWeight="bold" fontSize="11" textAnchor="middle">START</text>
+    </svg>
+      <div className="a1n-actions">
+        {moves.map(direction => <button type="button" className="a1n-secondary" key={direction[0]} onClick={()=>move(direction)}>{direction[1]}</button>)}
+        <button type="button" className="a1n-secondary" onClick={()=>setWalker(startWalk)}>↺ Neustart</button>
+      </div>
+      <small role="status">{arrived ? "Ziel erreicht! · "+destination : walker.blocked ? "Hier geht es nicht weiter." : "Karte anklicken und Pfeiltasten benutzen."}</small>
+      </div>
+      <Panel><h2>Person A fragt</h2><div className="a1n-actions">{Object.keys(routes).map(place=><button type="button" key={place} aria-pressed={destination===place} className={destination===place?"a1n-picked":"a1n-secondary"} onClick={()=>{setDestination(place);setWalker(startWalk);}}>{place}</button>)}</div><Reveal key={destination+"question"} label="Musterfrage zeigen" answer={"Entschuldigung, wie komme ich "+(destination==="Apotheke"?"zur Apotheke?":"zum "+destination+"?")}/>
       <h2>Person B antwortet</h2><Reveal key={destination+"route"} label="Musterweg zeigen" answer={routes[destination]}/><small>Danach Rollen wechseln. Start: unten, Blick nach oben.</small></Panel></div>
   </>;
 }

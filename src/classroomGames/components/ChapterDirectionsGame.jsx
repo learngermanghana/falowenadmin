@@ -38,14 +38,14 @@ export default function ChapterDirectionsGame({storageKey,character}){
  }
  function onKeyDown(e){
   const dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
-  if(e.target!==e.currentTarget||!dirs[e.key]||finished||atTarget)return;
-  e.preventDefault();move(...dirs[e.key]);
+  if(e.altKey||e.ctrlKey||e.metaKey||!dirs[e.key]||finished||atTarget)return;
+  e.preventDefault();e.stopPropagation();move(...dirs[e.key]);
  }
  return <section className="chapter-directions" aria-label="Directions mission">
   <div className="city-progress"><span style={{width:(state.mission/MISSIONS.length*100)+"%"}}/></div>
   <p className="city-caption">{state.mission} of {MISSIONS.length} missions completed · Optional practice, not graded.</p>
   <div className="city-layout">
-   <div className="city-map-panel">
+   <div className="city-map-panel" tabIndex={0} onKeyDown={onKeyDown} aria-label="Stadtplan" role="group">
     <svg viewBox="0 0 400 320" className="city-map" role="img" aria-label={"City map. Your position is column "+(state.position[0]+1)+", row "+(state.position[1]+1)+"."}>
      <rect width="400" height="320" rx="16" fill="#b9d9a5"/>
      {[35,200,365].map(x=><g key={x}><rect x={x-17} y="26" width="34" height="256" rx="8" fill="#798a91"/><path d={"M"+x+" 28 V280"} stroke="#f6e6ac" strokeDasharray="7 9" strokeWidth="2"/></g>)}
@@ -60,18 +60,23 @@ export default function ChapterDirectionsGame({storageKey,character}){
      {hint&&target&&<circle cx={35+target.x*55} cy={43+target.y*55} r="28" fill="none" stroke="#ffbc32" strokeWidth="5"/>}
      <g className="city-walker" data-heading={heading} data-arrived={atTarget} style={{transform:"translate("+(35+state.position[0]*55)+"px,"+(43+state.position[1]*55)+"px)"}}><g key={step} className={step?"city-walk-step":""}><g transform={heading==="left"?"scale(-1 1)":undefined}><AvatarArt character={character} walking={step>0}/></g></g><g className="a1-directions-heading" transform={`rotate(${{up:0,right:90,down:180,left:270}[heading]})`}><path d="M0 -22 L-5 -16 H5 Z" fill="#173f72" stroke="white" strokeWidth="1"/></g>{atTarget&&<circle className="a1-directions-arrival" r="21" fill="none" stroke="#26764e" strokeWidth="3"/>}<rect x="-22" y="-36" width="44" height="14" rx="5" fill="#173f72"/><text y="-26" fontSize="9" fontWeight="700" textAnchor="middle" fill="white">{getCharacter(character).name}</text></g>
     </svg>
-    {!finished&&!atTarget&&<div className="city-controls" tabIndex={0} onKeyDown={onKeyDown} aria-label="Movement controls, use arrow keys or buttons">
+    {!finished&&!atTarget&&<div className="city-controls" aria-label="Movement controls, use arrow keys or buttons">
      <button className="city-up" onClick={()=>move(0,-1)} aria-label="Oben">↑ Oben</button>
      <button className="city-left" onClick={()=>move(-1,0)} aria-label="Links">← Links</button>
      <button className="city-right" onClick={()=>move(1,0)} aria-label="Rechts">Rechts →</button>
      <button className="city-down" onClick={()=>move(0,1)} aria-label="Unten">↓ Unten</button>
     </div>}
-    <p role="status" className="city-caption">{notice||"Follow the roads. Use the buttons or focus the controls and use arrow keys."}</p>
+    <p role="status" className="city-caption">{notice||"Click the map to use arrow keys or use the buttons."}</p>
    </div>
    <div className="city-task">
-    {finished?<><span className="city-eyebrow">ABENTEUER ABGESCHLOSSEN</span><h2>Sehr gut gemacht!</h2><p>Du hast alle drei Missionen abgeschlossen.</p><strong>300 XP · All locations completed</strong><button onClick={restart}>Play again</button></>:<>
+    {finished?<><span className="city-eyebrow">ABENTEUER ABGESCHLOSSEN</span><h2>Sehr gut gemacht!</h2><p>Du hast alle {MISSIONS.length} Missionen abgeschlossen.</p><strong>{MISSIONS.length*100} XP · All locations completed</strong><button onClick={restart}>Play again</button></>:<>
      <span className="city-eyebrow">MISSION {state.mission+1} / {MISSIONS.length} · {target.name}</span>
-     {!atTarget?<><h2>{mission.directions}</h2><button className="city-secondary" onClick={()=>setHint(v=>!v)} aria-expanded={hint}>{hint?"Hide hint":"I need a hint"}</button>{hint&&<p>{mission.hint}</p>}</>:<>
+     {!atTarget?<><h2>{mission.directions}</h2>
+      <button className="city-secondary" onClick={()=>{
+        const origin=state.mission===0?newGame().position:targetFor({mission:state.mission-1});
+        const position=state.mission===0?origin:[origin.x,origin.y];
+        setState({...state,position});setTrail([position]);setNotice("");setStep(0);setHeading("down");
+      }}>Weg neu starten</button><button className="city-secondary" onClick={()=>setHint(v=>!v)} aria-expanded={hint}>{hint?"Hide hint":"I need a hint"}</button>{hint&&<p>{mission.hint}</p>}</>:<>
       <p className="city-caption">Angekommen! · Question {state.question+1} of {mission.questions.length}</p>
       <h2>{question.prompt}</h2>
       {question.choices.map((option,i)=><button key={i} className={"city-option "+(choice===i?(i===question.correct?"correct":"incorrect"):"")} disabled={choice===question.correct} onClick={()=>{playAnswer(i===question.correct);setChoice(i);}}>{option}</button>)}
@@ -82,6 +87,6 @@ export default function ChapterDirectionsGame({storageKey,character}){
     {storageFailed&&<p role="status">Local storage is unavailable. You can play, but progress may not survive a reload.</p>}
    </div>
   </div>
-  <footer>{!finished&&<button className="city-secondary" onClick={restart}>Restart adventure</button>}<small>Progress stays on this browser and does not count toward course grades.</small></footer>
+  <footer>{!finished&&<button className="city-secondary" onClick={restart}>Restart adventure</button>}<small>Classroom practice only. Progress resets on reload.</small></footer>
  </section>;
 }
