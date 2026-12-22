@@ -127,8 +127,6 @@ test('late audio-only resolution restores playable Listen from either pending ta
   assert.equal(recordedLessonEffectiveView(preceding,true),'listen');
  }
  assert.equal(recordedLessonEffectiveView('listen',true),'listen');
- assert.equal(recordedLessonEffectiveView('lyrics',true,true),'lyrics');
- assert.equal(recordedLessonEffectiveView('questions',true,true),'listen');
 });
 
 test('only the exact Pulli recording gets the 25-line untimed DE/EN reading aid',()=>{

@@ -345,7 +345,7 @@ test('reference lyrics without complete timing trigger oral clips without invent
   }
 });
 
-test('A2 Day 19 highlights only estimated bilingual phrases for the approved recording', async () => {
+test('A2 Day 19 keeps the standard music tabs, exact-recording quiz and estimated bilingual highlighting', async () => {
   const dom = new JSDOM('<div id="root"></div>', {url: 'https://admin.falowen.app'});
   const w = dom.window;
   Object.assign(globalThis, {window:w, document:w.document, localStorage:w.localStorage, IS_REACT_ACT_ENVIRONMENT:true});
@@ -379,7 +379,7 @@ test('A2 Day 19 highlights only estimated bilingual phrases for the approved rec
     const tabs=[...w.document.querySelectorAll('.published-song-lesson__tabs button')];
     assert.deepEqual(tabs.map(button=>button.textContent), ['1 · Hören','2 · Liedtext','3 · Fragen']);
     assert.equal(tabs[0].getAttribute('aria-pressed'), 'true');
-    assert.equal(tabs[2].disabled, true);
+    assert.equal(tabs[2].disabled, false);
     assert.equal(w.document.querySelector('.published-song-lesson__bilingual'), null);
     await act(async()=>tabs[1].click());
     assert.equal(tabs[1].getAttribute('aria-pressed'), 'true');
@@ -389,6 +389,14 @@ test('A2 Day 19 highlights only estimated bilingual phrases for the approved rec
     assert.equal(audio.controls, true);
     await act(async()=>tabs[0].click());
     assert.equal(w.document.querySelector('.published-song-lesson__bilingual'), null);
+    let plays = 0;
+    audio.play = async () => { plays++; };
+    audio.pause = () => {};
+    await act(async()=>tabs[2].click());
+    assert.equal(audio.controls, true, 'iPad can start playback to load metadata');
+    assert.equal(plays, 0, 'no clip before metadata identifies the recording length');
+    assert.equal(w.document.querySelector('.published-song-lesson__quizmeta'), null);
+    await act(async()=>tabs[0].click());
     const active = () => w.document.querySelector('.published-song-lesson__phrase [aria-current="true"]');
     const at = (seconds, event='timeupdate') => act(async()=>{
       audio.currentTime=seconds;
@@ -410,6 +418,16 @@ test('A2 Day 19 highlights only estimated bilingual phrases for the approved rec
     assert.match(active().textContent, /denn der blaue Pulli stand mir gut/);
     await act(async()=>audio.dispatchEvent(new w.Event('ended')));
     assert.equal(active(), null);
+    await act(async()=>tabs[2].click());
+    assert.equal(audio.controls, false);
+    assert.match(w.document.querySelector('.published-song-lesson__quizmeta').textContent, /1 \/ 3/);
+    assert.equal(plays, 1);
+    assert.ok(audio.currentTime >= 9.64);
+    await at(22);
+    const options = [...w.document.querySelectorAll('.published-song-lesson__options button')];
+    assert.equal(options.length, 3);
+    assert.ok(options.some(button => button.textContent.includes('Ich ging lieber in den Laden')));
+    assert.ok(options.every(button => !button.textContent.includes('Mia')));
   } finally {
     await act(async()=>root.unmount());
     dom.window.close();

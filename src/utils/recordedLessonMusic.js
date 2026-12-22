@@ -3,8 +3,8 @@ import { A2_DAY19_RECORDING_KEY, waitingRoomDiscoveredMusicTrack } from './waiti
 
 export { A2_DAY19_RECORDING_KEY };
 
-export const recordedLessonEffectiveView = (requestedView, withoutPack, hasReadingAid = false) =>
-  withoutPack && !(requestedView === 'lyrics' && hasReadingAid) ? 'listen' : requestedView;
+export const recordedLessonEffectiveView = (requestedView, audioOnly) =>
+  audioOnly ? 'listen' : requestedView;
 
 // Public Falowen Music's actual R2 object key—not an Admin songbook title—
 // identifies the recording. Never manufacture a track ID or an R2 filename.

@@ -2,7 +2,7 @@ import SongListeningQuiz from './SongListeningQuiz.jsx';
 import TeachingSongAnimation from './TeachingSongAnimation.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { activeLyricIndex } from '../utils/songLyrics.js';
-import { getA2Day19PulliPhraseCues } from '../data/a2Day19PulliPhraseCues.js';
+import { getA2Day19PulliPhraseCues, getA2Day19PulliQuizPack } from '../data/a2Day19PulliPhraseCues.js';
 import { getA2Day19PulliLyricReference } from '../data/a2Day19PulliLyricReference.js';
 import LessonSongLyrics from './LessonSongLyrics.jsx';
 import PublishedSongLessonStage from './PublishedSongLessonStage.jsx';
@@ -65,7 +65,7 @@ function LinkedRecordedSongLessonStage({ music }) {
         if (controller.signal.aborted) return;
         if (track.objectKey===A2_DAY19_RECORDING_KEY) {
           // Keep the recording-specific reading aid separate from a verified
-          // lyric/quiz pack. Never pair this recording with older questions.
+          // published pack. The quiz below uses only this recording’s cues.
           setLoaded({loading:false,track,pack:null,reference:null,error:''});
           return;
         }
@@ -153,10 +153,10 @@ function LinkedRecordedSongLessonStage({ music }) {
   const song=displayText && track ? {id:track.id,objectKey:track.objectKey,lyrics:displayText.lyrics, englishTranslation:pack?.englishTranslation} : null;
   const verified=Boolean(pack && !pack.referenceOnly);
   const synchronized=Boolean(pack);
-  const withoutPack=track?.objectKey===A2_DAY19_RECORDING_KEY && !displayText;
   const bilingualReference=getA2Day19PulliLyricReference(track?.objectKey);
-  const effectiveView=recordedLessonEffectiveView(view,withoutPack,Boolean(bilingualReference));
-  const hasLyricsStep=!withoutPack || Boolean(bilingualReference);
+  const audioOnly=track?.objectKey===A2_DAY19_RECORDING_KEY && !displayText && !bilingualReference;
+  const effectiveView=recordedLessonEffectiveView(view,audioOnly);
+  const pulliQuizPack=getA2Day19PulliQuizPack(track?.objectKey, duration);
   const phraseCues=getA2Day19PulliPhraseCues(track?.objectKey, duration);
   const activePhrase=phraseCues?.[activeLyricIndex(phraseCues, time)];
   const changeTab = next => {
@@ -168,13 +168,14 @@ function LinkedRecordedSongLessonStage({ music }) {
       aria-label={'Falowen Music '+level+' Day '+day}>
       <header className="published-song-lesson__head">
         <div><span>FALOWEN MUSIC · {level} · DAY {day}</span>
-          <h2>{track?.title || music.title}</h2><p>{withoutPack ? 'Hören · Liedtext verstehen' : 'Hören · Liedtext verstehen · Sprechen'}</p></div>
+          <h2>{track?.title || music.title}</h2><p>{audioOnly ? 'Hören' : 'Hören · Liedtext verstehen · Sprechen'}</p></div>
       </header>
       <div className="published-song-lesson__player">
         <div><strong>♫ Lied anhören</strong>
           <small>Das veröffentlichte Lernlied aus Cloudflare R2 · Keine Goethe-Hörprüfung</small></div>
         {loading && <p role="status">Veröffentlichte Aufnahme wird geladen…</p>}
-        {track && <audio key={track.objectKey} ref={audio} controls={effectiveView !== "questions"} preload="none"
+        {track && <audio key={track.objectKey} ref={audio} controls={effectiveView !== "questions" || Boolean(bilingualReference && !duration)}
+          preload={bilingualReference ? "metadata" : "none"}
           src={track.src} aria-label={track.title}
           onLoadedMetadata={e=>setDuration(e.currentTarget.duration)}
           onDurationChange={e=>setDuration(e.currentTarget.duration)}
@@ -192,13 +193,13 @@ function LinkedRecordedSongLessonStage({ music }) {
           ? <p role="status">Geschätzte Zeitmarken · Bitte beim Hören prüfen.</p>
           : null}
 
-      {hasLyricsStep && <div className="published-song-lesson__tabs" role="group" aria-label="Musik-Lernschritte">
+      {!audioOnly && <div className="published-song-lesson__tabs" role="group" aria-label="Musik-Lernschritte">
         <button type="button" className={effectiveView==='listen'?'is-active':''}
           aria-pressed={effectiveView==='listen'} onClick={()=>changeTab('listen')}>1 · Hören</button>
         <button type="button" className={effectiveView==='lyrics'?'is-active':''}
           aria-pressed={effectiveView==='lyrics'} onClick={()=>changeTab('lyrics')}>2 · Liedtext</button>
         <button type="button" className={effectiveView==='questions'?'is-active':''}
-          aria-pressed={effectiveView==='questions'} disabled={withoutPack} onClick={()=>changeTab('questions')}>3 · Fragen</button>
+          aria-pressed={effectiveView==='questions'} onClick={()=>changeTab('questions')}>3 · Fragen</button>
       </div>}
 
       {effectiveView==='listen' && <div className="published-song-lesson__section">
@@ -211,7 +212,7 @@ function LinkedRecordedSongLessonStage({ music }) {
           </div>}
         </div>}
         <h3>Höre zuerst zu.</h3>
-        {!hasLyricsStep ? <p role="status">Für diese Aufnahme ist noch kein geprüfter Liedtext verfügbar.</p> : <>
+        {audioOnly ? <p role="status">Für diese Aufnahme ist noch kein geprüfter Liedtext verfügbar.</p> : <>
           <p>{music.introQuestion}</p>
           <p>Beim ersten Hören brauchst du den Text nicht. Beim zweiten Hören kannst du mitlesen.</p>
           <button type="button" onClick={()=>changeTab('lyrics')}>Weiter · Liedtext ansehen</button>
@@ -230,7 +231,6 @@ function LinkedRecordedSongLessonStage({ music }) {
               </tr>)}</tbody>
             </table>
           </div>
-          <p>Für diese Aufnahme sind noch keine Liedfragen geprüft.</p>
         </> : song ? <>
           {reference?.draftOnly
             ? <p role="status">Liedtextentwurf · Noch nicht mit der veröffentlichten MP3 geprüft. Nutze den Text zur Leseübung, nicht als bestätigtes Hörtranskript.</p>
@@ -245,11 +245,20 @@ function LinkedRecordedSongLessonStage({ music }) {
             follow={synchronized && follow}/>
         </> : <p role="status">{loading ? 'Der Liedtext wird geladen…' :
           'Für genau diese veröffentlichte MP3 ist noch kein geprüfter Liedtext mit Zeitmarken hinterlegt. Bitte die passende .lyrics.json neben dem MP3 in R2 veröffentlichen; ein anderer Liedtext wird nicht eingeblendet.'}</p>}
-        {!withoutPack && <button type="button" onClick={()=>changeTab('questions')}>Weiter · Fragen beantworten</button>}
+        <button type="button" onClick={()=>changeTab('questions')}>Weiter · Fragen beantworten</button>
       </div>}
 
-      {effectiveView==='questions' && <SongListeningQuiz key={track?.objectKey} audioRef={audio}
-        recording={track} pack={pack} loading={loading || loaded.resolvingLyrics} hasAudio={Boolean(track?.src)} />}
+      {effectiveView==='questions' && <>
+        {bilingualReference && <p className="published-song-lesson__note">
+          {pulliQuizPack ? 'Die Ausschnitte verwenden geschätzte Zeitmarken dieser Aufnahme.'
+            : !duration ? 'Falls nötig, starte die Aufnahme kurz, damit die Länge geladen wird.'
+            : 'Die Aufnahmelänge passt nicht zu den Zeitmarken. Hört den Ausschnitt frei.'}
+        </p>}
+        <SongListeningQuiz key={track?.objectKey} audioRef={audio} recording={track}
+          pack={bilingualReference ? pulliQuizPack : pack}
+          loading={loading || loaded.resolvingLyrics || Boolean(bilingualReference && !duration)}
+          hasAudio={Boolean(track?.src)} />
+      </>}
       {level === 'A2' && [19, 20].includes(day) && <p className="published-song-lesson__note">
         Das separate Hören-Gespräch bleibt auf der nächsten Folie.
       </p>}
