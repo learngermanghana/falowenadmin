@@ -367,14 +367,14 @@ export const a2WorkbookAlignedSlides = [
       "Make the physical distinction visible with pairs such as im Café / ins Café and im Park / in den Park before students plan a meeting.",
       "Recycle the dative article changes der → dem, die → der, das → dem, plural die → den and the contractions im, am, beim, zum, zur.",
       "Follow the workbook speaking route: activity → place → time → travel → confirmation/alternative.",
-      "Bridge to the workbook formal-letter task: invite Herr Asadu, propose an activity, ask about time/place and request something to bring.",
+      "SMS to Anna · Explain the closed entrance, suggest a new meeting point and ask whether the time still works.",
     ],
     interactionFlow: [
       { phase: "Wo oder Wohin?", detailEn: "8 min: sort location and movement examples. Contrast im Café/ins Café and im Park/in den Park." },
       { phase: "Meeting-place language", detailEn: "8 min: practise im Café, am Bahnhof, vor dem Kino, bei der Schule and auf dem Campus with correct dative forms." },
       { phase: "Teacher model", detailEn: "6 min: model one complete plan: activity → place → time → transport → confirmation/alternative." },
       { phase: "Pair planning", detailEn: "14 min: partners create a realistic meeting plan and must use at least one Wo? phrase correctly." },
-      { phase: "Formal writing bridge", detailEn: "6 min: convert the spoken plan into the workbook’s formal invitation structure." },
+      { phase: "SMS practice", detailEn: "6 min: convert the spoken plan into the workbook’s short message to Anna." },
     ],
     wrapUpTaskDe: "Plane ein Treffen in 4–5 Sätzen. Benutze eine richtige Wo?-Form mit Dativ, nenne Zeit und Anreise und gib eine Alternative, falls der erste Plan nicht passt.",
     workbookConnection: {
@@ -383,13 +383,13 @@ export const a2WorkbookAlignedSlides = [
       parts: [
         { label: "Grammar", detailEn: "Wo? = location/position → Dativ; Wohin? = movement/direction → Akkusativ. Includes place prepositions and contractions such as im/am." },
         { label: "Teil 1 · Sprechen", detailEn: "Create one realistic plan: activity → meeting place → day/time → transport → confirmation or alternative." },
-        { label: "Teil 2 · Schreiben", detailEn: "Formal invitation to Herr Felix Asadu for a weekend: reason, activity, time/place question and request to bring something." },
+        { label: "Teil 2 · Schreiben", detailEn: "SMS to Anna · Explain the closed entrance, suggest a new meeting point and ask whether the time still works. 20–30 words, informal du." },
         { label: "Teil 3 · Lesen", detailEn: "Text about weekend and holiday plans: hockey, swimming, camping and travel by train; students extract planned activities and details." },
         { label: "Teil 4 · Hören", detailEn: "Anna, Ben and Claudia plan a weekend: meeting time, what to bring, forest activity, evening plan and Sunday park activity." },
       ],
     },
     teacherSupport: {
-      lessonOverviewEn: "Day 4 is both a meeting-planning lesson and a place-grammar lesson. Teach the location-versus-direction decision first, then use the correct Wo?/Wohin? forms inside the exact workbook speaking route and formal invitation task.",
+      lessonOverviewEn: "Day 4 is both a meeting-planning lesson and a place-grammar lesson. Teach the location-versus-direction decision first, then use the correct Wo?/Wohin? forms inside the exact workbook speaking route and SMS task.",
       grammarFocusEn: [
         "Wo? asks for location or position and takes Dativ with two-way prepositions: Wir treffen uns im Café / im Park / vor dem Kino.",
         "Wohin? asks for movement or direction and takes Akkusativ: Wir gehen ins Café / in den Park.",

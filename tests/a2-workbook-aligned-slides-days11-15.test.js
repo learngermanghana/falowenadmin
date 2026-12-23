@@ -108,11 +108,11 @@ test("Day 15 teaches continuing duration with seit plus dative and present tense
 });
 
 
-test("Day 15 writing slide now guides an informal email to Jan", () => {
+test("Day 15 writing slide now guides an informal SMS to Jan", () => {
   const slide = getA2WorkbookAlignedSlideDay11To15("A2-6.15");
   const writing = slide.workbookConnection.parts.find(part => part.label === "Teil 2 · Schreiben");
   assert.match(writing.detailEn, /Jan/);
-  assert.match(writing.detailEn, /Saturday/);
+  assert.match(writing.detailEn, /SMS.*Cancel training.*another day/);
   assert.doesNotMatch(writing.detailEn, /fitness studio|course places/i);
 });
 

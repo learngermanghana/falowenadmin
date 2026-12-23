@@ -365,7 +365,7 @@ export const a2WorkbookAlignedSlidesDays11To15 = [
       "Use mich with ich and dich with du. Put an at the end of Ich melde mich für den Kurs an.",
       "Use den Kurs wechseln for the change itself and in den Abendkurs wechseln for the destination.",
       "Give a reason with weil + final verb. Use um ... zu + Infinitiv for a purpose with the same subject. Use damit if the subject changes.",
-      "No Teil 4 Hören assignment. Do not create or assign a graded recording. Read the new dialogue aloud twice for practice. The email is optional.",
+      "No Teil 4 Hören assignment. Do not create or assign a graded recording. Read the new dialogue aloud twice for practice. The formal email is required.",
       "Read twice with a second speaker. Kursbüro: Guten Tag, Sprachschule Mitte. – Ama: Guten Tag, ich möchte den Kurs wechseln, weil ich jetzt vormittags arbeite. Ist im Abendkurs noch ein Platz frei? – Kursbüro: Der Kurs am Dienstag ist voll. Am Donnerstag um 18 Uhr haben wir noch einen Platz. – Ama: Donnerstag passt mir. Muss ich noch etwas bezahlen? – Kursbüro: Nein. Ich schicke Ihnen heute eine Bestätigung per E-Mail.",
       "Answer check: Sie arbeitet vormittags. Donnerstag um 18 Uhr ist ein Platz frei. Sie bekommt eine Bestätigung per E-Mail."
     ],
@@ -410,7 +410,7 @@ export const a2WorkbookAlignedSlidesDays11To15 = [
         },
         {
           "label": "Teil 2 · Schreiben",
-          "detailEn": "Optional practice only. Sie besuchen einen Deutschkurs am Vormittag. Ab nächster Woche müssen Sie vormittags arbeiten. Schreiben Sie an das Kursbüro. Erklären Sie, warum Sie vormittags nicht mehr kommen können. Bitten Sie um einen Wechsel in den Abendkurs. Fragen Sie nach der Anfangszeit und bitten Sie um eine Bestätigung."
+          "detailEn": "Formelle E-Mail · 30–40 Wörter. Sie besuchen einen Deutschkurs am Vormittag. Ab nächster Woche müssen Sie vormittags arbeiten. Schreiben Sie an das Kursbüro. Erklären Sie, warum Sie vormittags nicht mehr kommen können. Bitten Sie um einen Wechsel in den Abendkurs. Fragen Sie nach der Anfangszeit und bitten Sie um eine Bestätigung."
         },
         {
           "label": "Teil 3 · Lesen",
@@ -418,12 +418,12 @@ export const a2WorkbookAlignedSlidesDays11To15 = [
         },
         {
           "label": "Teil 4 · Hören",
-          "detailEn": "No Teil 4 Hören assignment. Do not create or assign a graded recording. Read the new dialogue aloud twice for practice. The email is optional."
+          "detailEn": "No Teil 4 Hören assignment. Do not create or assign a graded recording. Read the new dialogue aloud twice for practice. The formal email is required."
         }
       ]
     },
     "teacherSupport": {
-      "lessonOverviewEn": "Ask about fees and times, register, then explain a timetable conflict and request a course change or cancellation. No Teil 4 Hören assignment. Do not create or assign a graded recording. Read the new dialogue aloud twice for practice. The email is optional.",
+      "lessonOverviewEn": "Ask about fees and times, register, then explain a timetable conflict and request a course change or cancellation. No Teil 4 Hören assignment. Do not create or assign a graded recording. Read the new dialogue aloud twice for practice. The formal email is required.",
       "grammarFocusEn": [
         "Use mich with ich and dich with du. Put an at the end of Ich melde mich für den Kurs an.",
         "Use den Kurs wechseln for the change itself and in den Abendkurs wechseln for the destination.",
@@ -450,7 +450,7 @@ export const a2WorkbookAlignedSlidesDays11To15 = [
     assignmentId: "A2-6.15",
     title: "A2 Day 15 · Mein Lieblingssport",
     topic: "6.15 Mein Lieblingssport",
-    objective: "Students discuss sport and training, say how long an activity has continued with seit + Dativ + Präsens, and prepare for a short informal email inviting Jan to play sport next Saturday.",
+    objective: "Students discuss sport and training, say how long an activity has continued with seit + Dativ + Präsens, and prepare for a short SMS cancelling training and suggesting a new day.",
     estimatedDuration: "45–60 minutes",
     warmupQuestionsDe: [
       "Was ist dein Lieblingssport?",
@@ -500,7 +500,7 @@ export const a2WorkbookAlignedSlidesDays11To15 = [
       "Follow the workbook speaking theme: sport type → training/frequency → health benefit → opinion, and add seit as the lesson's time-language target.",
       "Teach the core meaning first: an activity started in the past and is still true now, so German uses seit + Dativ + Präsens.",
       "Contrast with vor only to clarify meaning: seit zwei Jahren spiele ich ... (continues now) versus vor zwei Jahren habe ich angefangen (past starting point).",
-      "Bridge to Schreiben: informal email to Jan with favourite sport and frequency, a reason with weil, and an invitation for next Saturday.",
+      "SMS to Jan · Cancel training, explain why and suggest another day such as Saturday.",
       "Workbook Lesen and Hören survey local sport opportunities. The separate classroom Hören uses the five supplied true/false statements about Lukas and volleyball. Keep the graded workbook unchanged.",
     ],
     interactionFlow: [
@@ -508,7 +508,7 @@ export const a2WorkbookAlignedSlidesDays11To15 = [
       { phase: "Seit timeline", detailEn: "9 min: place starting points on a simple timeline and convert them into seit + Dativ + Präsens sentences." },
       { phase: "Dative time forms", detailEn: "8 min: practise seit einem Monat/einer Woche/einem Jahr/dem Sommer/meiner Kindheit." },
       { phase: "Pair interview", detailEn: "10 min: partners ask Lieblingssport, frequency, seit wann, health benefit and reason." },
-      { phase: "Workbook bridge", detailEn: "7 min: plan the informal invitation email to Jan and preview local sports vocabulary for Lesen/Hören." },
+      { phase: "Workbook bridge", detailEn: "7 min: plan the SMS to Jan and preview local sports vocabulary for Lesen/Hören." },
     ],
     wrapUpTaskDe: "Sprich oder schreibe 5 Sätze über deinen Lieblingssport. Benutze seit + Dativ + Präsens, eine Häufigkeitsangabe und einen Grund mit weil.",
     workbookConnection: {
@@ -517,13 +517,13 @@ export const a2WorkbookAlignedSlidesDays11To15 = [
       parts: [
         { label: "Grammar", detailEn: "seit + Dativ + Präsens for an activity that started in the past and continues now; contrast with vor + Dativ + past tense for a past starting point/event." },
         { label: "Teil 1 · Sprechen", detailEn: "Discuss favourite sport, training frequency/partners, health benefits and opinion; add how long the activity has continued with seit." },
-        { label: "Teil 2 · Schreiben", detailEn: "Informal email to Jan: name favourite sport and frequency, explain why with weil, and invite Jan to do sport together next Saturday." },
+        { label: "Teil 2 · Schreiben", detailEn: "SMS to Jan · Cancel training, explain why and suggest another day such as Saturday. 20–30 words, informal du." },
         { label: "Teil 3 · Lesen", detailEn: "‘Sportangebote in unserer Stadt’: Fit & Fun, Grün-Weiß team sports, city run, swimming hall, senior fitness and the role of sport in quality of life." },
         { label: "Teil 4 · Hören", detailEn: "Local sports offers: Vital Plus courses, summer yoga in the park, Aqua Fun water fitness, climbing park levels and club sports." },
       ],
     },
     teacherSupport: {
-      lessonOverviewEn: "Day 15 combines a familiar sports topic with precise duration language. Students describe what they do, how often and why, then add how long it has been true using seit + dative + present tense. The workbook applies the same vocabulary to an informal email to Jan and local sports reading/listening.",
+      lessonOverviewEn: "Day 15 combines a familiar sports topic with precise duration language. Students describe what they do, how often and why, then add how long it has been true using seit + dative + present tense. The workbook applies the same vocabulary to an informal SMS to Jan and local sports reading/listening.",
       grammarFocusEn: [
         "Use seit when something started in the past and is still true now: Ich spiele seit einem Jahr Fußball.",
         "After seit, the time expression is dative: einem Monat, einer Woche, einem Jahr, dem Sommer, meiner Kindheit.",

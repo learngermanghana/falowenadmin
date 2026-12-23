@@ -98,6 +98,9 @@ function applyAuthoritativeWritingOverride(task = {}) {
     } : {}),
     ...(currentB1ComplaintPrompt ? { semanticEvidenceRuleSet: "B1-8.25-published" } : {}),
     gradingInstruction: [
+      next.level === "A2" && next.textType === "message"
+        ? "One informal SMS, 20–30 words. Accept a short natural du message without an email greeting, closing, subject or paragraph breaks. Check each of the three points separately."
+        : next.level === "A2" ? "One email, 30–40 words. Check greeting, closing and the requested register. Treat length as guidance, never as an automatic zero." : "",
       "Grade the " + next.level + " writing against this exact assignment task, not merely against the general topic: " + next.taskText,
       "Check every required communicative point separately. Return taskCompletion, missingTaskPoints, and evidence for every task point.",
       "Expected text type: " + next.textType + ". Expected register: " + next.register + ".",

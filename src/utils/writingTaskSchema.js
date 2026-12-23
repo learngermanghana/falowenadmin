@@ -21,6 +21,7 @@ export const WRITING_REGISTERS = Object.freeze({
 
 export function inferWritingRegister(detail = "", slide = {}) {
   const source = `${clean(detail)} ${clean(slide.topic)} ${clean(slide.title)}`.toLowerCase();
+  if (/\bsms\b|du-form|informelle e-mail/.test(source)) return WRITING_REGISTERS.INFORMAL;
   if (/formal|complaint|beschwerde|application|bewerbung|landlord|vermieter|behörde|authority|customer service|kundenservice/.test(source)) {
     return WRITING_REGISTERS.FORMAL;
   }
@@ -31,6 +32,7 @@ export function inferWritingRegister(detail = "", slide = {}) {
 }
 
 export function inferExpectedWritingTextType(detail = "", slide = {}, register = inferWritingRegister(detail, slide)) {
+  if (/\bsms\b/i.test(detail)) return WRITING_TEXT_TYPES.MESSAGE;
   const source = clean(detail).toLowerCase();
   if (/complaint|beschwerde/.test(source)) return WRITING_TEXT_TYPES.COMPLAINT;
   if (/application|bewerbung/.test(source)) return WRITING_TEXT_TYPES.APPLICATION;

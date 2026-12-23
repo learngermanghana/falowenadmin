@@ -18,12 +18,12 @@ test("A2 Day 16 retains its five reading answers but uses the newly approved Len
   assert.doesNotMatch(entry.partGrading.teil2.instruction, /appointment|insurance/i);
 });
 
-test("A2 Day 16 writing task is a 20–30-word informal relaxation invitation to Markus, never doctor letter", () => {
+test("A2 Day 16 writing task is a 30–40-word informal relaxation invitation to Markus, never doctor letter", () => {
   const task = getA2WritingTaskSpec("A2-6.16");
   assert.equal(task.textType, "informal_email");
   assert.equal(task.register, "informal");
   assert.equal(task.recipient, "friend_or_personal_contact");
-  assert.match(task.taskText, /20–30 Wörter/);
+  assert.match(task.taskText, /30–40 Wörter/);
   assert.match(task.taskText, /Markus/);
   assert.deepEqual(task.taskPoints, [
     "Name a relaxing activity you do",
@@ -37,12 +37,12 @@ test("Markus sample fulfills three real writing points, never the old doctor rub
   const task = getA2WritingTaskSpec("A2-6.16");
   const sample = [
     "Lieber Markus,",
-    "zur Entspannung gehe ich im Park spazieren, weil ich danach ruhig bin.",
+    "zur Entspannung gehe ich im Park spazieren, weil ich danach ruhig bin. Dort höre ich auch gern die Vögel.",
     "Hast du Lust, nächstes Wochenende mitzukommen?",
     "Viele Grüße",
     "Anna",
   ].join("\n");
-  assert.equal(sample.trim().split(/\s+/).length, 23);
+  assert.equal(sample.trim().split(/\s+/).length, 30);
   const verdict = evaluateWritingTaskEvidence(task, sample);
   assert.deepEqual(verdict.map(point => point.status), ["met", "met", "met"]);
   assert.equal(evaluateWritingTaskEvidence(task, sample.replace("Hast du Lust, nächstes Wochenende mitzukommen?", "Bis bald!"))[2].status, "missing");

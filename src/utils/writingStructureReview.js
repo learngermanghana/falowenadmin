@@ -18,6 +18,7 @@ function detectKind(task = {}) {
   const level = (String(task.level || "").trim().toUpperCase() || String(task.assignmentKey || "").match(/^(A1|A2|B1)-/)?.[1] || "");
   if (!["A1", "A2", "B1"].includes(level)) return "";
   const type = String(task.textType || "").toLowerCase();
+  if (level === "A2" && type === "message") return "sms";
   if (level === "A1" && task.letterWriting && String(task.register || "").toLowerCase() === "unspecified") return "mixed";
   if (level === "B1" && /opinion|essay|forum|comment|discussion/.test(type)) return "opinion";
   if (/email|letter|message|complaint|invitation/.test(type) || task.letterWriting) {
@@ -47,6 +48,16 @@ export function evaluateWritingStructureReview(task = {}, source = "") {
   const paragraphs = text.split(/\n\s*\n+/).map(item => item.trim()).filter(Boolean);
   const shortA1 = level === "A1";
   const checks = [];
+  if (kind === "sms") {
+    return {
+      level, kind, label: "Informal SMS", wordCount, advisoryOnly: true, templateOpeningsOptional: true,
+      checks: [
+        makeCheck("Short message", wordCount >= 20 && wordCount <= 30, "Aim for 20–30 words."),
+        makeCheck("Three points", null, "Review all three points and the informal tone."),
+      ],
+      teacherNote: "A short du message can be complete without a formal greeting, sign-off or separate paragraphs.",
+    };
+  }
 
   if (kind === "mixed") {
     checks.push(makeCheck("Informal letter in Teil 1", null, "Assess an informal greeting, three task points and an appropriate friendly ending in the first letter."));

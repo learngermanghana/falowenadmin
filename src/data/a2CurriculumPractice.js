@@ -18,10 +18,6 @@ export const A2_CURRICULUM_PRACTICE = {
       {
         "label": "Rollenspiel",
         "prompt": "Ihre Arbeitszeit hat sich geändert. Sie sind noch im Vormittagskurs. Bitten Sie um einen Platz im Abendkurs."
-      },
-      {
-        "label": "E-Mail an die Sprachschule",
-        "prompt": "Sie besuchen einen Deutschkurs am Vormittag. Ab nächster Woche müssen Sie vormittags arbeiten. Schreiben Sie an das Kursbüro. Erklären Sie, warum Sie vormittags nicht mehr kommen können. Bitten Sie um einen Wechsel in den Abendkurs. Fragen Sie nach der Anfangszeit und bitten Sie um eine Bestätigung."
       }
     ],
     "fields": [
@@ -108,7 +104,7 @@ export const A2_CURRICULUM_PRACTICE = {
     tasks: [
       { label: "Lesen · 4 Teile · 30 Minuten", prompt: "Bearbeiten Sie im Goethe-Modellsatz alle vier Teile. Markieren Sie im Anschluss, welche Wörter oder Textstellen die richtige Lösung belegen." },
       { label: "Hören · 4 Teile · ca. 30 Minuten", prompt: "Bearbeiten Sie alle vier Teile mit dem offiziellen Audio. Halten Sie sich an die Anweisungen zur Anzahl der Wiederholungen. Prüfen Sie danach Zahlen, Zeiten und Ortsangaben." },
-      { label: "Schreiben · 2 Teile · 30 Minuten", prompt: "Teil 1: Schreiben Sie eine SMS mit 20–30 Wörtern. Teil 2: Schreiben Sie eine E-Mail mit 30–40 Wörtern. Bearbeiten Sie alle drei Punkte pro Aufgabe und wählen Sie eine passende Anrede." },
+      { label: "Schreiben · 2 Teile · 30 Minuten", prompt: "Nur für die freiwillige Prüfungssimulation im externen Modellsatz. Im Workbook reichen Sie heute nur eine informelle E-Mail über Ihre Zukunftspläne ein." },
       { label: "Sprechen · 3 Teile · ca. 15 Minuten pro Paar", prompt: "Stellen und beantworten Sie persönliche Fragen, erzählen Sie einzeln etwas über sich und planen Sie dann gemeinsam eine Aktivität. Nutzen Sie für die Generalprobe die Karten im offiziellen Modellsatz." },
       { label: "Grammatik wiederholen", prompt: "Erzählen Sie von einem Erlebnis im Perfekt, beschreiben Sie eine frühere Situation mit war oder hatte und nennen Sie einen Zukunftsplan. Begründen Sie eine Entscheidung mit weil und prüfen Sie die Verbposition." },
       { label: "Fehler auswerten", prompt: "Wählen Sie nach dem Modellsatz pro Fertigkeit eine Aufgabe zum Wiederholen. Notieren Sie Ihren Fehler, die Korrektur und ein neues Beispiel." },

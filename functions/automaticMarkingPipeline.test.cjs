@@ -99,23 +99,35 @@ test('bundled Firebase worker grades versioned A1-12.1 Bahnhof Hören, not the p
 });
 
 
-test('A2-5.14 current five-answer workbook grades 5/5, never old 5/12', async () => {
+test('A2-5.14 grades five reading answers separately from one course-change email', async () => {
   const pipeline = loadPipeline();
-  const referenceEntry = pipeline.canonicalCourseReference('A2-5.14');
-  assert.ok(referenceEntry, 'A2-5.14 must be included in the bundled marking dictionary');
+  const assignmentKey = 'A2-5.14';
+  const referenceEntry = pipeline.canonicalCourseReference(assignmentKey);
   assert.deepEqual(Array.from(referenceEntry.referenceAnswerParts), ['teil3']);
   assert.equal(referenceEntry.totalAnswers, 5);
+  const email = 'Sehr geehrte Damen und Herren,\nich arbeite jetzt vormittags. Kann ich bitte in den Abendkurs wechseln? Wann beginnt der Kurs? Bitte bestätigen Sie mir den Wechsel.\nMit freundlichen Grüßen\nAma';
+  let calls = 0;
   const result = await withMarkingTransport(
-    async () => { throw new Error('five-question objective assignment must never request AI'); },
+    async () => {
+      calls++;
+      return {
+        level: 'A2', assignmentKey, score: 86, finalScore: 86, writingScore: 80,
+        writingScorePercent: 80, confidence: 0.99, status: 'marked',
+        taskCompletion: { completed: 3, total: 3, missing: [] },
+        feedback: 'Polite request for a change to the evening course.',
+        parts: [{ partId: 'teil2', partType: 'writing', score: 80, maxScore: 100 }],
+      };
+    },
     () => pipeline.markSubmissionWithAI({
       referenceEntry,
-      submission: { assignmentKey: 'A2-5.14', level: 'A2' },
-      submissionText: 'TEIL 3\n1. A\n2. C\n3. B\n4. A\n5. B',
+      submission: { assignmentKey, level: 'A2' },
+      submissionText: 'TEIL 2\n' + email + '\nTEIL 3\n1. A\n2. C\n3. B\n4. A\n5. B',
     }),
   );
+  assert.ok(calls > 0);
   assert.equal(result.objectiveCorrect, 5);
   assert.equal(result.objectiveTotal, 5);
-  assert.equal(result.finalScore, 100);
+  assert.ok(result.finalScore < 100, 'Reading alone must not determine the grade');
 });
 
  test('bundled B1-2.6 reference contains current five Lesen and five Hoeren answers', () => {

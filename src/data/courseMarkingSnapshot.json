@@ -1,6 +1,6 @@
 {
   "repository": "learngermanghana/falowenexamtrainer",
-  "revision": "608ce77562ba3523cf41685b3543a1c32ae76675",
+  "revision": "0b6e6c6aa117f0fb22d7be5a4cca742d46cb769f",
   "answerKeys": {
     "A1 Greetings and Asking About Well-being 0.1": {
       "answers": {
@@ -2227,7 +2227,7 @@
       "day": 1,
       "assignmentKey": "A2-1.1",
       "title": "E-Mail an Felix: Arbeit und Familie",
-      "situation": "Sie schreiben eine E-Mail an Ihren Freund Felix. Sie möchten ihm von Ihrer Arbeit oder Ihrem Studium und von Ihrer Familie erzählen.",
+      "situation": "Sie schreiben eine E-Mail an Ihren Freund Felix. Sie möchten ihm von Ihrer Arbeit oder Ihrem Studium und von Ihrer Familie erzählen. Schreiben Sie eine informelle E-Mail (30–40 Wörter, du-Form).",
       "points": [
         "Schreiben Sie, warum Sie Felix schreiben.",
         "Erzählen Sie von Ihrer Arbeit oder Ihrem Studium und von Ihrer Familie.",
@@ -2249,7 +2249,7 @@
       "day": 3,
       "assignmentKey": "A2-1.3",
       "title": "E-Mail an Felix: Meine Eltern vergleichen",
-      "situation": "Sie schreiben eine E-Mail an Ihren Freund Felix und möchten Ihre Mutter und Ihren Vater vergleichen.",
+      "situation": "Sie schreiben eine E-Mail an Ihren Freund Felix und möchten Ihre Mutter und Ihren Vater vergleichen. Schreiben Sie eine informelle E-Mail (30–40 Wörter, du-Form).",
       "points": [
         "Vergleichen Sie das Aussehen Ihrer Mutter und Ihres Vaters.",
         "Vergleichen Sie ihren Charakter.",
@@ -2259,12 +2259,12 @@
     "A2-2.4": {
       "day": 4,
       "assignmentKey": "A2-2.4",
-      "title": "E-Mail an Herrn Asadu: Gemeinsam etwas unternehmen",
-      "situation": "Sie möchten Herrn Felix Asadu zu einem gemeinsamen Wochenende einladen. Schreiben Sie ihm eine E-Mail.",
+      "title": "SMS an Anna: Neuer Treffpunkt",
+      "situation": "Sie sind mit Anna am Bahnhof verabredet. Der Eingang ist gesperrt. Schreiben Sie Anna eine SMS. Schreiben Sie 20–30 Wörter und benutzen Sie du.",
       "points": [
-        "Erklären Sie, warum Sie ihn einladen, und schlagen Sie eine Aktivität vor.",
-        "Fragen Sie, wann er Zeit hat und wo Sie sich treffen können.",
-        "Fragen Sie, ob er etwas für das Essen oder die Aktivität mitbringen kann."
+        "Erklären Sie das Problem.",
+        "Schlagen Sie einen anderen Treffpunkt vor.",
+        "Fragen Sie, ob die Uhrzeit noch passt."
       ]
     },
     "A2-2.5": {
@@ -2282,7 +2282,7 @@
       "day": 6,
       "assignmentKey": "A2-3.6",
       "title": "E-Mail über Ihr neues Zimmer",
-      "situation": "Sie sind vor Kurzem umgezogen und möchten einer Freundin oder einem Freund von Ihrem neuen Zimmer erzählen. Schreiben Sie eine E-Mail.",
+      "situation": "Sie sind vor Kurzem umgezogen und möchten einer Freundin oder einem Freund von Ihrem neuen Zimmer erzählen. Schreiben Sie eine E-Mail. Schreiben Sie eine informelle E-Mail (30–40 Wörter, du-Form).",
       "points": [
         "Schreiben Sie, warum Sie schreiben oder dass Sie umgezogen sind.",
         "Beschreiben Sie Ihr Zimmer und die wichtigsten Möbel.",
@@ -2293,7 +2293,7 @@
       "day": 7,
       "assignmentKey": "A2-3.7",
       "title": "E-Mail an einen Vermieter",
-      "situation": "Sie möchten eine Wohnung in einer bestimmten Stadt mieten. Schreiben Sie eine E-Mail an den Vermieter.",
+      "situation": "Sie möchten eine Wohnung in einer bestimmten Stadt mieten. Schreiben Sie eine E-Mail an den Vermieter. Schreiben Sie eine formelle E-Mail (30–40 Wörter, Sie-Form).",
       "points": [
         "Fragen Sie nach einer verfügbaren Wohnung.",
         "Nennen Sie wichtige Kriterien, zum Beispiel Größe, Lage oder Preis.",
@@ -2314,19 +2314,19 @@
     "A2-4.9": {
       "day": 9,
       "assignmentKey": "A2-4.9",
-      "title": "E-Mail an ein Hotel",
-      "situation": "Sie planen einen Urlaub und möchten eine Unterkunft reservieren. Schreiben Sie eine E-Mail an ein Hotel.",
+      "title": "SMS an Ben: Ankunft im Urlaub",
+      "situation": "Ihr Freund Ben holt Sie im Urlaub vom Bahnhof ab. Ihr Zug hat Verspätung. Schreiben Sie Ben eine SMS. Schreiben Sie 20–30 Wörter und benutzen Sie du.",
       "points": [
-        "Fragen Sie nach einem freien Zimmer.",
-        "Nennen Sie wichtige Reisedaten, zum Beispiel Datum, Anzahl der Personen oder Zimmerart.",
-        "Fragen Sie nach dem Preis und nach zusätzlichen Leistungen, zum Beispiel Frühstück oder WLAN."
+        "Entschuldigen Sie sich.",
+        "Nennen Sie die neue Ankunftszeit.",
+        "Sagen Sie, wo Sie auf Ben warten."
       ]
     },
     "A2-4.10": {
       "day": 10,
       "assignmentKey": "A2-4.10",
       "title": "E-Mail an einen Freund / eine Freundin: Gemeinsam die Stadt entdecken",
-      "situation": "Sie möchten mit einem Freund oder einer Freundin einen Tag in einer Stadt oder in einem neuen Viertel verbringen. Schreiben Sie eine E-Mail.",
+      "situation": "Sie möchten mit einem Freund oder einer Freundin einen Tag in einer Stadt oder in einem neuen Viertel verbringen. Schreiben Sie eine E-Mail. Schreiben Sie eine informelle E-Mail (30–40 Wörter, du-Form).",
       "points": [
         "Sagen Sie, welchen Ort Sie gemeinsam entdecken möchten und warum.",
         "Schlagen Sie zwei Aktivitäten oder Orte vor, zum Beispiel einen Markt, einen Park, ein Café oder eine Sehenswürdigkeit.",
@@ -2348,7 +2348,7 @@
       "day": 12,
       "assignmentKey": "A2-5.12",
       "title": "E-Mail an ein Unternehmen: Bewerbung",
-      "situation": "Sie sind in Deutschland und möchten sich um eine Arbeitsstelle bewerben. Schreiben Sie eine E-Mail an ein Unternehmen.",
+      "situation": "Sie sind in Deutschland und möchten sich um eine Arbeitsstelle bewerben. Schreiben Sie eine E-Mail an ein Unternehmen. Schreiben Sie eine formelle E-Mail (30–40 Wörter, Sie-Form).",
       "points": [
         "Fragen Sie, ob es noch offene Stellen gibt.",
         "Beschreiben Sie Ihre Fähigkeiten und Fertigkeiten für die Stelle.",
@@ -2359,7 +2359,7 @@
       "day": 13,
       "assignmentKey": "A2-5.13",
       "title": "Bewerbung bei CityMall",
-      "situation": "Sie möchten sich bei CityMall um eine Stelle als Verkäufer/in oder Kundenservice-Mitarbeiter/in bewerben. Schreiben Sie eine formelle E-Mail.",
+      "situation": "Sie möchten sich bei CityMall um eine Stelle als Verkäufer/in oder Kundenservice-Mitarbeiter/in bewerben. Schreiben Sie eine formelle E-Mail. Schreiben Sie eine formelle E-Mail (30–40 Wörter, Sie-Form).",
       "points": [
         "Erklären Sie, warum Sie sich um die Stelle bewerben.",
         "Beschreiben Sie Ihre Erfahrungen und Stärken.",
@@ -2370,7 +2370,7 @@
       "day": 14,
       "assignmentKey": "A2-5.14",
       "title": "E-Mail an die Sprachschule: Kurswechsel",
-      "situation": "Sie besuchen einen Deutschkurs am Vormittag. Ab nächster Woche müssen Sie vormittags arbeiten. Schreiben Sie an das Kursbüro.",
+      "situation": "Sie besuchen einen Deutschkurs am Vormittag. Ab nächster Woche müssen Sie vormittags arbeiten. Schreiben Sie an das Kursbüro. Schreiben Sie eine formelle E-Mail (30–40 Wörter, Sie-Form).",
       "points": [
         "Erklären Sie, warum Sie vormittags nicht mehr kommen können.",
         "Bitten Sie um einen Wechsel in den Abendkurs.",
@@ -2380,19 +2380,19 @@
     "A2-6.15": {
       "day": 15,
       "assignmentKey": "A2-6.15",
-      "title": "E-Mail an Jan: Mein Lieblingssport",
-      "situation": "Ihr Freund Jan hat Sie in einer Nachricht gefragt, welchen Sport Sie gerne machen. Schreiben Sie eine kurze informelle E-Mail an Jan.",
+      "title": "SMS an Jan: Training absagen",
+      "situation": "Sie können heute nicht mit Jan zum Fußballtraining gehen. Schreiben Sie ihm eine SMS. Schreiben Sie 20–30 Wörter und benutzen Sie du.",
       "points": [
-        "Nennen Sie Ihren Lieblingssport und sagen Sie, wie oft Sie ihn machen.",
-        "Erklären Sie, warum Ihnen dieser Sport gefällt.",
-        "Laden Sie Jan ein, nächsten Samstag zusammen Sport zu machen."
+        "Sagen Sie das Training für heute ab.",
+        "Nennen Sie einen Grund.",
+        "Schlagen Sie einen neuen Trainingstag vor."
       ]
     },
     "A2-6.16": {
       "day": 16,
       "assignmentKey": "A2-6.16",
       "title": "E-Mail an Markus: Entspannung am Wochenende",
-      "situation": "Ihr Freund Markus hat Sie gefragt, was Sie nach einer stressigen Arbeitswoche machen, um sich zu entspannen. Schreiben Sie eine kurze informelle E-Mail an Markus. Schreiben Sie 20–30 Wörter. Vergessen Sie nicht die passende Anrede und den Gruß am Ende.",
+      "situation": "Ihr Freund Markus hat Sie gefragt, was Sie nach einer stressigen Arbeitswoche machen, um sich zu entspannen. Schreiben Sie eine kurze informelle E-Mail an Markus. Schreiben Sie eine informelle E-Mail (30–40 Wörter, du-Form).",
       "points": [
         "Sagen Sie, was Sie zur Entspannung machen (z. B. Sauna, Spaziergang, Yoga).",
         "Erklären Sie, warum Ihnen diese Aktivität guttut.",
@@ -2414,7 +2414,7 @@
       "day": 18,
       "assignmentKey": "A2-7.18",
       "title": "E-Mail an Ihre Bank",
-      "situation": "Sie sind in Ghana und Ihre Bankkarte wurde gesperrt. Schreiben Sie eine E-Mail an Ihre Bank.",
+      "situation": "Sie sind in Ghana und Ihre Bankkarte wurde gesperrt. Schreiben Sie eine E-Mail an Ihre Bank. Schreiben Sie eine formelle E-Mail (30–40 Wörter, Sie-Form).",
       "points": [
         "Fragen Sie, ob Ihre Karte entsperrt werden kann.",
         "Fragen Sie, welche Dokumente oder Informationen benötigt werden.",
@@ -2436,7 +2436,7 @@
       "day": 20,
       "assignmentKey": "A2-7.20",
       "title": "Formelle E-Mail: Reklamation",
-      "situation": "Sie haben ein Produkt gekauft, aber es ist defekt oder nicht wie bestellt. Schreiben Sie eine formelle Reklamation.",
+      "situation": "Sie haben ein Produkt gekauft, aber es ist defekt oder nicht wie bestellt. Schreiben Sie eine formelle Reklamation. Schreiben Sie eine formelle E-Mail (30–40 Wörter, Sie-Form).",
       "points": [
         "Erklären Sie, was Sie gekauft haben und warum Sie schreiben.",
         "Beschreiben Sie das Problem genau.",
@@ -2446,12 +2446,12 @@
     "A2-8.21": {
       "day": 21,
       "assignmentKey": "A2-8.21",
-      "title": "E-Mail an die Zahnarztpraxis: Termin verschieben",
-      "situation": "Sie haben am Montag um 9 Uhr einen Zahnarzttermin. Leider können Sie nicht kommen. Schreiben Sie an die Praxis.",
+      "title": "SMS an Mia: Treffen verschieben",
+      "situation": "Sie haben sich für heute mit Mia verabredet. Leider können Sie nicht kommen. Schreiben Sie Mia eine SMS. Schreiben Sie 20–30 Wörter und benutzen Sie du.",
       "points": [
-        "Entschuldigen Sie sich und sagen Sie den Termin ab.",
-        "Erklären Sie, warum Sie nicht kommen können.",
-        "Bitten Sie um einen neuen Termin und schlagen Sie einen Tag und eine Uhrzeit vor."
+        "Entschuldigen Sie sich und sagen Sie das Treffen ab.",
+        "Erklären Sie kurz den Grund.",
+        "Schlagen Sie einen neuen Tag und eine Uhrzeit vor."
       ]
     },
     "A2-8.22": {
@@ -2480,7 +2480,7 @@
       "day": 24,
       "assignmentKey": "A2-9.24",
       "title": "E-Mail an Sandra: Urlaub planen",
-      "situation": "Sie möchten zusammen mit Sandra einen Urlaub planen. Schreiben Sie ihr eine E-Mail.",
+      "situation": "Sie möchten zusammen mit Sandra einen Urlaub planen. Schreiben Sie ihr eine E-Mail. Schreiben Sie eine informelle E-Mail (30–40 Wörter, du-Form).",
       "points": [
         "Laden Sie Sandra zur gemeinsamen Urlaubsplanung ein.",
         "Schlagen Sie einen Termin und einen Treffpunkt für die Planung vor.",
@@ -2501,30 +2501,30 @@
     "A2-10.26": {
       "day": 26,
       "assignmentKey": "A2-10.26",
-      "title": "Dankesnachricht an einen Nachbarn / eine Nachbarin",
-      "situation": "Ihr Nachbar oder Ihre Nachbarin hat Ihnen geholfen, als Sie krank waren. Schreiben Sie eine kurze Dankesnachricht.",
+      "title": "SMS an Lena: Vor der Prüfung",
+      "situation": "Morgen haben Sie eine Prüfung. Schreiben Sie Ihrer Freundin Lena eine SMS. Schreiben Sie 20–30 Wörter und benutzen Sie du.",
       "points": [
-        "Bedanken Sie sich für die Hilfe.",
-        "Erklären Sie, wie Ihnen die Hilfe geholfen hat oder wie Sie sich dadurch gefühlt haben.",
-        "Bieten Sie an, sich zu revanchieren."
+        "Beschreiben Sie, wie Sie sich fühlen.",
+        "Erklären Sie den Grund dafür.",
+        "Bitten Sie Lena um Hilfe."
       ]
     },
     "A2-10.27": {
       "day": 27,
       "assignmentKey": "A2-10.27",
-      "title": "E-Mail an den Kundenservice",
-      "situation": "Sie haben Ihr Handy verloren und möchten ein neues bestellen. Schreiben Sie eine E-Mail an den Kundenservice.",
+      "title": "SMS an Tom: Auf eine Einladung antworten",
+      "situation": "Tom hat Sie per Nachricht zu seiner Party eingeladen. Schreiben Sie ihm eine SMS. Schreiben Sie 20–30 Wörter und benutzen Sie du.",
       "points": [
-        "Erklären Sie, warum Sie ein neues Handy benötigen.",
-        "Fragen Sie nach einer Empfehlung für ein passendes Modell.",
-        "Fragen Sie nach der Bestellung und der Lieferung."
+        "Bedanken Sie sich für die Einladung.",
+        "Sagen Sie, ob Sie kommen können.",
+        "Bitten Sie Tom, Ihnen die Adresse zu schicken."
       ]
     },
     "A2-10.28": {
       "day": 28,
       "assignmentKey": "A2-10.28",
       "title": "E-Mail über Ihre Zukunftspläne",
-      "situation": "Sie möchten einem Freund oder einer Freundin von Ihren Zukunftsplänen erzählen. Schreiben Sie eine E-Mail.",
+      "situation": "Sie möchten einem Freund oder einer Freundin von Ihren Zukunftsplänen erzählen. Schreiben Sie eine E-Mail. Schreiben Sie eine informelle E-Mail (30–40 Wörter, du-Form).",
       "points": [
         "Beschreiben Sie Ihre beruflichen, schulischen oder Ausbildungsziele.",
         "Nennen Sie einen weiteren persönlichen Wunsch für die Zukunft.",
