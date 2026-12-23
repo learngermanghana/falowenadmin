@@ -10,8 +10,14 @@ if (!source.includes('app.post("/student-leads/delete"')) {
   }
 
   const leadDeletionRuntime = `async function deleteLeadRowFromSheet({ leadId, email, phone, lead }) {
-  const appsScriptUrl = String(studentDeleteAppsScriptUrlSecret.value() || process.env.STUDENT_DELETE_APPS_SCRIPT_URL || "").trim();
-  const syncSecret = String(studentDeleteSyncSecret.value() || process.env.STUDENT_DELETE_SYNC_SECRET || "").trim();
+  // The student-account patch removes the old Firebase secret bindings.
+  // Keep the dedicated lead webhook optional without routing deletes elsewhere.
+  const config = runtimeConfig.student_delete || {};
+  const envUrl = String(process.env.STUDENT_DELETE_APPS_SCRIPT_URL || "").trim();
+  const envSecret = String(process.env.STUDENT_DELETE_SYNC_SECRET || "").trim();
+  const useEnv = Boolean(envUrl || envSecret);
+  const appsScriptUrl = useEnv ? envUrl : String(config.webhook_url || "").trim();
+  const syncSecret = useEnv ? envSecret : String(config.webhook_token || "").trim();
   if (!appsScriptUrl || !syncSecret) {
     return { attempted: false, success: false, message: "Lead deletion Google Sheets webhook is not configured." };
   }
@@ -31,9 +37,8 @@ if (!source.includes('app.post("/student-leads/delete"')) {
   const data = await response.json().catch(() => ({}));
   return {
     attempted: true,
-    success: response.ok && data?.ok !== false,
-    message: data?.error || data?.message || (response.ok ? "Lead row deleted." : "Lead row deletion failed."),
-    details: data,
+    success: response.ok && data?.ok === true,
+    message: data?.error || data?.message || (response.ok && data?.ok === true ? "Lead row deleted." : "Lead row deletion was not confirmed."),
   };
 }
 
