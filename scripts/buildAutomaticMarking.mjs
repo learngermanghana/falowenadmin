@@ -20,7 +20,7 @@ if (process.argv.includes('--legacy-source-patches') && !process.argv.includes('
       execFileSync(process.execPath, [command.slice(5)], { cwd: root, stdio: 'inherit' });
   }
 }
-execFileSync(process.execPath, ['--test', 'tests/course-marking-current-contract.test.js', 'functions/markingReliability.test.cjs', 'tests/ai-marking-transport.test.js'], { cwd: root, stdio: 'inherit' });
+execFileSync(process.execPath, ['--test', 'tests/course-marking-current-contract.test.js', 'tests/a2-b1-lesson-profile.test.js', 'tests/a2-writing-formats.test.js', 'functions/markingReliability.test.cjs', 'tests/ai-marking-transport.test.js'], { cwd: root, stdio: 'inherit' });
 await build({
   stdin: { contents: `export { markSubmissionWithAI } from './src/services/markingService.js';\nexport { canonicalCourseReference } from './src/utils/canonicalCourseReference.js';`, resolveDir: root },
   outfile: path.join(root, 'functions/automaticMarkingPipeline.cjs'),

@@ -25,10 +25,15 @@ test('Every A1–B1 key counts each part/question once in normalized and raw for
     assert.equal(normalized.totalCount, raw.totalCount, title);
   }
 });
-test('Current A2 writing task uses Jan and all three current task points', () => {
+test('A2 Day 15 asks for a training cancellation SMS to Jan with a new day', () => {
   const task = canonicalCourseReference('A2-6.15').questionAwareWritingTask;
   assert.match(task.taskSituationDe, /Jan/);
-  assert.match(task.taskPointsDe[2], /Samstag/);
+  assert.match(task.taskSituationDe, /SMS/);
+  assert.deepEqual(task.taskPointsDe, [
+    'Sagen Sie das Training für heute ab.',
+    'Nennen Sie einen Grund.',
+    'Schlagen Sie einen neuen Trainingstag vor.',
+  ]);
   assert.doesNotMatch(task.taskSituationDe, /Sportverein|Fitnessstudio/);
 });
 
