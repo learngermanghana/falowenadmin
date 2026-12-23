@@ -6,6 +6,7 @@ import { getCourseSessionDictionary, resolveCourseDictionaryLevel } from "../src
 import {
   buildDictionarySelectionTopic,
   canonicalDictionarySelection,
+  currentDictionarySessionTopic,
   dictionaryEntriesForSelection,
   filterSessionDictionaryEntries,
   toggleDictionarySelection,
@@ -68,4 +69,28 @@ test("Live Classes and Attendance use the complete course dictionary", () => {
     assert.match(source, /getCourseSessionDictionary\(/);
     assert.match(source, /<SessionDictionaryPicker\s+entries=\{dictionaryEntries\}/);
   }
+});
+
+test("live A2 sessions display renamed lessons without rewriting old or custom records", () => {
+  const entries = getCourseSessionDictionary("A2");
+  for (const [assignment_id, topic] of [
+    ["A2-5.14", "Day 14: Beruf und Karriere"],
+    ["A2-8.21", "Day 21: Ein Wochenende planen"],
+  ]) {
+    const session = { assignment_id, topic, status: "scheduled" };
+    const canonical = entries.find((entry) => entry.assignment_id === assignment_id);
+    assert.equal(currentDictionarySessionTopic(session, entries), topic.replace(/:.+/, `: ${canonical.de}`));
+    assert.equal(session.topic, topic);
+    assert.equal(currentDictionarySessionTopic({ ...session, status: "completed" }, entries), topic);
+    assert.equal(currentDictionarySessionTopic({ ...session, topic: "Teacher's custom review" }, entries), "Teacher's custom review");
+    assert.equal(currentDictionarySessionTopic(session, []), topic);
+  }
+});
+
+test("attendance and live classes use the dictionary-backed display title", () => {
+  const attendance = readFileSync(new URL("../src/pages/CanonicalAttendancePageV3.jsx", import.meta.url), "utf8");
+  const live = readFileSync(new URL("../src/pages/LiveClassesPageV2.jsx", import.meta.url), "utf8");
+  assert.match(attendance, /lessonLabel\(session, timezone, dictionaryEntries\)/);
+  assert.match(attendance, /sessionLabel = currentDictionarySessionTopic\(selected, dictionaryEntries\)/);
+  assert.match(live, /data-label="Topic"[^>]*>\{currentDictionarySessionTopic\(session, dictionaryEntries\)/);
 });
