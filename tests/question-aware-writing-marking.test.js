@@ -477,6 +477,13 @@ Teil 4
 
 test("A2-4.9 recognizes Victoria's hotel booking, stay details, price and services without false missing points", () => {
   const referenceEntry = referenceEntryByAssignmentId("A2-4.9");
+  // This submission predates the Day 9 SMS. Use its published prompt.
+  referenceEntry.questionAwareWritingTask = {
+    assignmentKey: "A2-4.9", level: "A2", source: "learner-coursebook", sourceVersion: "hotel-v1",
+    textType: "formal_email", register: "formal", recipient: "business",
+    taskText: "Sie planen einen Urlaub und möchten eine Unterkunft reservieren. Schreiben Sie eine E-Mail an ein Hotel.",
+    taskPointsDe: ["Fragen Sie nach einem freien Zimmer.", "Nennen Sie wichtige Reisedaten, zum Beispiel Datum, Anzahl der Personen oder Zimmerart.", "Fragen Sie nach dem Preis und nach zusätzlichen Leistungen, zum Beispiel Frühstück oder WLAN."],
+  };
   const enriched = enrichOptionsWithQuestionAwareWritingTask({
     referenceEntry,
     submission: { assignmentKey: "A2-4.9", level: "A2" },
@@ -577,7 +584,7 @@ test("canonical A2 spec overrides stale registry metadata beyond Day 1", () => {
     },
     submission: { assignmentKey: "A2-7.20", level: "A2" },
   });
-  assert.equal(task.textType, "complaint");
+  assert.equal(task.textType, "formal_email");
   assert.equal(task.register, "formal");
   assert.equal(task.taskPoints.length, 3);
   assert.match(task.taskText, /defekt|nicht wie bestellt/i);

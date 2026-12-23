@@ -1,3 +1,4 @@
+import { evaluateWritingTaskEvidence } from "../src/utils/writingTaskEvidence.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -23,6 +24,8 @@ test("each A2 writing day teaches one three-point task with a model within its w
     assert.deepEqual(lesson.taskPointsDe, writingTasks[id].points, id);
     assert.equal(lesson.taskSituationDe, writingTasks[id].situation, id);
     assert.ok(lesson.starter && lesson.hint && lesson.english, id);
+    const missing = evaluateWritingTaskEvidence(lesson, lesson.model).filter(point => point.status === "missing");
+    assert.deepEqual(missing, [], id);
     const count = lesson.model.trim().split(/\s+/).length;
     assert.ok(sms ? count >= 20 && count <= 30 : count >= 30 && count <= 40, id);
   }

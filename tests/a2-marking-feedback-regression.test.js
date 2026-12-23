@@ -210,13 +210,13 @@ test("A2 rich examiner comments and objective-only grading remain unchanged", ()
 });
 
 
-test("A2-6.15 saved Schreiben task matches the current Jan sport invitation workbook, not old sports-club application", () => {
+test("A2-6.15 saved Schreiben task matches the current Jan training cancellation SMS workbook, not old sports-club application", () => {
   const task = getA2WritingTaskSpec("A2-6.15");
   assert.equal(task.register, "informal");
-  assert.equal(task.textType, "informal_email");
+  assert.equal(task.textType, "message");
   assert.equal(task.recipient, "friend_or_personal_contact");
-  assert.match(task.taskText, /Freund Jan/);
-  assert.match(task.taskText, /nächsten Samstag zusammen Sport/i);
+  assert.match(task.taskText, /Jan zum Fußballtraining/);
+  assert.match(task.taskText, /neuen Trainingstag/i);
   assert.equal(task.taskPoints.length, 3);
   assert.doesNotMatch(JSON.stringify(task), /Sportverein|Fitnessstudio|freie Plätze|course place is available|trainingszeiten und den kosten/i);
 
@@ -238,26 +238,15 @@ test("A2-6.15 saved Schreiben task matches the current Jan sport invitation work
   });
   assert.equal(resolved.register, "informal");
   assert.deepEqual(resolved.taskPoints, task.taskPoints);
-  assert.match(resolved.taskText, /Freund Jan/);
+  assert.match(resolved.taskText, /Jan zum Fußballtraining/);
 });
 
-test("A2-6.15 evidence checks favourite sport, enjoyment, frequency and invitation rather than course availability", () => {
+test("A2-6.15 checks cancellation, reason and a new training day", () => {
   const task = getA2WritingTaskSpec("A2-6.15");
-  const letter = [
-    "Hallo Jan,",
-    "mein Lieblingssport ist Fußball. Ich spiele dreimal pro Woche,",
-    "weil es sehr entspannend ist. Hast du nächsten Samtag Zeit?",
-    "Wir können zusammen Fußball spielen!",
-    "Liebe Grüße, Selasi",
-  ].join("\n");
-  // A misspelling Samtag → Samstag should be corrected as language, not used
-  // to invent an unrelated sports-club availability requirement.
-  const evidence = evaluateWritingTaskEvidence(task, letter);
-  assert.deepEqual(evidence.map(point => point.status), ["met", "met", "met"]);
-  const withoutInvitation = evaluateWritingTaskEvidence(task, letter.replace(/Hast du nächsten Samtag Zeit\?/, ""))
-    .map(point => point.status);
-  assert.deepEqual(withoutInvitation, ["met", "met", "missing"]);
-  assert.doesNotMatch(evidence.map(e => e.label).join(" "), /course place|training times and costs/i);
+  const message = "Hallo Jan, ich kann heute nicht zum Training kommen, weil ich krank bin. Können wir am Samstag zusammen trainieren?";
+  const evidence = text => evaluateWritingTaskEvidence(task, text).map(point => point.status);
+  assert.deepEqual(evidence(message), ["met", "met", "met"]);
+  assert.notEqual(evidence(message.split(" Können")[0])[2], "met");
 });
 
 test("A2-9.24 credits an invitation expressed as a shared plan and a meeting proposal", () => {
