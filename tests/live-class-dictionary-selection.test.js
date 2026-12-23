@@ -90,7 +90,7 @@ test("live A2 sessions display renamed lessons without rewriting old or custom r
 test("attendance and live classes use the dictionary-backed display title", () => {
   const attendance = readFileSync(new URL("../src/pages/CanonicalAttendancePageV3.jsx", import.meta.url), "utf8");
   const live = readFileSync(new URL("../src/pages/LiveClassesPageV2.jsx", import.meta.url), "utf8");
-  assert.match(attendance, /lessonLabel\(session, timezone, dictionaryEntries\)/);
+  assert.match(attendance, /lessonLabel\(session, timezone, (?:klass\?\.levelId \|\| klass\?\.level, )?dictionaryEntries\)/);
   assert.match(attendance, /sessionLabel = currentDictionarySessionTopic\(selected, dictionaryEntries\)/);
   assert.match(live, /data-label="Topic"[^>]*>\{currentDictionarySessionTopic\(session, dictionaryEntries\)/);
 });
