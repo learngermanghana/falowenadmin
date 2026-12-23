@@ -69,3 +69,25 @@ export function filterSessionDictionaryEntries(entries, search) {
     return terms.every((term) => label.includes(term));
   });
 }
+
+// Reconcile the two renamed A2 lessons for upcoming/live display only.
+// Keep historical and explicitly customized session labels unchanged.
+const formerA2SessionTopics = {
+  "A2-5.14": /^(?:Beruf und Karriere|Careers)$/i,
+  "A2-8.21": /^(?:Ein Wochenende planen|Planning a weekend)$/i,
+};
+
+export function currentDictionarySessionTopic(session = {}, entries = []) {
+  const topic = String(session?.topic || "").trim();
+  const status = String(session?.status || "scheduled").trim().toLowerCase();
+  if (!["scheduled", "active", "live", "in_progress"].includes(status)) return topic;
+  const ids = Array.isArray(session?.assignmentIds) && session.assignmentIds.length
+    ? session.assignmentIds : [session?.assignment_id];
+  if (ids.length !== 1) return topic;
+  const id = normalizeDictionaryId(ids[0]);
+  const prefix = topic.match(/^((?:Day|Lesson)\s+\d+)\s*:\s*/i);
+  const base = prefix ? topic.slice(prefix[0].length) : topic;
+  if (!formerA2SessionTopics[id]?.test(base)) return topic;
+  const entry = dictionaryEntriesForSelection(entries, ids)[0];
+  return entry?.de ? `${prefix ? `${prefix[1]}: ` : ""}${entry.de}` : topic;
+}

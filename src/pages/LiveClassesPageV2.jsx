@@ -25,6 +25,7 @@ import { getCompatibleClassDashboard } from "../services/liveClassCompatibilityS
 import {
   buildDictionarySelectionTopic,
   canonicalDictionarySelection,
+  currentDictionarySessionTopic,
 } from "../utils/liveClassDictionarySelection.js";
 import {
   buildClassUrl,
@@ -325,7 +326,7 @@ export default function LiveClassesPageV2({ initialClassId = "", onClassChange }
       group.assignmentIds.some(id => curriculumIds(session).some(savedId => savedId.toUpperCase() === id.toUpperCase())));
     const matchesSearch = (session) => {
       const group = groupForSession(session);
-      return [session.topic, session.assignment_id, ...curriculumIds(session),
+      return [currentDictionarySessionTopic(session, dictionaryEntries), session.topic, session.assignment_id, ...curriculumIds(session),
         group?.topic, group?.label, ...(group?.chapters || []),
         ...(group?.entries || []).flatMap(entry => [entry.de, entry.en, entry.chapter, entry.assignment_id])]
         .some(value => String(value || "").toLocaleLowerCase().includes(term));
@@ -389,7 +390,7 @@ export default function LiveClassesPageV2({ initialClassId = "", onClassChange }
                     {status === "cancelled" && session.cancellationReason ? <small style={{ display: "block", marginTop: 6, color: "#991b1b" }}>{session.cancellationReason}</small> : null}
                     {status === "scheduled" && session.rescheduleReason ? <small style={{ display: "block", marginTop: 6, color: "#475569" }}>Moved: {session.rescheduleReason}</small> : null}
                   </td>
-                  <td data-label="Topic" style={{ padding: 8 }}>{session.topic || "No topic"}</td>
+                  <td data-label="Topic" style={{ padding: 8 }}>{currentDictionarySessionTopic(session, dictionaryEntries) || "No topic"}</td>
                   <td data-label="Dictionary selection" style={{ padding: 8, minWidth: 350 }}>
                     <SessionDictionaryPicker
                       entries={dictionaryEntries}

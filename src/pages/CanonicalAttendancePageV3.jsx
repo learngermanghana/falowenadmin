@@ -1,3 +1,4 @@
+import { currentDictionarySessionTopic } from "../utils/liveClassDictionarySelection.js";
 import { requestCheckinInvitations } from "../services/checkinInvitationService.js";
 import "./CanonicalAttendancePage.css";
 import AttendanceWeeklyEmailOutbox from "../components/AttendanceWeeklyEmailOutbox.jsx";
@@ -176,7 +177,15 @@ export default function CanonicalAttendancePageV3() {
         }
         if (!active) return;
         const template = studentTemplate(students);
-        const map = Object.fromEntries(dashboard.sessions.map((session) => {
+        // Present renamed A2 titles without changing any saved class or attendance records.
+        const visibleDictionary = resolveCourseDictionaryLevel(dashboard.klass) === "A2"
+          ? getCourseSessionDictionary("A2")
+          : [];
+        const sessionDisplayRows = dashboard.sessions.map((session) => {
+          const topic = currentDictionarySessionTopic(session, visibleDictionary);
+          return topic && topic !== session.topic ? { ...session, topic } : session;
+        });
+        const map = Object.fromEntries(sessionDisplayRows.map((session) => {
           const stored = saved[session.id] || {};
           const ids = session.assignmentIds || session.chapterIds || session.curriculumIds || stored.assignmentIds || [];
           return [session.id, {
@@ -185,7 +194,7 @@ export default function CanonicalAttendancePageV3() {
             students: mergeStudents(template, stored.students || {}),
           }];
         }));
-        const visibleSessions = dashboard.sessions.filter(session => !session.superseded && session.status !== "superseded");
+        const visibleSessions = sessionDisplayRows.filter(session => !session.superseded && session.status !== "superseded");
         setSavedCheckins(saved);
         setViewingHistory(false);
         setHasReminderRecipients(students.some((student) => student.email?.trim()));
