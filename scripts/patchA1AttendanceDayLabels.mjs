@@ -53,17 +53,31 @@ function lessonLabel(session, timezone = TIMEZONE, levelId = "") {
   return \`${"${text} · ${lesson}"}\`;
 }`;
 
+const dictionaryOldLessonLabel = oldLessonLabel
+  .replace('timezone = TIMEZONE)', 'timezone = TIMEZONE, dictionaryEntries = [])')
+  .replace('String(session?.topic || "Lesson details to be confirmed").trim()', 'currentDictionarySessionTopic(session, dictionaryEntries) || "Lesson details to be confirmed"');
+const dictionaryNewLessonLabel = newLessonLabel
+  .replaceAll('levelId = "")', 'levelId = "", dictionaryEntries = [])')
+  .replace('String(session?.topic || "Lesson details to be confirmed").trim()', 'currentDictionarySessionTopic(session, dictionaryEntries) || "Lesson details to be confirmed"')
+  .replace('attendanceLessonTitle(session, levelId);', 'attendanceLessonTitle(session, levelId, dictionaryEntries);');
+const dictionaryOptionBefore = 'lessonLabel(session, timezone, dictionaryEntries)';
+const dictionaryOptionAfter = 'lessonLabel(session, timezone, klass?.levelId || klass?.level, dictionaryEntries)';
+const dictionaryHeadingBefore = '{assignmentId ? `${assignmentId} · ` : ""}{currentDictionarySessionTopic(selected, dictionaryEntries) || "Lesson details to be confirmed"}';
+const dictionaryHeadingAfter = '{attendanceLessonTitle(selected, klass?.levelId || klass?.level, dictionaryEntries)}';
+
 if (!source.includes("function attendanceLessonTitle(")) {
-  if (!source.includes(oldLessonLabel)) throw new Error("Attendance lesson-label anchor changed; update patchA1AttendanceDayLabels.mjs");
-  source = source.replace(oldLessonLabel, newLessonLabel);
+  if (source.includes(dictionaryOldLessonLabel)) source = source.replace(dictionaryOldLessonLabel, dictionaryNewLessonLabel);
+  else if (source.includes(oldLessonLabel)) source = source.replace(oldLessonLabel, newLessonLabel);
+  else throw new Error("Attendance lesson-label anchor changed; update patchA1AttendanceDayLabels.mjs");
 }
 
 const optionBefore = `lessonLabel(session, klass.timezone || TIMEZONE)`;
 const optionAfter = `lessonLabel(session, klass.timezone || TIMEZONE, klass.levelId || klass.level)`;
 const modernOptionBefore = `lessonLabel(session, timezone)`;
 const modernOptionAfter = `lessonLabel(session, timezone, klass?.levelId || klass?.level)`;
-if (!source.includes(optionAfter) && !source.includes(modernOptionAfter)) {
-  if (source.includes(optionBefore)) source = source.replace(optionBefore, optionAfter);
+if (!source.includes(optionAfter) && !source.includes(modernOptionAfter) && !source.includes(dictionaryOptionAfter)) {
+  if (source.includes(dictionaryOptionBefore)) source = source.replace(dictionaryOptionBefore, dictionaryOptionAfter);
+  else if (source.includes(optionBefore)) source = source.replace(optionBefore, optionAfter);
   else if (source.includes(modernOptionBefore)) source = source.replace(modernOptionBefore, modernOptionAfter);
   else throw new Error("Attendance lesson option anchor changed; update patchA1AttendanceDayLabels.mjs");
 }
@@ -71,8 +85,9 @@ if (!source.includes(optionAfter) && !source.includes(modernOptionAfter)) {
 const headingBefore = '{assignmentId ? `${assignmentId} — ` : ""}{selected.topic || "Lesson details to be confirmed"}';
 const modernHeadingBefore = '{assignmentId ? `${assignmentId} · ` : ""}{selected.topic || "Lesson details to be confirmed"}';
 const headingAfter = `{attendanceLessonTitle(selected, klass?.levelId || klass?.level)}`;
-if (!source.includes(headingAfter)) {
-  if (source.includes(headingBefore)) source = source.replace(headingBefore, headingAfter);
+if (!source.includes(headingAfter) && !source.includes(dictionaryHeadingAfter)) {
+  if (source.includes(dictionaryHeadingBefore)) source = source.replace(dictionaryHeadingBefore, dictionaryHeadingAfter);
+  else if (source.includes(headingBefore)) source = source.replace(headingBefore, headingAfter);
   else if (source.includes(modernHeadingBefore)) source = source.replace(modernHeadingBefore, headingAfter);
   else throw new Error("Attendance lesson heading anchor changed; update patchA1AttendanceDayLabels.mjs");
 }
