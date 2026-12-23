@@ -1,3 +1,4 @@
+import { currentDictionarySessionTopic } from "../utils/liveClassDictionarySelection.js";
 import { requestCheckinInvitations } from "../services/checkinInvitationService.js";
 import "./CanonicalAttendancePage.css";
 import AttendanceWeeklyEmailOutbox from "../components/AttendanceWeeklyEmailOutbox.jsx";
@@ -59,10 +60,10 @@ function localTime(value, timezone = TIMEZONE) {
   }).format(date);
 }
 
-function lessonLabel(session, timezone = TIMEZONE) {
+function lessonLabel(session, timezone = TIMEZONE, dictionaryEntries = []) {
   const date = asDate(session?.startsAt);
   const assignmentId = String(session?.assignmentIds?.[0] || session?.assignment_id || "").trim();
-  const topic = String(session?.topic || "Lesson details to be confirmed").trim();
+  const topic = currentDictionarySessionTopic(session, dictionaryEntries) || "Lesson details to be confirmed";
   if (!date) return [assignmentId, topic].filter(Boolean).join(" — ");
   const text = new Intl.DateTimeFormat("en-GB", {
     timeZone: timezone,
@@ -232,7 +233,7 @@ export default function CanonicalAttendancePageV3() {
   const lessonSlide = resolveTeacherLessonSlide({ dashboard: { klass }, session: selected });
   const lessonLinks = learnerLessonLinksForAttendanceSession({ session: selected, dashboard: { klass } });
   const slidesUrl = lessonSlide ? `/teaching-slides/course/${encodeURIComponent(lessonSlide.course)}/${encodeURIComponent(lessonSlide.id)}?${new URLSearchParams({ present: "1", classId: String(klass?.id || ""), classRecordId: String(klass?.id || ""), sessionId: String(selectedId || ""), assignmentId, curriculumDay: String(lessonSlide.dayNumber || ""), sessionDate: selectedDate })}` : "";
-  const sessionLabel = String(selected?.topic || klass?.name || "Live class").trim();
+  const sessionLabel = currentDictionarySessionTopic(selected, dictionaryEntries) || klass?.name || "Live class";
   const startTime = localTime(selected?.startsAt, timezone);
   const endTime = localTime(selected?.endsAt, timezone);
   const checkinKey = klass?.id && selectedId ? `${klass.id}:${selectedId}` : "";
@@ -387,7 +388,7 @@ export default function CanonicalAttendancePageV3() {
           date: selectedDate,
           sessionLabel,
           assignmentId,
-          topic: selected.topic || sessionLabel,
+          topic: sessionLabel,
           chapter: parseAssignmentChapter(assignmentId),
           windowMinutes: 180,
           action: "open",
@@ -528,7 +529,7 @@ export default function CanonicalAttendancePageV3() {
         {sessionOptions.length ? <label className="session-attendance__selector">
           <strong>{showAttendanceHistory ? "Select historical session" : "Select session"}</strong>
           <select disabled={sessionBusy} value={selectedId} onChange={(event) => selectSession(event.target.value)}>
-            {sessionOptions.map((session) => <option key={session.id} value={session.id}>{lessonLabel(session, timezone)} · {session.status || "scheduled"}</option>)}
+            {sessionOptions.map((session) => <option key={session.id} value={session.id}>{lessonLabel(session, timezone, dictionaryEntries)} · {session.status || "scheduled"}</option>)}
           </select>
         </label> : <p role="status">No active attendance check-ins remain for this class. Use View past sessions to inspect earlier records.</p>}
 
@@ -552,7 +553,7 @@ export default function CanonicalAttendancePageV3() {
             </div>
             <div className="session-attendance__lesson">
               <small>Lesson</small>
-              <strong>{assignmentId ? `${assignmentId} · ` : ""}{selected.topic || "Lesson details to be confirmed"}</strong>
+              <strong>{assignmentId ? `${assignmentId} · ` : ""}{currentDictionarySessionTopic(selected, dictionaryEntries) || "Lesson details to be confirmed"}</strong>
             </div>
             {!isStaff && !isAppAssessment(selected) && selectedIsActiveCheckin ? <div className="session-attendance__actions">
               {!["completed", "live"].includes(status) && !sessionOpen ? <button type="button" disabled={sessionBusy || sendingReminder} onClick={() => setScheduleAction("reschedule")}>{status === "cancelled" ? "Reactivate lesson" : "Reschedule"}</button> : null}
