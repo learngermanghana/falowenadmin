@@ -1,6 +1,6 @@
 export const A2_B1_ADMIN_LESSON_PROFILE_VERSION = 2;
 
-const A2_WRITING_DAYS = new Set([1, 3, 4, 6, 7, 9, 10, 12, 13, 15, 16, 18, 20, 21, 22, 24, 26, 28]);
+const A2_WRITING_DAYS = new Set([1, 3, 4, 6, 7, 9, 10, 12, 13, 14, 15, 16, 18, 20, 21, 24, 26, 27, 28]);
 const B1_WRITING_DAYS = new Set([1, 3, 4, 6, 8, 9, 12, 13, 14, 16, 18, 20, 21, 23, 24, 26, 27, 28]);
 
 const A2_CHAPTERS = Object.freeze({

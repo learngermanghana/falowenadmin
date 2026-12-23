@@ -4,12 +4,12 @@ import answersDictionary from "../src/data/answers_dictionary.json" with { type:
 
 const REQUIRED_WRITING = new Set([
   "A2-1.1", "A2-1.3", "A2-2.4", "A2-3.6", "A2-3.7", "A2-4.9",
-  "A2-4.10", "A2-5.12", "A2-5.13", "A2-6.15", "A2-6.16", "A2-7.18",
-  "A2-7.20", "A2-8.21", "A2-8.22", "A2-9.24", "A2-10.26", "A2-10.28",
+  "A2-4.10", "A2-5.12", "A2-5.13", "A2-5.14", "A2-6.15", "A2-6.16", "A2-7.18",
+  "A2-7.20", "A2-8.21", "A2-9.24", "A2-10.26", "A2-10.27", "A2-10.28",
 ]);
 const NO_WRITING = new Set([
-  "A2-1.2", "A2-2.5", "A2-3.8", "A2-4.11", "A2-5.14", "A2-6.17",
-  "A2-7.19", "A2-9.23", "A2-9.25", "A2-10.27",
+  "A2-1.2", "A2-2.5", "A2-3.8", "A2-4.11", "A2-6.17",
+  "A2-7.19", "A2-8.22", "A2-9.23", "A2-9.25",
 ]);
 
 const byId = Object.fromEntries(
@@ -18,7 +18,7 @@ const byId = Object.fromEntries(
     .map((entry) => [entry.assignment_id, entry]),
 );
 
-test("A2 uses the 18-day required Schreiben cadence", () => {
+test("A2 uses the 19-day required Schreiben cadence", () => {
   for (const assignmentId of REQUIRED_WRITING) {
     const entry = byId[assignmentId];
     assert.ok(entry, assignmentId);

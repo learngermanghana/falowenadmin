@@ -1,3 +1,4 @@
+import A2WritingLesson from "./A2WritingLesson.jsx";
 import PresenterAnswerReveal from "./PresenterAnswerReveal.jsx";
 import { countdownSeconds } from "../utils/presenterClassroomTools.js";
 import orientationPublicTeam from "../data/orientationPublicTeam.json";
@@ -2391,6 +2392,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
               </div>
             </section>
           ) : stage.type === "clarification" ? (
+            <WritingOrQuestions key={slide.assignmentId} lesson={stage.writingLesson}>
             <section className="presenter-clarification">
               <h1>{stage.title}</h1>
               <p>{stage.instruction}</p>
@@ -2404,6 +2406,7 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
               </div>
               <p className="presenter-duration">30 Sekunden nachdenken · Fragen laut oder im Chat stellen</p>
             </section>
+            </WritingOrQuestions>
           ) : stage.type === "workbook" ? (
             <>
               <h1>{stage.title}</h1>
@@ -2576,4 +2579,8 @@ export default function TeachingSlidePresenter({ slide, topicLabel, onExit, next
       </div>
     </div>
   );
+}
+
+function WritingOrQuestions({lesson, children}) {
+  return lesson ? <A2WritingLesson lesson={lesson}>{children}</A2WritingLesson> : children;
 }

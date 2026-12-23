@@ -7,7 +7,7 @@ export const a2WorkbookAlignedSlidesDays21To24 = [
     "assignmentId": "A2-8.21",
     "title": "A2 Day 21 · Termine vereinbaren, verschieben und absagen",
     "topic": "8.21 Termine vereinbaren, verschieben und absagen",
-    "objective": "Make an appointment, apologise, explain a conflict, suggest another time and confirm or cancel by phone and email.",
+    "objective": "Make an appointment, apologise, explain a conflict, suggest another time and confirm or cancel by phone and SMS.",
     "estimatedDuration": "45–60 minutes",
     "warmupQuestionsDe": [
       "Wie vereinbarst du einen Termin?",
@@ -86,7 +86,7 @@ export const a2WorkbookAlignedSlidesDays21To24 = [
       },
       {
         "phase": "Schreiben",
-        "detailEn": "8 min. Sie haben am Montag um 9 Uhr einen Zahnarzttermin. Leider können Sie nicht kommen. Schreiben Sie an die Praxis. Entschuldigen Sie sich und sagen Sie den Termin ab. Erklären Sie, warum Sie nicht kommen können. Bitten Sie um einen neuen Termin und schlagen Sie einen Tag und eine Uhrzeit vor."
+        "detailEn": "SMS to Mia · Apologise and cancel, explain the reason and offer a new day and time. 20–30 words, informal du."
       }
     ],
     "wrapUpTaskDe": "Sage einen Termin ab. Nenne einen Grund, schlage eine neue Uhrzeit vor und bestätige den neuen Termin.",
@@ -104,7 +104,7 @@ export const a2WorkbookAlignedSlidesDays21To24 = [
         },
         {
           "label": "Teil 2 · Schreiben",
-          "detailEn": "Sie haben am Montag um 9 Uhr einen Zahnarzttermin. Leider können Sie nicht kommen. Schreiben Sie an die Praxis. Entschuldigen Sie sich und sagen Sie den Termin ab. Erklären Sie, warum Sie nicht kommen können. Bitten Sie um einen neuen Termin und schlagen Sie einen Tag und eine Uhrzeit vor."
+          "detailEn": "SMS to Mia · Apologise and cancel, explain the reason and offer a new day and time. 20–30 words, informal du."
         },
         {
           "label": "Teil 3 · Lesen",
@@ -117,7 +117,7 @@ export const a2WorkbookAlignedSlidesDays21To24 = [
       ]
     },
     "teacherSupport": {
-      "lessonOverviewEn": "Make an appointment, apologise, explain a conflict, suggest another time and confirm or cancel by phone and email. Graded workbook Hören uses the Claudia–Thomas recording and its five questions. The Lisa–Tom recording and live telephone practice are ungraded.",
+      "lessonOverviewEn": "Make an appointment, apologise, explain a conflict, suggest another time and confirm or cancel by phone and SMS. Graded workbook Hören uses the Claudia–Thomas recording and its five questions. The Lisa–Tom recording and live telephone practice are ungraded.",
       "grammarFocusEn": [
         "Use wenn or falls for a condition. After a leading conditional clause the main clause begins with its verb.",
         "Use ob for an indirect yes/no question. Put the conjugated verb last.",

@@ -375,7 +375,7 @@ export const a2WorkbookAlignedSlidesDays6To10 = [
     assignmentId: "A2-4.9",
     title: "A2 Day 9 · Urlaub",
     topic: "4.9 Urlaub",
-    objective: "Students talk about a completed holiday using Perfekt, distinguish haben and sein patterns, and prepare the hotel-reservation writing and holiday listening tasks while recognizing the separate culture/free-time reading topic.",
+    objective: "Students talk about a completed holiday using Perfekt, distinguish haben and sein patterns, and prepare the arrival SMS and holiday listening tasks while recognizing the separate culture/free-time reading topic.",
     estimatedDuration: "45–60 minutes",
     warmupQuestionsDe: [
       "Wo warst du in deinem letzten Urlaub?",
@@ -425,7 +425,7 @@ export const a2WorkbookAlignedSlidesDays6To10 = [
       "Use the holiday story to teach Perfekt as the normal spoken past for completed actions.",
       "Make the auxiliary decision visible: most verbs use haben; many movement/change-of-state verbs use sein. Then place Partizip II at the end of the main clause.",
       "Recycle regular, irregular and separable participles from the grammar page: gemacht, gelernt, gefahren, gesehen, angekommen, eingeladen.",
-      "Bridge to the workbook hotel email: ask for a free room, give dates/people/room type, then ask about price and services such as breakfast or internet.",
+      "SMS to Ben · Apologise for the delay, give the arrival time and say where you will wait.",
       "Flag Teil 3 Lesen as a separate Kultur und Freizeit comprehension text covering libraries, Volkshochschulen, clubs, parks, media fees and house rules; do not present it as a holiday narrative.",
     ],
     interactionFlow: [
@@ -433,7 +433,7 @@ export const a2WorkbookAlignedSlidesDays6To10 = [
       { phase: "haben or sein", detailEn: "10 min: sort high-frequency holiday verbs and form correct Perfekt sentences." },
       { phase: "Holiday speaking route", detailEn: "12 min: Ort → Reise → Aktivitäten → Wetter/experience → Meinung using at least four Perfekt forms." },
       { phase: "Participle repair", detailEn: "7 min: correct common forms and word order, including separable verbs such as ankommen → angekommen." },
-      { phase: "Workbook bridge", detailEn: "6 min: outline the hotel inquiry, then preview the listening focus on destination, duration, places, activities and wish." },
+      { phase: "Workbook bridge", detailEn: "6 min: draft the arrival SMS, then preview the listening focus on destination, duration, places, activities and wish." },
     ],
     wrapUpTaskDe: "Erzähle in 5 Sätzen von einem Urlaub. Benutze mindestens einmal Perfekt mit haben, einmal mit sein und eine Meinung mit weil.",
     workbookConnection: {
@@ -442,13 +442,13 @@ export const a2WorkbookAlignedSlidesDays6To10 = [
       parts: [
         { label: "Grammar", detailEn: "Perfekt for spoken past: auxiliary haben or sein in position 2, Partizip II at the end; regular, irregular and separable participles." },
         { label: "Teil 1 · Sprechen", detailEn: "Talk about a past or planned holiday through Ort → Reise → Aktivitäten → Wetter/experience → Meinung, with the teacher emphasizing Perfekt for completed events." },
-        { label: "Teil 2 · Schreiben", detailEn: "Formal hotel email: ask for a free room, give dates/number of people/room type, and ask about prices plus services such as breakfast or internet." },
+        { label: "Teil 2 · Schreiben", detailEn: "SMS to Ben · Apologise for the delay, give the arrival time and say where you will wait. 20–30 words, informal du." },
         { label: "Teil 3 · Lesen", detailEn: "Separate comprehension topic: Kultur und Freizeit in Deutschland—libraries, adult education, clubs, parks/nature, broadcasting fee and house rules." },
         { label: "Teil 4 · Hören", detailEn: "Anna’s last summer holiday: destination, duration, favourite place, final-day activity and what she hopes to do again." },
       ],
     },
     teacherSupport: {
-      lessonOverviewEn: "Day 9 gives students the past-tense tool they need for a natural holiday story. The teacher should build Perfekt from auxiliary choice plus Partizip II, then let students tell a connected trip narrative. The hotel email belongs to the travel context, while the Lesen text is deliberately a separate culture/free-time comprehension task.",
+      lessonOverviewEn: "Day 9 gives students the past-tense tool they need for a natural holiday story. The teacher should build Perfekt from auxiliary choice plus Partizip II, then let students tell a connected trip narrative. The SMS to Ben belongs to the travel context, while the Lesen text is deliberately a separate culture/free-time comprehension task.",
       grammarFocusEn: [
         "Perfekt structure in a main clause: conjugated haben/sein in position 2 and Partizip II at the end: Wir haben ein Hotel gebucht.",
         "Most verbs use haben; many movement/change-of-state verbs use sein: Ich bin nach Berlin gefahren. Wir sind spät angekommen.",

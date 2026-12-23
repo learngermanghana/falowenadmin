@@ -158,7 +158,7 @@ export const a2WorkbookAlignedSlidesDays25To28 = [
       "Day 26 has no separate canonical grammar-notes route. The real late-A2 learning upgrade is embedded in the workbook and teaches feelings with wenn; the conjugated verb goes to the end of the wenn-clause.",
       "Move from situation → feeling → reaction/help so students do more than list emotion adjectives.",
       "Follow the speaking scope: positive feelings, negative feelings, typical everyday situations, useful emotion phrases and physical reactions.",
-      "Bridge to the writing task: thank a neighbour for helping when you were ill, explain how the help benefited you and offer to return the favour.",
+      "SMS to Lena · Name a feeling before the exam, explain why and ask for help.",
       "Use Fünf Nachrichten, fünf Gefühle to identify feelings and use personal messages as evidence.",
     ],
     interactionFlow: [
@@ -175,7 +175,7 @@ export const a2WorkbookAlignedSlidesDays25To28 = [
       parts: [
         { label: "Grammar", detailEn: "Inline late-A2 grammar upgrade: use wenn to connect a situation or condition with a feeling. The conjugated verb goes to the end of the wenn-clause: Wenn ich eine Prüfung habe, bin ich nervös." },
         { label: "Teil 1 · Sprechen", detailEn: "Group practice only: discuss positive and negative feelings, typical situations, useful emotion phrases and physical reactions, then give a structured mini-presentation." },
-        { label: "Teil 2 · Schreiben", detailEn: "Thank-you letter to a neighbour who helped while you were ill: thank the person warmly, explain how the help benefited you, and offer to give something back or return the favour." },
+        { label: "Teil 2 · Schreiben", detailEn: "SMS to Lena · Name a feeling before the exam, explain why and ask for help. 20–30 words, informal du." },
         { label: "Teil 3 · Lesen", detailEn: "Fünf Nachrichten, fünf Gefühle: Identify feelings and use personal messages as evidence." },
         { label: "Teil 4 · Hören", detailEn: "Protected Falowen Hören task with five graded questions on feelings in different situations. This is a submitted assessment component alongside Schreiben and Lesen." },
       ],
@@ -260,7 +260,7 @@ export const a2WorkbookAlignedSlidesDays25To28 = [
     teacherNotesEn: [
       "Day 27 has no separate canonical grammar-notes route. The workbook's late-A2 learning upgrade teaches opinions with dass; after dass the conjugated verb goes to the end.",
       "Use the workbook speaking route: communication tool → use → opinion with dass → advantage/disadvantage → real example → conclusion.",
-      "Bridge to the exact customer-service writing: the learner lost a phone, wants to order a new one from Jumia Ghana, asks for a model recommendation and requests ordering/delivery information.",
+      "SMS to Tom · Thank him for the invitation, say whether you can come and ask for the address.",
       "Use Digital unterwegs to read an app alert, delivery email, group message and password-reset notice.",
       "Day 27 Teil 4 now uses the protected Falowen recording with five transcript-based graded questions about Lisa, Markus and Sarah. Teach the live workbook behavior and do not use the old lost-phone listening questions.",
     ],
@@ -278,7 +278,7 @@ export const a2WorkbookAlignedSlidesDays25To28 = [
       parts: [
         { label: "Grammar", detailEn: "Inline late-A2 grammar upgrade: express opinions with dass after frames such as Ich finde, Ich glaube, Ich denke and Mir ist wichtig. The conjugated verb goes to the end of the dass-clause." },
         { label: "Teil 1 · Sprechen", detailEn: "Practice only: communication tool → usage → opinion with dass → advantage/disadvantage → real example → recommendation/conclusion." },
-        { label: "Teil 2 · Schreiben", detailEn: "Customer-service email after losing a phone: explain why you need a new device, ask for a suitable model recommendation, and request information about ordering and delivery." },
+        { label: "Teil 2 · Schreiben", detailEn: "SMS to Tom · Thank him for the invitation, say whether you can come and ask for the address. 20–30 words, informal du." },
         { label: "Teil 3 · Lesen", detailEn: "Digital unterwegs: Read an app alert, delivery email, group message and password-reset notice." },
         { label: "Teil 4 · Hören", detailEn: "Protected Falowen Hören task with five graded questions about Lisa, Markus and Sarah. This is a submitted assessment component alongside Lesen." },
       ],
@@ -300,7 +300,7 @@ export const a2WorkbookAlignedSlidesDays25To28 = [
       commonMistakesEn: [
         "Putting the conjugated verb directly after dass instead of at the end of the subordinate clause.",
         "Giving a bare opinion without an example, reason or contrast.",
-        "Writing the phone-order email without covering recommendation plus ordering/delivery information.",
+        "Forgetting to thank Tom or ask for the address in the SMS.",
         "Treating the new digital notices reading as a general internet-safety text instead of extracting details from app, email, website and digital-info formats.",
       ],
     },

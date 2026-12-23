@@ -1,3 +1,4 @@
+import { getA2WritingLesson } from "../data/a2WritingLessons.js";
 import { A2_CURRICULUM_PRACTICE } from "../data/a2CurriculumPractice.js";
 import { A2_DAY_22_SPEAKING_MOCK } from "../data/a2Day22SpeakingMock.js";
 import { C1_REVISION_SECTIONS, C1_REVISION_GRAMMAR, C1_SIMULATION_MODULES, C1_SIMULATION_WRITING, C1_SIMULATION_SPEAKING, C1_SIMULATION_RUBRIC, C1_PREPARATION_PATH } from "../data/c1ExamPreparation.js";
@@ -1482,10 +1483,12 @@ function buildPresenterV2Stages(slide = {}, topicLabel = "") {
     suggestedMinutes: interactionMinutes(slide, 3) || 10,
   };
   // Keep the existing stage identity/order for navigation and saved presenter state.
+  const writingLesson = level === "A2" ? getA2WritingLesson(normalizedAssignmentId(slide)) : null;
   const workbookStage = {
     id: "workbook",
     type: "clarification",
-    kicker: "Fragen & Klärung",
+    writingLesson,
+    kicker: writingLesson ? "Schreiben · " + writingLesson.format : "Fragen & Klärung",
     title: "Was ist noch unklar?",
     instruction: "Überlegt kurz: Was habt ihr heute noch nicht ganz verstanden? Fragt laut oder schreibt in den Chat.",
     items: [
@@ -1493,8 +1496,11 @@ function buildPresenterV2Stages(slide = {}, topicLabel = "") {
       { label: "Grammatik", detail: "Wann und wie benutze ich das?" },
       { label: "Aufgabe", detail: "Was genau soll ich machen?" },
     ],
-    suggestedMinutes: 3,
-    teacherPurpose: {
+    suggestedMinutes: writingLesson ? writingLesson.minutes + 3 : 3,
+    teacherPurpose: writingLesson ? {
+      student: "Schreibt einen Text zu allen drei Punkten. Prüft Anrede, Ton und Länge.",
+      teacher: "Zuerst selbst schreiben lassen. Dann Hinweis, Satzanfang und Musterlösung zeigen. Zum Schluss Fragen öffnen. 30 Sekunden Denkzeit geben und eine beobachtete Schwierigkeit aufgreifen.",
+    } : {
       student: "Überlegt kurz: Was habt ihr heute noch nicht ganz verstanden?",
       teacher: "30 Sekunden Denkzeit geben. Fragen sammeln und schwierige Punkte mit einem kurzen Beispiel erklären. Wenn keine Fragen kommen, eine beobachtete Schwierigkeit aus der Stunde aufgreifen.",
     },

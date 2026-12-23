@@ -57,7 +57,7 @@ export const a2WorkbookAlignedSlidesDays16To20 = [
       "Use the actual Day 16 grammar page as the source of truth: the target is reflexive verbs with mich, dich, sich, uns and euch.",
       "Keep the pronoun mapping visible and tie each form to a meaningful health or relaxation action instead of drilling pronouns in isolation.",
       "Follow the workbook speaking scope: physical well-being, mental well-being, symptoms, doctor communication, body parts, healthy living, medicine and stress management.",
-      "Bridge into the informal email to Markus (20–30 words): name a relaxing activity, explain why it helps, and invite Markus for next weekend.",
+      "Bridge into the informal email to Markus (30–40 words): name a relaxing activity, explain why it helps, and invite Markus for next weekend.",
       "Use the Lesen advertisements as service-selection practice (Yoga, Fitnessstudio, Kochkurs, Zahnarzt, Physiotherapie, Laufgruppe) and the Hören task as the Lena–Max dialogue about stress, yoga, sleep, the free trial and Saturday meeting.",
     ],
     interactionFlow: [
@@ -74,7 +74,7 @@ export const a2WorkbookAlignedSlidesDays16To20 = [
       parts: [
         { label: "Grammar", detailEn: "Reflexive verbs with mich, dich, sich, uns and euch; the action refers back to the same person, e.g. Ich entspanne mich, Du fühlst dich, Wir treffen uns." },
         { label: "Teil 1 · Sprechen", detailEn: "Discuss well-being, relaxation, symptoms, doctor visits, body parts, healthy living, medicine and stress management." },
-        { label: "Teil 2 · Schreiben", detailEn: "Informal 20–30-word email to Markus: name a relaxation activity, explain its benefit, invite him next weekend; informal greeting and closing." },
+        { label: "Teil 2 · Schreiben", detailEn: "Informal 30–40-word email to Markus: name a relaxation activity, explain its benefit, invite him next weekend; informal greeting and closing." },
         { label: "Teil 3 · Lesen", detailEn: "Match health and well-being needs to advertisements for Yoga, a gym, healthy cooking, a dentist, physiotherapy and a running group." },
         { label: "Teil 4 · Hören", detailEn: "Lena and Max: why Lena is tired, yoga days, a free first lesson, sleeping habits and where they meet Saturday." },
       ],
