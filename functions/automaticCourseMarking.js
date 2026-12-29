@@ -37,10 +37,10 @@ function eligible(submission, level, assignmentKey) {
 // old three-part A1-12.1 key incorrectly requires a nonexistent Teil 2.
 function selectSubmittedWorkbookReference(referenceEntry = {}, assignmentKey = '', submissionText = '') {
   if (String(assignmentKey).trim().toUpperCase() === 'B1-1.2') {
-    const dictionary = require('../src/data/answers_dictionary.json');
-    const source = Object.values(dictionary).find(entry => entry.assignment_id === 'B1-1.2');
+    // The canonical pipeline bundles the dictionary inside the Functions
+    // deployment. Its normalized reference carries the current and legacy keys.
     const isV2 = String(submissionText || '').split(/\r?\n/).some(line => line.trim() === 'B1-1.2-HOEREN-V2');
-    const selected = isV2 ? source : source?.workbookRevisions?.['b1-day2-legacy'];
+    const selected = isV2 ? { answers: referenceEntry.rawAnswers } : referenceEntry.workbookRevisions?.['b1-day2-legacy'];
     const objective = ['teil3', 'teil4'];
     if (!selected?.answers || Object.keys(selected.answers.teil3 || {}).length !== 7 || Object.keys(selected.answers.teil4 || {}).length !== 5) {
       throw new Error('Missing B1 Day 2 answer-key revision; tutor review required');
