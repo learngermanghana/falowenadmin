@@ -1,4 +1,5 @@
 "use strict";
+const {isoDate}=require("./studentContractLifecycle");
 const LEVELS=["A1","A2","B1","B2","C1","C2"];
 const norm=v=>String(v||"").trim().toLowerCase();
 const language=v=>norm(v||"german").replace(/^kiswahili$/,"swahili");
@@ -6,7 +7,22 @@ const date=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinit
 function activePaidRow(rows,program,today=new Date().toISOString().slice(0,10)){
  return rows.filter(r=>r.program===language(program)&&LEVELS.includes(r.level)&&["active","completed"].includes(r.status)&&date(r.contractStart)&&date(r.contractEnd)&&r.contractStart<=today&&r.contractEnd>=today&&[r.tuitionFee,r.paid,r.balanceDue].every(n=>typeof n==="number"&&Number.isFinite(n)&&n>=0)&&(r.paid>0||r.accessType==="complimentary"&&r.tuitionFee===0&&r.paid===0&&r.balanceDue===0)&&Math.abs(r.paid+r.balanceDue-r.tuitionFee)<0.011&&(r.balanceDue===0||(r.status==="active"&&date(r.paymentDeadline)&&r.paymentDeadline>=today))).sort((a,b)=>LEVELS.indexOf(b.level)-LEVELS.indexOf(a.level))[0]||null;
 }
-function effectiveEnrollmentPatch(student,rows,today){
+// An earlier level stored in the ledger is not a transfer from an
+// un-migrated higher course. Leave that placement and billing untouched;
+// the earlier enrollment still exists independently in the ledger.
+function preservesLegacyPlacement(placement,row,rows,program,today){
+ if(!placement||!row||placement.effectiveEnrollmentId)return false;
+ const level=String(placement.level||placement.levelId||"").trim().toUpperCase();
+ const rank=LEVELS.indexOf(level);
+ if(rank<=LEVELS.indexOf(row.level)||rows.some(r=>r.program===program&&r.level===level))return false;
+ const status=norm(placement.status);
+ if(["archived","inactive","deleted","withdrawn","suspended","blocked","purged","cancelled","expired","trial_active","trial_expired","pending"].includes(status))return false;
+ const end=isoDate(placement.contractEnd);
+ const financialStatus=v=>norm(v).replace(/[_-]+/g," ");
+ const confirmed=["paid","partial","partially paid","complimentary"];
+ return !!end&&end>=today&&[placement.accessType,placement.paymentStatus,status].some(v=>confirmed.includes(financialStatus(v)));
+}
+function effectiveEnrollmentPatch(student,rows,today=new Date().toISOString().slice(0,10)){
  if(student.accountType==="exam_only"||["archived","inactive","deleted","withdrawn","suspended","blocked","purged"].includes(norm(student.status))||["admin","tutor","teacher","staff"].includes(norm(student.role)))return {};
  const primary=language(student.program||student.language),other=primary==="german"?"swahili":"german";
  const row=activePaidRow(rows,primary,today),secondary=activePaidRow(rows,other,today);
@@ -16,7 +32,7 @@ function effectiveEnrollmentPatch(student,rows,today){
  };
  const patch={};
  // Existing un-migrated language placements and institutional invitations are preserved.
- if(row&&student.institutionVerification!=="pending"){
+ if(row&&student.institutionVerification!=="pending"&&!preservesLegacyPlacement(student,row,rows,primary,today)){
   Object.assign(patch,projection(row),{status:row.accessType==="complimentary"?"Active":row.balanceDue===0?"Paid":"Active"});
   if(student.className!==row.className||student.level!==row.level)for(const key of ["classId","classRecordId","assignedClassId","groupId"])if(student[key])patch[key]="";
   if(student.trialStatus||student.trialStartedAt||student.trialEndsAt||["trial_active","trial_expired"].includes(norm(student.status))){
@@ -24,7 +40,7 @@ function effectiveEnrollmentPatch(student,rows,today){
   }
  }
  if(!row&&student.effectiveEnrollmentId&&rows.some(r=>r.program===primary)&&student.accessType!=="pending")patch.accessType="pending";
- if(secondary&&student.institutionVerification!=="pending"){
+ if(secondary&&student.institutionVerification!=="pending"&&!preservesLegacyPlacement(student.coursePlacements?.[other],secondary,rows,other,today)){
   const previous=student.coursePlacements?.[other]||{},next={...previous,...projection(secondary)};
   if(previous.className!==next.className||previous.level!==next.level)for(const key of ["classId","classRecordId","assignedClassId","groupId","cohortId"])delete next[key];
   if(student.secondaryProgram!==other)patch.secondaryProgram=other;
