@@ -628,16 +628,30 @@ for (const revision of ['a1-5.9-tutor-speaking-v1', undefined]) test(`Day 19 AI 
 });
 
 
-test('B1 Day 2 worker publishes the same version-specific answers as the objective score', () => {
-  const { selectSubmittedWorkbookReference } = require('./automaticCourseMarking');
-  const { resultAnswerReference } = require('./resultAnswerReference.cjs');
-  const current = Object.values(require('../src/data/answers_dictionary.json')).find(row => row.assignment_id === 'B1-1.2');
-  for (const [text, expected] of [['B1-1.2-HOEREN-V2\nTEIL 4\n1. B', ['B','A','B','A','B']], ['TEIL 4\n1. A', ['A','A','A','B','B']]]) {
-    const selected = selectSubmittedWorkbookReference({ ...current, assignmentKey: 'B1-1.2' }, 'B1-1.2', text);
-    const published = resultAnswerReference(selected, 'B1-1.2');
-    assert.deepEqual(published.parts.find(p=>p.id==='teil4').answers.map(a=>a.answer[0]), expected);
-    assert.equal(published.parts.find(p=>p.id==='teil3').answers.length, 7);
-    assert.equal(selected.totalAnswers, 12);
+test('B1 Day 2 worker publishes the same version-specific answers as the objective score', async () => {
+  const { cpSync, mkdtempSync, rmSync } = require('node:fs');
+  const { tmpdir } = require('node:os');
+  const { join } = require('node:path');
+  const deployment = mkdtempSync(join(tmpdir(), 'firebase-marking-'));
+  try {
+    const runtimeFiles = ['automaticCourseMarking.js', 'swahiliDeliveryStatus.js',
+      'scoreSheetUpsert.cjs', 'resultAnswerReference.cjs', 'a1FamilyRecordingReference.js',
+      'automaticMarkingContext.js', 'markingReliability.js'];
+    for (const file of runtimeFiles) cpSync(join(__dirname, file), join(deployment, file));
+    const { selectSubmittedWorkbookReference } = require(join(deployment, 'automaticCourseMarking.js'));
+    const { resultAnswerReference } = require(join(deployment, 'resultAnswerReference.cjs'));
+    const { canonicalCourseReference } = await import('../src/utils/canonicalCourseReference.js');
+    const current = canonicalCourseReference('B1-1.2');
+    for (const [text, expected] of [['B1-1.2-HOEREN-V2\nTEIL 4\n1. B', ['B','A','B','A','B']], ['TEIL 4\n1. A', ['A','A','A','B','B']]]) {
+      const selected = selectSubmittedWorkbookReference({ ...current, assignmentKey: 'B1-1.2' }, 'B1-1.2', text);
+      const published = resultAnswerReference(selected, 'B1-1.2');
+      assert.deepEqual(published.parts.find(p=>p.id==='teil4').answers.map(a=>a.answer[0]), expected);
+      assert.equal(published.parts.find(p=>p.id==='teil3').answers.length, 7);
+      assert.equal(selected.totalAnswers, 12);
+    }
+    assert.throws(() => selectSubmittedWorkbookReference({}, 'B1-1.2', 'B1-1.2-HOEREN-V2'), /answer-key revision/);
+  } finally {
+    rmSync(deployment, { recursive: true, force: true });
   }
 });
 
