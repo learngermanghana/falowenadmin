@@ -16,7 +16,8 @@ const EXPECTED_SOURCE_BLOBS = Object.freeze({
   "web/src/components/A2SituationIntroduction.jsx": "a9f02875fcbe1b3df32b958ee935726914c01aa8",
   "web/src/components/B1TopicIntroduction.js": "4ada05e34ef79a7749bf1aa1b4993f2ee3e20d48",
   "web/src/data/b2LessonContentAlignment.js": "b4d5aa85272b2668f071bc5581f336900647de36",
-  "web/src/components/C1TopicIntroduction.jsx": "34390b4be9e2eca79ab7b84e9245f2e34fc856cc",
+  // Reviewed: learner My Notes bookmark markers only; curriculum content is unchanged.
+  "web/src/components/C1TopicIntroduction.jsx": "a5e64ab8b1d0ed3b11ab57a400941b9a69c4182c",
   // Reviewed: C1 Days 1–3 writing overrides, practice/academic data and removed video resource; canonical lesson identities unchanged.
   "web/src/data/c1ContentRefresh.js": "de57ab11aeff38c3d2b40a8b56175d577b27914b",
   "web/src/data/c1AcademicCurriculum.js": "0c6dbbfeedb84ed55a6ba174c5cfd7145b2f2b9c",
