@@ -217,12 +217,12 @@ export default function AutomaticMarkingReview() {
         </li>)}</ul>
       </details>}
       {detail.row.reassessmentVoided ? <p role="status"><strong>Reassessment granted.</strong> {detail.row.reassessmentMessage} The original score is retained internally only.</p> : detail.studentPath ? <div>
-        {!detail.score && !isAutomaticResultPublished(detail.row) && <section style={{marginBottom: 16}}>
+        {(!detail.score || detail.priorFailedAttempt) && !isAutomaticResultPublished(detail.row) && <section style={{marginBottom: 16}}>
           <button type="button" disabled={busy} onClick={() => setReassessmentOpen(value => !value)}>{reassessmentOpen ? 'Cancel reassessment' : 'Grant penalty-free reassessment'}</button>
           {reassessmentOpen && <form onSubmit={grantReassessment} style={{display:'grid',gap:10,marginTop:12}}>
             <label>Reason<select value={reassessmentReason} onChange={event => setReassessmentReason(event.target.value)}>{Object.entries(REASSESSMENT_REASONS).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label>
             <label>Message to student<textarea required maxLength={1000} rows={4} value={reassessmentNote} onChange={event => setReassessmentNote(event.target.value)} placeholder="Explain why the assignment was reopened." /></label>
-            <p>The original attempt will be excluded from grading and the student can submit again. Already published grades and timed exams cannot be reopened here.</p>
+            <p>The selected unpublished attempt will not use a retry. Any earlier published result remains unchanged. Timed exams cannot be reopened here.</p>
             <button type="submit" disabled={busy || !reassessmentNote.trim()}>Reopen without penalty</button>
           </form>}
         </section>}

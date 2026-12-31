@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateReassessment, voidedSubmissionPatch, isVoidedReassessment } from "../src/utils/penaltyFreeReassessment.js";
+import { validateReassessment, voidedSubmissionPatch, isVoidedReassessment, resolveHistoricalFailure } from "../src/utils/penaltyFreeReassessment.js";
 import { markingInboxCategory, filterMarkingInbox } from "../src/utils/markingInbox.js";
 
 const path = "submissions/original";
@@ -33,4 +33,29 @@ test("published, active, repeated, timed, and mismatched attempts fail closed",(
     {submission:{...fixture().submission,reassessmentVoided:true}},
     {reason:"unknown"}, {note:" "},
   ]) assert.throws(()=>validateReassessment({...fixture(),...overrides}));
+});
+
+test("penalty-free reopening preserves a single explicitly linked older failing grade", () => {
+  const f = fixture();
+  const newest = "submissions/retry";
+  const args = {
+    submission: { ...f.submission, attempt: 2, isResubmission: true },
+    path: newest, older: [{path: f.path, data: f.submission}], lock: f.lock,
+    scores: [{submissionPath: f.path, score: 30}],
+    markingRows: [{publicationStatus: "awaiting_approval", finalScore: 40}],
+  };
+  const historicalFailurePath = resolveHistoricalFailure(args);
+  assert.equal(historicalFailurePath, f.path);
+  assert.equal(validateReassessment({...f, path: newest, submission: args.submission, hasOtherAttempt: true, historicalFailurePath}), true);
+  for (const overrides of [
+    {scores: [{submissionPath: f.path, score: 60}]},
+    {scores: [{score: 30}]},
+    {scores: [{submissionPath: newest, score: 30}]},
+    {scores: [...args.scores, {submissionPath: f.path, score: 80}]},
+    {markingRows: [{sentToStudent: true, finalScore: 40}]},
+    {markingRows: [{publicationStatus: "awaiting_approval", finalScore: null}]},
+    {markingRows: [{publicationStatus: "awaiting_approval", finalScore: 80}]},
+    {older: [...args.older, {path: "submissions/another", data: f.submission}]},
+    {lock: {...f.lock, submissionPath: "submissions/another"}},
+  ]) assert.equal(resolveHistoricalFailure({...args, ...overrides}), null);
 });
